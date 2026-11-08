@@ -13,7 +13,6 @@ import { Progress } from "@/components/ui/progress";
 import { playSpeech } from "@/lib/speech";
 import { AudioPronounceButton } from "@/components/ui/audio-pronounce-button";
 import confetti from "canvas-confetti";
-import { UpgradeModal } from "@/components/subscription/UpgradeModal";
 import { AIPersonalTutorDrawer } from "@/components/ai/AIPersonalTutorDrawer";
 import { isUserPro } from "@/lib/subscription";
 import { studentDataReadiness } from "@/config/student-data-readiness";
@@ -28,7 +27,6 @@ import {
   Lightbulb,
   MessageSquare,
   Lock,
-  Crown,
   FileEdit,
   Bot,
   Target,
@@ -47,7 +45,6 @@ export default function LessonDetailPage() {
   const [lesson, setLesson] = useState<Lesson | null>(null);
   const [isCompleted, setIsCompleted] = useState(false);
   const [loading, setLoading] = useState(true);
-  const [upgradeModalOpen, setUpgradeModalOpen] = useState(false);
   const [showAITutor, setShowAITutor] = useState(false);
 
   // Interactive Quiz State inside Lesson
@@ -250,18 +247,14 @@ export default function LessonDetailPage() {
           </div>
           <div>
             <h3 className="text-lg font-black text-slate-900">
-              Nội Dung Bài Học Thuộc Gói Chuyên Sâu VIP Pro
+              Nội dung bài học đang bị giới hạn
             </h3>
             <p className="text-xs text-slate-600 max-w-md mx-auto leading-relaxed mt-1">
-              Bạn đang xem bản dùng thử của bài học. Hãy nâng cấp lên gói Pro để mở khóa toàn bộ đối thoại, từ vựng, mẹo thực hành và bài tập tương tác!
+              Gói trả phí chưa mở bán nên toàn bộ nội dung bài học này hiện chưa khả dụng.
             </p>
           </div>
-          <Button
-            onClick={() => setUpgradeModalOpen(true)}
-            className="bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white font-bold text-xs shadow-md gap-1.5 px-6 h-9"
-          >
-            <Crown className="h-3.5 w-3.5 fill-white" />
-            <span>Nâng Cấp Pro Mở Khóa Đầy Đủ</span>
+          <Button disabled variant="outline" className="font-semibold text-xs">
+            Gói trả phí chưa khả dụng
           </Button>
         </div>
       )}
@@ -511,12 +504,6 @@ export default function LessonDetailPage() {
           </Link>
         </div>
       </div>
-
-      <UpgradeModal
-        open={upgradeModalOpen}
-        onOpenChange={setUpgradeModalOpen}
-        reasonMessage="Một số bài học nâng cao đang bị giới hạn. Gói trả phí chưa khả dụng nên hiện chưa thể mở khóa các bài này."
-      />
 
       <AIPersonalTutorDrawer
         isOpen={showAITutor}

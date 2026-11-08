@@ -17,6 +17,19 @@ export function resolveChineseFramework(track: string | null): ChineseFramework 
   return null;
 }
 
+export function resolveLearningRoutePath(pathname: string, language: LanguageCode): string {
+  if (pathname === "/learn/chinese" || pathname === "/learn/german") {
+    return language === "zh" ? "/learn/chinese" : "/learn/german";
+  }
+  return pathname;
+}
+
+export function resolveLearningRouteLanguage(pathname: string): LanguageCode | null {
+  if (pathname === "/learn/chinese") return "zh";
+  if (pathname === "/learn/german") return "de";
+  return null;
+}
+
 export function buildChineseFrameworkQuery(
   query: string,
   framework: ChineseFramework,

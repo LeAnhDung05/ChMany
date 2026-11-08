@@ -10,8 +10,7 @@ import { Examination } from "@/types";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Award, Clock, ArrowRight, ShieldCheck, CheckCircle2, History, Lock, Crown, Sparkles } from "lucide-react";
-import { UpgradeModal } from "@/components/subscription/UpgradeModal";
+import { Award, Clock, ArrowRight, ShieldCheck, CheckCircle2, History, Lock, Crown } from "lucide-react";
 import { isUserPro } from "@/lib/subscription";
 import { studentDataReadiness } from "@/config/student-data-readiness";
 
@@ -22,8 +21,6 @@ export default function ExamsCatalogPage() {
   const examFramework = searchParams.has("track") ? searchParams.get("track") ?? "" : undefined;
   const levelCode = searchParams.has("level") ? searchParams.get("level") ?? "" : undefined;
   const [exams, setExams] = useState<Examination[]>([]);
-  const [upgradeModalOpen, setUpgradeModalOpen] = useState(false);
-  const [selectedLockedExam, setSelectedLockedExam] = useState<Examination | null>(null);
 
   const hasPro = isUserPro(user);
 
@@ -34,13 +31,6 @@ export default function ExamsCatalogPage() {
     }
     load();
   }, [activeLanguage, examFramework, levelCode]);
-
-  const handleExamClick = (exam: Examination) => {
-    if (exam.isPro && !hasPro) {
-      setSelectedLockedExam(exam);
-      setUpgradeModalOpen(true);
-    }
-  };
 
   return (
     <div className="space-y-8">
@@ -120,7 +110,7 @@ export default function ExamsCatalogPage() {
                     {exam.isPro && (
                       <Badge className="bg-gradient-to-r from-amber-500 to-amber-600 text-white font-extrabold text-[10px] px-2 py-0.5 gap-1 shadow-xs border-amber-300">
                         <Crown className="h-3 w-3 fill-white" />
-                        <span>PRO VIP</span>
+                        <span>Quyền Pro chưa khả dụng</span>
                       </Badge>
                     )}
                     {exam.materialOrigin === "official_specification" ? (
@@ -179,11 +169,13 @@ export default function ExamsCatalogPage() {
                   {isLocked ? (
                     <Button
                       size="sm"
-                      onClick={() => handleExamClick(exam)}
-                      className="gap-1.5 text-xs font-bold bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white shadow-xs"
+                      disabled
+                      variant="outline"
+                      className="gap-1.5 text-xs"
+                      title="Gói trả phí chưa mở bán"
                     >
                       <Lock className="h-3.5 w-3.5" />
-                      <span>Mở khóa đề Pro</span>
+                      <span>Gói Pro chưa mở bán</span>
                     </Button>
                   ) : studentDataReadiness.durablePersistence ? (
                     <Link href={`/exams/${exam.id}`}>
@@ -202,11 +194,6 @@ export default function ExamsCatalogPage() {
         })}
       </div>
 
-      <UpgradeModal
-        open={upgradeModalOpen}
-        onOpenChange={setUpgradeModalOpen}
-        reasonMessage="Một số đề luyện tập bị giới hạn theo gói, nhưng hiện chưa có gói trả phí hoặc quyền lợi Pro/VIP nào đang được bán hay kích hoạt."
-      />
     </div>
   );
 }

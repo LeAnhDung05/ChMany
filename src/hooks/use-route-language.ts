@@ -2,7 +2,12 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { buildLanguageSwitchQuery, resolveRouteLanguage } from "@/lib/language-routing";
+import {
+  buildLanguageSwitchQuery,
+  resolveLearningRouteLanguage,
+  resolveLearningRoutePath,
+  resolveRouteLanguage,
+} from "@/lib/language-routing";
 import { useAuthStore } from "@/stores/auth-store";
 import type { LanguageCode } from "@/types";
 
@@ -11,31 +16,47 @@ export function useRouteLanguage() {
   const queryLanguage = searchParams.get("lang");
   const pathname = usePathname();
   const router = useRouter();
+  const learningRouteLanguage = resolveLearningRouteLanguage(pathname);
   const { activeLanguage: selectedLanguage, setActiveLanguage: updateStoreLanguage } = useAuthStore();
   const [manualSelection, setManualSelection] = useState<{
     language: LanguageCode;
     queryLanguage: string | null;
   } | null>(null);
 
-  const activeLanguage =
+  const activeLanguage = learningRouteLanguage ?? (
     manualSelection?.queryLanguage === queryLanguage
       ? manualSelection.language
-      : resolveRouteLanguage(queryLanguage, selectedLanguage);
+      : resolveRouteLanguage(queryLanguage, selectedLanguage)
+  );
 
   useEffect(() => {
+    if (learningRouteLanguage) {
+      setManualSelection(null);
+      updateStoreLanguage(learningRouteLanguage);
+      if (queryLanguage !== learningRouteLanguage) {
+        const currentLanguage = queryLanguage === "de" || queryLanguage === "zh"
+          ? queryLanguage
+          : learningRouteLanguage;
+        const query = buildLanguageSwitchQuery(searchParams.toString(), learningRouteLanguage, currentLanguage);
+        router.replace(`${pathname}?${query}`, { scroll: false });
+      }
+      return;
+    }
+
     if (queryLanguage === "de" || queryLanguage === "zh") {
       setManualSelection(null);
       updateStoreLanguage(queryLanguage);
     }
-  }, [queryLanguage, updateStoreLanguage]);
+  }, [learningRouteLanguage, pathname, queryLanguage, router, searchParams, updateStoreLanguage]);
 
   const setActiveLanguage = useCallback(
     (language: LanguageCode) => {
       setManualSelection({ language, queryLanguage });
       updateStoreLanguage(language);
       const query = buildLanguageSwitchQuery(searchParams.toString(), language, activeLanguage);
-      if (query !== searchParams.toString()) {
-        router.push(`${pathname}?${query}`, { scroll: false });
+      const destinationPath = resolveLearningRoutePath(pathname, language);
+      if (query !== searchParams.toString() || destinationPath !== pathname) {
+        router.push(`${destinationPath}?${query}`, { scroll: false });
       }
     },
     [activeLanguage, pathname, queryLanguage, router, searchParams, updateStoreLanguage]

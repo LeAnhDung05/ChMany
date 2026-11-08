@@ -16,7 +16,6 @@ import {
   Save,
   Globe2,
   Crown,
-  Sparkles,
   Zap,
   Flame,
   FileDown,
@@ -24,7 +23,6 @@ import {
   AlertTriangle,
   Lock,
 } from "lucide-react";
-import { UpgradeModal } from "@/components/subscription/UpgradeModal";
 import { isUserPro } from "@/lib/subscription";
 
 export default function ProfilePage() {
@@ -34,7 +32,6 @@ export default function ProfilePage() {
     user?.preferredChineseScript || "simplified"
   );
   const [savedSuccess, setSavedSuccess] = useState(false);
-  const [upgradeModalOpen, setUpgradeModalOpen] = useState(false);
   const [actionMessage, setActionMessage] = useState<{ text: string; type: "success" | "error" } | null>(null);
   const [isDeletingVoice, setIsDeletingVoice] = useState(false);
   const [isExporting, setIsExporting] = useState(false);
@@ -238,7 +235,7 @@ export default function ProfilePage() {
             </div>
             {hasPro ? (
               <Badge className="bg-gradient-to-r from-amber-500 to-amber-600 text-white font-extrabold text-xs px-2.5 py-0.5 shadow-xs border-amber-300">
-                👑 VIP PRO ACTIVE
+                Quyền truy cập mở rộng
               </Badge>
             ) : (
               <Badge variant="outline" className="text-xs text-slate-600 font-semibold">
@@ -256,17 +253,15 @@ export default function ProfilePage() {
             <div className="p-3.5 rounded-xl border border-slate-200 bg-white space-y-1">
               <span className="text-[11px] font-semibold text-slate-400 block">Cấp bậc tài khoản</span>
               <span className="font-extrabold text-sm text-slate-900 block">
-                {hasPro ? "Hội Viên Chuyên Sâu Pro" : "Học Viên Cơ Bản"}
+                {hasPro ? "Học viên có quyền truy cập mở rộng" : "Học viên"}
               </span>
             </div>
             <div className="p-3.5 rounded-xl border border-slate-200 bg-white space-y-1">
               <span className="text-[11px] font-semibold text-slate-400 block">Chu kỳ thanh toán</span>
               <span className="font-bold text-sm text-slate-700 block">
-                {user?.billingCycle === "yearly"
-                  ? "Theo Năm (1.490.000đ)"
-                  : user?.billingCycle === "monthly"
-                  ? "Theo Tháng (199.000đ)"
-                  : "Miễn phí vĩnh viễn"}
+                {hasPro
+                  ? "Quyền truy cập được cấp trên tài khoản"
+                  : "Gói trả phí chưa mở bán"}
               </span>
             </div>
             <div className="p-3.5 rounded-xl border border-slate-200 bg-white space-y-1">
@@ -285,31 +280,17 @@ export default function ProfilePage() {
             <div>
               <h5 className="font-bold text-xs text-slate-900">
                 {hasPro
-                  ? "Tài khoản của bạn đã được mở khóa toàn bộ khóa học A1-C2, HSK 1-9 & TOCFL"
-                  : "Nâng cấp gói Pro để học không giới hạn bài học B1-C2 và thi thử chuẩn quốc tế"}
+                  ? "Tài khoản có quyền truy cập mở rộng theo hồ sơ hiện tại. Phạm vi nội dung vẫn tùy cấp độ đã có."
+                  : "Gói Pro/VIP chưa mở bán; quyền lợi trả phí chưa khả dụng."}
               </h5>
               <p className="text-[11px] text-slate-500 mt-0.5">
                 {hasPro
-                  ? "Bạn có thể tự do tham gia bất kỳ kỳ thi thử Goethe, telc, HSK, TOCFL nào mà không bị giới hạn số lượt."
-                  : "Gói cơ bản chỉ cho phép học thử trình độ A1 & HSK 1 và ôn tập tối đa 30 từ/ngày."}
+                  ? "Thông tin quyền truy cập trên hồ sơ không xác nhận gói thanh toán đang được bán. Phiên thi và lưu tiến độ hiện chưa khả dụng."
+                  : "Nội dung được mở theo phạm vi hiện có của từng ngôn ngữ và cấp độ; chưa có hạn mức Pro/VIP đang bán."}
               </p>
             </div>
-            <Button
-              onClick={() => setUpgradeModalOpen(true)}
-              className={`shrink-0 font-bold text-xs h-9 ${
-                hasPro
-                  ? "bg-slate-800 hover:bg-slate-900 text-white"
-                  : "bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white shadow-xs"
-              }`}
-            >
-              {hasPro ? (
-                <span>Gia hạn / Nâng cấp gói</span>
-              ) : (
-                <>
-                  <Sparkles className="h-3.5 w-3.5 mr-1 text-amber-200" />
-                  <span>Nâng Cấp VIP Pro Ngay</span>
-                </>
-              )}
+            <Button disabled variant="outline" className="shrink-0 font-semibold text-xs h-9">
+              {hasPro ? "Quyền lợi trả phí chưa khả dụng" : "Gói Pro chưa mở bán"}
             </Button>
           </div>
         </CardContent>
@@ -412,11 +393,6 @@ export default function ProfilePage() {
         </CardContent>
       </Card>
 
-      <UpgradeModal
-        open={upgradeModalOpen}
-        onOpenChange={setUpgradeModalOpen}
-        reasonMessage="Chưa có gói trả phí hoặc quyền lợi Pro/VIP nào đang được bán hay kích hoạt."
-      />
     </div>
   );
 }

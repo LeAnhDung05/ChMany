@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeAll } from "vitest";
 
 describe("End-to-End Route Health & API Audit (Step 8)", () => {
-  const baseUrl = "http://localhost:3000";
+  const baseUrl = process.env.E2E_BASE_URL ?? "http://127.0.0.1:3000";
   let isServerRunning = false;
 
   beforeAll(async () => {

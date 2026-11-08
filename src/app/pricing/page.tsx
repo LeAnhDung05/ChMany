@@ -15,7 +15,7 @@ const statuses = [
     features: [
       "Mở các bài học và nội dung hiện có bằng tiếng Đức hoặc tiếng Trung.",
       "Ôn từ vựng, ngữ pháp, nghe và đọc khi cấp độ đó có dữ liệu.",
-      "Làm bài luyện tập và đề thi đang được cung cấp trong ứng dụng.",
+      "Bài tập ngắn có phản hồi ở một số hoạt động. Phiên thi thử và lưu kết quả hiện chưa khả dụng.",
     ],
   },
   {

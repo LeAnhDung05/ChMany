@@ -1,36 +1,68 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { siteConfig } from "@/config/site";
+import Link from "next/link";
 import { useAuthStore } from "@/stores/auth-store";
 import { useRouteLanguage } from "@/hooks/use-route-language";
 import { repository } from "@/lib/db/repository";
+import { summarizeExamSkills } from "@/lib/analytics-summary";
 import { ExamResult } from "@/types";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import {
-  BarChart3,
   TrendingUp,
-  Award,
   AlertTriangle,
   Lightbulb,
-  CheckCircle2,
-  Calendar,
 } from "lucide-react";
 
 export default function AnalyticsPage() {
   const { user } = useAuthStore();
   const { activeLanguage, setActiveLanguage } = useRouteLanguage();
   const [results, setResults] = useState<ExamResult[]>([]);
+  const [isLoadingResults, setIsLoadingResults] = useState(true);
+  const skillSummaries = summarizeExamSkills(results);
+  const weakestSkill = skillSummaries.reduce<(typeof skillSummaries)[number] | null>(
+    (weakest, current) => !weakest || current.percentage < weakest.percentage ? current : weakest,
+    null,
+  );
+
+  const skillLabel = (skill: string) => {
+    const labels: Record<string, string> = {
+      listening: "Nghe hiểu",
+      reading: "Đọc hiểu",
+      writing: "Viết",
+      speaking: "Nói",
+      grammar: "Ngữ pháp",
+      vocabulary: "Từ vựng",
+    };
+    return labels[skill.toLowerCase()] ?? skill;
+  };
 
   useEffect(() => {
+    let isCurrent = true;
+    setResults([]);
+
     async function load() {
-      if (!user) return;
-      const data = await repository.getExamResultsByUserId(user.id);
-      setResults(data.filter((r) => r.languageCode === activeLanguage));
+      if (!user) {
+        setIsLoadingResults(false);
+        return;
+      }
+      setIsLoadingResults(true);
+      try {
+        const data = await repository.getExamResultsByUserId(user.id);
+        if (isCurrent) setResults(data.filter((r) => r.languageCode === activeLanguage));
+      } catch {
+        if (isCurrent) setResults([]);
+      } finally {
+        if (isCurrent) setIsLoadingResults(false);
+      }
     }
     load();
+
+    return () => {
+      isCurrent = false;
+    };
   }, [user, activeLanguage]);
 
   return (
@@ -42,7 +74,7 @@ export default function AnalyticsPage() {
             Phân Tích Năng Lực & Điểm Yếu
           </h1>
           <p className="mt-1 text-xs text-slate-600">
-            Biểu đồ năng lực 4 kỹ năng và các khuyến nghị học tập dựa trên dữ liệu làm bài thực tế.
+            Tổng hợp từ bài thi đã chấm có thể truy cập. Bài đang chờ duyệt không được tính.
           </p>
         </div>
 
@@ -67,115 +99,76 @@ export default function AnalyticsPage() {
         </div>
       </div>
 
-      {/* 4 SKILLS RADAR BREAKDOWN */}
+      {/* Evidence-based skill summary */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <Card className="border-slate-200 shadow-2xs">
           <CardHeader className="p-6 pb-2">
             <CardTitle className="text-base font-bold text-slate-900 flex items-center justify-between">
-              <span>Đánh giá 4 kỹ năng chính</span>
+              <span>Kết quả theo kỹ năng đã chấm</span>
               <Badge variant="outline" className="text-[10px]">
-                {activeLanguage === "de" ? "CEFR A1-B1" : "HSK 1-3"}
+                {activeLanguage === "de" ? "Tiếng Đức" : "Tiếng Trung"}
               </Badge>
             </CardTitle>
             <CardDescription className="text-xs">
-              Mức độ thành thạo tính trên tổng số bài tập và đề thi thử đã làm.
+              Tỷ lệ được tính từ điểm đạt và điểm tối đa trong kết quả thi đã chấm.
             </CardDescription>
           </CardHeader>
           <CardContent className="p-6 pt-3 space-y-4">
-            <div className="space-y-1">
-              <div className="flex justify-between text-xs font-semibold">
-                <span className="text-slate-700">Nghe hiểu (Hören / 听力)</span>
-                <span className="text-primary font-bold">85% (Rất tốt)</span>
+            {isLoadingResults ? (
+              <div className="py-6 text-center text-sm text-slate-500" role="status">Đang tải kết quả đã chấm...</div>
+            ) : !user ? (
+              <div className="rounded-lg border border-dashed border-slate-300 p-4 text-center text-sm text-slate-500">
+                Đăng nhập để xem phân tích cá nhân.
               </div>
-              <Progress value={85} className="h-2" />
-            </div>
-
-            <div className="space-y-1">
-              <div className="flex justify-between text-xs font-semibold">
-                <span className="text-slate-700">Đọc hiểu (Lesen / 阅读)</span>
-                <span className="text-primary font-bold">90% (Xuất sắc)</span>
+            ) : skillSummaries.length > 0 ? skillSummaries.map((summary) => (
+              <div key={summary.skill} className="space-y-1">
+                <div className="flex justify-between text-xs font-semibold">
+                  <span className="text-slate-700">{skillLabel(summary.skill)}</span>
+                  <span className="text-primary font-bold">{summary.percentage}% ({summary.score}/{summary.maxScore})</span>
+                </div>
+                <Progress value={summary.percentage} className="h-2" />
               </div>
-              <Progress value={90} className="h-2" />
-            </div>
-
-            <div className="space-y-1">
-              <div className="flex justify-between text-xs font-semibold">
-                <span className="text-slate-700">Viết văn (Schreiben / 书写)</span>
-                <span className="text-primary font-bold">78% (Khá)</span>
+            )) : (
+              <div className="rounded-lg border border-dashed border-slate-300 p-4 text-center text-sm text-slate-500">
+                Chưa có kết quả thi đã chấm để tính chỉ số kỹ năng.
               </div>
-              <Progress value={78} className="h-2" />
-            </div>
-
-            <div className="space-y-1">
-              <div className="flex justify-between text-xs font-semibold">
-                <span className="text-slate-700">Nói & Giao tiếp (Sprechen / 口语)</span>
-                <span className="text-primary font-bold">80% (Khá tốt)</span>
-              </div>
-              <Progress value={80} className="h-2" />
-            </div>
+            )}
           </CardContent>
         </Card>
 
-        {/* WEAKNESS ANALYSIS & TARGETED RECOMMENDATIONS */}
+        {/* Data-derived weak area */}
         <Card className="border-amber-200 bg-amber-50/20 shadow-2xs">
           <CardHeader className="p-6 pb-2">
             <div className="flex items-center gap-2 text-amber-800 font-bold text-base">
               <AlertTriangle className="h-4 w-4 text-amber-600" />
-              <span>Chẩn đoán điểm yếu cần cải thiện</span>
+              <span>Kỹ năng cần ôn thêm</span>
             </div>
             <CardDescription className="text-xs">
-              Các lỗi bạn thường mắc phải trong các bài kiểm tra gần đây.
+              Chỉ hiển thị khi có kết quả thi đã chấm cho ngôn ngữ này.
             </CardDescription>
           </CardHeader>
           <CardContent className="p-6 pt-3 space-y-3">
-            {activeLanguage === "de" ? (
-              <>
-                <div className="rounded-xl bg-white p-3.5 border border-amber-200/60 text-xs space-y-1">
-                  <span className="font-bold text-slate-900 block">
-                    1. Quán từ giống đực ở cách Akkusativ (den / einen)
-                  </span>
-                  <p className="text-slate-600 text-[11px] leading-relaxed">
-                    Bạn đã chọn sai quán từ giống đực 'der' thay vì 'den' trong 2 lần làm bài tập điền từ.
-                  </p>
-                </div>
-
-                <div className="rounded-xl bg-white p-3.5 border border-amber-200/60 text-xs space-y-1">
-                  <span className="font-bold text-slate-900 block">
-                    2. Đảo ngữ khi trạng từ đứng đầu câu (V2)
-                  </span>
-                  <p className="text-slate-600 text-[11px] leading-relaxed">
-                    Nhớ luôn đặt động từ chia ở vị trí số 2, ngay trước chủ ngữ khi có trạng từ 'Heute', 'Gestern'.
-                  </p>
-                </div>
-              </>
+            {isLoadingResults ? (
+              <div className="rounded-xl bg-white p-4 border border-amber-200/60 text-sm text-slate-600" role="status">
+                Đang tải dữ liệu đã chấm...
+              </div>
+            ) : !user ? (
+              <div className="rounded-xl bg-white p-4 border border-amber-200/60 text-sm text-slate-600">
+                Đăng nhập để xem kỹ năng cần ôn thêm.
+              </div>
+            ) : weakestSkill ? (
+              <div className="rounded-xl bg-white p-4 border border-amber-200/60 text-sm space-y-2">
+                <p className="font-bold text-slate-900">{skillLabel(weakestSkill.skill)}: {weakestSkill.percentage}%</p>
+                <p className="text-slate-600 text-xs">Đây là tỷ lệ thấp nhất trong các kỹ năng có điểm. Mở lịch sử để xem bài thi nguồn.</p>
+                <Link href="/exam-history" className="inline-flex items-center gap-2 text-xs font-semibold text-primary hover:underline">
+                  <Lightbulb className="h-4 w-4" /> Xem kết quả đã chấm
+                </Link>
+              </div>
             ) : (
-              <>
-                <div className="rounded-xl bg-white p-3.5 border border-red-200/60 text-xs space-y-1">
-                  <span className="font-bold text-slate-900 block">
-                    1. Phân biệt lượng từ '个' (gè) và '本' (běn)
-                  </span>
-                  <p className="text-slate-600 text-[11px] leading-relaxed">
-                    Lưu ý: '本' chỉ dùng cho sách báo tập vở, không dùng cho hoa quả hay đồ dùng sinh hoạt.
-                  </p>
-                </div>
-
-                <div className="rounded-xl bg-white p-3.5 border border-red-200/60 text-xs space-y-1">
-                  <span className="font-bold text-slate-900 block">
-                    2. Thanh điệu Thanh 2 (Dấu sắc) và Thanh 3 (Dấu hỏi)
-                  </span>
-                  <p className="text-slate-600 text-[11px] leading-relaxed">
-                    Khi hai thanh 3 đi liền nhau (ví dụ: 你好 nǐ hǎo), thanh đầu tiên biến âm thành thanh 2 (ní hǎo).
-                  </p>
-                </div>
-              </>
+              <div className="rounded-xl bg-white p-4 border border-amber-200/60 text-sm text-slate-600">
+                Chưa đủ dữ liệu đã chấm để xác định điểm cần cải thiện.
+              </div>
             )}
-
-            <div className="rounded-xl bg-indigo-50 p-3 text-xs text-primary flex items-start gap-2 border border-indigo-100">
-              <Lightbulb className="h-4 w-4 shrink-0 mt-0.5" />
-              <span>
-                <strong>Khuyến nghị từ {siteConfig.name}:</strong> Hãy dành 10 phút hôm nay trong module Từ vựng SRS để ôn tập chuyên sâu các chủ điểm trên!
-              </span>
-            </div>
           </CardContent>
         </Card>
       </div>
@@ -189,9 +182,13 @@ export default function AnalyticsPage() {
           </CardTitle>
         </CardHeader>
         <CardContent className="p-6 pt-3">
-          {results.length > 0 ? (
+          {isLoadingResults ? (
+            <div className="py-6 text-center text-xs text-slate-500" role="status">Đang tải lịch sử thi...</div>
+          ) : !user ? (
+            <div className="py-6 text-center text-xs text-slate-500">Đăng nhập để xem lịch sử thi của bạn.</div>
+          ) : results.length > 0 ? (
             <div className="space-y-3">
-              {results.map((r, idx) => (
+              {results.map((r) => (
                 <div key={r.id} className="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-100 text-xs">
                   <div>
                     <span className="font-bold text-slate-900">{r.examinationTitle}</span>

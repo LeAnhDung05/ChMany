@@ -13,7 +13,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { playSpeech } from "@/lib/speech";
 import { AudioPronounceButton } from "@/components/ui/audio-pronounce-button";
-import { UpgradeModal } from "@/components/subscription/UpgradeModal";
 import { isUserPro } from "@/lib/subscription";
 import {
   BrainCircuit,
@@ -41,7 +40,6 @@ export default function VocabularyPage() {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedTopic, setSelectedTopic] = useState("all");
   const [chineseScript, setChineseScript] = useState<"simplified" | "traditional">("simplified");
-  const [upgradeModalOpen, setUpgradeModalOpen] = useState(false);
 
   const hasPro = isUserPro(user);
 
@@ -194,16 +192,18 @@ export default function VocabularyPage() {
             {hasPro ? (
               <Badge className="bg-emerald-100 text-emerald-800 border-emerald-200 text-xs font-bold gap-1 py-1 px-2.5">
                 <Crown className="h-3 w-3 text-emerald-600 fill-emerald-500" />
-                <span>SRS Không Giới Hạn</span>
+                <span>Quyền ôn tập mở rộng</span>
               </Badge>
             ) : (
               <Button
                 size="sm"
-                onClick={() => setUpgradeModalOpen(true)}
-                className="h-8 text-xs font-bold gap-1 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white shadow-2xs"
+                disabled
+                variant="outline"
+                className="h-8 text-xs font-semibold gap-1"
+                title="Gói trả phí chưa mở bán"
               >
-                <Crown className="h-3 w-3 fill-white" />
-                <span>Mở khóa SRS Pro</span>
+                <Crown className="h-3 w-3 text-slate-500" />
+                <span>SRS Pro chưa khả dụng</span>
               </Button>
             )}
           </div>
@@ -522,11 +522,6 @@ export default function VocabularyPage() {
         </TabsContent>
       </Tabs>
 
-      <UpgradeModal
-        open={upgradeModalOpen}
-        onOpenChange={setUpgradeModalOpen}
-        reasonMessage="Chưa có gói trả phí hoặc quyền lợi Pro/VIP nào đang được bán hay kích hoạt."
-      />
     </div>
   );
 }

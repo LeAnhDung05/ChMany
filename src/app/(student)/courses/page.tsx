@@ -9,9 +9,8 @@ import { Course } from "@/types";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { ArrowRight, BookOpen, Clock, CheckCircle2, Search, Lock, Crown, Sparkles } from "lucide-react";
+import { ArrowRight, BookOpen, Clock, CheckCircle2, Search, Lock, Crown } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import { UpgradeModal } from "@/components/subscription/UpgradeModal";
 import { isUserPro } from "@/lib/subscription";
 
 export default function CoursesPage() {
@@ -19,8 +18,6 @@ export default function CoursesPage() {
   const { activeLanguage } = useRouteLanguage();
   const [courses, setCourses] = useState<Course[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
-  const [upgradeModalOpen, setUpgradeModalOpen] = useState(false);
-  const [selectedLockedCourse, setSelectedLockedCourse] = useState<Course | null>(null);
 
   const hasPro = isUserPro(user);
 
@@ -36,13 +33,6 @@ export default function CoursesPage() {
     c.titleVi.toLowerCase().includes(searchTerm.toLowerCase()) ||
     c.descriptionVi.toLowerCase().includes(searchTerm.toLowerCase())
   );
-
-  const handleCourseClick = (course: Course) => {
-    if (course.isPro && !hasPro) {
-      setSelectedLockedCourse(course);
-      setUpgradeModalOpen(true);
-    }
-  };
 
   return (
     <div className="space-y-8">
@@ -90,7 +80,7 @@ export default function CoursesPage() {
                     {course.isPro && (
                       <Badge className="bg-gradient-to-r from-amber-500 to-amber-600 text-white font-extrabold text-[10px] px-2 py-0.5 gap-1 shadow-xs border-amber-300">
                         <Crown className="h-3 w-3 fill-white" />
-                        <span>PRO</span>
+                        <span>Nội dung nâng cao</span>
                       </Badge>
                     )}
                   </div>
@@ -111,7 +101,7 @@ export default function CoursesPage() {
                   {isLocked ? (
                     <span className="text-xs font-semibold text-amber-700 flex items-center gap-1">
                       <Lock className="h-3.5 w-3.5 text-amber-600" />
-                      <span>Yêu cầu gói Pro</span>
+                      <span>Nội dung hiện chưa khả dụng</span>
                     </span>
                   ) : (
                     <span className="text-xs font-semibold text-emerald-700 flex items-center gap-1">
@@ -123,11 +113,13 @@ export default function CoursesPage() {
                   {isLocked ? (
                     <Button
                       size="sm"
-                      onClick={() => handleCourseClick(course)}
-                      className="gap-1.5 text-xs font-bold bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white shadow-xs"
+                      disabled
+                      variant="outline"
+                      className="gap-1.5 text-xs"
+                      title="Gói trả phí chưa mở bán"
                     >
-                      <Sparkles className="h-3.5 w-3.5 text-amber-200" />
-                      <span>Mở khóa Pro</span>
+                      <Lock className="h-3.5 w-3.5" />
+                      <span>Pro chưa khả dụng</span>
                     </Button>
                   ) : (
                     <Link href={`/courses/${course.id}`}>
@@ -144,11 +136,6 @@ export default function CoursesPage() {
         })}
       </div>
 
-      <UpgradeModal
-        open={upgradeModalOpen}
-        onOpenChange={setUpgradeModalOpen}
-        reasonMessage="Một số khóa học nâng cao đang bị giới hạn. Gói trả phí chưa khả dụng nên hiện chưa thể mở khóa các bài này."
-      />
     </div>
   );
 }

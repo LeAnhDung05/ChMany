@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import {
   buildLanguageSwitchQuery,
   buildChineseFrameworkQuery,
+  resolveLearningRoutePath,
+  resolveLearningRouteLanguage,
   resolveChineseFramework,
   resolveRouteLanguage,
 } from "@/lib/language-routing";
@@ -69,5 +71,27 @@ describe("buildChineseFrameworkQuery", () => {
 
     expect(params.get("track")).toBe("tocfl");
     expect(params.get("level")).toBe("Band A");
+  });
+});
+
+describe("resolveLearningRoutePath", () => {
+  it("moves to the matching language-specific learning path", () => {
+    expect(resolveLearningRoutePath("/learn/chinese", "de")).toBe("/learn/german");
+    expect(resolveLearningRoutePath("/learn/german", "zh")).toBe("/learn/chinese");
+  });
+
+  it("keeps shared practice routes on their current path", () => {
+    expect(resolveLearningRoutePath("/vocabulary", "zh")).toBe("/vocabulary");
+  });
+});
+
+describe("resolveLearningRouteLanguage", () => {
+  it("uses the language-specific route as the source of truth", () => {
+    expect(resolveLearningRouteLanguage("/learn/chinese")).toBe("zh");
+    expect(resolveLearningRouteLanguage("/learn/german")).toBe("de");
+  });
+
+  it("returns no forced language for shared routes", () => {
+    expect(resolveLearningRouteLanguage("/vocabulary")).toBeNull();
   });
 });
