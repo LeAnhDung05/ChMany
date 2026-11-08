@@ -19,72 +19,32 @@ import {
 
 export default function ProgressPage() {
   const { user } = useAuthStore();
-  const [streakDays, setStreakDays] = useState(5);
-  const [totalXp, setTotalXp] = useState(380);
+  const [streakDays, setStreakDays] = useState(0);
+  const [totalXp, setTotalXp] = useState(0);
+  const [achievements, setAchievements] = useState<any[]>([]);
 
   useEffect(() => {
     async function load() {
-      if (!user) return;
+      const targetUserId = user?.id || "user_student_demo";
       const [s, xp] = await Promise.all([
-        repository.getUserStreak(user.id),
-        repository.getUserTotalXp(user.id),
+        repository.getUserStreak(targetUserId),
+        repository.getUserTotalXp(targetUserId),
       ]);
       setStreakDays(s.currentStreak);
       setTotalXp(xp);
+
+      try {
+        const res = await fetch("/api/gamezone/achievements");
+        if (res.ok) {
+          const json = await res.json();
+          setAchievements(json.data || []);
+        }
+      } catch (e) {
+        console.error("Error loading achievements:", e);
+      }
     }
     load();
   }, [user]);
-
-  const achievements = [
-    {
-      id: "first_lesson",
-      title: "Khởi Đầu Vững Chắc",
-      description: "Hoàn thành bài học đầu tiên trên hệ thống",
-      icon: CheckCircle2,
-      isUnlocked: true,
-      xpBonus: 50,
-    },
-    {
-      id: "first_exam",
-      title: "Thử Lửa Thành Công",
-      description: "Hoàn thành và nộp bài thi thử đầu tiên",
-      icon: Award,
-      isUnlocked: true,
-      xpBonus: 100,
-    },
-    {
-      id: "streak_7",
-      title: "Chiến Binh 7 Ngày",
-      description: "Duy trì chuỗi học tập liên tục 7 ngày (hiện tại: 5/7)",
-      icon: Flame,
-      isUnlocked: false,
-      xpBonus: 150,
-    },
-    {
-      id: "words_100",
-      title: "Vốn Từ Phong Phú",
-      description: "Làm chủ 100 từ vựng theo thuật toán lặp lại ngắt quãng SM-2",
-      icon: Star,
-      isUnlocked: false,
-      xpBonus: 200,
-    },
-    {
-      id: "listening_pro",
-      title: "Đôi Tai Vàng",
-      description: "Đạt trên 85% điểm trong 3 bài thi nghe liên tiếp",
-      icon: Trophy,
-      isUnlocked: true,
-      xpBonus: 120,
-    },
-    {
-      id: "grammar_master",
-      title: "Bậc Thầy Cú Pháp",
-      description: "Hoàn thành tất cả các bài tập kiểm tra ngữ pháp cấp độ A1/HSK1",
-      icon: Target,
-      isUnlocked: false,
-      xpBonus: 150,
-    },
-  ];
 
   return (
     <div className="space-y-8 max-w-4xl mx-auto">
@@ -141,13 +101,16 @@ export default function ProgressPage() {
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
           {achievements.map((ach) => {
-            const Icon = ach.icon;
+            const isUnlocked = Boolean(ach.isUnlocked);
+            const title = ach.titleVi || ach.title || "Huy hiệu";
+            const desc = ach.descriptionVi || ach.description || "";
+            const reward = ach.rewardXp || ach.xpBonus || 50;
 
             return (
               <Card
                 key={ach.id}
                 className={`border transition-all ${
-                  ach.isUnlocked
+                  isUnlocked
                     ? "border-emerald-200 bg-white shadow-2xs"
                     : "border-slate-200 bg-slate-50/60 opacity-75"
                 }`}
@@ -156,32 +119,32 @@ export default function ProgressPage() {
                   <div className="flex items-center justify-between">
                     <div
                       className={`h-11 w-11 rounded-xl flex items-center justify-center ${
-                        ach.isUnlocked
+                        isUnlocked
                           ? "bg-emerald-100 text-emerald-700"
                           : "bg-slate-200 text-slate-400"
                       }`}
                     >
-                      <Icon className="h-6 w-6" />
+                      {isUnlocked ? <Award className="h-6 w-6" /> : <Lock className="h-5 w-5" />}
                     </div>
 
                     <Badge
-                      variant={ach.isUnlocked ? "success" : "outline"}
+                      variant={isUnlocked ? "success" : "outline"}
                       className="text-[10px]"
                     >
-                      {ach.isUnlocked ? "Đã mở khóa" : "Chưa mở khóa"}
+                      {isUnlocked ? "Đã mở khóa" : "Chưa mở khóa"}
                     </Badge>
                   </div>
 
                   <div>
-                    <h4 className="font-bold text-sm text-slate-900">{ach.title}</h4>
+                    <h4 className="font-bold text-sm text-slate-900">{title}</h4>
                     <p className="text-xs text-slate-500 mt-1 leading-relaxed">
-                      {ach.description}
+                      {desc}
                     </p>
                   </div>
 
                   <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] font-semibold text-slate-400">
                     <span>Phần thưởng:</span>
-                    <span className="text-primary font-bold">+{ach.xpBonus} XP</span>
+                    <span className="text-primary font-bold">+{reward} XP</span>
                   </div>
                 </CardContent>
               </Card>

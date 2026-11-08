@@ -1064,6 +1064,18 @@ class ChManyRepository {
     return this.lessonProgress.get(`${userId}_${lessonId}`) || false;
   }
 
+  async getUserLessonProgress(userId: string): Promise<Record<string, boolean>> {
+    const result: Record<string, boolean> = {};
+    const prefix = `${userId}_`;
+    for (const [key, val] of this.lessonProgress.entries()) {
+      if (key.startsWith(prefix)) {
+        const lessonId = key.substring(prefix.length);
+        result[lessonId] = val;
+      }
+    }
+    return result;
+  }
+
   async getUserStreak(userId: string): Promise<UserStreak> {
     return (
       this.streaks.get(userId) || {

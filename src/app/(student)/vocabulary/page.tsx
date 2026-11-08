@@ -43,12 +43,28 @@ export default function VocabularyPage() {
 
   useEffect(() => {
     async function load() {
-      if (!user) return;
-      const [allVocab, queue] = await Promise.all([
-        repository.getVocabulary({ language: activeLanguage, search: searchTerm }),
-        repository.getSrsQueue(user.id, activeLanguage),
-      ]);
+      // Load vocabulary regardless of whether user is logged in or a guest
+      const allVocab = await repository.getVocabulary({ language: activeLanguage, search: searchTerm });
       setItems(allVocab);
+
+      let queue: VocabularyReview[] = [];
+      if (user) {
+        queue = await repository.getSrsQueue(user.id, activeLanguage);
+      } else {
+        // Guest mode: generate demo flashcards from vocabulary list so visitors can practice immediately
+        queue = allVocab.slice(0, 8).map((v) => ({
+          id: `guest_rev_${v.id}`,
+          userId: "guest",
+          vocabularyId: v.id,
+          repetitionCount: 0,
+          intervalDays: 1,
+          easeFactor: 2.5,
+          nextReviewAt: new Date().toISOString(),
+          lastReviewedAt: new Date().toISOString(),
+          status: "new" as const,
+          vocabulary: v,
+        }));
+      }
       setSrsQueue(queue);
       setCurrentIndex(0);
       setIsFlipped(false);
@@ -59,8 +75,10 @@ export default function VocabularyPage() {
   const currentReview = srsQueue[currentIndex];
 
   const handleRate = async (rating: ReviewRating) => {
-    if (!user || !currentReview) return;
-    await repository.recordSrsReview(user.id, currentReview.vocabularyId, rating);
+    if (!currentReview) return;
+    if (user) {
+      await repository.recordSrsReview(user.id, currentReview.vocabularyId, rating);
+    }
 
     setIsFlipped(false);
     if (currentIndex + 1 < srsQueue.length) {

@@ -157,6 +157,43 @@ export default function ReadingPage() {
         </div>
       </div>
 
+      {/* Question Selector Bar */}
+      {questions.length > 0 && (
+        <div className="flex items-center justify-between text-xs text-slate-500 border-b border-slate-200 pb-3">
+          <div className="flex items-center gap-2 font-semibold text-slate-700">
+            <span>Bài đọc {currentIndex + 1} / {questions.length}</span>
+            {activeQuestion?.levelCode && (
+              <Badge variant="outline" className="text-[10px] ml-1">
+                {activeQuestion.levelCode}
+              </Badge>
+            )}
+          </div>
+          <div className="flex items-center gap-1.5 overflow-x-auto py-1">
+            {questions.map((q, idx) => (
+              <button
+                key={q.id}
+                onClick={() => {
+                  setCurrentIndex(idx);
+                  setIsSubmitted(false);
+                  stopSpeech();
+                  setIsReadingAudio(false);
+                }}
+                className={`h-7 w-7 rounded-lg text-xs font-bold transition-all ${
+                  currentIndex === idx
+                    ? "bg-primary text-white shadow-xs"
+                    : selectedAnswers[q.id]
+                    ? "bg-emerald-100 text-emerald-800"
+                    : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+                }`}
+                title={`Bài ${idx + 1}: ${q.levelCode}`}
+              >
+                {idx + 1}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
       {activeQuestion ? (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
           {/* LEFT: PASSAGE PANEL */}

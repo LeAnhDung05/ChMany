@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
+import { useAuthStore } from "@/stores/auth-store";
 import { repository } from "@/lib/db/repository";
 import { Course, CourseUnit, Lesson } from "@/types";
 import { Button } from "@/components/ui/button";
@@ -14,19 +15,26 @@ import { ArrowLeft, BookOpen, Clock, CheckCircle2, PlayCircle, ArrowRight } from
 export default function CourseDetailPage() {
   const params = useParams();
   const router = useRouter();
+  const { user } = useAuthStore();
   const courseId = params.courseId as string;
 
   const [courseData, setCourseData] = useState<{ course: Course; units: CourseUnit[] } | null>(null);
+  const [completedLessonIds, setCompletedLessonIds] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     async function load() {
       const data = await repository.getCourseById(courseId);
       setCourseData(data);
+      if (user) {
+        const progress = await repository.getUserLessonProgress(user.id);
+        const completed = new Set(Object.entries(progress).filter(([_, done]) => done).map(([id]) => id));
+        setCompletedLessonIds(completed);
+      }
       setLoading(false);
     }
     load();
-  }, [courseId]);
+  }, [courseId, user]);
 
   if (loading) {
     return <div className="py-12 text-center text-xs text-slate-500">Đang tải thông tin khóa học...</div>;
@@ -44,6 +52,10 @@ export default function CourseDetailPage() {
   }
 
   const { course, units } = courseData;
+  const allCourseLessonIds = units.flatMap((u) => (u.lessons || []).map((l) => l.id));
+  const totalCount = allCourseLessonIds.length || course.totalLessons || 1;
+  const completedCount = allCourseLessonIds.filter((id) => completedLessonIds.has(id)).length;
+  const coursePercent = Math.min(100, Math.round((completedCount / Math.max(1, totalCount)) * 100));
 
   return (
     <div className="space-y-8">
@@ -60,7 +72,7 @@ export default function CourseDetailPage() {
               {course.languageCode === "de" ? "🇩🇪 Tiếng Đức" : "🇨🇳 Tiếng Trung"}
             </Badge>
             <span className="text-xs text-slate-400">•</span>
-            <span className="text-xs font-semibold text-slate-500">{course.totalLessons} bài học</span>
+            <span className="text-xs font-semibold text-slate-500">{totalCount} bài học</span>
           </div>
 
           <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
@@ -72,8 +84,8 @@ export default function CourseDetailPage() {
 
           <div className="mt-6 flex items-center justify-between border-t border-slate-100 pt-4">
             <div className="flex items-center gap-2 text-xs text-slate-500">
-              <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-              <span>Tiến độ hoàn thành: 25% (1/4 bài)</span>
+              <CheckCircle2 className={`h-4 w-4 ${completedCount > 0 ? "text-emerald-600" : "text-slate-400"}`} />
+              <span>Tiến độ hoàn thành: {coursePercent}% ({completedCount}/{totalCount} bài)</span>
             </div>
           </div>
         </div>

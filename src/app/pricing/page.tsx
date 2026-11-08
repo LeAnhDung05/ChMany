@@ -179,13 +179,13 @@ export default function PricingPage() {
               <div className="h-4 w-4 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0">
                 <Check className="h-3 w-3 stroke-[3]" />
               </div>
-              <span className="font-semibold text-indigo-950">Mở khóa toàn bộ bài học Đức A1-C2, HSK 1-9 & TOCFL</span>
+              <span className="font-semibold text-indigo-950">Mở khóa toàn diện bài học Đức A1-A2 (đang mở rộng B1-B2), HSK 1-2 & TOCFL Band A</span>
             </div>
             <div className="flex items-center gap-2.5">
               <div className="h-4 w-4 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0">
                 <Check className="h-3 w-3 stroke-[3]" />
               </div>
-              <span>Luyện thi thử không giới hạn Goethe B1/B2, telc, HSK 3/4, TOCFL Band B</span>
+              <span>Luyện thi thử không giới hạn Goethe A1/B1, telc A2/B2, HSK 1-4, TOCFL Band A/B</span>
             </div>
             <div className="flex items-center gap-2.5">
               <div className="h-4 w-4 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center shrink-0">

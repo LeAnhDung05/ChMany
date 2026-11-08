@@ -1,6 +1,8 @@
 "use client";
 
+import { useEffect } from "react";
 import Link from "next/link";
+import { useAuthStore } from "@/stores/auth-store";
 import { SEED_LEVELS, SEED_COURSES } from "@/lib/db/seed-data";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -8,7 +10,12 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { ArrowRight, BookOpen, Clock, Award, CheckCircle2 } from "lucide-react";
 
 export default function GermanLearnPathPage() {
+  const { setActiveLanguage } = useAuthStore();
   const germanLevels = SEED_LEVELS.filter((l) => l.frameworkId === "cefr");
+
+  useEffect(() => {
+    setActiveLanguage("de");
+  }, [setActiveLanguage]);
 
   return (
     <div className="space-y-8">

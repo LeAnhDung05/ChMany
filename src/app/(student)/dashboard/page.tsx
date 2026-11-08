@@ -35,32 +35,62 @@ export default function StudentDashboardPage() {
   const [courses, setCourses] = useState<Course[]>([]);
   const [srsQueue, setSrsQueue] = useState<VocabularyReview[]>([]);
   const [examResults, setExamResults] = useState<ExamResult[]>([]);
-  const [totalXp, setTotalXp] = useState(380);
-  const [streakDays, setStreakDays] = useState(5);
+  const [totalXp, setTotalXp] = useState(0);
+  const [streakDays, setStreakDays] = useState(0);
+  const [completedLessonsCount, setCompletedLessonsCount] = useState(0);
   const [upgradeModalOpen, setUpgradeModalOpen] = useState(false);
 
   const hasPro = isUserPro(user);
 
   useEffect(() => {
     async function loadData() {
-      if (!user) return;
-      const [loadedCourses, queue, results, streak, xp] = await Promise.all([
-        repository.getCourses(activeLanguage),
-        repository.getSrsQueue(user.id, activeLanguage),
-        repository.getExamResultsByUserId(user.id),
-        repository.getUserStreak(user.id),
-        repository.getUserTotalXp(user.id),
-      ]);
+      const loadedCourses = await repository.getCourses(activeLanguage);
       setCourses(loadedCourses);
-      setSrsQueue(queue);
-      setExamResults(results.filter((r) => r.languageCode === activeLanguage));
-      setStreakDays(streak.currentStreak);
-      setTotalXp(xp);
+
+      if (user) {
+        const [queue, results, streak, xp, progress] = await Promise.all([
+          repository.getSrsQueue(user.id, activeLanguage),
+          repository.getExamResultsByUserId(user.id),
+          repository.getUserStreak(user.id),
+          repository.getUserTotalXp(user.id),
+          repository.getUserLessonProgress(user.id),
+        ]);
+        setSrsQueue(queue);
+        setExamResults(results.filter((r: ExamResult) => r.languageCode === activeLanguage));
+        setStreakDays(streak.currentStreak);
+        setTotalXp(xp);
+        const count = Object.values(progress).filter(Boolean).length;
+        setCompletedLessonsCount(count);
+      } else {
+        // Fallback for guest view
+        const queue = await repository.getSrsQueue("user_student_demo", activeLanguage);
+        setSrsQueue(queue);
+        setStreakDays(1);
+        setTotalXp(50);
+        setCompletedLessonsCount(1);
+      }
     }
     loadData();
   }, [user, activeLanguage]);
 
   const activeCourse = courses[0];
+  const totalCourseLessons = activeCourse?.totalLessons || 4;
+  const progressPercent = Math.min(100, Math.round((completedLessonsCount / Math.max(1, totalCourseLessons)) * 100));
+
+  const formattedDate = new Intl.DateTimeFormat("vi-VN", {
+    weekday: "long",
+    year: "numeric",
+    month: "long",
+    day: "numeric",
+  }).format(new Date());
+
+  const recommendationText = activeLanguage === "de"
+    ? srsQueue.length > 0
+      ? `Hôm nay bạn có ${srsQueue.length} từ vựng tiếng Đức cần ôn tập và bài học A1 sẵn sàng.`
+      : "Bạn đã hoàn thành các từ vựng đến hạn hôm nay! Hãy tiếp tục với bài học mới hoặc thử thách GameZone."
+    : srsQueue.length > 0
+      ? `Hôm nay bạn có ${srsQueue.length} chữ Hán HSK cần ôn tập và bài luyện nghe thanh điệu.`
+      : "Hôm nay không có từ vựng tồn đọng! Hãy luyện tập xây dựng câu mới trong Sentence Builder.";
 
   return (
     <div className="space-y-8">
@@ -69,15 +99,13 @@ export default function StudentDashboardPage() {
         <div>
           <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 mb-1">
             <Calendar className="h-3.5 w-3.5" />
-            <span>Thứ Sáu, ngày 06/11/2026</span>
+            <span className="capitalize">{formattedDate}</span>
           </div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
             Chào mừng trở lại, {user?.fullName || "Học viên"}! 👋
           </h1>
           <p className="mt-1 text-xs text-slate-600">
-            {activeLanguage === "de"
-              ? "Hôm nay bạn có 6 từ vựng tiếng Đức cần ôn tập và 1 bài đọc hiểu A1."
-              : "Hôm nay bạn có 5 chữ Hán HSK 1 cần ôn tập và 1 bài luyện thanh điệu."}
+            {recommendationText}
           </p>
         </div>
 
@@ -197,9 +225,9 @@ export default function StudentDashboardPage() {
                   <div className="mt-4">
                     <div className="flex items-center justify-between text-xs text-slate-500 mb-1.5">
                       <span>Tiến độ khóa học</span>
-                      <span className="font-semibold text-slate-700">25% (1/4 bài học)</span>
+                      <span className="font-semibold text-slate-700">{progressPercent}% ({completedLessonsCount}/{totalCourseLessons} bài học)</span>
                     </div>
-                    <Progress value={25} className="h-2" />
+                    <Progress value={progressPercent} className="h-2" />
                   </div>
 
                   <div className="mt-6 flex flex-wrap items-center gap-3">

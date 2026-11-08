@@ -1,7 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import Link from "next/link";
+import { useAuthStore } from "@/stores/auth-store";
 import { SEED_LEVELS, SEED_COURSES } from "@/lib/db/seed-data";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -9,7 +10,12 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { ArrowRight, BookOpen, Clock, Award, CheckCircle2 } from "lucide-react";
 
 export default function ChineseLearnPathPage() {
+  const { setActiveLanguage } = useAuthStore();
   const [activeTab, setActiveTab] = useState<"hsk" | "tocfl">("hsk");
+
+  useEffect(() => {
+    setActiveLanguage("zh");
+  }, [setActiveLanguage]);
 
   const levels = SEED_LEVELS.filter((l) => l.frameworkId === activeTab);
 

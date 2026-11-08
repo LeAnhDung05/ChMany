@@ -267,6 +267,36 @@ export function Navbar() {
 
         {/* RIGHT: VIP PRO & ROLE-AWARE USER MENU (PHƯƠNG ÁN 3) */}
         <div className="flex items-center gap-2 sm:gap-2.5 shrink-0 whitespace-nowrap">
+          {/* PERSISTENT DESKTOP LANGUAGE SWITCHER */}
+          <div className="hidden md:flex items-center rounded-full border border-slate-200 bg-slate-100/90 p-0.5 text-xs shadow-2xs">
+            <button
+              type="button"
+              onClick={() => setActiveLanguage("de")}
+              className={`flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold transition-all ${
+                activeLanguage === "de"
+                  ? "bg-white text-slate-900 shadow-xs"
+                  : "text-slate-600 hover:text-slate-900"
+              }`}
+              title="Chuyển sang Tiếng Đức (CEFR A1-C2)"
+            >
+              <span>🇩🇪</span>
+              <span className="hidden xl:inline">Đức</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setActiveLanguage("zh")}
+              className={`flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold transition-all ${
+                activeLanguage === "zh"
+                  ? "bg-white text-slate-900 shadow-xs"
+                  : "text-slate-600 hover:text-slate-900"
+              }`}
+              title="Chuyển sang Tiếng Trung (HSK / TOCFL)"
+            >
+              <span>🇨🇳</span>
+              <span className="hidden xl:inline">Trung</span>
+            </button>
+          </div>
+
           {user ? (
             <div className="flex items-center gap-2">
               {/* AI PERSONAL TUTOR LAUNCHER */}
