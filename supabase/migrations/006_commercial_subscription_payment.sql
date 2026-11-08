@@ -8,7 +8,7 @@
 CREATE TABLE IF NOT EXISTS subscription_orders (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   order_code BIGINT UNIQUE NOT NULL,
-  user_id VARCHAR(64) NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+  user_id UUID NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
   tier VARCHAR(32) NOT NULL DEFAULT 'pro', -- 'free', 'pro', 'vip'
   billing_cycle VARCHAR(32) NOT NULL DEFAULT 'monthly', -- 'monthly', 'yearly', 'lifetime'
   amount_vnd INT NOT NULL,
@@ -34,7 +34,7 @@ CREATE TABLE IF NOT EXISTS payment_transactions (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   order_id UUID NOT NULL REFERENCES subscription_orders(id) ON DELETE CASCADE,
   order_code BIGINT NOT NULL,
-  user_id VARCHAR(64) NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+  user_id UUID NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
   amount_vnd INT NOT NULL,
   gateway VARCHAR(32) NOT NULL, -- 'payos', 'vnpay', 'momo', 'manual_vietqr'
   gateway_transaction_id VARCHAR(128),
@@ -48,7 +48,7 @@ CREATE TABLE IF NOT EXISTS payment_transactions (
 CREATE TABLE IF NOT EXISTS refund_records (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   order_id UUID NOT NULL REFERENCES subscription_orders(id) ON DELETE CASCADE,
-  user_id VARCHAR(64) NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+  user_id UUID NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
   amount_vnd INT NOT NULL,
   reason TEXT NOT NULL,
   status VARCHAR(32) NOT NULL DEFAULT 'pending', -- 'pending', 'approved', 'rejected', 'processed'
@@ -75,19 +75,19 @@ ALTER TABLE refund_records ENABLE ROW LEVEL SECURITY;
 
 -- Learners can only view their own orders
 CREATE POLICY "Learners can view their own subscription orders" ON subscription_orders
-  FOR SELECT USING (auth.uid()::text = user_id);
+  FOR SELECT USING (auth.uid() = user_id);
 
 -- System service role can manage orders & transactions
 CREATE POLICY "Admins can view all subscription orders" ON subscription_orders
   FOR ALL USING (
     EXISTS (
-      SELECT 1 FROM user_roles WHERE user_id = auth.uid()::text AND role IN ('admin', 'super_admin')
+      SELECT 1 FROM user_roles WHERE user_id = auth.uid() AND role IN ('admin', 'super_admin')
     )
   );
 
 CREATE POLICY "Learners can view their own payment transactions" ON payment_transactions
-  FOR SELECT USING (auth.uid()::text = user_id);
+  FOR SELECT USING (auth.uid() = user_id);
 
 CREATE POLICY "Learners can view and create their own refund requests" ON refund_records
-  FOR ALL USING (auth.uid()::text = user_id);
+  FOR ALL USING (auth.uid() = user_id);
 

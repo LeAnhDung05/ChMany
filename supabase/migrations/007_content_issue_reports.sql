@@ -6,7 +6,7 @@
 
 CREATE TABLE IF NOT EXISTS content_issue_reports (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  user_id VARCHAR(64) NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+  user_id UUID NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
   user_email VARCHAR(255) NOT NULL,
   user_name VARCHAR(255) NOT NULL,
   category VARCHAR(32) NOT NULL DEFAULT 'wrong_answer', 
@@ -38,21 +38,21 @@ ALTER TABLE content_issue_reports ENABLE ROW LEVEL SECURITY;
 -- Students can read their own reports
 CREATE POLICY "Students read own issue reports"
   ON content_issue_reports FOR SELECT
-  USING (auth.uid()::text = user_id);
+  USING (auth.uid() = user_id);
 
 -- Students can create issue reports
 CREATE POLICY "Students insert issue reports"
   ON content_issue_reports FOR INSERT
-  WITH CHECK (auth.uid()::text = user_id);
+  WITH CHECK (auth.uid() = user_id);
 
 -- Admins and teachers have full management access
 CREATE POLICY "Staff manage all issue reports"
   ON content_issue_reports FOR ALL
   USING (
     EXISTS (
-      SELECT 1 FROM profiles
-      WHERE id = auth.uid()::text
-      AND (roles ? 'admin' OR roles ? 'super_admin' OR roles ? 'teacher' OR roles ? 'content_editor')
+      SELECT 1 FROM public.user_roles
+      WHERE user_roles.user_id = auth.uid()
+        AND user_roles.role IN ('admin', 'super_admin', 'teacher', 'content_editor')
     )
   );
 

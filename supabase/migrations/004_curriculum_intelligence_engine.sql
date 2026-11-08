@@ -243,37 +243,73 @@ ALTER TABLE curriculum_intelligence_settings ENABLE ROW LEVEL SECURITY;
 CREATE POLICY "Staff can view curriculum requirements"
 ON curriculum_requirements FOR SELECT
 TO authenticated
-USING (auth.jwt() -> 'user_metadata' -> 'roles' ?| ARRAY['student', 'teacher', 'content_editor', 'admin', 'super_admin']);
+USING (EXISTS (
+  SELECT 1 FROM public.user_roles
+  WHERE user_roles.user_id = auth.uid()
+    AND user_roles.role IN ('student', 'teacher', 'content_editor', 'admin', 'super_admin')
+));
 
 CREATE POLICY "Staff can view curriculum objectives"
 ON curriculum_objectives FOR SELECT
 TO authenticated
-USING (auth.jwt() -> 'user_metadata' -> 'roles' ?| ARRAY['teacher', 'content_editor', 'admin', 'super_admin']);
+USING (EXISTS (
+  SELECT 1 FROM public.user_roles
+  WHERE user_roles.user_id = auth.uid()
+    AND user_roles.role IN ('teacher', 'content_editor', 'admin', 'super_admin')
+));
 
 CREATE POLICY "Staff can view curriculum coverage"
 ON curriculum_coverage FOR SELECT
 TO authenticated
-USING (auth.jwt() -> 'user_metadata' -> 'roles' ?| ARRAY['teacher', 'content_editor', 'admin', 'super_admin']);
+USING (EXISTS (
+  SELECT 1 FROM public.user_roles
+  WHERE user_roles.user_id = auth.uid()
+    AND user_roles.role IN ('teacher', 'content_editor', 'admin', 'super_admin')
+));
 
 CREATE POLICY "Staff can view curriculum gaps"
 ON curriculum_gaps FOR SELECT
 TO authenticated
-USING (auth.jwt() -> 'user_metadata' -> 'roles' ?| ARRAY['teacher', 'content_editor', 'admin', 'super_admin']);
+USING (EXISTS (
+  SELECT 1 FROM public.user_roles
+  WHERE user_roles.user_id = auth.uid()
+    AND user_roles.role IN ('teacher', 'content_editor', 'admin', 'super_admin')
+));
 
 CREATE POLICY "Admins can manage curriculum gaps"
 ON curriculum_gaps FOR ALL
 TO authenticated
-USING (auth.jwt() -> 'user_metadata' -> 'roles' ?| ARRAY['admin', 'super_admin'])
-WITH CHECK (auth.jwt() -> 'user_metadata' -> 'roles' ?| ARRAY['admin', 'super_admin']);
+USING (EXISTS (
+  SELECT 1 FROM public.user_roles
+  WHERE user_roles.user_id = auth.uid()
+    AND user_roles.role IN ('admin', 'super_admin')
+))
+WITH CHECK (EXISTS (
+  SELECT 1 FROM public.user_roles
+  WHERE user_roles.user_id = auth.uid()
+    AND user_roles.role IN ('admin', 'super_admin')
+));
 
 CREATE POLICY "Admins can manage content plans"
 ON curriculum_content_plans FOR ALL
 TO authenticated
-USING (auth.jwt() -> 'user_metadata' -> 'roles' ?| ARRAY['admin', 'super_admin', 'content_editor'])
-WITH CHECK (auth.jwt() -> 'user_metadata' -> 'roles' ?| ARRAY['admin', 'super_admin', 'content_editor']);
+USING (EXISTS (
+  SELECT 1 FROM public.user_roles
+  WHERE user_roles.user_id = auth.uid()
+    AND user_roles.role IN ('admin', 'super_admin', 'content_editor')
+))
+WITH CHECK (EXISTS (
+  SELECT 1 FROM public.user_roles
+  WHERE user_roles.user_id = auth.uid()
+    AND user_roles.role IN ('admin', 'super_admin', 'content_editor')
+));
 
 CREATE POLICY "Admins can manage curriculum analysis runs"
 ON curriculum_analysis_runs FOR ALL
 TO authenticated
-USING (auth.jwt() -> 'user_metadata' -> 'roles' ?| ARRAY['admin', 'super_admin']);
+USING (EXISTS (
+  SELECT 1 FROM public.user_roles
+  WHERE user_roles.user_id = auth.uid()
+    AND user_roles.role IN ('admin', 'super_admin')
+));
 

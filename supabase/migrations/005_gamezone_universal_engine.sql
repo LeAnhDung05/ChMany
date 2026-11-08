@@ -46,7 +46,7 @@ CREATE TABLE IF NOT EXISTS game_configurations (
 -- 3. Game Sessions (Stateful gameplay tracking)
 CREATE TABLE IF NOT EXISTS game_sessions (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  user_id VARCHAR(64) NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+  user_id UUID NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
   game_id VARCHAR(64) NOT NULL REFERENCES game_definitions(id) ON DELETE CASCADE,
   language_code VARCHAR(8) NOT NULL,
   target_level VARCHAR(32) NOT NULL,
@@ -96,7 +96,7 @@ CREATE TABLE IF NOT EXISTS game_answers (
 CREATE TABLE IF NOT EXISTS game_results (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
   session_id UUID NOT NULL REFERENCES game_sessions(id) ON DELETE CASCADE UNIQUE,
-  user_id VARCHAR(64) NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+  user_id UUID NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
   game_id VARCHAR(64) NOT NULL REFERENCES game_definitions(id) ON DELETE CASCADE,
   language_code VARCHAR(8) NOT NULL,
   target_level VARCHAR(32) NOT NULL,
@@ -115,7 +115,7 @@ CREATE TABLE IF NOT EXISTS game_results (
 -- 7. Game Skill Signals (Learning evidence bridging into AI Curriculum & Analytics)
 CREATE TABLE IF NOT EXISTS game_skill_signals (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  user_id VARCHAR(64) NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+  user_id UUID NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
   session_id UUID NOT NULL REFERENCES game_sessions(id) ON DELETE CASCADE,
   skill VARCHAR(32) NOT NULL, -- 'vocabulary', 'grammar', 'listening', 'tones', 'word_order'
   topic VARCHAR(128) NOT NULL,
@@ -143,7 +143,7 @@ CREATE TABLE IF NOT EXISTS game_daily_challenges (
 -- 9. Game Challenge Assignments (User daily completion tracking)
 CREATE TABLE IF NOT EXISTS game_challenge_assignments (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  user_id VARCHAR(64) NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+  user_id UUID NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
   challenge_id VARCHAR(64) NOT NULL REFERENCES game_daily_challenges(id) ON DELETE CASCADE,
   is_completed BOOLEAN NOT NULL DEFAULT false,
   progress_percentage FLOAT NOT NULL DEFAULT 0.0,
@@ -169,7 +169,7 @@ CREATE TABLE IF NOT EXISTS game_achievements (
 -- 11. User Unlocked Achievements
 CREATE TABLE IF NOT EXISTS game_user_achievements (
   id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  user_id VARCHAR(64) NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
+  user_id UUID NOT NULL REFERENCES profiles(id) ON DELETE CASCADE,
   achievement_id VARCHAR(64) NOT NULL REFERENCES game_achievements(id) ON DELETE CASCADE,
   unlocked_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   UNIQUE(user_id, achievement_id)
@@ -205,14 +205,14 @@ CREATE POLICY "Everyone can read active game definitions" ON game_definitions
 
 -- Student owns their own sessions, results, answers, challenges
 CREATE POLICY "Learners can view their own sessions" ON game_sessions
-  FOR SELECT USING (auth.uid()::text = user_id);
+  FOR SELECT USING (auth.uid() = user_id);
 
 CREATE POLICY "Learners can insert and update their own sessions" ON game_sessions
-  FOR ALL USING (auth.uid()::text = user_id);
+  FOR ALL USING (auth.uid() = user_id);
 
 CREATE POLICY "Learners can view their own game results" ON game_results
-  FOR SELECT USING (auth.uid()::text = user_id);
+  FOR SELECT USING (auth.uid() = user_id);
 
 CREATE POLICY "Learners can view their own achievements" ON game_user_achievements
-  FOR SELECT USING (auth.uid()::text = user_id);
+  FOR SELECT USING (auth.uid() = user_id);
 
