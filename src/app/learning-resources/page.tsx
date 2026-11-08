@@ -1,0 +1,384 @@
+"use client";
+
+import React, { useState, useEffect } from "react";
+import Link from "next/link";
+import {
+  BookOpen,
+  Search,
+  ExternalLink,
+  Bookmark,
+  BookmarkCheck,
+  ShieldCheck,
+  Award,
+  Filter,
+  Globe,
+  Sparkles,
+  ArrowRight,
+  RotateCw,
+  Compass,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { useAuthStore } from "@/stores/auth-store";
+import { DiscoveredResource, TrustTier, LicenseType } from "@/types/research";
+
+export default function StudentLearningResourcesPage() {
+  const { user, activeLanguage, setActiveLanguage } = useAuthStore();
+  const [resources, setResources] = useState<(DiscoveredResource & { isBookmarked?: boolean })[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [searchQuery, setSearchQuery] = useState("");
+  const [selectedLevel, setSelectedLevel] = useState<string>("all");
+  const [onlyBookmarked, setOnlyBookmarked] = useState(false);
+  const [bookmarkingId, setBookmarkingId] = useState<string | null>(null);
+
+  const fetchResources = async () => {
+    setLoading(true);
+    try {
+      const params = new URLSearchParams();
+      if (activeLanguage) params.append("language", activeLanguage);
+      if (searchQuery.trim()) params.append("search", searchQuery.trim());
+      if (onlyBookmarked) params.append("bookmarked", "true");
+
+      const res = await fetch(`/api/learning-resources?${params.toString()}`);
+      const data = await res.json();
+      if (data.success) {
+        setResources(data.resources || []);
+      }
+    } catch (err) {
+      console.error("Failed to load learning resources:", err);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchResources();
+  }, [activeLanguage, onlyBookmarked]);
+
+  const handleSearchSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    fetchResources();
+  };
+
+  const handleToggleBookmark = async (resourceId: string) => {
+    setBookmarkingId(resourceId);
+    try {
+      // Optimistic update
+      setResources((prev) =>
+        prev.map((r) => (r.id === resourceId ? { ...r, isBookmarked: !r.isBookmarked } : r))
+      );
+
+      const res = await fetch("/api/learning-resources/bookmarks", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ resourceId }),
+      });
+      const data = await res.json();
+      if (!data.success) {
+        // Revert on error
+        setResources((prev) =>
+          prev.map((r) => (r.id === resourceId ? { ...r, isBookmarked: !r.isBookmarked } : r))
+        );
+      }
+    } catch (err) {
+      console.error("Failed to toggle bookmark:", err);
+    } finally {
+      setBookmarkingId(null);
+    }
+  };
+
+  const filteredResources = resources.filter((r) => {
+    if (selectedLevel === "all") return true;
+    return r.levelMapping?.suggestedLevel?.toLowerCase() === selectedLevel.toLowerCase();
+  });
+
+  const getTierBadge = (tier: TrustTier) => {
+    if (tier === "TIER_A") {
+      return (
+        <Badge className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[10px] gap-1 shadow-xs">
+          <ShieldCheck className="h-3 w-3" /> Cơ Quan Khảo Thí Chính Thức
+        </Badge>
+      );
+    }
+    return (
+      <Badge className="bg-blue-600 hover:bg-blue-700 text-white font-bold text-[10px] gap-1 shadow-xs">
+        <Award className="h-3 w-3" /> Học Viện Uy Tín
+      </Badge>
+    );
+  };
+
+  const getLicenseBadge = (license: LicenseType) => {
+    return (
+      <Badge variant="outline" className="border-indigo-300 text-indigo-700 font-mono text-[10px] uppercase">
+        {license.replace(/_/g, " ")}
+      </Badge>
+    );
+  };
+
+  return (
+    <div className="container max-w-6xl mx-auto px-4 py-8 space-y-8">
+      {/* Hero Banner */}
+      <div className="relative rounded-3xl bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 text-white p-6 sm:p-10 shadow-xl overflow-hidden">
+        <div className="absolute top-0 right-0 -mt-10 -mr-10 h-64 w-64 rounded-full bg-purple-500/10 blur-3xl pointer-events-none" />
+        <div className="relative z-10 space-y-4 max-w-3xl">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-xs font-semibold text-purple-200">
+            <Compass className="h-3.5 w-3.5" />
+            <span>Kho Tri Thức & Học Liệu Xác Thực Độc Quyền</span>
+          </div>
+
+          <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-white leading-tight">
+            Kho Tài Liệu Học Tập & Khảo Thí Chuẩn Quốc Tế
+          </h1>
+
+          <p className="text-slate-300 text-xs sm:text-sm leading-relaxed">
+            Tuyển tập tài liệu tham khảo chính thống từ Viện Goethe, DW, Chinesetest.cn (CTI) và SC-TOP Đài Loan. Mọi học liệu đều được kiểm định tính chính xác, phân cấp độ chuẩn xác và liên kết trực tiếp với hệ thống luyện thi của ChMany.
+          </p>
+
+          {/* Language Switcher Buttons */}
+          <div className="pt-2 flex flex-wrap items-center gap-3">
+            <Button
+              variant={activeLanguage === "de" ? "default" : "outline"}
+              size="sm"
+              onClick={() => setActiveLanguage("de")}
+              className={`text-xs font-bold gap-2 ${
+                activeLanguage === "de"
+                  ? "bg-amber-500 hover:bg-amber-600 text-white border-transparent"
+                  : "bg-white/10 text-white hover:bg-white/20 border-white/20"
+              }`}
+            >
+              <span>🇩🇪</span>
+              <span>Tài Liệu Tiếng Đức (CEFR A1–C2)</span>
+            </Button>
+
+            <Button
+              variant={activeLanguage === "zh" ? "default" : "outline"}
+              size="sm"
+              onClick={() => setActiveLanguage("zh")}
+              className={`text-xs font-bold gap-2 ${
+                activeLanguage === "zh"
+                  ? "bg-rose-600 hover:bg-rose-700 text-white border-transparent"
+                  : "bg-white/10 text-white hover:bg-white/20 border-white/20"
+              }`}
+            >
+              <span>🇨🇳</span>
+              <span>Tài Liệu Tiếng Trung (HSK 3.0 & TOCFL)</span>
+            </Button>
+          </div>
+        </div>
+      </div>
+
+      {/* Filter and Search Bar */}
+      <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs space-y-4">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+          {/* Search Form */}
+          <form onSubmit={handleSearchSubmit} className="flex-1 flex items-center gap-2">
+            <div className="relative flex-1">
+              <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+              <Input
+                placeholder="Tìm kiếm theo chủ đề, tiêu đề hoặc viện khảo thí..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="pl-9 text-xs"
+              />
+            </div>
+            <Button type="submit" size="sm" className="bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold">
+              Tìm kiếm
+            </Button>
+          </form>
+
+          {/* Level Filter Buttons */}
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0">
+            <span className="text-xs font-semibold text-slate-500 whitespace-nowrap mr-1 flex items-center gap-1">
+              <Filter className="h-3.5 w-3.5" /> Cấp độ:
+            </span>
+            <Button
+              variant={selectedLevel === "all" ? "default" : "outline"}
+              size="sm"
+              onClick={() => setSelectedLevel("all")}
+              className="text-xs h-8 px-2.5"
+            >
+              Tất cả
+            </Button>
+            {activeLanguage === "de" ? (
+              <>
+                {["A1", "A2", "B1", "B2"].map((lvl) => (
+                  <Button
+                    key={lvl}
+                    variant={selectedLevel === lvl ? "default" : "outline"}
+                    size="sm"
+                    onClick={() => setSelectedLevel(lvl)}
+                    className="text-xs h-8 px-2.5 font-bold"
+                  >
+                    {lvl}
+                  </Button>
+                ))}
+              </>
+            ) : (
+              <>
+                {["HSK 1", "HSK 2", "HSK 3", "HSK 4"].map((lvl) => (
+                  <Button
+                    key={lvl}
+                    variant={selectedLevel === lvl ? "default" : "outline"}
+                    size="sm"
+                    onClick={() => setSelectedLevel(lvl)}
+                    className="text-xs h-8 px-2.5 font-bold"
+                  >
+                    {lvl}
+                  </Button>
+                ))}
+              </>
+            )}
+          </div>
+        </div>
+
+        {/* Bookmarks Toggle Tab */}
+        <div className="flex items-center justify-between pt-2 border-t border-slate-100 text-xs">
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => setOnlyBookmarked(false)}
+              className={`font-semibold pb-1 border-b-2 transition-all ${
+                !onlyBookmarked
+                  ? "border-purple-600 text-purple-700"
+                  : "border-transparent text-slate-500 hover:text-slate-800"
+              }`}
+            >
+              Tất cả tài liệu ({resources.length})
+            </button>
+            <button
+              onClick={() => setOnlyBookmarked(true)}
+              className={`font-semibold pb-1 border-b-2 transition-all flex items-center gap-1 ${
+                onlyBookmarked
+                  ? "border-purple-600 text-purple-700"
+                  : "border-transparent text-slate-500 hover:text-slate-800"
+              }`}
+            >
+              <Bookmark className="h-3 w-3" />
+              <span>Đã lưu của tôi</span>
+            </button>
+          </div>
+
+          <span className="text-[11px] text-slate-500">
+            Hiển thị <strong>{filteredResources.length}</strong> học liệu uy tín
+          </span>
+        </div>
+      </div>
+
+      {/* Resources Grid */}
+      {loading ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {[1, 2, 3, 4].map((i) => (
+            <div key={i} className="h-48 rounded-2xl bg-slate-100 animate-pulse border border-slate-200" />
+          ))}
+        </div>
+      ) : filteredResources.length === 0 ? (
+        <div className="p-12 text-center bg-white border border-slate-200 rounded-3xl space-y-3">
+          <div className="h-12 w-12 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center mx-auto">
+            <BookOpen className="h-6 w-6" />
+          </div>
+          <h3 className="font-bold text-base text-slate-900">Không tìm thấy tài liệu phù hợp</h3>
+          <p className="text-xs text-slate-500 max-w-md mx-auto">
+            Hãy thử tìm kiếm với từ khóa khác hoặc chuyển đổi ngôn ngữ/cấp độ học tập.
+          </p>
+          <Button
+            size="sm"
+            variant="outline"
+            onClick={() => {
+              setSearchQuery("");
+              setSelectedLevel("all");
+              setOnlyBookmarked(false);
+              fetchResources();
+            }}
+            className="text-xs font-semibold"
+          >
+            Đặt lại bộ lọc
+          </Button>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          {filteredResources.map((resource) => (
+            <Card
+              key={resource.id}
+              className="border-slate-200 hover:border-slate-300 shadow-xs hover:shadow-md transition-all flex flex-col justify-between overflow-hidden"
+            >
+              <CardHeader className="p-5 pb-3">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="space-y-1">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="text-lg">{resource.resourceLanguage === "de" ? "🇩🇪" : "🇨🇳"}</span>
+                      {getTierBadge(resource.trustTier)}
+                      {getLicenseBadge(resource.contentLicense)}
+                    </div>
+                    <CardTitle className="text-base font-bold text-slate-900 leading-snug pt-1">
+                      {resource.title}
+                    </CardTitle>
+                    <span className="text-xs text-purple-700 font-semibold flex items-center gap-1">
+                      <Globe className="h-3 w-3" />
+                      {resource.institution || resource.author || "Tổ chức Khảo thí Quốc tế"}
+                    </span>
+                  </div>
+
+                  <button
+                    onClick={() => handleToggleBookmark(resource.id)}
+                    disabled={bookmarkingId === resource.id}
+                    title={resource.isBookmarked ? "Bỏ lưu tài nguyên" : "Lưu vào bộ sưu tập"}
+                    className={`p-2 rounded-xl transition-colors ${
+                      resource.isBookmarked
+                        ? "bg-amber-100 text-amber-700"
+                        : "bg-slate-100 text-slate-400 hover:text-slate-700"
+                    }`}
+                  >
+                    {resource.isBookmarked ? (
+                      <BookmarkCheck className="h-4 w-4" />
+                    ) : (
+                      <Bookmark className="h-4 w-4" />
+                    )}
+                  </button>
+                </div>
+              </CardHeader>
+
+              <CardContent className="p-5 pt-0 space-y-4 text-xs">
+                <p className="text-slate-600 line-clamp-3 leading-relaxed">
+                  {resource.description}
+                </p>
+
+                {/* Topics & Level Badge */}
+                <div className="flex flex-wrap items-center gap-2">
+                  <Badge variant="outline" className="bg-slate-50 font-bold text-slate-800 text-[11px]">
+                    Trình độ: {resource.levelMapping?.suggestedLevel || "A1"}
+                  </Badge>
+
+                  {resource.educationalTopics?.slice(0, 2).map((topic, tIdx) => (
+                    <span key={tIdx} className="px-2 py-0.5 rounded bg-slate-100 text-slate-600 text-[10px]">
+                      {topic}
+                    </span>
+                  ))}
+                </div>
+
+                {/* Footer Action Links */}
+                <div className="pt-3 border-t border-slate-100 flex items-center justify-between">
+                  <a
+                    href={resource.originalUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-purple-600 transition-colors"
+                  >
+                    <span>Xem nguồn gốc ({new URL(resource.originalUrl).hostname})</span>
+                    <ExternalLink className="h-3.5 w-3.5" />
+                  </a>
+
+                  <Link href={`/learn?level=${resource.levelMapping?.suggestedLevel || "A1"}`}>
+                    <Button size="sm" variant="ghost" className="text-xs font-bold text-purple-600 hover:text-purple-700 gap-1 p-0 h-auto">
+                      Học cùng ChMany <ArrowRight className="h-3 w-3" />
+                    </Button>
+                  </Link>
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

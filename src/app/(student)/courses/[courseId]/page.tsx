@@ -1,0 +1,135 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useParams, useRouter } from "next/navigation";
+import { repository } from "@/lib/db/repository";
+import { Course, CourseUnit, Lesson } from "@/types";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Progress } from "@/components/ui/progress";
+import { ArrowLeft, BookOpen, Clock, CheckCircle2, PlayCircle, ArrowRight } from "lucide-react";
+
+export default function CourseDetailPage() {
+  const params = useParams();
+  const router = useRouter();
+  const courseId = params.courseId as string;
+
+  const [courseData, setCourseData] = useState<{ course: Course; units: CourseUnit[] } | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    async function load() {
+      const data = await repository.getCourseById(courseId);
+      setCourseData(data);
+      setLoading(false);
+    }
+    load();
+  }, [courseId]);
+
+  if (loading) {
+    return <div className="py-12 text-center text-xs text-slate-500">Đang tải thông tin khóa học...</div>;
+  }
+
+  if (!courseData) {
+    return (
+      <div className="py-12 text-center">
+        <h2 className="text-lg font-bold text-slate-800">Không tìm thấy khóa học</h2>
+        <Button variant="outline" className="mt-4" onClick={() => router.push("/courses")}>
+          Quay lại danh sách khóa học
+        </Button>
+      </div>
+    );
+  }
+
+  const { course, units } = courseData;
+
+  return (
+    <div className="space-y-8">
+      {/* Breadcrumb / Back button */}
+      <div>
+        <Link href="/courses" className="inline-flex items-center gap-1.5 text-xs text-slate-500 hover:text-slate-800 font-medium mb-3">
+          <ArrowLeft className="h-3.5 w-3.5" />
+          <span>Quay lại danh sách khóa học</span>
+        </Link>
+
+        <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
+          <div className="flex flex-wrap items-center gap-2 mb-2">
+            <Badge variant={course.languageCode === "de" ? "german" : "chinese"}>
+              {course.languageCode === "de" ? "🇩🇪 Tiếng Đức" : "🇨🇳 Tiếng Trung"}
+            </Badge>
+            <span className="text-xs text-slate-400">•</span>
+            <span className="text-xs font-semibold text-slate-500">{course.totalLessons} bài học</span>
+          </div>
+
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+            {course.titleVi}
+          </h1>
+          <p className="mt-2 text-xs text-slate-600 max-w-3xl leading-relaxed">
+            {course.descriptionVi}
+          </p>
+
+          <div className="mt-6 flex items-center justify-between border-t border-slate-100 pt-4">
+            <div className="flex items-center gap-2 text-xs text-slate-500">
+              <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+              <span>Tiến độ hoàn thành: 25% (1/4 bài)</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Course Units and Lessons list */}
+      <div className="space-y-6">
+        <h2 className="text-base font-bold text-slate-900 uppercase tracking-wider">
+          Chương trình bài học chi tiết:
+        </h2>
+
+        {units.map((unit, unitIdx) => (
+          <Card key={unit.id} className="border-slate-200 shadow-2xs overflow-hidden">
+            <CardHeader className="bg-slate-50/70 py-3.5 px-6 border-b border-slate-100">
+              <CardTitle className="text-sm font-bold text-slate-800">
+                {unit.titleVi}
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="p-0 divide-y divide-slate-100">
+              {unit.lessons && unit.lessons.length > 0 ? (
+                unit.lessons.map((lesson, lessonIdx) => (
+                  <div
+                    key={lesson.id}
+                    className="flex items-center justify-between p-4 px-6 hover:bg-slate-50/50 transition-colors"
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary font-bold text-xs">
+                        {lessonIdx + 1}
+                      </div>
+                      <div>
+                        <h4 className="font-semibold text-xs text-slate-900">{lesson.titleVi}</h4>
+                        <div className="flex items-center gap-2 text-[11px] text-slate-400 mt-0.5">
+                          <Clock className="h-3 w-3" />
+                          <span>{lesson.estimatedMinutes} phút học</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <Link href={`/lessons/${lesson.id}`}>
+                      <Button size="sm" variant="outline" className="h-8 gap-1.5 text-xs font-semibold">
+                        <PlayCircle className="h-3.5 w-3.5 text-primary" />
+                        <span>Bắt đầu</span>
+                      </Button>
+                    </Link>
+                  </div>
+                ))
+              ) : (
+                <div className="p-4 text-xs text-slate-400 text-center">
+                  Bài học của chương này đang được biên soạn.
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        ))}
+      </div>
+    </div>
+  );
+}
+

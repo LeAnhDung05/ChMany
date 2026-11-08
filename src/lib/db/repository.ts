@@ -1,0 +1,2491 @@
+import {
+  BillingCycle,
+  ChineseScript,
+  Course,
+  CourseUnit,
+  ExamAttempt,
+  Examination,
+  ExamResult,
+  GrammarTopic,
+  LanguageCode,
+  Lesson,
+  Profile,
+  ProficiencyLevel,
+  QuestionBankItem,
+  QuestionSkill,
+  ReviewRating,
+  SpeakingSubmission,
+  SubscriptionTier,
+  UserLanguageEnrollment,
+  UserRole,
+  UserStreak,
+  VocabularyItem,
+  VocabularyReview,
+  WritingSubmission,
+  XpTransaction,
+  ContentSource,
+  ResearchJob,
+  DiscoveredResource,
+  GeneratedLearningContent,
+  ContentProvenance,
+  ContentReview,
+  ResearchJobLog,
+  SourceChangeHistory,
+  BookmarkedResource,
+  ResearchSchedule,
+  AiUsageMetric,
+  JobStatus,
+  GenerationStatus,
+  TrustTier,
+  CurriculumRequirement,
+  CurriculumObjective,
+  CurriculumCoverage,
+  CurriculumGap,
+  CurriculumRecommendation,
+  CurriculumContentPlan,
+  CurriculumGapHistory,
+  CurriculumAnalysisRun,
+  CurriculumIntelligenceSettings,
+  CurriculumFramework,
+  CurriculumSkill,
+  GapWorkflowStatus,
+  GapPriority,
+  GapClassification,
+  SkillPerformanceMetric,
+  SubscriptionOrder,
+  PaymentTransaction,
+  OrderStatus,
+  ContentIssueReport,
+  IssueStatus,
+} from "@/types";
+import {
+  SEED_COURSES,
+  SEED_EXAMINATIONS,
+  SEED_GRAMMAR,
+  SEED_LESSONS,
+  SEED_LEVELS,
+  SEED_QUESTIONS,
+  SEED_UNITS,
+  SEED_VOCABULARY,
+} from "./seed-data";
+import {
+  INITIAL_RESEARCH_SOURCES,
+  INITIAL_DISCOVERED_RESOURCES,
+  INITIAL_RESEARCH_JOBS,
+  INITIAL_GENERATED_CONTENT,
+} from "./research-seed-data";
+import {
+  OFFICIAL_CURRICULUM_REQUIREMENTS,
+  INITIAL_CURRICULUM_OBJECTIVES,
+  DEFAULT_CURRICULUM_SETTINGS,
+} from "@/lib/curriculum/matrix-data";
+import {
+  CurriculumIntelligenceEngine,
+  DatabaseContentSnapshot,
+} from "@/services/curriculum/curriculum-intelligence-engine";
+import { AIContentPlannerService } from "@/services/curriculum/ai-content-planner";
+import { StudentPerformanceIntelligenceService } from "@/services/curriculum/student-performance-intelligence";
+import { calculateSM2 } from "@/services/srs/sm2";
+import { gradeExaminationAttempt } from "@/services/scoring/scoring-engine";
+
+/**
+ * In-memory / Persisted Mock Database State
+ */
+class ChManyRepository {
+  private profiles: Map<string, Profile> = new Map();
+  private enrollments: Map<string, UserLanguageEnrollment[]> = new Map();
+  private courses: Course[] = [...SEED_COURSES];
+  private units: CourseUnit[] = [...SEED_UNITS];
+  private lessons: Lesson[] = [...SEED_LESSONS];
+  private vocabulary: VocabularyItem[] = [...SEED_VOCABULARY];
+  private grammar: GrammarTopic[] = [...SEED_GRAMMAR];
+  private questions: QuestionBankItem[] = [...SEED_QUESTIONS];
+  private examinations: Examination[] = [...SEED_EXAMINATIONS];
+  private attempts: Map<string, ExamAttempt> = new Map();
+  private results: Map<string, ExamResult> = new Map();
+  private srsReviews: Map<string, VocabularyReview> = new Map(); // key: `${userId}_${vocabId}`
+  private lessonProgress: Map<string, boolean> = new Map(); // key: `${userId}_${lessonId}`
+  private streaks: Map<string, UserStreak> = new Map();
+  private xpTransactions: XpTransaction[] = [];
+  private writingSubmissions: WritingSubmission[] = [];
+  private speakingSubmissions: SpeakingSubmission[] = [];
+  private subscriptionOrders: Map<number, SubscriptionOrder> = new Map();
+  private paymentTransactions: PaymentTransaction[] = [];
+  private issueReports: ContentIssueReport[] = [];
+  private credentials: Map<string, string> = new Map();
+
+  // AI Learning Research Engine State
+  private contentSources: ContentSource[] = [...INITIAL_RESEARCH_SOURCES];
+  private researchJobs: ResearchJob[] = [...INITIAL_RESEARCH_JOBS];
+  private discoveredResources: DiscoveredResource[] = [...INITIAL_DISCOVERED_RESOURCES];
+  private generatedContent: GeneratedLearningContent[] = [...INITIAL_GENERATED_CONTENT];
+  private contentProvenanceList: ContentProvenance[] = [];
+  private contentReviewsList: ContentReview[] = [];
+  private researchJobLogsList: ResearchJobLog[] = [];
+  private bookmarkedResourceMap: Map<string, Set<string>> = new Map();
+  private researchSchedulesList: ResearchSchedule[] = [
+    {
+      id: "sched_001",
+      name: "Quét nguồn học tiếng Đức CEFR A1-B2 hàng tuần",
+      language: "de",
+      cronExpression: "0 9 * * 1",
+      frequency: "weekly",
+      jobTemplate: {
+        language: "de",
+        framework: "cefr",
+        targetLevel: "A1-B2",
+        subject: "Allgemeines Deutsch",
+        skill: "general",
+        topic: "Essen, Wohnen, Arbeit & Grammatik",
+        keywords: ["Goethe A1-B2", "DW Deutsch Lernen", "vhs-Lernportal"],
+      },
+      isEnabled: true,
+      lastRunAt: "2026-10-25T09:00:00Z",
+      nextRunAt: "2026-11-08T09:00:00Z",
+    },
+    {
+      id: "sched_002",
+      name: "Cập nhật đề cương & từ vựng HSK 3.0 & TOCFL định kỳ",
+      language: "zh",
+      cronExpression: "0 10 * * 3",
+      frequency: "weekly",
+      jobTemplate: {
+        language: "zh",
+        framework: "hsk_3_0",
+        targetLevel: "HSK 1-3",
+        subject: "Hán ngữ cơ bản",
+        skill: "vocabulary",
+        topic: "Core Vocabulary & Pinyin",
+        keywords: ["chinesetest syllabus", "TOCFL Band A", "CLEC HSK3.0"],
+      },
+      isEnabled: true,
+      lastRunAt: "2026-10-27T10:00:00Z",
+      nextRunAt: "2026-11-10T10:00:00Z",
+    },
+  ];
+  private aiUsageMetricsList: AiUsageMetric[] = [
+    {
+      id: "usage_today",
+      date: new Date().toISOString().split("T")[0],
+      searchQueriesCount: 32,
+      aiCallsCount: 48,
+      tokensConsumed: 78500,
+      contentGeneratedCount: 8,
+      estimatedCostUsd: 0.156,
+      providerBreakdown: {
+        gemini: { calls: 38, tokens: 62000, cost: 0.098 },
+        tavily: { calls: 24, tokens: 0, cost: 0.024 },
+        deterministic: { calls: 10, tokens: 16500, cost: 0.0 },
+      },
+    },
+  ];
+
+  // AI Curriculum Intelligence & Gap Analysis Engine State
+  private curriculumRequirements: CurriculumRequirement[] = [...OFFICIAL_CURRICULUM_REQUIREMENTS];
+  private curriculumObjectives: CurriculumObjective[] = [...INITIAL_CURRICULUM_OBJECTIVES];
+  private curriculumCoverageMap: Map<string, CurriculumCoverage> = new Map();
+  private curriculumGapsMap: Map<string, CurriculumGap> = new Map();
+  private curriculumRecommendationsMap: Map<string, CurriculumRecommendation> = new Map();
+  private curriculumContentPlansMap: Map<string, CurriculumContentPlan> = new Map();
+  private curriculumGapHistoryList: CurriculumGapHistory[] = [];
+  private curriculumAnalysisRunsList: CurriculumAnalysisRun[] = [];
+  private curriculumSettings: CurriculumIntelligenceSettings = { ...DEFAULT_CURRICULUM_SETTINGS };
+
+  constructor() {
+    this.seedDefaultUsers();
+    this.seedCurriculumIntelligence();
+    this.seedIssueReports();
+  }
+
+  private seedIssueReports() {
+    const now = new Date();
+    this.issueReports = [
+      {
+        id: "rep_001",
+        userId: "user_student_demo",
+        userEmail: "student@chmany.edu.vn",
+        userName: "Nguyễn Văn Đức",
+        category: "wrong_answer",
+        language: "de",
+        targetLevel: "B1",
+        contextType: "exam",
+        contextId: "exam_de_b1_01",
+        contextTitle: "Goethe-Zertifikat B1 - Đề Thi Thử Chuẩn Hóa Số 01",
+        pageUrl: "/exams/exam_de_b1_01",
+        description: "Phần Reading Teil 2 câu 3: Đáp án đúng nên chấp nhận cả từ đồng nghĩa 'Arbeitsplatz' thay vì chỉ 'Beruf'.",
+        status: "in_review",
+        adminNote: "Ban chuyên môn Tiếng Đức đang kiểm tra lại đáp án chính thức từ ngân hàng đề.",
+        createdAt: new Date(now.getTime() - 2 * 3600 * 1000).toISOString(),
+        updatedAt: new Date(now.getTime() - 1 * 3600 * 1000).toISOString(),
+      },
+      {
+        id: "rep_002",
+        userId: "user_student_demo",
+        userEmail: "student@chmany.edu.vn",
+        userName: "Nguyễn Văn Đức",
+        category: "audio_issue",
+        language: "zh",
+        targetLevel: "HSK 3",
+        contextType: "lesson",
+        contextId: "lesson_zh_hsk3_04",
+        contextTitle: "Cấu Trúc Câu Chữ 把 (Ba-Sentence)",
+        pageUrl: "/courses/chinese-hsk-3/lesson-4",
+        description: "File âm thanh phát âm câu ví dụ số 2 bị ngắt tiếng ở 2 chữ cuối.",
+        status: "pending",
+        createdAt: new Date(now.getTime() - 5 * 3600 * 1000).toISOString(),
+        updatedAt: new Date(now.getTime() - 5 * 3600 * 1000).toISOString(),
+      },
+      {
+        id: "rep_003",
+        userId: "user_student_demo",
+        userEmail: "student@chmany.edu.vn",
+        userName: "Nguyễn Văn Đức",
+        category: "typo_grammar",
+        language: "de",
+        targetLevel: "A1",
+        contextType: "question",
+        contextId: "vocab_de_haus",
+        contextTitle: "Từ vựng: das Haus",
+        pageUrl: "/vocabulary",
+        description: "Từ vựng 'das Haus' giải thích rất dễ hiểu, nhưng mong muốn bổ sung thêm dạng số nhiều 'die Häuser' vào thẻ tóm tắt.",
+        status: "resolved",
+        adminNote: "Đã cập nhật dạng số nhiều 'die Häuser' vào thẻ từ vựng.",
+        createdAt: new Date(now.getTime() - 24 * 3600 * 1000).toISOString(),
+        updatedAt: new Date(now.getTime() - 12 * 3600 * 1000).toISOString(),
+        resolvedAt: new Date(now.getTime() - 12 * 3600 * 1000).toISOString(),
+      },
+    ];
+  }
+
+  private seedDefaultUsers() {
+    // 1. Student Demo User
+    const studentId = "user_student_demo";
+    this.profiles.set(studentId, {
+      id: studentId,
+      email: "student@chmany.edu.vn",
+      fullName: "Nguyễn Văn Đức",
+      preferredLocale: "vi-VN",
+      preferredChineseScript: "simplified",
+      timezone: "Asia/Ho_Chi_Minh",
+      roles: ["student"],
+      isPremium: false,
+      subscriptionTier: "free",
+      createdAt: new Date().toISOString(),
+    });
+
+    this.enrollments.set(studentId, [
+      {
+        id: "enr_1",
+        userId: studentId,
+        languageCode: "de",
+        targetFramework: "cefr",
+        targetLevel: "A1",
+        learningGoal: "study_abroad",
+        isActive: true,
+        createdAt: new Date().toISOString(),
+      },
+      {
+        id: "enr_2",
+        userId: studentId,
+        languageCode: "zh",
+        targetFramework: "hsk",
+        targetLevel: "HSK 1",
+        learningGoal: "exam_prep",
+        isActive: true,
+        createdAt: new Date().toISOString(),
+      },
+    ]);
+
+    this.streaks.set(studentId, {
+      userId: studentId,
+      currentStreak: 5,
+      longestStreak: 12,
+      lastActiveDate: new Date().toISOString().split("T")[0],
+    });
+
+    // 2. Admin Demo User
+    const adminId = "user_admin_demo";
+    this.profiles.set(adminId, {
+      id: adminId,
+      email: "admin@chmany.edu.vn",
+      fullName: "Quản Trị Viên (Admin)",
+      preferredLocale: "vi-VN",
+      preferredChineseScript: "simplified",
+      timezone: "Asia/Ho_Chi_Minh",
+      roles: ["admin", "super_admin"],
+      createdAt: new Date().toISOString(),
+    });
+
+    // 3. Teacher Demo User
+    const teacherId = "user_teacher_demo";
+    this.profiles.set(teacherId, {
+      id: teacherId,
+      email: "teacher@chmany.edu.vn",
+      fullName: "Cô Lê Thị Hoa",
+      preferredLocale: "vi-VN",
+      preferredChineseScript: "traditional",
+      timezone: "Asia/Ho_Chi_Minh",
+      roles: ["teacher"],
+      createdAt: new Date().toISOString(),
+    });
+
+    // Seed some initial SRS reviews for the student
+    this.vocabulary.forEach((v, idx) => {
+      if (idx < 4) {
+        this.srsReviews.set(`${studentId}_${v.id}`, {
+          id: `rev_${v.id}`,
+          userId: studentId,
+          vocabularyId: v.id,
+          repetitionCount: 1,
+          intervalDays: 1,
+          easeFactor: 2.5,
+          nextReviewAt: new Date(Date.now() - 1000 * 60 * 60).toISOString(), // ready now!
+          status: "learning",
+          vocabulary: v,
+        });
+      }
+    });
+
+    // Default passwords for demo accounts
+    this.credentials.set("student@chmany.edu.vn", "password123");
+    this.credentials.set("admin@chmany.edu.vn", "password123");
+    this.credentials.set("teacher@chmany.edu.vn", "password123");
+  }
+
+  // User & Profile
+  async getProfile(userId: string): Promise<Profile | null> {
+    return this.profiles.get(userId) || null;
+  }
+
+  async getProfileByEmail(email: string): Promise<Profile | null> {
+    for (const p of this.profiles.values()) {
+      if (p.email.toLowerCase() === email.toLowerCase()) return p;
+    }
+    return null;
+  }
+
+  async createProfile(profile: Profile): Promise<Profile> {
+    this.profiles.set(profile.id, profile);
+    return profile;
+  }
+
+  async createUser(profile: Profile): Promise<Profile> {
+    return this.createProfile(profile);
+  }
+
+  async registerUser(params: {
+    fullName: string;
+    email: string;
+    password: string;
+    roles?: UserRole[];
+    preferredLocale?: string;
+    preferredChineseScript?: ChineseScript;
+  }): Promise<Profile> {
+    const normalizedEmail = params.email.toLowerCase().trim();
+    const existing = await this.getProfileByEmail(normalizedEmail);
+    if (existing) {
+      throw new Error("Địa chỉ email này đã được sử dụng. Vui lòng đăng nhập hoặc sử dụng email khác.");
+    }
+
+    const userId = `user_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
+    const profile: Profile = {
+      id: userId,
+      email: normalizedEmail,
+      fullName: params.fullName.trim(),
+      roles: params.roles || ["student"],
+      preferredLocale: params.preferredLocale || "vi-VN",
+      preferredChineseScript: params.preferredChineseScript || "simplified",
+      timezone: "Asia/Ho_Chi_Minh",
+      isPremium: false,
+      subscriptionTier: "free",
+      createdAt: new Date().toISOString(),
+    };
+
+    this.profiles.set(userId, profile);
+    this.credentials.set(normalizedEmail, params.password);
+    return profile;
+  }
+
+  async authenticateUser(email: string, password: string): Promise<Profile | null> {
+    const normalizedEmail = email.toLowerCase().trim();
+    const profile = await this.getProfileByEmail(normalizedEmail);
+    if (!profile) return null;
+
+    const storedPassword = this.credentials.get(normalizedEmail);
+    if (storedPassword && storedPassword !== password) {
+      return null;
+    }
+    if (!storedPassword) {
+      this.credentials.set(normalizedEmail, password);
+    }
+
+    return profile;
+  }
+
+  async getAllUsers(): Promise<Profile[]> {
+    return Array.from(this.profiles.values());
+  }
+
+  async updateUserRoles(userId: string, roles: UserRole[]): Promise<void> {
+    const p = this.profiles.get(userId);
+    if (p) {
+      p.roles = roles;
+      this.profiles.set(userId, p);
+    }
+  }
+
+  async upgradeUserSubscription(
+    userId: string,
+    tier: SubscriptionTier = "pro",
+    billingCycle: BillingCycle = "monthly"
+  ): Promise<Profile> {
+    let p = this.profiles.get(userId);
+    if (!p) {
+      p = {
+        id: userId,
+        email: `${userId}@chmany.edu.vn`,
+        fullName: "Học Viên",
+        preferredLocale: "vi-VN",
+        preferredChineseScript: "simplified",
+        timezone: "Asia/Ho_Chi_Minh",
+        roles: ["student"],
+        createdAt: new Date().toISOString(),
+      };
+    }
+
+    const durationDays = billingCycle === "yearly" ? 365 : billingCycle === "lifetime" ? 36500 : 30;
+    const expiresAt = new Date(Date.now() + durationDays * 24 * 60 * 60 * 1000).toISOString();
+
+    const updated: Profile = {
+      ...p,
+      isPremium: true,
+      subscriptionTier: tier,
+      subscriptionExpiresAt: expiresAt,
+      billingCycle,
+    };
+
+    this.profiles.set(userId, updated);
+    return updated;
+  }
+
+  // Commercial Payment & Subscription Orders
+  async saveSubscriptionOrder(order: SubscriptionOrder): Promise<SubscriptionOrder> {
+    this.subscriptionOrders.set(order.orderCode, { ...order });
+    return { ...order };
+  }
+
+  async getSubscriptionOrderByCode(orderCode: number): Promise<SubscriptionOrder | null> {
+    const o = this.subscriptionOrders.get(orderCode);
+    return o ? { ...o } : null;
+  }
+
+  async getSubscriptionOrderById(orderId: string): Promise<SubscriptionOrder | null> {
+    for (const o of this.subscriptionOrders.values()) {
+      if (o.id === orderId) return { ...o };
+    }
+    return null;
+  }
+
+  async updateSubscriptionOrderStatus(
+    orderCode: number,
+    status: OrderStatus,
+    metadata?: Record<string, any>
+  ): Promise<SubscriptionOrder | null> {
+    const existing = this.subscriptionOrders.get(orderCode);
+    if (!existing) return null;
+
+    const updated: SubscriptionOrder = {
+      ...existing,
+      status,
+      completedAt: status === "completed" ? new Date().toISOString() : existing.completedAt,
+      updatedAt: new Date().toISOString(),
+      metadata: metadata ? { ...existing.metadata, ...metadata } : existing.metadata,
+    };
+    this.subscriptionOrders.set(orderCode, updated);
+    return { ...updated };
+  }
+
+  async savePaymentTransaction(tx: PaymentTransaction): Promise<PaymentTransaction> {
+    this.paymentTransactions.push({ ...tx });
+    return { ...tx };
+  }
+
+  async listPaymentTransactions(): Promise<PaymentTransaction[]> {
+    return [...this.paymentTransactions];
+  }
+
+  async listSubscriptionOrders(userId?: string): Promise<SubscriptionOrder[]> {
+    const all = Array.from(this.subscriptionOrders.values()).sort(
+      (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+    );
+    if (userId) {
+      return all.filter((o) => o.userId === userId);
+    }
+    return all;
+  }
+
+  // Learner Error Reporting & Support CMS
+  async saveIssueReport(report: ContentIssueReport): Promise<ContentIssueReport> {
+    this.issueReports.unshift({ ...report });
+    return { ...report };
+  }
+
+  async listIssueReports(filter?: {
+    status?: IssueStatus;
+    language?: LanguageCode;
+  }): Promise<ContentIssueReport[]> {
+    let result = [...this.issueReports];
+    if (filter?.status) {
+      result = result.filter((r) => r.status === filter.status);
+    }
+    if (filter?.language) {
+      result = result.filter((r) => r.language === filter.language);
+    }
+    return result.sort(
+      (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+    );
+  }
+
+  async getIssueReportById(id: string): Promise<ContentIssueReport | null> {
+    const found = this.issueReports.find((r) => r.id === id);
+    return found ? { ...found } : null;
+  }
+
+  async updateIssueReportStatus(
+    id: string,
+    status: IssueStatus,
+    adminNote?: string
+  ): Promise<ContentIssueReport | null> {
+    const index = this.issueReports.findIndex((r) => r.id === id);
+    if (index === -1) return null;
+
+    const existing = this.issueReports[index];
+    const updated: ContentIssueReport = {
+      ...existing,
+      status,
+      adminNote: adminNote !== undefined ? adminNote : existing.adminNote,
+      updatedAt: new Date().toISOString(),
+      resolvedAt: status === "resolved" ? new Date().toISOString() : existing.resolvedAt,
+    };
+
+    this.issueReports[index] = updated;
+    return { ...updated };
+  }
+
+  // Enrollments
+  async getEnrollments(userId: string): Promise<UserLanguageEnrollment[]> {
+    return this.enrollments.get(userId) || [];
+  }
+
+  async setEnrollment(enrollment: UserLanguageEnrollment): Promise<void> {
+    const list = this.enrollments.get(enrollment.userId) || [];
+    const filtered = list.filter((e) => e.languageCode !== enrollment.languageCode);
+    filtered.push(enrollment);
+    this.enrollments.set(enrollment.userId, filtered);
+  }
+
+  // Levels & Frameworks
+  async getLevels(frameworkId?: string): Promise<ProficiencyLevel[]> {
+    if (!frameworkId) return SEED_LEVELS;
+    return SEED_LEVELS.filter((l) => l.frameworkId === frameworkId);
+  }
+
+  // Courses, Units & Lessons
+  async getCourses(language?: LanguageCode, levelId?: string): Promise<Course[]> {
+    return this.courses.filter((c) => {
+      if (language && c.languageCode !== language) return false;
+      if (levelId && c.levelId !== levelId) return false;
+      return true;
+    });
+  }
+
+
+  async getCourseById(courseId: string): Promise<{ course: Course; units: CourseUnit[] } | null> {
+    const course = this.courses.find((c) => c.id === courseId);
+    if (!course) return null;
+
+    const courseUnits = this.units
+      .filter((u) => u.courseId === courseId)
+      .map((u) => {
+        const unitLessons = this.lessons.filter((l) => l.unitId === u.id);
+        return { ...u, lessons: unitLessons };
+      });
+
+    return { course, units: courseUnits };
+  }
+
+  async getLessonById(lessonId: string): Promise<Lesson | null> {
+    return this.lessons.find((l) => l.id === lessonId) || null;
+  }
+
+  async createCourse(course: Course): Promise<Course> {
+    this.courses.push(course);
+    return course;
+  }
+
+  async updateCourse(courseId: string, updates: Partial<Course>): Promise<Course | null> {
+    const idx = this.courses.findIndex((c) => c.id === courseId);
+    if (idx === -1) return null;
+    this.courses[idx] = { ...this.courses[idx], ...updates };
+    return this.courses[idx];
+  }
+
+  async deleteCourse(courseId: string): Promise<boolean> {
+    const initialLen = this.courses.length;
+    this.courses = this.courses.filter((c) => c.id !== courseId);
+    return this.courses.length < initialLen;
+  }
+
+  async createLesson(lesson: Lesson): Promise<Lesson> {
+    this.lessons.push(lesson);
+    return lesson;
+  }
+
+  public getAllLessons(): Lesson[] {
+    return this.lessons;
+  }
+
+  public getAllQuestions(): QuestionBankItem[] {
+    return this.questions;
+  }
+
+  // Vocabulary
+  async getVocabulary(filter?: {
+    language?: LanguageCode;
+    levelCode?: string;
+    search?: string;
+  }): Promise<VocabularyItem[]> {
+    return this.vocabulary.filter((item) => {
+      if (filter?.language && item.languageCode !== filter.language) return false;
+      if (filter?.levelCode && item.levelCode !== filter.levelCode) return false;
+      if (filter?.search) {
+        const q = filter.search.toLowerCase().trim();
+        const matchesWord = item.word.toLowerCase().includes(q);
+        const matchesVi = item.translationVi.toLowerCase().includes(q);
+        const matchesPinyin = item.zhPinyin?.toLowerCase().includes(q) || false;
+        const matchesTrad = item.zhTraditional?.includes(q) || false;
+        if (!matchesWord && !matchesVi && !matchesPinyin && !matchesTrad) return false;
+      }
+      return true;
+    });
+  }
+
+
+  async addVocabularyItem(item: VocabularyItem): Promise<VocabularyItem> {
+    this.vocabulary.push(item);
+    return item;
+  }
+
+  async updateVocabularyItem(id: string, updates: Partial<VocabularyItem>): Promise<VocabularyItem | null> {
+    const idx = this.vocabulary.findIndex((v) => v.id === id);
+    if (idx === -1) return null;
+    this.vocabulary[idx] = { ...this.vocabulary[idx], ...updates };
+    return this.vocabulary[idx];
+  }
+
+  async deleteVocabularyItem(id: string): Promise<boolean> {
+    const initialLen = this.vocabulary.length;
+    this.vocabulary = this.vocabulary.filter((v) => v.id !== id);
+    return this.vocabulary.length < initialLen;
+  }
+
+  // Spaced Repetition (SM-2)
+  async getSrsQueue(userId: string, language: LanguageCode): Promise<VocabularyReview[]> {
+    const now = new Date();
+    const reviews: VocabularyReview[] = [];
+
+    // Check existing reviews
+    for (const rev of this.srsReviews.values()) {
+      if (rev.userId === userId && rev.vocabulary?.languageCode === language) {
+        if (new Date(rev.nextReviewAt) <= now) {
+          reviews.push(rev);
+        }
+      }
+    }
+
+    // If queue has few items, add some unreviewed words for practice
+    if (reviews.length < 5) {
+      const langVocab = this.vocabulary.filter((v) => v.languageCode === language);
+      for (const v of langVocab) {
+        if (!this.srsReviews.has(`${userId}_${v.id}`)) {
+          const newRev: VocabularyReview = {
+            id: `rev_new_${v.id}`,
+            userId,
+            vocabularyId: v.id,
+            repetitionCount: 0,
+            intervalDays: 0,
+            easeFactor: 2.5,
+            nextReviewAt: now.toISOString(),
+            status: "new",
+            vocabulary: v,
+          };
+          reviews.push(newRev);
+          if (reviews.length >= 8) break;
+        }
+      }
+    }
+
+    return reviews;
+  }
+
+  async recordSrsReview(userId: string, vocabularyId: string, rating: ReviewRating): Promise<VocabularyReview> {
+    const key = `${userId}_${vocabularyId}`;
+    const existing = this.srsReviews.get(key) || {
+      id: `rev_${Date.now()}`,
+      userId,
+      vocabularyId,
+      repetitionCount: 0,
+      intervalDays: 0,
+      easeFactor: 2.5,
+      nextReviewAt: new Date().toISOString(),
+      status: "new" as const,
+      vocabulary: this.vocabulary.find((v) => v.id === vocabularyId),
+    };
+
+    const sm2Result = calculateSM2(
+      {
+        repetitionCount: existing.repetitionCount,
+        intervalDays: existing.intervalDays,
+        easeFactor: existing.easeFactor,
+      },
+      rating
+    );
+
+    const updated: VocabularyReview = {
+      ...existing,
+      repetitionCount: sm2Result.repetitionCount,
+      intervalDays: sm2Result.intervalDays,
+      easeFactor: sm2Result.easeFactor,
+      nextReviewAt: sm2Result.nextReviewAt.toISOString(),
+      lastReviewedAt: new Date().toISOString(),
+      status: sm2Result.status,
+    };
+
+    this.srsReviews.set(key, updated);
+    this.awardXp(userId, 5, "Học từ vựng thông minh SRS");
+    return updated;
+  }
+
+  // Grammar
+  async getGrammarTopics(language?: LanguageCode, levelCode?: string): Promise<GrammarTopic[]> {
+    return this.grammar.filter((g) => {
+      if (language && g.languageCode !== language) return false;
+      if (levelCode && g.levelCode !== levelCode) return false;
+      return true;
+    });
+  }
+
+
+  async getGrammarTopicById(topicId: string): Promise<GrammarTopic | null> {
+    return this.grammar.find((g) => g.id === topicId) || null;
+  }
+
+  async addGrammarTopic(topic: GrammarTopic): Promise<GrammarTopic> {
+    this.grammar.push(topic);
+    return topic;
+  }
+
+  async updateGrammarTopic(id: string, updates: Partial<GrammarTopic>): Promise<GrammarTopic | null> {
+    const idx = this.grammar.findIndex((g) => g.id === id);
+    if (idx === -1) return null;
+    this.grammar[idx] = { ...this.grammar[idx], ...updates };
+    return this.grammar[idx];
+  }
+
+  async deleteGrammarTopic(id: string): Promise<boolean> {
+    const initialLen = this.grammar.length;
+    this.grammar = this.grammar.filter((g) => g.id !== id);
+    return this.grammar.length < initialLen;
+  }
+
+  // Questions
+  async getQuestions(filter?: {
+    language?: LanguageCode;
+    skill?: string;
+    level?: string;
+  }): Promise<QuestionBankItem[]> {
+    return this.questions.filter((q) => {
+      if (filter?.language && q.languageCode !== filter.language) return false;
+      if (filter?.skill && q.skill !== filter.skill) return false;
+      if (filter?.level && q.levelCode !== filter.level) return false;
+      return true;
+    });
+  }
+
+
+  async addQuestion(question: QuestionBankItem): Promise<QuestionBankItem> {
+    this.questions.push(question);
+    return question;
+  }
+
+  async updateQuestion(id: string, updates: Partial<QuestionBankItem>): Promise<QuestionBankItem | null> {
+    const idx = this.questions.findIndex((q) => q.id === id);
+    if (idx === -1) return null;
+    this.questions[idx] = { ...this.questions[idx], ...updates };
+    return this.questions[idx];
+  }
+
+  async deleteQuestion(id: string): Promise<boolean> {
+    const initialLen = this.questions.length;
+    this.questions = this.questions.filter((q) => q.id !== id);
+    return this.questions.length < initialLen;
+  }
+
+  // Examinations
+  async getExaminations(language?: LanguageCode, framework?: string): Promise<Examination[]> {
+    return this.examinations.filter((e) => {
+      if (language && e.languageCode !== language) return false;
+      if (framework && e.examFramework !== framework) return false;
+      return true;
+    });
+  }
+
+
+  async getExaminationById(id: string, sanitizeAnswers = true): Promise<Examination | null> {
+    const exam = this.examinations.find((e) => e.id === id);
+    if (!exam) return null;
+
+    if (!sanitizeAnswers) return exam;
+
+    // Sanitize correct answers for student security: never expose solutions before review!
+    const sanitized: Examination = {
+      ...exam,
+      sections: exam.sections?.map((sec) => ({
+        ...sec,
+        questions: sec.questions?.map((q) => {
+          // Destructure to guarantee removal of correct answers and explanations
+          const { correctAnswer, explanationVi, ...safeQ } = q;
+          return {
+            ...safeQ,
+            correctAnswer: undefined,
+            explanationVi: undefined,
+          };
+        }),
+      })),
+    };
+
+    return sanitized;
+  }
+
+  async createExamination(exam: Examination): Promise<Examination> {
+    this.examinations.push(exam);
+    return exam;
+  }
+
+  async updateExamination(id: string, updates: Partial<Examination>): Promise<Examination | null> {
+    const idx = this.examinations.findIndex((e) => e.id === id);
+    if (idx === -1) return null;
+    this.examinations[idx] = { ...this.examinations[idx], ...updates };
+    return this.examinations[idx];
+  }
+
+  async deleteExamination(id: string): Promise<boolean> {
+    const initialLen = this.examinations.length;
+    this.examinations = this.examinations.filter((e) => e.id !== id);
+    return this.examinations.length < initialLen;
+  }
+
+  // Exam Attempt Lifecycle & Grading
+  async createExamAttempt(userId: string, examId: string): Promise<ExamAttempt> {
+    const exam = this.examinations.find((e) => e.id === examId);
+    if (!exam) throw new Error("Examination not found");
+
+    const startedAt = new Date();
+    const expiresAt = new Date(startedAt.getTime() + exam.durationMinutes * 60 * 1000);
+
+    const attempt: ExamAttempt = {
+      id: `attempt_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
+      userId,
+      examinationId: examId,
+      status: "in_progress",
+      startedAt: startedAt.toISOString(),
+      expiresAt: expiresAt.toISOString(),
+      answers: {},
+    };
+
+    this.attempts.set(attempt.id, attempt);
+    return attempt;
+  }
+
+  /**
+   * Resumes an existing active in-progress attempt for a user, or starts a fresh one if expired/none.
+   * Ensures attempts are recovered across page refreshes and network fluctuation.
+   */
+  async getOrResumeExamAttempt(
+    userId: string,
+    examId: string
+  ): Promise<{ attempt: ExamAttempt; isResumed: boolean; remainingSeconds: number }> {
+    const exam = this.examinations.find((e) => e.id === examId);
+    if (!exam) throw new Error("Examination not found");
+
+    const now = Date.now();
+
+    // Check for an active in-progress attempt
+    for (const a of this.attempts.values()) {
+      if (a.userId === userId && a.examinationId === examId && a.status === "in_progress") {
+        const expiresTime = new Date(a.expiresAt).getTime();
+        if (now < expiresTime) {
+          const remainingSeconds = Math.max(0, Math.floor((expiresTime - now) / 1000));
+          return { attempt: a, isResumed: true, remainingSeconds };
+        } else {
+          // Mark as expired if deadline passed
+          a.status = "expired";
+          this.attempts.set(a.id, a);
+        }
+      }
+    }
+
+    // Start fresh attempt
+    const newAttempt = await this.createExamAttempt(userId, examId);
+    return {
+      attempt: newAttempt,
+      isResumed: false,
+      remainingSeconds: exam.durationMinutes * 60,
+    };
+  }
+
+  async getExamAttemptById(attemptId: string): Promise<ExamAttempt | null> {
+    return this.attempts.get(attemptId) || null;
+  }
+
+  async getExamAttemptsByUserId(userId: string): Promise<ExamAttempt[]> {
+    return Array.from(this.attempts.values()).filter((a) => a.userId === userId);
+  }
+
+  async saveExamAnswers(
+    attemptId: string,
+    answers: Record<string, { studentAnswer: any; isFlagged: boolean }>
+  ): Promise<ExamAttempt> {
+    const attempt = this.attempts.get(attemptId);
+    if (!attempt) throw new Error("Attempt not found");
+
+    // Enforce active status
+    if (attempt.status !== "in_progress") {
+      throw new Error(`Cannot save answers. Attempt is not in progress (Current status: ${attempt.status})`);
+    }
+
+    // Server-side timing expiration check (with 60-second grace period for network latency)
+    const now = Date.now();
+    const expiresTime = new Date(attempt.expiresAt).getTime();
+    const GRACE_PERIOD_MS = 60000;
+
+    if (now > expiresTime + GRACE_PERIOD_MS) {
+      attempt.status = "expired";
+      this.attempts.set(attemptId, attempt);
+      throw new Error("Examination attempt has expired. Answers can no longer be accepted.");
+    }
+
+    // Merge answers
+    attempt.answers = {
+      ...(attempt.answers || {}),
+      ...answers,
+    };
+    this.attempts.set(attemptId, attempt);
+    return attempt;
+  }
+
+  async submitExamAttempt(
+    attemptId: string,
+    finalAnswers?: Record<string, { studentAnswer: any; isFlagged: boolean }>
+  ): Promise<{ result: ExamResult; attempt: ExamAttempt }> {
+    const attempt = this.attempts.get(attemptId);
+    if (!attempt) throw new Error("Attempt not found");
+
+    // 1. Prevent duplicate submissions
+    if (attempt.status === "graded" || attempt.status === "submitted") {
+      const existingResult = this.results.get(attemptId);
+      if (existingResult) {
+        return { result: existingResult, attempt };
+      }
+      throw new Error("Attempt has already been submitted and graded (Duplicate submission blocked)");
+    }
+
+    if (attempt.status !== "in_progress") {
+      throw new Error(`Attempt cannot be submitted because status is ${attempt.status}`);
+    }
+
+    // 2. Server-side timing expiration check (with 60s grace period)
+    const now = Date.now();
+    const expiresTime = new Date(attempt.expiresAt).getTime();
+    const GRACE_PERIOD_MS = 60000;
+
+    if (now > expiresTime + GRACE_PERIOD_MS) {
+      attempt.status = "expired";
+      this.attempts.set(attemptId, attempt);
+      throw new Error("Examination attempt has expired. The submission deadline has passed.");
+    }
+
+    if (finalAnswers) {
+      attempt.answers = {
+        ...(attempt.answers || {}),
+        ...finalAnswers,
+      };
+    }
+
+    const exam = this.examinations.find((e) => e.id === attempt.examinationId);
+    if (!exam) throw new Error("Associated exam not found");
+
+    // 3. Execute server-side deterministic scoring
+    const { result } = gradeExaminationAttempt(exam, attempt.answers || {}, attemptId, attempt.userId);
+
+    // 4. Update status and persist results
+    attempt.status = "graded";
+    attempt.submittedAt = new Date().toISOString();
+    this.attempts.set(attemptId, attempt);
+    this.results.set(attemptId, result);
+
+    // Award XP based on exam completion (awarded exactly once)
+    this.awardXp(attempt.userId, result.isPassed ? 100 : 40, `Hoàn thành bài thi ${exam.title}`);
+
+    return { result, attempt };
+  }
+
+  async getExamResultByAttemptId(attemptId: string): Promise<ExamResult | null> {
+    return this.results.get(attemptId) || null;
+  }
+
+  async getExamResultsByUserId(userId: string): Promise<ExamResult[]> {
+    const list: ExamResult[] = [];
+    for (const r of this.results.values()) {
+      if (r.userId === userId) list.push(r);
+    }
+    return list.sort((a, b) => new Date(b.gradedAt).getTime() - new Date(a.gradedAt).getTime());
+  }
+
+  // Progress, Streaks & Gamification
+  async saveLessonProgress(userId: string, lessonId: string, isCompleted: boolean): Promise<void> {
+    this.lessonProgress.set(`${userId}_${lessonId}`, isCompleted);
+    if (isCompleted) {
+      this.awardXp(userId, 20, "Hoàn thành bài học mới");
+    }
+  }
+
+  async getLessonProgress(userId: string, lessonId: string): Promise<boolean> {
+    return this.lessonProgress.get(`${userId}_${lessonId}`) || false;
+  }
+
+  async getUserStreak(userId: string): Promise<UserStreak> {
+    return (
+      this.streaks.get(userId) || {
+        userId,
+        currentStreak: 1,
+        longestStreak: 1,
+        lastActiveDate: new Date().toISOString().split("T")[0],
+      }
+    );
+  }
+
+  async awardXp(userId: string, amount: number, descriptionVi: string): Promise<void> {
+    this.xpTransactions.push({
+      id: `xp_${Date.now()}_${Math.random()}`,
+      userId,
+      amount,
+      source: "activity",
+      descriptionVi,
+      createdAt: new Date().toISOString(),
+    });
+  }
+
+
+  async getUserTotalXp(userId: string): Promise<number> {
+    return this.xpTransactions
+      .filter((t) => t.userId === userId)
+      .reduce((sum, t) => sum + t.amount, 120); // Default base 120 XP
+  }
+
+  // Writing & Speaking Submissions
+  async submitWriting(submission: WritingSubmission): Promise<WritingSubmission> {
+    this.writingSubmissions.push(submission);
+    this.awardXp(submission.userId, 25, "Nộp bài luyện viết");
+    return submission;
+  }
+
+  async getWritingSubmissions(userId?: string): Promise<WritingSubmission[]> {
+    if (userId) {
+      return this.writingSubmissions.filter((s) => s.userId === userId);
+    }
+    return this.writingSubmissions;
+  }
+
+  async submitSpeaking(submission: SpeakingSubmission): Promise<SpeakingSubmission> {
+    this.speakingSubmissions.push(submission);
+    this.awardXp(submission.userId, 25, "Nộp bài luyện nói");
+    return submission;
+  }
+
+  async getSpeakingSubmissions(userId?: string): Promise<SpeakingSubmission[]> {
+    if (userId) {
+      return this.speakingSubmissions.filter((s) => s.userId === userId);
+    }
+    return this.speakingSubmissions;
+  }
+
+  // ============================================================================
+  // AI LEARNING RESEARCH ENGINE REPOSITORY METHODS
+  // ============================================================================
+
+  // 1. Content Sources
+  async getContentSources(filter?: {
+    language?: LanguageCode;
+    trustTier?: TrustTier;
+    status?: string;
+    search?: string;
+  }): Promise<ContentSource[]> {
+    let result = [...this.contentSources];
+    if (filter?.language) {
+      result = result.filter((s) => s.language === filter.language);
+    }
+    if (filter?.trustTier) {
+      result = result.filter((s) => s.trustTier === filter.trustTier);
+    }
+    if (filter?.status && filter.status !== "all") {
+      result = result.filter((s) => s.sourceStatus === filter.status);
+    }
+    if (filter?.search) {
+      const q = filter.search.toLowerCase();
+      result = result.filter(
+        (s) =>
+          s.name.toLowerCase().includes(q) ||
+          s.domain.toLowerCase().includes(q) ||
+          s.institution.toLowerCase().includes(q)
+      );
+    }
+    return result;
+  }
+
+  async getContentSourceById(id: string): Promise<ContentSource | null> {
+    return this.contentSources.find((s) => s.id === id) || null;
+  }
+
+  async createContentSource(source: ContentSource): Promise<ContentSource> {
+    const existingIdx = this.contentSources.findIndex((s) => s.id === source.id || s.domain === source.domain);
+    if (existingIdx >= 0) {
+      this.contentSources[existingIdx] = { ...this.contentSources[existingIdx], ...source, updatedAt: new Date().toISOString() };
+      return this.contentSources[existingIdx];
+    }
+    this.contentSources.unshift(source);
+    return source;
+  }
+
+  async updateContentSource(id: string, updates: Partial<ContentSource>): Promise<ContentSource | null> {
+    const index = this.contentSources.findIndex((s) => s.id === id);
+    if (index === -1) return null;
+    this.contentSources[index] = {
+      ...this.contentSources[index],
+      ...updates,
+      updatedAt: new Date().toISOString(),
+    };
+    return this.contentSources[index];
+  }
+
+  async deleteContentSource(id: string): Promise<boolean> {
+    const initialLen = this.contentSources.length;
+    this.contentSources = this.contentSources.filter((s) => s.id !== id);
+    return this.contentSources.length < initialLen;
+  }
+
+  // 2. Research Jobs
+  async getResearchJobs(filter?: {
+    language?: LanguageCode;
+    framework?: string;
+    status?: JobStatus;
+    search?: string;
+  }): Promise<ResearchJob[]> {
+    let result = [...this.researchJobs];
+    if (filter?.language) {
+      result = result.filter((j) => j.language === filter.language);
+    }
+    if (filter?.framework) {
+      result = result.filter((j) => j.framework === filter.framework);
+    }
+    if (filter?.status && filter.status !== ("all" as any)) {
+      result = result.filter((j) => j.jobStatus === filter.status);
+    }
+    if (filter?.search) {
+      const q = filter.search.toLowerCase();
+      result = result.filter(
+        (j) =>
+          j.jobName.toLowerCase().includes(q) ||
+          j.topic.toLowerCase().includes(q) ||
+          j.keywords.some((k) => k.toLowerCase().includes(q))
+      );
+    }
+    return result.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+  }
+
+  async getResearchJobById(id: string): Promise<ResearchJob | null> {
+    return this.researchJobs.find((j) => j.id === id) || null;
+  }
+
+  async createResearchJob(job: ResearchJob): Promise<ResearchJob> {
+    this.researchJobs.unshift(job);
+    await this.addResearchJobLog({
+      id: `log_${Date.now()}_${Math.random().toString(36).substring(7)}`,
+      researchJobId: job.id,
+      logLevel: "info",
+      eventType: "status_changed",
+      message: `Khởi tạo nhiệm vụ nghiên cứu: "${job.jobName}" [${job.language.toUpperCase()} ${job.targetLevel}]`,
+      createdAt: new Date().toISOString(),
+    });
+    return job;
+  }
+
+  async updateResearchJob(id: string, updates: Partial<ResearchJob>): Promise<ResearchJob | null> {
+    const index = this.researchJobs.findIndex((j) => j.id === id);
+    if (index === -1) return null;
+    this.researchJobs[index] = {
+      ...this.researchJobs[index],
+      ...updates,
+    };
+    return this.researchJobs[index];
+  }
+
+  // 3. Discovered Resources
+  async getDiscoveredResources(filter?: {
+    researchJobId?: string;
+    language?: LanguageCode;
+    trustTier?: TrustTier;
+    permittedOnly?: boolean;
+    search?: string;
+  }): Promise<DiscoveredResource[]> {
+    let result = [...this.discoveredResources];
+    if (filter?.researchJobId) {
+      result = result.filter((r) => r.researchJobId === filter.researchJobId);
+    }
+    if (filter?.language) {
+      result = result.filter((r) => r.resourceLanguage === filter.language);
+    }
+    if (filter?.trustTier) {
+      result = result.filter((r) => r.trustTier === filter.trustTier);
+    }
+    if (filter?.permittedOnly) {
+      result = result.filter((r) => r.isPermittedForReuse);
+    }
+    if (filter?.search) {
+      const q = filter.search.toLowerCase();
+      result = result.filter(
+        (r) =>
+          r.title.toLowerCase().includes(q) ||
+          r.description.toLowerCase().includes(q) ||
+          (r.institution && r.institution.toLowerCase().includes(q))
+      );
+    }
+    return result;
+  }
+
+  async getDiscoveredResourceById(id: string): Promise<DiscoveredResource | null> {
+    return this.discoveredResources.find((r) => r.id === id) || null;
+  }
+
+  async addDiscoveredResource(resource: DiscoveredResource): Promise<DiscoveredResource> {
+    const existing = this.discoveredResources.findIndex((r) => r.canonicalUrl === resource.canonicalUrl);
+    if (existing >= 0) {
+      this.discoveredResources[existing] = { ...this.discoveredResources[existing], ...resource };
+      return this.discoveredResources[existing];
+    }
+    this.discoveredResources.unshift(resource);
+
+    // Update job discoveredCount
+    if (resource.researchJobId) {
+      const job = this.researchJobs.find((j) => j.id === resource.researchJobId);
+      if (job) {
+        job.discoveredCount = (job.discoveredCount || 0) + 1;
+      }
+    }
+
+    return resource;
+  }
+
+  async updateDiscoveredResource(id: string, updates: Partial<DiscoveredResource>): Promise<DiscoveredResource | null> {
+    const index = this.discoveredResources.findIndex((r) => r.id === id);
+    if (index === -1) return null;
+    this.discoveredResources[index] = { ...this.discoveredResources[index], ...updates };
+    return this.discoveredResources[index];
+  }
+
+  // 4. Generated Learning Content
+  async getGeneratedLearningContent(filter?: {
+    researchJobId?: string;
+    language?: LanguageCode;
+    level?: string;
+    skill?: QuestionSkill | "general";
+    status?: GenerationStatus;
+    search?: string;
+  }): Promise<GeneratedLearningContent[]> {
+    let result = [...this.generatedContent];
+    if (filter?.researchJobId) {
+      result = result.filter((c) => c.researchJobId === filter.researchJobId);
+    }
+    if (filter?.language) {
+      result = result.filter((c) => c.language === filter.language);
+    }
+    if (filter?.level) {
+      result = result.filter((c) => c.level === filter.level);
+    }
+    if (filter?.skill && filter.skill !== "general") {
+      result = result.filter((c) => c.skill === filter.skill);
+    }
+    if (filter?.status && filter.status !== ("all" as any)) {
+      result = result.filter((c) => c.generationStatus === filter.status);
+    }
+    if (filter?.search) {
+      const q = filter.search.toLowerCase();
+      result = result.filter((c) => c.title.toLowerCase().includes(q));
+    }
+    return result.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+  }
+
+  async getGeneratedLearningContentById(id: string): Promise<GeneratedLearningContent | null> {
+    return this.generatedContent.find((c) => c.id === id) || null;
+  }
+
+  async createGeneratedLearningContent(content: GeneratedLearningContent): Promise<GeneratedLearningContent> {
+    this.generatedContent.unshift(content);
+
+    // Update job generatedCount
+    if (content.researchJobId) {
+      const job = this.researchJobs.find((j) => j.id === content.researchJobId);
+      if (job) {
+        job.generatedCount = (job.generatedCount || 0) + 1;
+      }
+    }
+
+    // Save provenance if provided
+    if (content.provenance && content.provenance.length > 0) {
+      for (const prov of content.provenance) {
+        this.contentProvenanceList.push(prov);
+      }
+    }
+
+    return content;
+  }
+
+  async updateGeneratedLearningContent(
+    id: string,
+    updates: Partial<GeneratedLearningContent>
+  ): Promise<GeneratedLearningContent | null> {
+    const index = this.generatedContent.findIndex((c) => c.id === id);
+    if (index === -1) return null;
+    this.generatedContent[index] = {
+      ...this.generatedContent[index],
+      ...updates,
+      updatedAt: new Date().toISOString(),
+    };
+    return this.generatedContent[index];
+  }
+
+  // 5. Content Provenance & Review
+  async getContentProvenance(generatedContentId: string): Promise<ContentProvenance[]> {
+    return this.contentProvenanceList.filter((p) => p.generatedContentId === generatedContentId);
+  }
+
+  async addContentProvenance(provenance: ContentProvenance): Promise<ContentProvenance> {
+    this.contentProvenanceList.push(provenance);
+    return provenance;
+  }
+
+  async getContentReviews(generatedContentId?: string): Promise<ContentReview[]> {
+    if (generatedContentId) {
+      return this.contentReviewsList.filter((r) => r.generatedContentId === generatedContentId);
+    }
+    return this.contentReviewsList;
+  }
+
+  async addContentReview(review: ContentReview): Promise<ContentReview> {
+    this.contentReviewsList.push(review);
+    // Automatically update the status of the content
+    const content = this.generatedContent.find((c) => c.id === review.generatedContentId);
+    if (content) {
+      if (review.reviewStatus === "approved") {
+        content.generationStatus = "approved";
+        content.approvedAt = new Date().toISOString();
+        content.reviewerId = review.reviewerId;
+        content.reviewerName = review.reviewerName;
+        content.reviewNotes = review.reviewNotes;
+      } else if (review.reviewStatus === "rejected") {
+        content.generationStatus = "rejected";
+        content.reviewerId = review.reviewerId;
+        content.reviewerName = review.reviewerName;
+        content.reviewNotes = review.reviewNotes;
+      }
+    }
+    return review;
+  }
+
+  // 6. Research Job Logs
+  async getResearchJobLogs(jobId: string): Promise<ResearchJobLog[]> {
+    return this.researchJobLogsList
+      .filter((l) => l.researchJobId === jobId)
+      .sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
+  }
+
+  async addResearchJobLog(log: ResearchJobLog): Promise<ResearchJobLog> {
+    this.researchJobLogsList.push(log);
+    return log;
+  }
+
+  // 7. Bookmarks (Student Facing)
+  async getBookmarkedResources(userId: string): Promise<DiscoveredResource[]> {
+    const bookmarkedIds = this.bookmarkedResourceMap.get(userId);
+    if (!bookmarkedIds || bookmarkedIds.size === 0) return [];
+    return this.discoveredResources.filter((r) => bookmarkedIds.has(r.id));
+  }
+
+  async toggleBookmarkResource(userId: string, resourceId: string): Promise<boolean> {
+    let userBookmarks = this.bookmarkedResourceMap.get(userId);
+    if (!userBookmarks) {
+      userBookmarks = new Set();
+      this.bookmarkedResourceMap.set(userId, userBookmarks);
+    }
+
+    if (userBookmarks.has(resourceId)) {
+      userBookmarks.delete(resourceId);
+      return false; // unbookmarked
+    } else {
+      userBookmarks.add(resourceId);
+      return true; // bookmarked
+    }
+  }
+
+  async isResourceBookmarked(userId: string, resourceId: string): Promise<boolean> {
+    const userBookmarks = this.bookmarkedResourceMap.get(userId);
+    return userBookmarks ? userBookmarks.has(resourceId) : false;
+  }
+
+  // 8. Research Schedules & AI Usage
+  async getResearchSchedules(): Promise<ResearchSchedule[]> {
+    return this.researchSchedulesList;
+  }
+
+  async createResearchSchedule(schedule: ResearchSchedule): Promise<ResearchSchedule> {
+    this.researchSchedulesList.push(schedule);
+    return schedule;
+  }
+
+  async updateResearchSchedule(id: string, updates: Partial<ResearchSchedule>): Promise<ResearchSchedule | null> {
+    const idx = this.researchSchedulesList.findIndex((s) => s.id === id);
+    if (idx === -1) return null;
+    this.researchSchedulesList[idx] = { ...this.researchSchedulesList[idx], ...updates };
+    return this.researchSchedulesList[idx];
+  }
+
+  async getAiUsageMetrics(): Promise<AiUsageMetric[]> {
+    return this.aiUsageMetricsList;
+  }
+
+  async recordAiUsage(metrics: {
+    searchQueries?: number;
+    aiCalls?: number;
+    tokens?: number;
+    generatedContent?: number;
+    cost?: number;
+    provider?: string;
+  }): Promise<void> {
+    const today = new Date().toISOString().split("T")[0];
+    let todayMetric = this.aiUsageMetricsList.find((m) => m.date === today);
+    if (!todayMetric) {
+      todayMetric = {
+        id: `usage_${today}`,
+        date: today,
+        searchQueriesCount: 0,
+        aiCallsCount: 0,
+        tokensConsumed: 0,
+        contentGeneratedCount: 0,
+        estimatedCostUsd: 0,
+        providerBreakdown: {},
+      };
+      this.aiUsageMetricsList.push(todayMetric);
+    }
+
+    todayMetric.searchQueriesCount += metrics.searchQueries || 0;
+    todayMetric.aiCallsCount += metrics.aiCalls || 0;
+    todayMetric.tokensConsumed += metrics.tokens || 0;
+    todayMetric.contentGeneratedCount += metrics.generatedContent || 0;
+    todayMetric.estimatedCostUsd += metrics.cost || 0;
+
+    if (metrics.provider) {
+      const p = todayMetric.providerBreakdown[metrics.provider] || { calls: 0, tokens: 0, cost: 0 };
+      p.calls += metrics.aiCalls || 1;
+      p.tokens += metrics.tokens || 0;
+      p.cost += metrics.cost || 0;
+      todayMetric.providerBreakdown[metrics.provider] = p;
+    }
+  }
+
+  // ============================================================================
+  // LMS INTEGRATION: DIRECT PUBLICATION INTO COURSES, LESSONS, VOCAB & EXERCISES
+  // ============================================================================
+  async publishGeneratedContentToLms(
+    contentId: string,
+    options?: {
+      targetCourseId?: string;
+      targetUnitId?: string;
+    }
+  ): Promise<{
+    success: boolean;
+    lessonId?: string;
+    vocabCount?: number;
+    questionCount?: number;
+    grammarId?: string;
+  }> {
+    const content = await this.getGeneratedLearningContentById(contentId);
+    if (!content) throw new Error("Generated content not found");
+
+    let publishedVocabCount = 0;
+    let publishedQuestionCount = 0;
+    let publishedLessonId: string | undefined = undefined;
+    let publishedGrammarId: string | undefined = undefined;
+
+    // 1. If it contains vocabulary items, ingest directly into SRS Vocabulary database
+    if (content.structuredContent?.vocabularyItems && Array.isArray(content.structuredContent.vocabularyItems)) {
+      for (const v of content.structuredContent.vocabularyItems) {
+        const newVocab: VocabularyItem = {
+          id: `vocab_${content.language}_${Date.now()}_${Math.random().toString(36).substring(7)}`,
+          languageCode: content.language,
+          levelCode: content.level,
+          word: v.word,
+          translationVi: v.translationVi,
+          translationEn: v.translationEn,
+          pronunciation: v.pronunciation || v.zhPinyin,
+          partOfSpeech: v.partOfSpeech,
+          topic: v.topic || content.title,
+          deArticle: v.deArticle,
+          dePlural: v.dePlural,
+          zhSimplified: v.zhSimplified,
+          zhTraditional: v.zhTraditional,
+          zhPinyin: v.zhPinyin,
+          exampleSentence: v.exampleSentence,
+          exampleTranslationVi: v.exampleTranslationVi,
+        };
+        this.vocabulary.unshift(newVocab);
+        publishedVocabCount++;
+      }
+    }
+
+    // 2. If it contains grammar breakdown, ingest into Grammar Topic catalog
+    if (content.contentType === "grammar_breakdown" || content.structuredContent?.ruleExplanationVi) {
+      const newGrammar: GrammarTopic = {
+        id: `gram_${content.language}_${Date.now()}`,
+        languageCode: content.language,
+        levelCode: content.level,
+        titleVi: content.title,
+        summaryVi: content.structuredContent?.summaryVi || content.title,
+        ruleExplanationVi: content.structuredContent?.ruleExplanationVi || "",
+        examples: content.structuredContent?.examples || [],
+        exceptionsVi: content.structuredContent?.exceptionsVi,
+        orderIndex: this.grammar.length + 1,
+      };
+      this.grammar.unshift(newGrammar);
+      publishedGrammarId = newGrammar.id;
+    }
+
+    // 3. If it contains practice questions, ingest into Question Bank
+    const questionsList =
+      content.structuredContent?.interactivePracticeQuestions ||
+      content.structuredContent?.exerciseItems;
+
+    if (questionsList && Array.isArray(questionsList)) {
+      for (const q of questionsList) {
+        const newQuestion: QuestionBankItem = {
+          id: `qb_ai_${Date.now()}_${Math.random().toString(36).substring(7)}`,
+          languageCode: content.language,
+          levelCode: content.level,
+          skill: content.skill === "general" ? "grammar" : content.skill,
+          questionType: "single_choice",
+          difficulty: "medium",
+          promptVi: q.promptVi || q.questionText || q.prompt,
+          options: q.options || [],
+          correctAnswer: q.correctAnswer || (q.options ? q.options[q.correctIndex || 0] : ""),
+          explanationVi: q.explanationVi,
+          defaultPoints: 1.0,
+          isPublished: true,
+          materialOrigin: "original_practice",
+          disclaimerVi: "Câu hỏi luyện tập biên soạn bởi ChMany AI Research Engine dựa trên chuẩn khảo thí quốc tế.",
+        };
+        this.questions.unshift(newQuestion);
+        publishedQuestionCount++;
+      }
+    }
+
+    // 4. Create an integrated Lesson in the specified Course/Unit or default matching Course
+    const matchingCourse =
+      (options?.targetCourseId && this.courses.find((c) => c.id === options.targetCourseId)) ||
+      this.courses.find((c) => c.languageCode === content.language && c.levelId.toLowerCase().includes(content.level.toLowerCase().replace(" ", ""))) ||
+      this.courses.find((c) => c.languageCode === content.language);
+
+    if (matchingCourse) {
+      const units = this.units.filter((u) => u.courseId === matchingCourse.id);
+      const targetUnit = (options?.targetUnitId && units.find((u) => u.id === options.targetUnitId)) || units[0];
+
+      if (targetUnit) {
+        const newLesson: Lesson = {
+          id: `les_ai_${Date.now()}`,
+          unitId: targetUnit.id,
+          titleVi: content.title,
+          estimatedMinutes: 25,
+          orderIndex: 99,
+          isPublished: true,
+          blocks: [
+            {
+              id: `blk_${Date.now()}_1`,
+              lessonId: `les_ai_${Date.now()}`,
+              blockType: "rich_text",
+              content: {
+                html: `<div class="p-4 bg-indigo-50/60 rounded-xl border border-indigo-100 mb-4"><p class="text-sm font-semibold text-indigo-900">${content.structuredContent?.summaryVi || content.title}</p></div>`,
+              },
+              orderIndex: 1,
+            },
+            {
+              id: `blk_${Date.now()}_2`,
+              lessonId: `les_ai_${Date.now()}`,
+              blockType: "vocabulary_spotlight",
+              content: {
+                items: content.structuredContent?.vocabularyItems || [],
+              },
+              orderIndex: 2,
+            },
+          ],
+        };
+        this.lessons.push(newLesson);
+        publishedLessonId = newLesson.id;
+        matchingCourse.totalLessons = (matchingCourse.totalLessons || 0) + 1;
+      }
+    }
+
+    // Mark as published
+    content.generationStatus = "published";
+    content.publishedAt = new Date().toISOString();
+    content.targetLessonId = publishedLessonId;
+    content.targetCourseId = matchingCourse?.id;
+
+    return {
+      success: true,
+      lessonId: publishedLessonId,
+      vocabCount: publishedVocabCount,
+      questionCount: publishedQuestionCount,
+      grammarId: publishedGrammarId,
+    };
+  }
+
+  // ============================================================================
+  // CURRICULUM INTELLIGENCE & GAP ANALYSIS ENGINE METHODS
+  // ============================================================================
+
+  public getContentSnapshot(): DatabaseContentSnapshot {
+    return {
+      courses: this.courses,
+      lessons: this.lessons,
+      grammar: this.grammar,
+      vocabulary: this.vocabulary,
+      questions: this.questions,
+      examinations: this.examinations,
+      attempts: Array.from(this.attempts.values()),
+      results: Array.from(this.results.values()),
+      srsReviews: Array.from(this.srsReviews.values()),
+    };
+  }
+
+  private seedCurriculumIntelligence() {
+    const engine = new CurriculumIntelligenceEngine(this.curriculumSettings);
+    const snapshot = this.getContentSnapshot();
+
+    let germanCoverageSum = 0;
+    let germanObjCount = 0;
+    let chineseCoverageSum = 0;
+    let chineseObjCount = 0;
+
+    let criticalCount = 0;
+    let highCount = 0;
+    let perfGapCount = 0;
+    let currGapCount = 0;
+
+    for (const obj of this.curriculumObjectives) {
+      const cov = engine.calculateCoverage(obj, snapshot);
+      this.curriculumCoverageMap.set(obj.id, cov);
+
+      if (obj.language === "de") {
+        germanCoverageSum += cov.coverageScore;
+        germanObjCount++;
+      } else {
+        chineseCoverageSum += cov.coverageScore;
+        chineseObjCount++;
+      }
+
+      const gap = engine.detectGap(obj, cov, snapshot);
+      if (gap) {
+        this.curriculumGapsMap.set(gap.id, gap);
+        if (gap.priority === "critical") criticalCount++;
+        else if (gap.priority === "high") highCount++;
+
+        if (gap.classification === "learner_performance_gap") perfGapCount++;
+        else currGapCount++;
+
+        this.curriculumGapHistoryList.push({
+          id: `hist_init_${gap.id}`,
+          gapId: gap.id,
+          action: "INITIAL_DISCOVERY",
+          actorId: "system_ai_engine",
+          actorName: "ChMany Curriculum Intelligence Engine",
+          previousStatus: "none",
+          newStatus: "new",
+          notes: "Hệ thống tự động phát hiện trong đợt kiểm định giáo trình ban đầu.",
+          timestamp: new Date().toISOString(),
+        });
+
+        // Automatically prepare proposal content plan
+        const plan = AIContentPlannerService.generateContentPlanForGap(gap);
+        this.curriculumContentPlansMap.set(plan.id, plan);
+        gap.contentPlanId = plan.id;
+      }
+    }
+
+    const overallGermanCoverage = germanObjCount > 0 ? Math.round((germanCoverageSum / germanObjCount) * 10) / 10 : 0;
+    const overallChineseCoverage = chineseObjCount > 0 ? Math.round((chineseCoverageSum / chineseObjCount) * 10) / 10 : 0;
+
+    const initialRun: CurriculumAnalysisRun = {
+      id: "run_init_audit",
+      triggeredBy: "manual",
+      runType: "full_audit",
+      targetLanguage: "all",
+      targetFramework: "all",
+      status: "completed",
+      startedAt: new Date(Date.now() - 3600000).toISOString(),
+      completedAt: new Date().toISOString(),
+      summary: {
+        totalObjectivesChecked: this.curriculumObjectives.length,
+        overallGermanCoverage,
+        overallChineseCoverage,
+        totalGapsDetected: this.curriculumGapsMap.size,
+        criticalGapsCount: criticalCount,
+        highGapsCount: highCount,
+        performanceGapsCount: perfGapCount,
+        curriculumGapsCount: currGapCount,
+      },
+    };
+
+    this.curriculumAnalysisRunsList.unshift(initialRun);
+  }
+
+  // 1. Requirements Query
+  public getCurriculumRequirements(filters?: {
+    language?: LanguageCode;
+    framework?: CurriculumFramework;
+    level?: string;
+  }): CurriculumRequirement[] {
+    return this.curriculumRequirements.filter((req) => {
+      if (filters?.language && req.language !== filters.language) return false;
+      if (filters?.framework && req.framework !== filters.framework) return false;
+      if (filters?.level && req.level !== filters.level) return false;
+      return true;
+    });
+  }
+
+
+  // 2. Objectives Query
+  public getCurriculumObjectives(filters?: {
+    language?: LanguageCode;
+    framework?: CurriculumFramework;
+    level?: string;
+    skill?: CurriculumSkill;
+  }): CurriculumObjective[] {
+    return this.curriculumObjectives.filter((obj) => {
+      if (filters?.language && obj.language !== filters.language) return false;
+      if (filters?.framework && obj.framework !== filters.framework) return false;
+      if (filters?.level && obj.level !== filters.level) return false;
+      if (filters?.skill && obj.skill !== filters.skill) return false;
+      return true;
+    });
+  }
+
+
+  public getCurriculumObjectiveById(id: string): CurriculumObjective | undefined {
+    return this.curriculumObjectives.find((o) => o.id === id);
+  }
+
+  public addCurriculumObjective(objective: CurriculumObjective): CurriculumObjective {
+    this.curriculumObjectives.push(objective);
+    // Calculate coverage for new objective
+    const engine = new CurriculumIntelligenceEngine(this.curriculumSettings);
+    const cov = engine.calculateCoverage(objective, this.getContentSnapshot());
+    this.curriculumCoverageMap.set(objective.id, cov);
+    const gap = engine.detectGap(objective, cov, this.getContentSnapshot());
+    if (gap) {
+      this.curriculumGapsMap.set(gap.id, gap);
+    }
+    return objective;
+  }
+
+  // 3. Coverage Query
+  public getCurriculumCoverage(filters?: {
+    language?: LanguageCode;
+    framework?: CurriculumFramework;
+    level?: string;
+    skill?: CurriculumSkill;
+  }): CurriculumCoverage[] {
+    const list = Array.from(this.curriculumCoverageMap.values());
+    return list.filter((cov) => {
+      if (filters?.language && cov.language !== filters.language) return false;
+      if (filters?.framework && cov.framework !== filters.framework) return false;
+      if (filters?.level && cov.level !== filters.level) return false;
+      if (filters?.skill && cov.skill !== filters.skill) return false;
+      return true;
+    });
+  }
+
+
+  public getCurriculumCoverageSummary(language?: LanguageCode) {
+    const coverages = this.getCurriculumCoverage(language ? { language } : undefined);
+
+    let deScoreSum = 0;
+    let deCount = 0;
+    let zhScoreSum = 0;
+    let zhCount = 0;
+
+    const byLevel: Record<string, { level: string; framework: string; language: LanguageCode; coverageScore: number; objectivesCount: number; coveredCount: number; gapsCount: number }> = {};
+    const bySkill: Record<string, { skill: CurriculumSkill; language: LanguageCode; coverageScore: number; count: number; totalScore: number }> = {};
+
+    coverages.forEach((cov) => {
+      if (cov.language === "de") {
+        deScoreSum += cov.coverageScore;
+        deCount++;
+      } else {
+        zhScoreSum += cov.coverageScore;
+        zhCount++;
+      }
+
+      // Group by level
+      const lvlKey = `${cov.language}_${cov.level}`;
+      if (!byLevel[lvlKey]) {
+        byLevel[lvlKey] = {
+          level: cov.level,
+          framework: cov.framework,
+          language: cov.language,
+          coverageScore: 0,
+          objectivesCount: 0,
+          coveredCount: 0,
+          gapsCount: 0,
+        };
+      }
+      byLevel[lvlKey].objectivesCount++;
+      byLevel[lvlKey].coverageScore += cov.coverageScore;
+      if (cov.isFullyCovered) byLevel[lvlKey].coveredCount++;
+      else byLevel[lvlKey].gapsCount++;
+
+      // Group by skill
+      const sklKey = `${cov.language}_${cov.skill}`;
+      if (!bySkill[sklKey]) {
+        bySkill[sklKey] = {
+          skill: cov.skill,
+          language: cov.language,
+          coverageScore: 0,
+          count: 0,
+          totalScore: 0,
+        };
+      }
+      bySkill[sklKey].count++;
+      bySkill[sklKey].totalScore += cov.coverageScore;
+    });
+
+    Object.values(byLevel).forEach((lvl) => {
+      lvl.coverageScore = Math.round((lvl.coverageScore / (lvl.objectivesCount || 1)) * 10) / 10;
+    });
+
+    Object.values(bySkill).forEach((skl) => {
+      skl.coverageScore = Math.round((skl.totalScore / (skl.count || 1)) * 10) / 10;
+    });
+
+    return {
+      overallGermanCoverage: deCount > 0 ? Math.round((deScoreSum / deCount) * 10) / 10 : 0,
+      overallChineseCoverage: zhCount > 0 ? Math.round((zhScoreSum / zhCount) * 10) / 10 : 0,
+      totalObjectives: coverages.length,
+      byLevel: Object.values(byLevel),
+      bySkill: Object.values(bySkill),
+    };
+  }
+
+  // 4. Gaps Query & Management
+  public getCurriculumGaps(filters?: {
+    language?: LanguageCode;
+    framework?: CurriculumFramework;
+    level?: string;
+    skill?: CurriculumSkill;
+    status?: GapWorkflowStatus;
+    priority?: GapPriority;
+    classification?: GapClassification;
+  }): CurriculumGap[] {
+    const list = Array.from(this.curriculumGapsMap.values());
+    return list
+      .filter((gap) => {
+        if (filters?.language && gap.language !== filters.language) return false;
+        if (filters?.framework && gap.framework !== filters.framework) return false;
+        if (filters?.level && gap.level !== filters.level) return false;
+        if (filters?.skill && gap.skill !== filters.skill) return false;
+        if (filters?.status && gap.status !== filters.status) return false;
+        if (filters?.priority && gap.priority !== filters.priority) return false;
+        if (filters?.classification && gap.classification !== filters.classification) return false;
+        return true;
+      })
+      .sort((a, b) => {
+        const priorityOrder: Record<string, number> = { critical: 4, high: 3, medium: 2, low: 1 };
+        return (priorityOrder[b.priority] || 0) - (priorityOrder[a.priority] || 0);
+      });
+  }
+
+
+  public getCurriculumGapById(gapId: string): CurriculumGap | undefined {
+    return this.curriculumGapsMap.get(gapId);
+  }
+
+  public createCurriculumGap(
+    gapData: Partial<CurriculumGap>,
+    actor: { id: string; name: string } = { id: "admin_user", name: "Ban Biên Tập ChMany" }
+  ): CurriculumGap {
+    const newGap: CurriculumGap = {
+      id: gapData.id || `gap_custom_${Date.now()}`,
+      gapCode: gapData.gapCode || `GAP-CUSTOM-${Date.now().toString().slice(-4)}`,
+      title: gapData.title || "Lỗ hổng giáo trình được ghi nhận thủ công",
+      language: gapData.language || "de",
+      framework: gapData.framework || "cefr",
+      level: gapData.level || "B1",
+      skill: gapData.skill || "grammar",
+      topic: gapData.topic || "Chủ đề tự chọn",
+      objectiveId: gapData.objectiveId,
+      gapType: gapData.gapType || "insufficient_lessons",
+      classification: gapData.classification || "curriculum_gap",
+      status: gapData.status || "new",
+      priority: gapData.priority || "high",
+      calculatedPriority: gapData.calculatedPriority || gapData.priority || "high",
+      priorityJustification: gapData.priorityJustification || "Ưu tiên do quản trị viên thiết lập thủ công.",
+      confidence: gapData.confidence || 90,
+      importance: gapData.importance || "high",
+      descriptionVi: gapData.descriptionVi || "",
+      evidence: gapData.evidence || {
+        missingLearningObjectives: [],
+        existingRelevantContent: [],
+        currentCoverageScore: 0,
+        reasoning: "Tạo thủ công bởi quản trị viên",
+      },
+      recommendedNewContentVi: gapData.recommendedNewContentVi || "",
+      acceptanceCriteria: gapData.acceptanceCriteria || {
+        requiredLessonsPublished: 1,
+        requiredPracticePublished: 3,
+        requiredAssessmentPublished: 1,
+        minQualityScore: 85,
+        mustCoverObjectives: [],
+        currentStatus: {
+          lessonsPublished: 0,
+          practicePublished: 0,
+          assessmentPublished: 0,
+          qualityScore: 0,
+          criteriaMet: false,
+        },
+      },
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+
+    this.curriculumGapsMap.set(newGap.id, newGap);
+
+    this.curriculumGapHistoryList.push({
+      id: `hist_${Date.now()}`,
+      gapId: newGap.id,
+      action: "CREATED",
+      actorId: actor.id,
+      actorName: actor.name,
+      previousStatus: "none",
+      newStatus: newGap.status,
+      notes: "Tạo mới lỗ hổng giáo trình vào hệ thống.",
+      timestamp: new Date().toISOString(),
+    });
+
+    return newGap;
+  }
+
+  public updateCurriculumGap(
+    gapId: string,
+    updates: Partial<CurriculumGap>,
+    actor: { id: string; name: string } = { id: "admin_user", name: "Ban Quản Trị" }
+  ): CurriculumGap {
+    const gap = this.curriculumGapsMap.get(gapId);
+    if (!gap) throw new Error(`Không tìm thấy lỗ hổng với ID: ${gapId}`);
+
+    const oldStatus = gap.status;
+    const oldPriority = gap.priority;
+
+    Object.assign(gap, updates, { updatedAt: new Date().toISOString() });
+
+    if (updates.priority && updates.priority !== oldPriority) {
+      this.curriculumGapHistoryList.push({
+        id: `hist_${Date.now()}`,
+        gapId,
+        action: "PRIORITY_OVERRIDE",
+        actorId: actor.id,
+        actorName: actor.name,
+        previousStatus: oldStatus,
+        newStatus: gap.status,
+        notes: `Quản trị viên thay đổi mức ưu tiên từ ${oldPriority.toUpperCase()} sang ${gap.priority.toUpperCase()}`,
+        timestamp: new Date().toISOString(),
+      });
+    }
+
+    return gap;
+  }
+
+  /**
+   * Section 8: Gap Management Workflow State Transitions.
+   */
+  public updateGapWorkflowStatus(
+    gapId: string,
+    newStatus: GapWorkflowStatus,
+    actor: { id: string; name: string },
+    notes?: string,
+    rejectionReason?: string
+  ): { success: boolean; gap?: CurriculumGap; error?: string } {
+    const gap = this.curriculumGapsMap.get(gapId);
+    if (!gap) return { success: false, error: "Không tìm thấy lỗ hổng" };
+
+    const oldStatus = gap.status;
+    gap.status = newStatus;
+    gap.updatedAt = new Date().toISOString();
+
+    if (newStatus === "rejected") {
+      gap.rejectionReason = rejectionReason || notes || "Quản trị viên từ chối khuyến nghị này.";
+    }
+
+    this.curriculumGapHistoryList.push({
+      id: `hist_${Date.now()}`,
+      gapId,
+      action: `STATUS_CHANGE_TO_${newStatus.toUpperCase()}`,
+      actorId: actor.id,
+      actorName: actor.name,
+      previousStatus: oldStatus,
+      newStatus,
+      notes: notes || `Chuyển trạng thái từ ${oldStatus} sang ${newStatus}.`,
+      timestamp: new Date().toISOString(),
+    });
+
+    // Auto-trigger research if confirmed and setting enabled
+    if (newStatus === "confirmed" && this.curriculumSettings.autoResearchOnConfirmedGap && !gap.researchJobId) {
+      this.startAiResearchForGap(gapId, actor);
+    }
+
+    return { success: true, gap };
+  }
+
+  /**
+   * Section 10: Content Improvement Feedback Loop & Verification.
+   * A gap must NOT be marked resolved simply because a new lesson was created.
+   * Checks explicit acceptance criteria.
+   */
+  public verifyAndResolveGap(
+    gapId: string,
+    actor: { id: string; name: string },
+    qualityScore: number = 90,
+    notes?: string
+  ): { success: boolean; criteriaMet: boolean; gap?: CurriculumGap; details: string } {
+    const gap = this.curriculumGapsMap.get(gapId);
+    if (!gap) return { success: false, criteriaMet: false, details: "Không tìm thấy lỗ hổng" };
+
+    const engine = new CurriculumIntelligenceEngine(this.curriculumSettings);
+    const snapshot = this.getContentSnapshot();
+
+    // Get live objective coverage
+    let currentCoverage = this.curriculumCoverageMap.get(gap.objectiveId || "");
+    if (gap.objectiveId) {
+      const obj = this.curriculumObjectives.find((o) => o.id === gap.objectiveId);
+      if (obj) {
+        currentCoverage = engine.calculateCoverage(obj, snapshot);
+        this.curriculumCoverageMap.set(obj.id, currentCoverage);
+      }
+    }
+
+    if (!currentCoverage) {
+      // Mock fallback coverage calculation based on current db
+      currentCoverage = {
+        id: `cov_${gap.id}`,
+        objectiveId: gap.objectiveId || gap.id,
+        language: gap.language,
+        framework: gap.framework,
+        level: gap.level,
+        skill: gap.skill,
+        topic: gap.topic,
+        exists: true,
+        isComplete: false,
+        passedQualityReview: false,
+        isPublished: false,
+        isActivelyUsed: false,
+        lessonsCount: 0,
+        explanationsCount: 0,
+        practiceCount: 0,
+        assessmentsCount: 0,
+        publishedLessonsCount: 0,
+        publishedPracticeCount: 0,
+        publishedAssessmentsCount: 0,
+        coverageScore: 0,
+        isFullyCovered: false,
+        evidence: {
+          matchedLessonIds: [],
+          matchedGrammarTopicIds: [],
+          matchedVocabularyIds: [],
+          matchedQuestionIds: [],
+          matchedExamIds: [],
+        },
+        lastCalculatedAt: new Date().toISOString(),
+      };
+    }
+
+    const verification = engine.verifyAcceptanceCriteria(gap, currentCoverage, qualityScore);
+    gap.acceptanceCriteria.currentStatus = verification.updatedStatus;
+
+    if (!verification.criteriaMet) {
+      // Record failed resolution attempt in history
+      this.curriculumGapHistoryList.push({
+        id: `hist_${Date.now()}`,
+        gapId,
+        action: "RESOLUTION_CRITERIA_FAILED",
+        actorId: actor.id,
+        actorName: actor.name,
+        previousStatus: gap.status,
+        newStatus: gap.status,
+        notes: `Từ chối đánh dấu Hoàn tất vì chưa thỏa tiêu chuẩn nghiệm thu: ${verification.details}`,
+        timestamp: new Date().toISOString(),
+      });
+
+      return {
+        success: false,
+        criteriaMet: false,
+        gap,
+        details: verification.details,
+      };
+    }
+
+    // Criteria passed! Mark as resolved
+    const oldStatus = gap.status;
+    gap.status = "resolved";
+    gap.resolvedAt = new Date().toISOString();
+    gap.resolvedBy = actor.id;
+    gap.resolutionNotes = notes || "Đã kiểm định đầy đủ tiêu chuẩn nghiệm thu (bài giảng, bài tập, bài thi và chất lượng).";
+    gap.updatedAt = new Date().toISOString();
+
+    this.curriculumGapHistoryList.push({
+      id: `hist_${Date.now()}`,
+      gapId,
+      action: "RESOLVED",
+      actorId: actor.id,
+      actorName: actor.name,
+      previousStatus: oldStatus,
+      newStatus: "resolved",
+      notes: `Đã giải quyết thành công lỗ hổng. ${verification.details}`,
+      timestamp: new Date().toISOString(),
+    });
+
+    return {
+      success: true,
+      criteriaMet: true,
+      gap,
+      details: verification.details,
+    };
+  }
+
+  // 5. AI Research Integration (Section 9)
+  public startAiResearchForGap(
+    gapId: string,
+    actor: { id: string; name: string }
+  ): { success: boolean; jobId: string; gap: CurriculumGap } {
+    const gap = this.curriculumGapsMap.get(gapId);
+    if (!gap) throw new Error("Không tìm thấy lỗ hổng");
+
+    const researchJobPartial = AIContentPlannerService.prepareResearchJobForGap(gap, actor.id);
+    const newJob: ResearchJob = {
+      id: researchJobPartial.id || `job_gap_${Date.now()}`,
+      createdBy: actor.id,
+      jobName: researchJobPartial.jobName || `Nghiên cứu ${gap.topic}`,
+      language: gap.language,
+      framework: gap.framework,
+      targetLevel: gap.level,
+      subject: gap.topic,
+      skill: researchJobPartial.skill || "general",
+      topic: gap.topic,
+      resourceType: researchJobPartial.resourceType || "grammar_guide",
+      sourceCategories: ["official_authority", "educational_portal"],
+      keywords: [gap.topic, gap.level, gap.framework],
+      searchParameters: {
+        maxResults: 5,
+        minQualityScore: 85,
+        contentGenerationEnabled: true,
+      },
+      jobStatus: "analyzing",
+      discoveredCount: 2,
+      generatedCount: 0,
+      startedAt: new Date().toISOString(),
+      createdAt: new Date().toISOString(),
+    };
+
+    this.researchJobs.unshift(newJob);
+    gap.researchJobId = newJob.id;
+    if (gap.status === "confirmed" || gap.status === "new") {
+      gap.status = "in_development";
+    }
+
+    this.curriculumGapHistoryList.push({
+      id: `hist_${Date.now()}`,
+      gapId,
+      action: "AI_RESEARCH_STARTED",
+      actorId: actor.id,
+      actorName: actor.name,
+      previousStatus: gap.status,
+      newStatus: gap.status,
+      notes: `Đã kết nối với AI Learning Research Engine để tìm kiếm nguồn học liệu xác thực (Job ID: ${newJob.id}).`,
+      timestamp: new Date().toISOString(),
+    });
+
+    return { success: true, jobId: newJob.id, gap };
+  }
+
+  // 6. Content Plans (Section 5)
+  public generateContentPlanForGap(
+    gapId: string,
+    actor?: { id: string; name: string }
+  ): CurriculumContentPlan {
+    const gap = this.curriculumGapsMap.get(gapId);
+    if (!gap) throw new Error("Không tìm thấy lỗ hổng");
+
+    const plan = AIContentPlannerService.generateContentPlanForGap(gap);
+    this.curriculumContentPlansMap.set(plan.id, plan);
+    gap.contentPlanId = plan.id;
+
+    if (gap.status === "new" || gap.status === "confirmed") {
+      gap.status = "proposed";
+    }
+
+    if (actor) {
+      this.curriculumGapHistoryList.push({
+        id: `hist_${Date.now()}`,
+        gapId,
+        action: "CONTENT_PLAN_GENERATED",
+        actorId: actor.id,
+        actorName: actor.name,
+        previousStatus: gap.status,
+        newStatus: gap.status,
+        notes: `Tạo đề xuất kế hoạch biên soạn học liệu: ${plan.title}`,
+        timestamp: new Date().toISOString(),
+      });
+    }
+
+    return plan;
+  }
+
+  public getContentPlans(gapId?: string): CurriculumContentPlan[] {
+    const list = Array.from(this.curriculumContentPlansMap.values());
+    if (gapId) return list.filter((p) => p.gapId === gapId);
+    return list;
+  }
+
+  public getContentPlanById(planId: string): CurriculumContentPlan | undefined {
+    return this.curriculumContentPlansMap.get(planId);
+  }
+
+  public updateContentPlanStatus(
+    planId: string,
+    status: CurriculumContentPlan["status"],
+    actor: { id: string; name: string }
+  ): CurriculumContentPlan {
+    const plan = this.curriculumContentPlansMap.get(planId);
+    if (!plan) throw new Error("Không tìm thấy kế hoạch");
+
+    plan.status = status;
+    plan.updatedAt = new Date().toISOString();
+
+    if (status === "approved") {
+      plan.approvedBy = actor.id;
+      plan.approvedAt = new Date().toISOString();
+
+      // Update linked gap to approved
+      const gap = this.curriculumGapsMap.get(plan.gapId);
+      if (gap) {
+        gap.status = "approved";
+        this.curriculumGapHistoryList.push({
+          id: `hist_${Date.now()}`,
+          gapId: gap.id,
+          action: "PLAN_APPROVED",
+          actorId: actor.id,
+          actorName: actor.name,
+          previousStatus: gap.status,
+          newStatus: "approved",
+          notes: `Quản trị viên đã phê duyệt kế hoạch biên soạn nội dung ${plan.title}`,
+          timestamp: new Date().toISOString(),
+        });
+      }
+    }
+
+    return plan;
+  }
+
+  // 7. Audit History
+  public getGapHistory(gapId: string): CurriculumGapHistory[] {
+    return this.curriculumGapHistoryList
+      .filter((h) => h.gapId === gapId)
+      .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
+  }
+
+  // 8. Automated Analysis Run (Section 11)
+  public runCurriculumAnalysis(params?: {
+    triggeredBy?: "manual" | "weekly_schedule" | "monthly_audit" | "content_update_trigger";
+    runType?: "full_audit" | "quick_scan" | "single_level";
+    targetLanguage?: LanguageCode | "all";
+    targetFramework?: CurriculumFramework | "all";
+  }): CurriculumAnalysisRun {
+    const triggeredBy = params?.triggeredBy || "manual";
+    const runType = params?.runType || "full_audit";
+    const targetLanguage = params?.targetLanguage || "all";
+    const targetFramework = params?.targetFramework || "all";
+
+    const engine = new CurriculumIntelligenceEngine(this.curriculumSettings);
+    const snapshot = this.getContentSnapshot();
+
+    const startedAt = new Date().toISOString();
+    let germanCoverageSum = 0;
+    let germanObjCount = 0;
+    let chineseCoverageSum = 0;
+    let chineseObjCount = 0;
+
+    let criticalCount = 0;
+    let highCount = 0;
+    let perfGapCount = 0;
+    let currGapCount = 0;
+
+    const filteredObjectives = this.curriculumObjectives.filter((obj) => {
+      if (targetLanguage !== "all" && obj.language !== targetLanguage) return false;
+      if (targetFramework !== "all" && obj.framework !== targetFramework) return false;
+      return true;
+    });
+
+    for (const obj of filteredObjectives) {
+      const cov = engine.calculateCoverage(obj, snapshot);
+      this.curriculumCoverageMap.set(obj.id, cov);
+
+      if (obj.language === "de") {
+        germanCoverageSum += cov.coverageScore;
+        germanObjCount++;
+      } else {
+        chineseCoverageSum += cov.coverageScore;
+        chineseObjCount++;
+      }
+
+      const existingGap = this.curriculumGapsMap.get(`gap_curr_${obj.id}`) || this.curriculumGapsMap.get(`gap_perf_${obj.id}`);
+
+      if (existingGap) {
+        // Update current status
+        existingGap.evidence.currentCoverageScore = cov.coverageScore;
+        existingGap.acceptanceCriteria.currentStatus.lessonsPublished = cov.publishedLessonsCount;
+        existingGap.acceptanceCriteria.currentStatus.practicePublished = cov.publishedPracticeCount;
+        existingGap.acceptanceCriteria.currentStatus.assessmentPublished = cov.publishedAssessmentsCount;
+        existingGap.updatedAt = new Date().toISOString();
+
+        if (existingGap.priority === "critical") criticalCount++;
+        else if (existingGap.priority === "high") highCount++;
+
+        if (existingGap.classification === "learner_performance_gap") perfGapCount++;
+        else currGapCount++;
+      } else {
+        const gap = engine.detectGap(obj, cov, snapshot);
+        if (gap) {
+          this.curriculumGapsMap.set(gap.id, gap);
+          if (gap.priority === "critical") criticalCount++;
+          else if (gap.priority === "high") highCount++;
+
+          if (gap.classification === "learner_performance_gap") perfGapCount++;
+          else currGapCount++;
+
+          this.curriculumGapHistoryList.push({
+            id: `hist_${Date.now()}_${gap.id}`,
+            gapId: gap.id,
+            action: "DISCOVERED_IN_AUDIT",
+            actorId: "system_ai_engine",
+            actorName: "Curriculum Intelligence Audit",
+            previousStatus: "none",
+            newStatus: "new",
+            notes: `Phát hiện lỗ hổng mới trong phiên rà soát ${runType}.`,
+            timestamp: new Date().toISOString(),
+          });
+        }
+      }
+    }
+
+    const overallGermanCoverage = germanObjCount > 0 ? Math.round((germanCoverageSum / germanObjCount) * 10) / 10 : 0;
+    const overallChineseCoverage = chineseObjCount > 0 ? Math.round((chineseCoverageSum / chineseObjCount) * 10) / 10 : 0;
+
+    const runRecord: CurriculumAnalysisRun = {
+      id: `run_${Date.now()}`,
+      triggeredBy,
+      runType,
+      targetLanguage,
+      targetFramework,
+      status: "completed",
+      startedAt,
+      completedAt: new Date().toISOString(),
+      summary: {
+        totalObjectivesChecked: filteredObjectives.length,
+        overallGermanCoverage,
+        overallChineseCoverage,
+        totalGapsDetected: criticalCount + highCount + perfGapCount,
+        criticalGapsCount: criticalCount,
+        highGapsCount: highCount,
+        performanceGapsCount: perfGapCount,
+        curriculumGapsCount: currGapCount,
+      },
+    };
+
+    this.curriculumAnalysisRunsList.unshift(runRecord);
+    return runRecord;
+  }
+
+  public getAnalysisRuns(): CurriculumAnalysisRun[] {
+    return this.curriculumAnalysisRunsList;
+  }
+
+  // 9. Settings
+  public getCurriculumSettings(): CurriculumIntelligenceSettings {
+    return { ...this.curriculumSettings };
+  }
+
+  public updateCurriculumSettings(
+    newSettings: Partial<CurriculumIntelligenceSettings>
+  ): CurriculumIntelligenceSettings {
+    this.curriculumSettings = {
+      ...this.curriculumSettings,
+      ...newSettings,
+      weights: {
+        ...this.curriculumSettings.weights,
+        ...(newSettings.weights || {}),
+      },
+    };
+    return this.curriculumSettings;
+  }
+
+  // 10. Student Performance Metrics
+  public getStudentPerformanceMetrics(language?: LanguageCode, level?: string): SkillPerformanceMetric[] {
+    const objectives = this.getCurriculumObjectives(language ? { language, level } : undefined);
+    const snapshot = this.getContentSnapshot();
+
+    const perfMap = new Map();
+    for (const obj of objectives) {
+      const cov = this.curriculumCoverageMap.get(obj.id);
+      const perf = StudentPerformanceIntelligenceService.analyzeObjectivePerformance(obj, {
+        results: snapshot.results || [],
+        attempts: snapshot.attempts || [],
+        questions: snapshot.questions,
+        srsReviews: snapshot.srsReviews || [],
+        hasCompleteContent: cov?.isComplete ?? false,
+        isPublished: cov?.isPublished ?? false,
+      });
+      perfMap.set(obj.id, perf);
+    }
+
+    return StudentPerformanceIntelligenceService.summarizeSkillMetrics(objectives, perfMap);
+  }
+}
+
+// Export singleton repository instance
+export const repository = new ChManyRepository();
+

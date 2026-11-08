@@ -1,0 +1,186 @@
+import { describe, it, expect, beforeEach } from "vitest";
+import { CommercialPaymentService, PAYMENT_BANK_CONFIG } from "@/services/payment/payment-service";
+import { repository } from "@/lib/db/repository";
+import crypto from "crypto";
+
+describe("Commercial Payment Engine (PayOS / VietQR Napas)", () => {
+  let paymentService: CommercialPaymentService;
+  const testUserId = "user_test_student_payment";
+
+  beforeEach(() => {
+    paymentService = new CommercialPaymentService();
+  });
+
+  it("should create a monthly Pro subscription order with valid VietQR URL and memo", async () => {
+    const res = await paymentService.createSubscriptionOrder(
+      testUserId,
+      { tier: "pro", billingCycle: "monthly", paymentMethod: "vietqr_payos" },
+      "127.0.0.1"
+    );
+
+    expect(res.success).toBe(true);
+    expect(res.order).toBeDefined();
+    expect(res.order.amountVnd).toBe(199000);
+    expect(res.order.tier).toBe("pro");
+    expect(res.order.billingCycle).toBe("monthly");
+    expect(res.order.status).toBe("pending");
+    expect(res.order.paymentMemo).toBe(`CHMANY ${res.order.orderCode}`);
+    expect(res.order.orderCode).toBeGreaterThanOrEqual(100000);
+    expect(res.order.orderCode).toBeLessThanOrEqual(999999);
+
+    // Verify VietQR URL conforms to Napas standard
+    expect(res.qrImageUrl).toContain("https://img.vietqr.io/image/");
+    expect(res.qrImageUrl).toContain(PAYMENT_BANK_CONFIG.bankId);
+    expect(res.qrImageUrl).toContain("199000");
+  });
+
+  it("should calculate correct discount and amount for Yearly Pro plan", async () => {
+    const res = await paymentService.createSubscriptionOrder(
+      testUserId,
+      { tier: "pro", billingCycle: "yearly" }
+    );
+
+    expect(res.order.amountVnd).toBe(1490000);
+    expect(res.order.originalAmountVnd).toBe(2388000);
+    expect(res.order.discountAmountVnd).toBe(898000);
+  });
+
+  it("should retrieve an existing order by code", async () => {
+    const created = await paymentService.createSubscriptionOrder(testUserId, {
+      tier: "pro",
+      billingCycle: "monthly",
+    });
+
+    const fetched = await paymentService.getOrder(created.order.orderCode);
+    expect(fetched).not.toBeNull();
+    expect(fetched?.orderCode).toBe(created.order.orderCode);
+    expect(fetched?.status).toBe("pending");
+  });
+
+  it("should correctly verify HMAC SHA256 webhook signatures", () => {
+    const secretKey = "test_secret_key_12345";
+    process.env.PAYOS_CHECKSUM_KEY = secretKey;
+    const customService = new CommercialPaymentService();
+
+    const payloadData = {
+      orderCode: 123456,
+      amount: 199000,
+      description: "CHMANY 123456",
+    };
+
+    // Construct valid signature
+    const sortedKeys = Object.keys(payloadData).sort();
+    const dataString = sortedKeys.map((k) => `${k}=${(payloadData as any)[k]}`).join("&");
+    const validSignature = crypto.createHmac("sha256", secretKey).update(dataString).digest("hex");
+
+    expect(customService.verifyWebhookSignature(payloadData, validSignature)).toBe(true);
+
+    // Tampered payload
+    expect(
+      customService.verifyWebhookSignature(
+        { ...payloadData, amount: 99999 },
+        validSignature
+      )
+    ).toBe(false);
+  });
+
+  it("should process payment webhook and authoritatively upgrade user subscription", async () => {
+    const created = await paymentService.createSubscriptionOrder(testUserId, {
+      tier: "pro",
+      billingCycle: "monthly",
+    });
+
+    const webhookPayload = {
+      code: "00",
+      desc: "Success",
+      data: {
+        orderCode: created.order.orderCode,
+        amount: 199000,
+        description: created.order.paymentMemo,
+        reference: "TX_PAYOS_12345678",
+        transactionDateTime: new Date().toISOString(),
+      },
+    };
+
+    const result = await paymentService.processPaymentWebhook(webhookPayload);
+    expect(result.success).toBe(true);
+    expect(result.order?.status).toBe("completed");
+
+    // Verify user profile is authoritatively upgraded in repository
+    const userProfile = await repository.getProfile(testUserId);
+    expect(userProfile).not.toBeNull();
+    expect(userProfile?.isPremium).toBe(true);
+    expect(userProfile?.subscriptionTier).toBe("pro");
+    expect(userProfile?.subscriptionExpiresAt).toBeDefined();
+
+    // Verify payment transaction record was archived
+    const transactions = await repository.listPaymentTransactions();
+    const tx = transactions.find((t) => t.orderCode === created.order.orderCode);
+    expect(tx).toBeDefined();
+    expect(tx?.amountVnd).toBe(199000);
+  });
+
+  it("should reject underpayment and mark order as failed", async () => {
+    const created = await paymentService.createSubscriptionOrder(testUserId, {
+      tier: "pro",
+      billingCycle: "monthly",
+    });
+
+    const fraudPayload = {
+      code: "00",
+      data: {
+        orderCode: created.order.orderCode,
+        amount: 10000, // Fraudulent underpayment: 10,000 VND instead of 199,000 VND
+        description: created.order.paymentMemo,
+      },
+    };
+
+    const result = await paymentService.processPaymentWebhook(fraudPayload);
+    expect(result.success).toBe(false);
+    expect(result.error).toBe("INSUFFICIENT_AMOUNT");
+
+    const order = await paymentService.getOrder(created.order.orderCode);
+    expect(order?.status).toBe("failed");
+  });
+
+  it("should handle webhook idempotency gracefully", async () => {
+    const created = await paymentService.createSubscriptionOrder(testUserId, {
+      tier: "pro",
+      billingCycle: "monthly",
+    });
+
+    const webhookPayload = {
+      code: "00",
+      data: {
+        orderCode: created.order.orderCode,
+        amount: 199000,
+        description: created.order.paymentMemo,
+      },
+    };
+
+    // First attempt -> completes order
+    const firstCall = await paymentService.processPaymentWebhook(webhookPayload);
+    expect(firstCall.success).toBe(true);
+
+    // Second attempt -> idempotent acknowledgement without error
+    const secondCall = await paymentService.processPaymentWebhook(webhookPayload);
+    expect(secondCall.success).toBe(true);
+    expect(secondCall.message).toContain("Idempotent");
+  });
+
+  it("should execute sandbox simulation to confirm order in testing", async () => {
+    const created = await paymentService.createSubscriptionOrder(testUserId, {
+      tier: "pro",
+      billingCycle: "yearly",
+    });
+
+    const simResult = await paymentService.simulatePaymentConfirmation(created.order.orderCode);
+    expect(simResult.success).toBe(true);
+    expect(simResult.order?.status).toBe("completed");
+
+    const userProfile = await repository.getProfile(testUserId);
+    expect(userProfile?.billingCycle).toBe("yearly");
+    expect(userProfile?.isPremium).toBe(true);
+  });
+});
+

@@ -1,0 +1,532 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useParams, useRouter } from "next/navigation";
+import { repository } from "@/lib/db/repository";
+import { useAuthStore } from "@/stores/auth-store";
+import { Lesson, LessonBlock } from "@/types";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Progress } from "@/components/ui/progress";
+import { playSpeech } from "@/lib/speech";
+import { AudioPronounceButton } from "@/components/ui/audio-pronounce-button";
+import confetti from "canvas-confetti";
+import { UpgradeModal } from "@/components/subscription/UpgradeModal";
+import { AIPersonalTutorDrawer } from "@/components/ai/AIPersonalTutorDrawer";
+import { isUserPro } from "@/lib/subscription";
+import {
+  ArrowLeft,
+  ArrowRight,
+  CheckCircle2,
+  BookOpen,
+  Volume2,
+  Sparkles,
+  HelpCircle,
+  Lightbulb,
+  MessageSquare,
+  Lock,
+  Crown,
+  FileEdit,
+  Bot,
+  Target,
+  Check,
+  X,
+  Play,
+  RotateCcw,
+} from "lucide-react";
+
+export default function LessonDetailPage() {
+  const params = useParams();
+  const router = useRouter();
+  const lessonId = params.lessonId as string;
+  const { user, activeLanguage } = useAuthStore();
+
+  const [lesson, setLesson] = useState<Lesson | null>(null);
+  const [isCompleted, setIsCompleted] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [upgradeModalOpen, setUpgradeModalOpen] = useState(false);
+  const [showAITutor, setShowAITutor] = useState(false);
+
+  // Interactive Quiz State inside Lesson
+  const [quizAnswers, setQuizAnswers] = useState<Record<string, string>>({});
+  const [quizSubmitted, setQuizSubmitted] = useState<Record<string, boolean>>({});
+
+  // Student Notes State
+  const [notes, setNotes] = useState("");
+  const [notesSaved, setNotesSaved] = useState(false);
+  const [showNotes, setShowNotes] = useState(false);
+
+  // Flashcard flip states
+  const [flippedCards, setFlippedCards] = useState<Record<string, boolean>>({});
+
+  const isLessonPro =
+    lessonId.includes("_b1_") ||
+    lessonId.includes("_b2_") ||
+    lessonId.includes("_hsk3_") ||
+    lessonId.includes("_hsk4_") ||
+    lessonId.includes("_tocfl_campus");
+  const isLocked = isLessonPro && !isUserPro(user);
+
+  useEffect(() => {
+    async function load() {
+      const data = await repository.getLessonById(lessonId);
+      setLesson(data);
+      if (user) {
+        const completed = await repository.getLessonProgress(user.id, lessonId);
+        setIsCompleted(completed);
+      }
+      try {
+        const savedNotes = localStorage.getItem(`lesson_notes_${lessonId}`);
+        if (savedNotes) setNotes(savedNotes);
+      } catch (e) {}
+      setLoading(false);
+    }
+    load();
+  }, [lessonId, user]);
+
+  const handleSaveNotes = () => {
+    try {
+      localStorage.setItem(`lesson_notes_${lessonId}`, notes);
+      setNotesSaved(true);
+      setTimeout(() => setNotesSaved(false), 2500);
+    } catch (e) {}
+  };
+
+  const handleSelectOption = (blockId: string, option: string) => {
+    setQuizAnswers((prev) => ({ ...prev, [blockId]: option }));
+    setQuizSubmitted((prev) => ({ ...prev, [blockId]: true }));
+  };
+
+  const handleToggleCard = (cardId: string) => {
+    setFlippedCards((prev) => ({ ...prev, [cardId]: !prev[cardId] }));
+  };
+
+  const handleMarkCompleted = async () => {
+    if (!user || !lesson) return;
+    await repository.saveLessonProgress(user.id, lesson.id, true);
+    setIsCompleted(true);
+
+    // Trigger celebratory confetti!
+    confetti({
+      particleCount: 80,
+      spread: 60,
+      origin: { y: 0.7 },
+    });
+  };
+
+  if (loading) {
+    return <div className="py-12 text-center text-xs text-slate-500">Đang tải nội dung bài học...</div>;
+  }
+
+  if (!lesson) {
+    return (
+      <div className="py-12 text-center">
+        <h2 className="text-lg font-bold text-slate-800">Không tìm thấy bài học</h2>
+        <Button variant="outline" className="mt-4" onClick={() => router.push("/courses")}>
+          Quay lại khóa học
+        </Button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="max-w-4xl mx-auto space-y-8 pb-12">
+      {/* Top Header Bar */}
+      <div className="flex items-center justify-between">
+        <Link href="/courses" className="inline-flex items-center gap-1.5 text-xs text-slate-500 hover:text-slate-800 font-medium">
+          <ArrowLeft className="h-3.5 w-3.5" />
+          <span>Quay lại khóa học</span>
+        </Link>
+
+        <div className="flex items-center gap-2">
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setShowAITutor(true)}
+            className="text-xs gap-1.5 h-8 border-indigo-200 bg-indigo-50/70 text-indigo-700 hover:bg-indigo-100 font-bold"
+          >
+            <Bot className="h-3.5 w-3.5 text-indigo-600" />
+            <span>Hỏi Gia Sư AI</span>
+          </Button>
+
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={() => setShowNotes(!showNotes)}
+            className="text-xs gap-1.5 h-8 border-slate-200 text-slate-700"
+          >
+            <FileEdit className="h-3.5 w-3.5 text-primary" />
+            <span>{showNotes ? "Ẩn ghi chú" : "Ghi chú bài học"}</span>
+          </Button>
+
+          {isCompleted && (
+            <Badge variant="success" className="gap-1 py-1 px-3 text-xs">
+              <CheckCircle2 className="h-3.5 w-3.5" />
+              <span>Đã hoàn thành</span>
+            </Badge>
+          )}
+        </div>
+      </div>
+
+      {/* Lesson Title Banner */}
+      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <span className="text-xs font-bold uppercase tracking-wider text-primary">
+              Bài học tương tác {activeLanguage === "de" ? "🇩🇪 Tiếng Đức" : "🇨🇳 Tiếng Trung"}
+            </span>
+            <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl mt-1">
+              {lesson.titleVi}
+            </h1>
+            <div className="mt-3 flex items-center gap-4 text-xs text-slate-500">
+              <span>Thời lượng: ~{lesson.estimatedMinutes} phút</span>
+              <span>•</span>
+              <span>{lesson.blocks?.length || 0} khối kiến thức & bài tập</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Measurable Objectives Checklist */}
+        <div className="mt-5 rounded-xl border border-indigo-100 bg-indigo-50/40 p-4">
+          <div className="flex items-center gap-2 text-xs font-bold text-primary mb-2">
+            <Target className="h-4 w-4" />
+            <span>MỤC TIÊU BÀI HỌC (LEARNING OBJECTIVES)</span>
+          </div>
+          <ul className="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs text-slate-700">
+            <li className="flex items-start gap-2">
+              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 mt-0.5 shrink-0" />
+              <span>Nhận diện và hiểu đúng ngữ cảnh áp dụng của kiến thức trọng tâm.</span>
+            </li>
+            <li className="flex items-start gap-2">
+              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 mt-0.5 shrink-0" />
+              <span>Vận dụng từ vựng & cấu trúc vào các câu hội thoại giao tiếp thực tế.</span>
+            </li>
+            <li className="flex items-start gap-2">
+              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 mt-0.5 shrink-0" />
+              <span>Luyện nghe phát âm chuẩn bản xứ và phản xạ nhắc lại câu (Shadowing).</span>
+            </li>
+            <li className="flex items-start gap-2">
+              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 mt-0.5 shrink-0" />
+              <span>Hoàn thành bài tập trắc nghiệm củng cố ngay trong bài học.</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      {/* STUDENT NOTES COLLAPSIBLE DRAWER */}
+      {showNotes && (
+        <Card className="border-indigo-200 bg-indigo-50/30 shadow-xs animate-in fade-in">
+          <CardHeader className="p-4 px-6 pb-2 flex flex-row items-center justify-between">
+            <CardTitle className="text-sm font-bold text-slate-900 flex items-center gap-2">
+              <FileEdit className="h-4 w-4 text-primary" />
+              <span>Sổ tay ghi chú cá nhân của bạn</span>
+            </CardTitle>
+            {notesSaved && (
+              <span className="text-xs text-emerald-600 font-semibold flex items-center gap-1">
+                <Check className="h-3.5 w-3.5" /> Đã lưu tự động!
+              </span>
+            )}
+          </CardHeader>
+          <CardContent className="p-4 px-6 space-y-3">
+            <textarea
+              rows={4}
+              value={notes}
+              onChange={(e) => setNotes(e.target.value)}
+              placeholder="Ghi chú lại từ mới, ngữ pháp cần nhớ hoặc câu ví dụ bạn thích..."
+              className="w-full rounded-xl border border-indigo-200 bg-white p-3 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-primary/20"
+            />
+            <div className="flex justify-end">
+              <Button size="sm" onClick={handleSaveNotes} className="text-xs font-semibold h-8 bg-primary hover:bg-primary/90 text-white">
+                Lưu ghi chú
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      )}
+
+      {/* PRO LOCK WARNING BANNER */}
+      {isLocked && (
+        <div className="rounded-2xl border-2 border-amber-300 bg-gradient-to-br from-amber-50/90 via-white to-indigo-50/40 p-6 shadow-sm text-center space-y-3">
+          <div className="w-12 h-12 bg-amber-100 text-amber-700 rounded-full flex items-center justify-center mx-auto shadow-inner">
+            <Lock className="h-6 w-6 text-amber-600" />
+          </div>
+          <div>
+            <h3 className="text-lg font-black text-slate-900">
+              Nội Dung Bài Học Thuộc Gói Chuyên Sâu VIP Pro
+            </h3>
+            <p className="text-xs text-slate-600 max-w-md mx-auto leading-relaxed mt-1">
+              Bạn đang xem bản dùng thử của bài học. Hãy nâng cấp lên gói Pro để mở khóa toàn bộ đối thoại, từ vựng, mẹo thực hành và bài tập tương tác!
+            </p>
+          </div>
+          <Button
+            onClick={() => setUpgradeModalOpen(true)}
+            className="bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-600 hover:to-amber-700 text-white font-bold text-xs shadow-md gap-1.5 px-6 h-9"
+          >
+            <Crown className="h-3.5 w-3.5 fill-white" />
+            <span>Nâng Cấp Pro Mở Khóa Đầy Đủ</span>
+          </Button>
+        </div>
+      )}
+
+      {/* Content Blocks */}
+      <div className="space-y-6">
+        {(isLocked ? lesson.blocks?.slice(0, 1) : lesson.blocks)?.map((block, idx) => {
+          return (
+            <div key={block.id} className="transition-all">
+              {/* BLOCK TYPE: RICH TEXT */}
+              {block.blockType === "rich_text" && (
+                <Card className="border-slate-200 shadow-2xs">
+                  <CardHeader className="p-6 pb-2">
+                    <CardTitle className="text-base font-bold text-slate-900">
+                      {block.content.title}
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="p-6 pt-2 text-xs sm:text-sm text-slate-700 leading-relaxed">
+                    <p>{block.content.body}</p>
+                  </CardContent>
+                </Card>
+              )}
+
+              {/* BLOCK TYPE: DIALOGUE */}
+              {block.blockType === "dialogue" && (
+                <Card className="border-indigo-100 bg-indigo-50/20 shadow-2xs">
+                  <CardHeader className="p-6 pb-3">
+                    <div className="flex items-center gap-2 text-primary font-bold text-sm">
+                      <MessageSquare className="h-4 w-4" />
+                      <span>{block.content.title}</span>
+                    </div>
+                  </CardHeader>
+                  <CardContent className="p-6 pt-0 space-y-3">
+                    {block.content.lines.map((line: any, lIdx: number) => (
+                      <div key={lIdx} className="rounded-xl border border-indigo-100/70 bg-white p-3.5 shadow-2xs">
+                        <div className="flex items-center justify-between mb-1">
+                          <span className="font-bold text-xs text-primary">{line.speaker}</span>
+                          <AudioPronounceButton
+                            text={line.text}
+                            language={activeLanguage}
+                            size="xs"
+                          />
+                        </div>
+                        <p className="text-sm font-semibold text-slate-900">{line.text}</p>
+                        <p className="text-xs text-slate-500 mt-1">{line.translationVi}</p>
+                      </div>
+                    ))}
+                  </CardContent>
+                </Card>
+              )}
+
+              {/* BLOCK TYPE: VOCABULARY SPOTLIGHT */}
+              {block.blockType === "vocabulary_spotlight" && (
+                <Card className="border-amber-200/80 bg-amber-50/20 shadow-2xs">
+                  <CardHeader className="p-6 pb-3">
+                    <div className="flex items-center gap-2 text-amber-800 font-bold text-sm">
+                      <Sparkles className="h-4 w-4 text-amber-600" />
+                      <span>{block.content.title}</span>
+                    </div>
+                  </CardHeader>
+                  <CardContent className="p-6 pt-0">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      {block.content.words.map((w: any, wIdx: number) => (
+                        <div key={wIdx} className="rounded-xl border border-amber-200/60 bg-white p-3.5">
+                          <div className="flex items-center justify-between">
+                            <span className="font-bold text-sm text-amber-900">{w.word}</span>
+                            <AudioPronounceButton
+                              text={w.word}
+                              language={activeLanguage}
+                              size="xs"
+                            />
+                          </div>
+                          <p className="text-xs text-slate-700 font-medium mt-1">{w.translation}</p>
+                          {w.example && (
+                            <p className="text-[11px] text-slate-400 italic mt-1">Ví dụ: {w.example}</p>
+                          )}
+                        </div>
+                      ))}
+                    </div>
+                  </CardContent>
+                </Card>
+              )}
+
+              {/* BLOCK TYPE: GRAMMAR BREAKDOWN */}
+              {block.blockType === "grammar_breakdown" && (
+                <Card className="border-slate-200 shadow-2xs">
+                  <CardHeader className="p-6 pb-2">
+                    <CardTitle className="text-base font-bold text-slate-900">
+                      {block.content.title}
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent className="p-6 pt-2 space-y-4 text-xs sm:text-sm text-slate-700">
+                    <p className="leading-relaxed">{block.content.explanation}</p>
+                    {block.content.table && (
+                      <div className="overflow-x-auto rounded-xl border border-slate-200 mt-3">
+                        <table className="w-full text-xs text-left">
+                          <thead className="bg-slate-50 text-slate-700 border-b border-slate-200">
+                            <tr>
+                              <th className="p-3 font-semibold">Giống ngữ pháp</th>
+                              <th className="p-3 font-semibold">Quán từ</th>
+                              <th className="p-3 font-semibold">Ví dụ minh họa</th>
+                              <th className="p-3 font-semibold">Dạng số nhiều</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-slate-100">
+                            {block.content.table.map((row: any, rIdx: number) => (
+                              <tr key={rIdx} className="hover:bg-slate-50/50">
+                                <td className="p-3 font-medium text-slate-900">{row.gender}</td>
+                                <td className="p-3 font-bold text-primary">{row.article}</td>
+                                <td className="p-3 text-slate-700">{row.example}</td>
+                                <td className="p-3 text-slate-500">{row.plural}</td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+              )}
+
+              {/* BLOCK TYPE: EXERCISE EMBED (Interactive Quiz inside Lesson) */}
+              {block.blockType === "exercise_embed" && (
+                <Card className="border-purple-200 bg-gradient-to-br from-purple-50/40 via-white to-purple-50/20 shadow-2xs">
+                  <CardHeader className="p-6 pb-3">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center gap-2 text-purple-800 font-bold text-sm">
+                        <HelpCircle className="h-4 w-4 text-purple-600" />
+                        <span>{block.content.title || "Bài tập củng cố tương tác"}</span>
+                      </div>
+                      <Badge variant="outline" className="text-[10px] bg-purple-50 text-purple-700 border-purple-200">
+                        Thực hành ngay
+                      </Badge>
+                    </div>
+                  </CardHeader>
+                  <CardContent className="p-6 pt-0 space-y-4">
+                    <p className="font-bold text-sm text-slate-900">{block.content.prompt}</p>
+
+                    <div className="space-y-2">
+                      {block.content.options?.map((opt: string, optIdx: number) => {
+                        const isSelected = quizAnswers[block.id] === opt;
+                        const isSubmitted = quizSubmitted[block.id];
+                        const isCorrect = opt === block.content.correctAnswer;
+
+                        let style = "border-slate-200 bg-white hover:border-purple-300 text-slate-800";
+                        if (isSubmitted) {
+                          if (isSelected && isCorrect) {
+                            style = "border-emerald-500 bg-emerald-50 text-emerald-900 font-bold ring-1 ring-emerald-500";
+                          } else if (isSelected && !isCorrect) {
+                            style = "border-rose-400 bg-rose-50 text-rose-900 font-bold";
+                          } else if (isCorrect) {
+                            style = "border-emerald-500 bg-emerald-50/50 text-emerald-800 font-semibold";
+                          }
+                        }
+
+                        return (
+                          <button
+                            key={optIdx}
+                            type="button"
+                            onClick={() => handleSelectOption(block.id, opt)}
+                            className={`w-full text-left p-3.5 rounded-xl border transition-all text-xs flex items-center justify-between ${style}`}
+                          >
+                            <span>{opt}</span>
+                            {isSubmitted && isSelected && isCorrect && (
+                              <Check className="h-4 w-4 text-emerald-600 shrink-0" />
+                            )}
+                            {isSubmitted && isSelected && !isCorrect && (
+                              <X className="h-4 w-4 text-rose-600 shrink-0" />
+                            )}
+                          </button>
+                        );
+                      })}
+                    </div>
+
+                    {quizSubmitted[block.id] && (
+                      <div className={`p-4 rounded-xl text-xs leading-relaxed ${
+                        quizAnswers[block.id] === block.content.correctAnswer
+                          ? "bg-emerald-50 border border-emerald-200 text-emerald-900"
+                          : "bg-amber-50 border border-amber-200 text-amber-900"
+                      }`}>
+                        <div className="font-bold mb-1 flex items-center gap-1.5">
+                          {quizAnswers[block.id] === block.content.correctAnswer ? (
+                            <>
+                              <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+                              <span>Chính xác! Giỏi lắm!</span>
+                            </>
+                          ) : (
+                            <>
+                              <HelpCircle className="h-4 w-4 text-amber-600" />
+                              <span>Đáp án đúng là: {block.content.correctAnswer}</span>
+                            </>
+                          )}
+                        </div>
+                        <p>{block.content.explanationVi}</p>
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+              )}
+
+              {/* BLOCK TYPE: TIP */}
+              {block.blockType === "tip" && (
+                <div className="rounded-xl border border-emerald-200 bg-emerald-50/60 p-4 text-xs text-emerald-900 flex items-start gap-3">
+                  <Lightbulb className="h-5 w-5 text-emerald-600 shrink-0 mt-0.5" />
+                  <div>
+                    <h5 className="font-bold text-xs mb-1 text-emerald-950">{block.content.title}</h5>
+                    <p className="leading-relaxed text-emerald-800">{block.content.text}</p>
+                  </div>
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+
+      {/* Completion & Navigation Action Bar */}
+      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div>
+          <h4 className="font-bold text-sm text-slate-900">Hoàn thành bài học này?</h4>
+          <p className="text-xs text-slate-500 mt-0.5">
+            Nhận 20 XP và lưu lại tiến độ để mở khóa các bài học kế tiếp.
+          </p>
+        </div>
+
+        <div className="flex items-center gap-3">
+          {!isCompleted ? (
+            <Button onClick={handleMarkCompleted} variant="success" className="gap-2 text-xs font-semibold">
+              <CheckCircle2 className="h-4 w-4" />
+              <span>Đánh dấu hoàn thành (+20 XP)</span>
+            </Button>
+          ) : (
+            <Button variant="outline" disabled className="gap-2 text-xs">
+              <CheckCircle2 className="h-4 w-4 text-emerald-600" />
+              <span>Đã hoàn thành</span>
+            </Button>
+          )}
+
+          <Link href="/courses">
+            <Button variant="default" className="gap-1.5 text-xs font-semibold">
+              <span>Bài học kế tiếp</span>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Button>
+          </Link>
+        </div>
+      </div>
+
+      <UpgradeModal
+        open={upgradeModalOpen}
+        onOpenChange={setUpgradeModalOpen}
+        reasonMessage={
+          lesson
+            ? `Bài học '${lesson.titleVi}' yêu cầu tài khoản Pro để mở khóa đầy đủ.`
+            : "Nâng cấp Pro để truy cập tất cả bài học nâng cao."
+        }
+      />
+
+      <AIPersonalTutorDrawer
+        isOpen={showAITutor}
+        onClose={() => setShowAITutor(false)}
+        lessonId={lesson.id}
+      />
+    </div>
+  );
+}
