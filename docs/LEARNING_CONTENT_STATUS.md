@@ -63,3 +63,19 @@ The HSK 1 course detail showed four lessons and opened `lesson_zh_pinyin`. The l
 | Enrollments and database source of rendered material | **Blocked** | No authenticated session or database connection was available. `/api/auth/me` returned no user/enrollments. Rendered content counts cannot be attributed to Supabase. |
 | Full pedagogical/content quality review | **Not tested** | This run verified route rendering, sample objectives/questions, and answer feedback; it did not review every item, key, audio file, or curriculum alignment. |
 
+## Candidate route verification after local fixes
+
+These are local candidate observations from a real browser, not production results:
+
+| Check | Result | Evidence / limit |
+|---|---|---|
+| `/learn/chinese?track=tocfl` | **Passed locally** | TOCFL is selected on first load; Band A–C are rendered; the active language reads ZH and the Band A course links to TOCFL-filtered practice. The course content remains LIMITED. |
+| Switch TOCFL page to German | **Passed locally** | Language control routes to `/learn/german?lang=de`; German CEFR path renders and incompatible Chinese framework/level filters are removed. |
+| `/exams?lang=zh&track=hsk_legacy&level=HSK%201` | **Passed locally** | Heading and visible practice card match HSK 1 only. Session creation is still disabled due to missing durable persistence. |
+| `/courses/course_zh_hsk1_basics` | **Passed locally** | Matching HSK 1 title and four lessons render. A nonexistent ID returns a terminal not-found view. This verifies local bundled seed data only. |
+| Production route behavior | **Still failed until release** | The previously deployed production URL still has the recorded TOCFL deep-link and exam-filter failures; no Preview deployment was possible. |
+
+## Actual database and curriculum boundary
+
+Staging Supabase exists, but the staging curriculum and learner tables were empty during the prior audit. The currently rendered lesson, vocabulary, grammar, listening, reading, and exam inventory comes from in-process seed data, not verified Supabase content records. German A1/A2, HSK 1/2, and TOCFL Band A remain LIMITED until full objectives, practice, answer review, and authorized editorial review are complete. Four lessons in a course do not by themselves establish a complete level curriculum. Writing/speaking evaluation, SRS persistence, examination attempts/results, and learner progress remain unavailable.
+

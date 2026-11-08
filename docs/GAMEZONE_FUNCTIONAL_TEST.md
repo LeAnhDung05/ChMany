@@ -36,3 +36,10 @@ These counts confirm available question inventory, not a playable or saved game.
 
 The catalogue and question inventory render. Game completion, answer feedback inside a session, scoring, XP, results, analytics, and daily/leaderboard state are not verifiable because production disables session start and the backing persistence service is unavailable. Do not advertise GameZone as a saved-progress game workflow until those paths pass against staging data.
 
+## Candidate and staging status
+
+- The local candidate still has no durable GameZone repository. Its start control remains intentionally disabled; no local or staging session was completed, so there is no evidence for a saved score, XP transaction, analytics record, or result after refresh.
+- The staging Supabase project exists, but its learner/game tables had no records in the prior database audit. No authenticated game workflow or RLS check was run against it in this turn.
+- Vercel Preview deployment is **Blocked** by an invalid CLI token and an unauthenticated Vercel dashboard. The public production behavior above has not changed.
+- `tests/unit/gamezone-engine.test.ts` passes as part of the local suite (17 game-engine tests); this validates scoring/question-selection code paths, not browser gameplay or persistence.
+

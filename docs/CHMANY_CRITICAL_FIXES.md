@@ -11,6 +11,8 @@
 4. **Progress and commercial surfaces implied persistence or entitlements that were not connected.** Exam, game, SRS, account-data, and payment operations could otherwise report or imply success without durable storage or an active provider. Unsupported operations now fail closed; the dashboard, course detail, lesson completion, and practice controls state when progress is unavailable. Fabricated daily-goal and rank/XP output was removed.
 5. **Unverified external resources were labeled with trust tiers.** The resource API now returns `503` while provenance, license, and content are unverified. The page explains the hold and no longer reports the service failure as a zero-resource result.
 6. **Identity could be supplied through unverified request values.** Raw user IDs, unsigned identity cookies, and role headers are no longer authentication. Server identity comes from a verified Supabase cookie session; privileged roles come from the profile/role records. The new auth provisioning migration grants only the default student role and does not trust role metadata.
+7. **Analytics showed fabricated skill scores and learning errors.** `/analytics` displayed fixed 85/90/78/80 percentages and sample mistakes regardless of learner results. It now aggregates graded exam section points and shows an explicit empty state; pending-review results are excluded.
+8. **Paid-plan CTA copy contradicted the unavailable state.** Local navbar/course/exam/vocabulary/profile surfaces now label Pro as unavailable or disable the action; pricing separates short exercises from unavailable mock-exam sessions/results.
 
 ## Changes made
 
@@ -21,6 +23,8 @@
 - Removed demo credentials, guest/demo progress, unsigned identity shortcuts, and sample support records.
 - Gated exam sessions, SRS review writes, GameZone sessions, unsupported account-data operations, and payments when persistence/providers are absent.
 - Replaced fake progress, daily-goal, rank, XP, and lesson-completion displays with readiness messages. Reading bookmarks now state that saving is unavailable. Lesson notes clearly save to the current device only.
+- Removed hardcoded skill percentages and example mistakes from analytics; added weighted-by-points section aggregation with tests.
+- Disabled Pro upgrade CTAs and removed unsupported quota/price claims from the local candidate; clarified that mock-exam sessions and results are unavailable on pricing.
 - Disabled unverified resource listings and removed unsupported pricing/payment promises. Legal pages are interim notices pending review, not approved legal terms.
 
 ## Local readiness probes
@@ -39,4 +43,4 @@ During the read-only production inspection, `/api/srs/queue?language=zh` returne
 
 ## Important limitation
 
-These fixes make the app more truthful and close unsafe or non-durable paths. They do **not** connect the repository to a live Supabase database, complete the requested curriculum, or make the registration, exam, game, analytics, and persistence workflows production-ready. Production was not modified.
+These fixes make the app more truthful and close unsafe or non-durable paths. They do **not** connect the repository to a live Supabase database, complete the requested curriculum, or make registration, exam, game, and persistence workflows production-ready. The staging Supabase project exists, but there is no Preview deployment yet because Vercel auth is unavailable. Production was not modified.

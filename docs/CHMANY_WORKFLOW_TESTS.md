@@ -1,7 +1,7 @@
 # ChMany workflow verification
 
 **Audit date:** 2026-11-09  
-**Environment:** Local optimized Next.js build at `127.0.0.1:3000`; read-only public-site inspection. No production writes, account creation, microphone permission, or payment attempt.
+**Environment:** Local Next.js candidate at `127.0.0.1:3000`; read-only public-site inspection. No production writes, account creation, microphone permission, or payment attempt.
 
 ## Student workflows
 
@@ -11,7 +11,7 @@
 | Email verification | **Unverified / blocked** | Requires configured Supabase Auth and email delivery. |
 | Login | **Unverified / blocked** | No Auth project or real test account is configured. |
 | Onboarding | **Unverified / blocked** | Requires an authenticated test account and persisted enrollment. |
-| Language selection | **Pass locally** | Direct Chinese query routes rendered Chinese vocabulary, listening, reading, exam, dashboard, and lesson headings/content. |
+| Language selection | **Pass locally** | Direct TOCFL query selects TOCFL, German language switch routes to `/learn/german?lang=de`, and HSK 1 exam filters only HSK 1. Production remains on the older deployment. |
 | Course enrollment | **Blocked** | No connected persisted enrollment workflow was available for a real user. |
 | Course detail / lesson opening | **Pass locally** | `/courses/course_zh_hsk1_basics` rendered its title and four lesson links; `/lessons/lesson_zh_pinyin` rendered objectives and practice instead of remaining in loading state. |
 | Progress saving | **Blocked intentionally** | No durable learning repository is configured. Lesson completion is disabled; course progress is not reported as `0%`; SRS state is labeled non-durable. |
@@ -35,10 +35,10 @@
 
 | Check | Result |
 |---|---|
-| TypeScript (`pnpm typecheck`) | Pass |
-| Lint (`pnpm lint`, also run in build) | Exit 0; existing warnings remain across the repository. |
-| Unit + integration suite (`pnpm test`) | 22 files, 163 tests passed. Route health tests use the local server; these are not real-account end-to-end tests. |
-| Production build (`pnpm build`) | Pass; 102 static pages generated. Supabase client warns that Node.js 20 and earlier are deprecated. |
+| TypeScript (`npm run typecheck`) | Pass after latest candidate edits. |
+| Lint (`npm run lint`, also run in build) | Exit 0; existing repository warnings remain. |
+| Unit + integration suite (`npm test -- --run`) | 25 files; 193 passed. Route health tests are not real-account E2E. |
+| Production build (`npm run build`) | Pass after commercial-copy updates. |
 | Local readiness API probes | Expected `200 available:false`, `503`, `401`, `503`, `503` for Auth status, register, anonymous SRS, exam start, and resources respectively. |
 | Real RLS tests | Not available; no Supabase project credentials or database test target. |
 | Real registration/email/login/session E2E | Not available; no configured Auth provider or test account. |
@@ -46,4 +46,4 @@
 
 ## Production and staging boundary
 
-Public production pages and APIs were inspected read-only. At inspection time the Chinese SRS queue returned 8 entries and the learning-resource API returned 2 results; their database origin and provenance could not be verified. No authenticated student workflow, staging target, or staging credentials were available. The production site was not changed or deployed. Results above must not be interpreted as production database or account verification.
+Public production pages and APIs were inspected read-only. At inspection time the Chinese SRS queue returned 8 entries and the learning-resource API returned 2 results; their database origin and provenance could not be verified. A separate Supabase staging project exists, migrations 001–008 are applied, and curriculum/student tables were empty in the prior audit. Vercel Preview deployment is blocked by an invalid token; SMTP is not configured. No authenticated workflow, database write, or Preview browser test was completed. Production remains unchanged.

@@ -4,6 +4,10 @@
 **Run:** 2026-11-09 (Asia/Ho_Chi_Minh)  
 **Method:** Live browser interaction plus read-only GET requests to public production APIs. No account was authenticated. No production records were created or changed. No payment was submitted.
 
+**Production deployment:** `dpl_JCVH5PLM1TfgHRKqbpLPCFxdxkqW`, reported READY and created 2026-11-08 UTC. The production project has no Supabase environment variables, so it does not include the local remediation commits. Findings below remain the live production result until a new release is deployed.
+
+The current live Chinese path identifies itself as **HSK 3.0**, while this local remediation branch explicitly ships only HSK traditional 2.0 and TOCFL. The production path labels HSK 3/4 and TOCFL Band B as available despite only two lessons each. This material branch/deployment mismatch is an additional release risk; do not assume the local source describes the deployed content.
+
 ## Results
 
 | Test | Result | Evidence |
@@ -11,7 +15,7 @@
 | Homepage | **Passed** | Homepage rendered hero, German CEFR and Chinese HSK/TOCFL summaries, course links, and visible limitations for persistence, exam results, and paid plans. |
 | German learning path | **Passed** | `/learn/german` rendered A1–C2 pathway. A1.1/A1.2/A2.1/A2.2 each list 4 lessons; higher levels have fewer or no courses. |
 | Chinese learning path | **Passed** | `/learn/chinese` rendered HSK 1–6. The interactive TOCFL switch rendered Band A–C; Band A course lists 4 lessons. |
-| TOCFL direct link | **Failed** | Opening `/learn/chinese?track=tocfl` initially selected/rendered HSK. Clicking “Khung TOCFL” changed the content to Band A–C while retaining the URL. |
+| TOCFL direct link | **Failed** | On a fresh live browser load, the page briefly exposed TOCFL Band A, then after client hydration reverted to HSK 3.0 while the URL remained `?track=tocfl`. Clicking “Khung TOCFL” then restored Band A–C. This reproduces a URL/client-state hydration mismatch. |
 | Vocabulary, German and Chinese | **Passed** | `/vocabulary?lang=de` rendered 20 dictionary words and 8 SRS cards; `?lang=zh` rendered 22 words and 8 cards. Chinese view showed `你好` and Pinyin; German view showed `der Tisch`. |
 | Vocabulary review persistence | **Blocked** | Page says review state is not saved durably. `GET /api/srs/queue?language=zh` returned 401 “Yêu cầu đăng nhập.” No authenticated review could be made. |
 | Grammar, German and Chinese | **Passed** | `/grammar?lang=de` showed German examples and 10 visible topics; `?lang=zh` showed Chinese examples and 11 visible topics. |
@@ -54,8 +58,24 @@ Read-only requests made without a session:
 
 ## Scope limits
 
-- There was no test account, staging URL, configured Git remote, Vercel CLI, or Supabase/Vercel project access in the available environment.
+- A separate Supabase project `chmany-staging` (`irdetobgivbrjjxpbejn`) now exists. Migrations 001–008 were applied in the prior staging audit; the curriculum and learner tables had no rows. Vercel Preview has encrypted `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` entries.
+- Staging deployment is **Blocked**: the configured Vercel CLI token is invalid and the Vercel dashboard browser is at its login screen. No Preview deployment was created. The Preview variables do not prove that the app is connected to usable Auth, mail delivery, or a persisted content repository.
 - No registration, verification email, login, logout, progress write, game session, exam submission, or payment could be completed.
 - The report distinguishes visible seeded/catalog content from database persistence. A rendered word count is not proof of a live Supabase record.
-- No production code or data was modified. The requested deliverables are local documentation only.
+- No production code or data was modified. Candidate changes are local and committed on `codex/chmany-8-quality-upgrade`; there is no configured Git remote.
+
+## Local candidate verification (not production)
+
+After the production run, the current local candidate was checked in a real browser at `127.0.0.1:3000`:
+
+| Test | Result | Evidence |
+|---|---|---|
+| Direct TOCFL deep link | **Passed locally** | `/learn/chinese?track=tocfl` selected TOCFL, rendered Band A–C, showed the Chinese active-language state, and generated TOCFL-only exam links. |
+| Language switch from Chinese path to German | **Passed locally** | Clicking the German language control navigated to `/learn/german?lang=de`; CEFR content rendered and the TOCFL filter was removed. |
+| Exact HSK exam filter | **Passed locally** | `/exams?lang=zh&track=hsk_legacy&level=HSK%201` rendered the HSK 1 heading and only the matching short HSK 1 practice card. Attempt start remained unavailable because persistence is not connected. |
+| HSK 1 course detail | **Passed locally** | `/courses/course_zh_hsk1_basics` rendered the matching Chinese title and four lesson links. An unrelated/nonexistent ID showed a terminal not-found page rather than loading indefinitely. |
+| Fake analytics | **Fixed locally; unit tested** | Skill percentages and weak areas now derive from graded exam section scores; pending-review results are excluded. No real account data was available for a persistence check. |
+| Automated checks | **Passed locally** | `npm test -- --run`: 25 files, 193 passed; `npm run typecheck`: passed; `npm run lint`: exit 0 with existing warnings; `npm run build`: passed. |
+
+These local results do not clear the production failures above and do not constitute a staging release.
 

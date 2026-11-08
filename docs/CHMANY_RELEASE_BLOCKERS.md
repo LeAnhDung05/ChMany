@@ -1,13 +1,13 @@
 # ChMany release blockers
 
 **Status date:** 2026-11-09  
-**Release decision:** **Do not release this sprint to production.** Local changes improve language correctness and close unsupported flows, but the platform still lacks the persistence and external configuration needed for the requested end-to-end workflows. No staging target was configured or used; production remains unchanged.
+**Release decision:** **Do not release this sprint to production.** Local changes improve language correctness and close unsupported flows, but the platform still lacks the persistence and external configuration needed for the requested end-to-end workflows. A staging Supabase project exists; Preview deployment is blocked by Vercel authentication. Production remains unchanged.
 
 ## Blocking items
 
 | Priority | Blocker | Required before release |
 |---|---|---|
-| P0 | No configured Supabase project in this workspace | Provision the intended staging project; set server/client environment values; apply and verify migrations and seed policy. Confirm `auth/status` reports readiness only after the project and required settings are verified. |
+| P0 | Preview is not deployed against staging | Re-authenticate Vercel and deploy a Preview build with staging public env values. Confirm the app's readiness checks against the intended project. Current Preview variables are encrypted; the dashboard is logged out and CLI token is invalid. |
 | P0 | Learning repository remains in memory | Implement and connect persisted content, enrollments, lesson progress, SRS reviews, exam attempts/results, game sessions/results/XP, analytics, support reports, and user data export/deletion. Confirm write/read-after-restart behavior. |
 | P0 | RLS is not tested against a database | Apply policies, then test student self-access, cross-student denial, teacher assignment scope, and admin role boundaries with real authenticated identities. Review privileged role provisioning. |
 | P0 | Registration through session recovery is unverified | Configure email verification and redirect URLs; complete registration, verification, login, onboarding, language/enrollment, logout, and recovery E2E with disposable staging accounts. |
@@ -17,15 +17,15 @@
 | P1 | Resource provenance and licenses are not verified | Verify every source, license, content mapping, and moderation decision before reopening listings or assigning official trust labels. |
 | P1 | Payment integration is not active | Connect and test an approved payment provider in sandbox, validate webhooks/signatures and entitlement fulfillment, and independently verify every advertised feature before accepting real payment. Current payment entry points fail closed. |
 | P1 | Legal pages are interim notices | Obtain Vietnamese legal review for privacy, consumer, subscription, cancellation/refund, data retention, and cross-border processing terms before launch. This sprint did not provide legal approval. |
-| P2 | Runtime/lint maintenance warnings | Build ran under Node.js 18 and `@supabase/supabase-js` warned that Node 20 and earlier are deprecated; set and verify the intended Node 22+ runtime for staging/deployment. Lint exits successfully but emits many existing warnings. |
+| P2 | Runtime/lint maintenance warnings | Lint exits successfully but emits many existing warnings; confirm Node runtime matches deployment configuration and dependency support before release. |
 | P2 | Full browser/device and release QA absent | Run complete responsive matrix, browser console/network inspection, real E2E, RLS suite, integration suite, dependency/security review, and staging smoke/rollback rehearsal. |
 
 ## Checks that passed locally
 
-- `pnpm typecheck`
-- `pnpm lint` (exit 0; warnings remain)
-- `pnpm test` — 22 files / 163 tests
-- `pnpm build` — successful local production build
+- `npm run typecheck` — passed after latest candidate edits.
+- `npm run lint` — exit 0; warnings remain.
+- `npm test -- --run` — 25 files / 193 passed.
+- `npm run build` — passed after commercial-copy updates.
 - Local browser inspection of Chinese vocabulary, listening, reading, HSK 1 course/lesson, GameZone availability, resource hold, exam gate, and dashboard readiness messages
 - Local API readiness probes returned expected fail-closed results
 
@@ -41,4 +41,4 @@ These official Vietnamese texts were identified during the audit; counsel should
 
 ## Deployment boundary
 
-No staging deployment was made because this workspace did not expose a confirmed staging project/credential target. No production change was deployed. The next release step is to provision staging and clear the P0 blockers there; do not treat this local report as release approval.
+No staging deployment was made because Vercel CLI authentication is invalid and dashboard login is required. The staging Supabase project exists; email SMTP is still absent and staged content/learner records are empty. No production change was deployed. Do not treat this local report as release approval.

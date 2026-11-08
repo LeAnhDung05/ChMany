@@ -1,31 +1,33 @@
 # Critical Bugs and Release Blockers
 
 **Audit date:** 2026-11-09  
-**Environment:** Live production, read-only except transient answer selections in browser memory. No production code/data changes were made.
+**Production changes:** none. The production site was tested read-only.
 
 | ID | Severity | Finding | Evidence | Status / action |
 |---|---|---|---|---|
-| CB-01 | P1 | Registration and login are disabled in production. | `/api/auth/status` returns `available:false`; both pages say auth is not configured and disable submit controls. | **Confirmed.** Reopen only after staging Auth/email configuration and end-to-end verification. User specifically asked to reopen; the provider is currently the blocker. |
-| CB-02 | P1 | Durable learning progress and learner-owned records are unavailable. | Course/lesson pages disable progress actions; exam sessions and results are disabled; SRS queue API returns 401 without a session; dashboard says metrics are unavailable. | **Confirmed as product limitation.** No staging database or Supabase credentials were available, so no persistence/RLS fix could be staged. |
-| CB-03 | P1 | Game sessions cannot start or be saved. | All three game setup pages disable “Phiên chơi chưa khả dụng”; daily challenges, achievements, and leaderboard APIs return 503. | **Confirmed.** No session was created or finished. Staging persistence is required before testing session, score, XP, and analytics. |
-| CB-04 | P2 | TOCFL deep link does not select TOCFL on first render. | `/learn/chinese?track=tocfl` initially showed the HSK track; clicking “Khung TOCFL” switched to the expected Band A–C content. | **Confirmed.** Needs a staged route-state fix and browser recheck. |
-| CB-05 | P2 | Pricing and Pro upsells overstate available functionality. | Pricing lists practice exams as available, but every visible exam start control is disabled; vocabulary and higher exam cards also show Pro unlock controls while the pricing page says Pro/payment is unavailable. | **Confirmed.** Correct the “available” claim and label or remove Pro actions until entitlement and payment flows pass. No payment control was clicked. |
-| CB-06 | P2 | Course availability labels overstate delivered depth. | German path marks upper levels available despite no C1/C2 course; Chinese path marks HSK 5/6/TOCFL C available while stating courses are being updated. B1/B2 and HSK3/4/TOCFL B have only 2 lessons each. | **Confirmed.** Clarify availability per level/course; do not count a pathway label as complete learning content. |
-| CB-07 | P2 | Student dashboard renders without authentication. | Direct unauthenticated `/dashboard` request rendered a generic dashboard. It contained no personal metrics and disclosed no account data. | **Confirmed route-gating gap.** Verify intended guest behavior and gate student-specific surfaces in staging. No personal data leak was observed. |
-| CB-08 | P2 | Speaking recording did not start in the tested browser. | Clicking “Bắt đầu ghi âm” left the UI at 00:00 with no recording indicator or permission prompt. The page says scoring/saving are unavailable. | **Confirmed interaction failure in this environment.** Microphone capture, permission, replay, and device compatibility need a staged browser test. |
-| CB-09 | P2 | Writing tasks cannot be submitted for evaluation. | Both writing routes say responses will not be sent or mock-graded; rubric button is disabled. Chinese prompt is HSK 3 despite the stated HSK 1–2 priority. | **Confirmed limitation.** Do not advertise evaluated writing until provider, privacy consent, and persistence pass. |
-| CB-10 | P2 | Live Supabase records and RLS remain unverifiable. | No database connector/access was available. Public APIs report auth/persistence unavailable, but do not expose table contents or deployed policy definitions. | **Blocked.** Requires staging project access and a test account to verify real records, language isolation, and RLS as both anonymous and authenticated users. |
-| CB-11 | P2 | Exam history's empty state can be mistaken for a verified empty database. | `/exam-history` says there are no results while no learner is authenticated, exam starts are disabled, and no database query was available. | **Confirmed UI ambiguity.** Show storage/auth unavailable instead of asserting that no results exist until the account's records have been queried. |
+| CB-01 | P1 | Registration and login are disabled in production. | `/api/auth/status` returned `available:false`; production forms are disabled. | **Failed in production; blocked in staging.** Supabase staging exists, but Preview is not deployed and SMTP is absent. |
+| CB-02 | P1 | Learning progress, SRS, exam and learner records are not durable. | UI disables saves; runtime repository uses in-memory Maps; attempt/session endpoints fail closed. | **Confirmed; unresolved.** Staging tables were empty in prior audit. Connect and verify durable write/read with RLS. |
+| CB-03 | P1 | Game sessions cannot start or be saved. | Three game listings exist; start is disabled; production challenge/achievement/leaderboard APIs return 503. | **Blocked.** No session, score, XP, result, or analytics record was produced. |
+| CB-04 | P2 | TOCFL deep link is overwritten during production hydration. | Live URL `/learn/chinese?track=tocfl` briefly rendered Band A, then client state reverted to HSK 3.0 while URL stayed unchanged. Local candidate remains TOCFL. | **Fixed and browser-tested locally; production still fails.** Deploy Preview and rerun. |
+| CB-05 | P2 | Paid plan and mock-exam copy was inconsistent. | Production said plans unavailable while pricing grouped tests as available and upsells suggested Pro. | **Local candidate copy/CTA updated and pricing inspected. Production unchanged; full public copy sweep remains.** No payment was activated. |
+| CB-06 | P1 | Deployed Chinese curriculum claims conflict with current source and depth. | Production says HSK 3.0 and labels HSK3/4 and TOCFL Band B available despite two lessons; local source offers legacy HSK 2.0 and marks priority levels LIMITED. | **Confirmed release blocker.** Reconcile source/deployment and publish only approved scope. |
+| CB-07 | P2 | Unauthenticated dashboard route renders generic student dashboard. | Direct production `/dashboard` rendered without session; no personal data was observed. | **Confirmed route-gating gap.** Decide and verify guest behavior in staging. |
+| CB-08 | P2 | Speaking recorder did not start in tested production browser. | Clicking record left timer at 00:00 without a recording/permission state. | **Failed in tested environment.** Test microphone permissions and device support after a real recording pipeline exists. |
+| CB-09 | P2 | Writing is not evaluated/saved; Chinese prompt is outside HSK1–2 priority. | UI says submissions are not sent/mock-graded; rubric action is disabled; Chinese prompt is HSK3. | **Confirmed limitation.** Do not advertise evaluated writing; author level-appropriate reviewed tasks. |
+| CB-10 | P2 | Production DB records and cross-user RLS isolation remain unverified. | No production DB access; staging schema/policies were checked previously but data tables were empty. | **Blocked.** Use staged accounts and DB assertions; do not infer production tables are empty. |
+| CB-11 | P2 | Empty exam-history state can be mistaken for a verified empty database. | No authenticated learner/result query was available; exam start is disabled. | **Confirmed ambiguity.** Show storage/auth unavailability until a real user query is performed. |
+| CB-12 | P1 | Analytics showed fabricated scores and mistakes. | Old local UI hardcoded 85/90/78/80 and sample grammar errors regardless of learner results. | **Fixed locally; 3 unit tests and browser empty-state check passed.** Production not updated; DB-backed metrics remain unavailable. |
 
 ## Staging and production safety
 
-No staging URL or staging Supabase project was available; this workspace also has no configured Git remote or Vercel CLI. Confirmed issues were documented but not changed in the local application. No production deployment, destructive operation, payment, account creation, or database write was performed. These findings are not a staging fix verification.
+A ChMany Supabase staging project and encrypted Vercel Preview public-key variables exist. Vercel Preview deployment is **Blocked** because the CLI token is invalid and dashboard is logged out. No production code/database/payment/account changes were performed. Local fixes are not staging verification.
 
-## Minimum gates before a release
+## Minimum release gates
 
-1. Configure a staging Supabase Auth project and email verification callbacks; verify registration through logout/session recovery.
-2. Connect durable progress, SRS, exam, GameZone session/result, XP, and analytics storage; verify RLS with real test accounts and language-separated records.
-3. Fix TOCFL deep-link selection and correct per-level availability labels.
-4. Disable or clearly label Pro actions until subscription entitlements and payment workflow are tested end to end.
-5. Re-test speaking recording and writing evaluation in a real browser with configured providers and explicit user consent.
-
+1. Deploy the candidate to Preview and verify language routes, APIs and correct deployed source.
+2. Configure staging email; complete registration, verification, login, session recovery, logout and protected routes.
+3. Connect content and learner repositories to Supabase; verify progress, SRS, exams and GameZone after refresh/restart.
+4. Test RLS with two users and teacher/editor/admin roles.
+5. Complete and independently review priority curricula; keep unapproved content LIMITED.
+6. Keep Pro/payment unavailable until sandbox payment, entitlement, refund and webhook tests pass.
+7. Verify speaking/writing, responsive UI, legal disclosures and release rollback plan.

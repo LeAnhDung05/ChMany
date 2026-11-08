@@ -20,6 +20,15 @@
 
 Registration form evidence: [production-registration-disabled.jpg](production-registration-disabled.jpg).
 
+## Staging configuration status
+
+- The user has created a separate Supabase project for ChMany. The staging project has migrations 001–008 applied, including auth/profile provisioning and RLS policies, as recorded by the prior staging audit. Curriculum and learner tables were empty at that time.
+- Vercel Preview has encrypted public Supabase URL and anon-key environment entries. No secret values are included in this report.
+- Supabase Auth email confirmation is enabled, but custom SMTP delivery is not configured. Real verification email delivery is therefore **Blocked**.
+- No Preview deployment or real registration/login flow was tested. Vercel CLI deployment failed with an invalid token; the dashboard remains at its login screen. Production auth is still unavailable and no production environment variables were changed.
+
+The staging schema and public keys alone do not prove sign-up, email delivery, session persistence, or protected-route behavior. Those remain **Not tested / Blocked** until a Preview deployment and mail delivery are available.
+
 ## Registration and login reopening
 
 The live site cannot safely be reopened by changing only the button state: its own readiness endpoint reports that the authentication provider is not configured. Enabling the form without a working provider would create a misleading and nonfunctional path. Configure a staging Supabase Auth project and its Vercel Preview environment (project URL, public anon key, email verification/callback URLs, and mail delivery) first, then verify registration, confirmation email, login, session recovery, logout, and RLS before promoting the configuration.
