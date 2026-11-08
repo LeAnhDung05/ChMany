@@ -629,12 +629,33 @@ class ChManyRepository {
   }
 
   // Examinations
-  async getExaminations(language?: LanguageCode, framework?: string): Promise<Examination[]> {
+  async getExaminations(
+    language?: LanguageCode,
+    framework?: string,
+    levelCode?: string
+  ): Promise<Examination[]> {
+    const requestedFramework = framework?.trim().toLocaleLowerCase("en-US");
+    const normalizedFramework = requestedFramework === "hsk" ? "hsk_legacy" : requestedFramework;
+    const normalizedLevel = levelCode?.trim().normalize("NFKC").toLocaleLowerCase("en-US");
     return this.examinations.filter((e) => {
       if (language && e.languageCode !== language) return false;
-      if (framework && e.examFramework !== framework) return false;
+      if (normalizedFramework !== undefined && e.examFramework.toLocaleLowerCase("en-US") !== normalizedFramework) return false;
+      if (normalizedLevel !== undefined && e.levelCode.trim().normalize("NFKC").toLocaleLowerCase("en-US") !== normalizedLevel) return false;
       return true;
     });
+  }
+
+  async getPublishedExaminations(
+    language?: LanguageCode,
+    framework?: string,
+    levelCode?: string
+  ): Promise<Examination[]> {
+    return (await this.getExaminations(language, framework, levelCode)).filter((exam) => exam.isPublished);
+  }
+
+  async getPublishedExaminationById(id: string, sanitizeAnswers = true): Promise<Examination | null> {
+    const exam = await this.getExaminationById(id, sanitizeAnswers);
+    return exam?.isPublished ? exam : null;
   }
 
 

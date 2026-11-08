@@ -187,7 +187,7 @@ describe("Educational Content Audit: German A1-A2, Chinese HSK 1-2, and TOCFL Le
 
   // 5. EXAM SPECIFICATIONS VS ORIGINAL PRACTICE MATERIAL
   describe("Examination Framework Specifications & Practice Distinction", () => {
-    it("verifies all examinations declare specification alignment and legal disclaimers", () => {
+    it("verifies all examinations declare material origin and legal disclaimers", () => {
       expect(SEED_EXAMINATIONS.length).toBeGreaterThanOrEqual(5);
 
       const examIds = SEED_EXAMINATIONS.map((e) => e.id);
@@ -198,10 +198,30 @@ describe("Educational Content Audit: German A1-A2, Chinese HSK 1-2, and TOCFL Le
       expect(examIds).toContain("exam_tocfl_band_a_mock");
 
       SEED_EXAMINATIONS.forEach((exam) => {
-        expect(exam.materialOrigin).toBe("official_specification");
+        expect(["official_specification", "original_practice"]).toContain(exam.materialOrigin);
         expect(exam.disclaimerVi).toBeDefined();
         expect(exam.disclaimerVi?.length).toBeGreaterThan(30);
         expect(exam.sections?.length).toBeGreaterThanOrEqual(2);
+      });
+    });
+
+    it("keeps each HSK legacy practice question inside its language, level, and skill section", () => {
+      const hskBeginnerExams = SEED_EXAMINATIONS.filter(
+        (exam) => exam.examFramework === "hsk_legacy" && ["HSK 1", "HSK 2"].includes(exam.levelCode)
+      );
+      expect(hskBeginnerExams).toHaveLength(2);
+
+      hskBeginnerExams.forEach((exam) => {
+        const questions = exam.sections?.flatMap((section) => section.questions ?? []) ?? [];
+        expect(questions.length).toBe(2);
+        expect(exam.descriptionVi).toContain("2 câu");
+        questions.forEach((question) => {
+          expect(question.languageCode).toBe("zh");
+          expect(question.levelCode).toBe(exam.levelCode);
+        });
+        exam.sections?.forEach((section) => {
+          section.questions?.forEach((question) => expect(question.skill).toBe(section.skill));
+        });
       });
     });
 
@@ -214,6 +234,21 @@ describe("Educational Content Audit: German A1-A2, Chinese HSK 1-2, and TOCFL Le
         expect(q.explanationVi?.length).toBeGreaterThan(15);
         expect(q.defaultPoints).toBeGreaterThan(0);
         expect(q.tags?.length).toBeGreaterThan(0);
+      });
+    });
+
+    it("describes the German A1 and A2 exams as seven-question practice, not full mocks", () => {
+      const germanBeginnerExams = SEED_EXAMINATIONS.filter((exam) =>
+        ["exam_goethe_a1_mock", "exam_telc_a2_mock"].includes(exam.id)
+      );
+
+      expect(germanBeginnerExams).toHaveLength(2);
+      germanBeginnerExams.forEach((exam) => {
+        const questionCount = exam.sections?.reduce((count, section) => count + (section.questions?.length ?? 0), 0);
+        expect(questionCount).toBe(7);
+        expect(exam.title.toLocaleLowerCase("vi-VN")).toContain("7 câu");
+        expect(exam.descriptionVi).toContain("không phải đề thi đầy đủ");
+        expect(exam.materialOrigin).toBe("original_practice");
       });
     });
   });

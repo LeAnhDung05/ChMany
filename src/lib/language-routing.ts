@@ -1,5 +1,7 @@
 import type { LanguageCode } from "@/types";
 
+export type ChineseFramework = "hsk_legacy" | "tocfl";
+
 export function resolveRouteLanguage(
   queryLanguage: string | null,
   selectedLanguage: LanguageCode
@@ -7,4 +9,36 @@ export function resolveRouteLanguage(
   return queryLanguage === "de" || queryLanguage === "zh"
     ? queryLanguage
     : selectedLanguage;
+}
+
+export function resolveChineseFramework(track: string | null): ChineseFramework | null {
+  if (track === null || track === "hsk" || track === "hsk_legacy") return "hsk_legacy";
+  if (track === "tocfl") return "tocfl";
+  return null;
+}
+
+export function buildChineseFrameworkQuery(
+  query: string,
+  framework: ChineseFramework,
+  currentFramework: ChineseFramework | null
+): string {
+  const params = new URLSearchParams(query);
+  if (currentFramework !== framework) params.delete("level");
+  if (framework === "hsk_legacy") params.delete("track");
+  else params.set("track", framework);
+  return params.toString();
+}
+
+export function buildLanguageSwitchQuery(
+  query: string,
+  language: LanguageCode,
+  currentLanguage: LanguageCode
+): string {
+  const params = new URLSearchParams(query);
+  if (currentLanguage !== language) {
+    params.delete("track");
+    params.delete("level");
+  }
+  params.set("lang", language);
+  return params.toString();
 }

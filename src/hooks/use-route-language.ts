@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { resolveRouteLanguage } from "@/lib/language-routing";
+import { buildLanguageSwitchQuery, resolveRouteLanguage } from "@/lib/language-routing";
 import { useAuthStore } from "@/stores/auth-store";
 import type { LanguageCode } from "@/types";
 
@@ -33,13 +33,12 @@ export function useRouteLanguage() {
     (language: LanguageCode) => {
       setManualSelection({ language, queryLanguage });
       updateStoreLanguage(language);
-      const params = new URLSearchParams(searchParams.toString());
-      if (params.get("lang") !== language) {
-        params.set("lang", language);
-        router.replace(`${pathname}?${params.toString()}`, { scroll: false });
+      const query = buildLanguageSwitchQuery(searchParams.toString(), language, activeLanguage);
+      if (query !== searchParams.toString()) {
+        router.push(`${pathname}?${query}`, { scroll: false });
       }
     },
-    [pathname, queryLanguage, router, searchParams, updateStoreLanguage]
+    [activeLanguage, pathname, queryLanguage, router, searchParams, updateStoreLanguage]
   );
 
   return { activeLanguage, setActiveLanguage };

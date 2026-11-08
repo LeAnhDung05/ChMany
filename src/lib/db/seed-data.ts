@@ -69,19 +69,19 @@ export const SEED_LEVELS: ProficiencyLevel[] = [
     estimatedStudyHours: 350,
   },
 
-  // Chinese HSK 3.0
+  // Chinese HSK legacy 2.0 course framework. HSK 3.0 content is not published here.
   {
     id: "zh_hsk1",
-    frameworkId: "hsk",
+    frameworkId: "hsk_legacy",
     levelCode: "HSK 1",
-    titleVi: "Cấp độ HSK 1 - Nhập môn",
-    descriptionVi: "Nắm vững hệ thống Pinyin, 150 chữ Hán cốt lõi, chào hỏi, chữ số, hỏi giờ và mua sắm cơ bản.",
+    titleVi: "Cấp độ HSK truyền thống 1 - Nhập môn",
+    descriptionVi: "Nắm vững Pinyin, 150 từ vựng thông dụng theo khung HSK truyền thống, chào hỏi, chữ số, hỏi giờ và mua sắm cơ bản.",
     orderIndex: 1,
     estimatedStudyHours: 60,
   },
   {
     id: "zh_hsk2",
-    frameworkId: "hsk",
+    frameworkId: "hsk_legacy",
     levelCode: "HSK 2",
     titleVi: "Cấp độ HSK 2 - Sơ cấp",
     descriptionVi: "Nắm vững 300 từ vựng và ngữ pháp câu chữ 比, liên từ 因为...所以, giao tiếp đời sống và đi lại thuận tiện.",
@@ -90,7 +90,7 @@ export const SEED_LEVELS: ProficiencyLevel[] = [
   },
   {
     id: "zh_hsk3",
-    frameworkId: "hsk",
+    frameworkId: "hsk_legacy",
     levelCode: "HSK 3",
     titleVi: "Cấp độ HSK 3 - Trung cấp",
     descriptionVi: "Hoàn thành các nhiệm vụ giao tiếp cơ bản trong học tập, công việc và du lịch tại Trung Quốc.",
@@ -99,7 +99,7 @@ export const SEED_LEVELS: ProficiencyLevel[] = [
   },
   {
     id: "zh_hsk4",
-    frameworkId: "hsk",
+    frameworkId: "hsk_legacy",
     levelCode: "HSK 4",
     titleVi: "Cấp độ HSK 4 - Trung cao cấp",
     descriptionVi: "Thảo luận về các chủ đề tương đối rộng, giao tiếp lưu loát với người bản ngữ.",
@@ -108,7 +108,7 @@ export const SEED_LEVELS: ProficiencyLevel[] = [
   },
   {
     id: "zh_hsk5",
-    frameworkId: "hsk",
+    frameworkId: "hsk_legacy",
     levelCode: "HSK 5",
     titleVi: "Cấp độ HSK 5 - Nâng cao",
     descriptionVi: "Đọc báo chí, tạp chí tiếng Trung, thưởng thức phim ảnh và phát biểu trôi chảy.",
@@ -117,7 +117,7 @@ export const SEED_LEVELS: ProficiencyLevel[] = [
   },
   {
     id: "zh_hsk6",
-    frameworkId: "hsk",
+    frameworkId: "hsk_legacy",
     levelCode: "HSK 6",
     titleVi: "Cấp độ HSK 6 - Tinh thông",
     descriptionVi: "Dễ dàng hiểu và biểu đạt ý kiến bằng văn bản hoặc lời nói trong môi trường học thuật chuyên nghiệp.",
@@ -133,7 +133,7 @@ export const SEED_LEVELS: ProficiencyLevel[] = [
     titleVi: "TOCFL Band A - Cơ bản (Level 1 & 2)",
     descriptionVi: "Chứng chỉ tiếng Hoa Đài Loan cấp độ nhập môn, giao tiếp đời thường, hệ thống chữ Phồn thể và từ ngữ địa phương Đài Loan.",
     orderIndex: 1,
-    estimatedStudyHours: 100,
+    estimatedStudyHours: 0,
   },
   {
     id: "zh_tocfl2",
@@ -211,8 +211,8 @@ export const SEED_COURSES: Course[] = [
     id: "course_zh_hsk1_basics",
     levelId: "zh_hsk1",
     languageCode: "zh",
-    titleVi: "Hán Ngữ HSK 1: Nhập Môn Phát Âm, Pinyin & 150 Chữ Hán Cốt Lõi",
-    descriptionVi: "Hệ thống Pinyin, 4 thanh điệu chuẩn Bắc Kinh, quy tắc nét bút, chào hỏi và lượng từ cơ bản.",
+    titleVi: "Hán Ngữ HSK 1: Nhập Môn Phát Âm, Pinyin & 150 Từ Vựng Cốt Lõi",
+    descriptionVi: "Pinyin, 4 thanh điệu chuẩn Bắc Kinh, nét bút, chào hỏi, chữ số và lượng từ cơ bản theo khung HSK truyền thống.",
     orderIndex: 1,
     isPublished: true,
     totalLessons: 4,
@@ -3437,9 +3437,8 @@ export const SEED_QUESTIONS: QuestionBankItem[] = [
     skill: "listening",
     questionType: "single_choice",
     difficulty: "easy",
-    mediaUrl: "https://actions.google.com/sounds/v1/speech/greeting.ogg",
     promptVi: "Nghe đoạn hội thoại và chọn đáp án chính xác: Người nói đang muốn uống gì?",
-    passageText: "Transcript: A: 你想喝什么？ B: 我想喝茶。(Wǒ xiǎng hē chá.)",
+    passageText: "你想喝什么？我想喝茶。",
     options: ["Uống nước (喝水)", "Uống trà (喝茶)", "Ăn cơm (吃饭)", "Uống cà phê (喝咖啡)"],
     correctAnswer: "Uống trà (喝茶)",
     explanationVi: "Trong đoạn băng, người B nói rõ: '我想喝茶' (Tôi muốn uống trà).",
@@ -3820,7 +3819,30 @@ export const SEED_QUESTIONS: QuestionBankItem[] = [
     isPublished: true,
     materialOrigin: "official_specification",
   },
+  {
+    id: "q_zh_hsk2_listening_1",
+    languageCode: "zh",
+    levelCode: "HSK 2",
+    skill: "listening",
+    questionType: "single_choice",
+    difficulty: "easy",
+    promptVi: "Nghe đoạn hội thoại và cho biết người trả lời đã đến đâu.",
+    passageText: "你去过北京吗？去过，我去年和家人一起去的。",
+    options: ["北京 (Běijīng)", "上海 (Shànghǎi)", "广州 (Guǎngzhōu)", "台北 (Táiběi)"],
+    correctAnswer: "北京 (Běijīng)",
+    explanationVi: "Người trả lời nói “去过北京” (đã từng đến Bắc Kinh), nên đáp án là 北京.",
+    defaultPoints: 1.5,
+    tags: ["HSK2", "Listening", "Travel", "过"],
+    isPublished: true,
+    materialOrigin: "original_practice",
+  },
 ];
+
+function seedQuestion(id: string): QuestionBankItem {
+  const question = SEED_QUESTIONS.find((item) => item.id === id);
+  if (!question) throw new Error(`Missing seed question: ${id}`);
+  return question;
+}
 
 // ==========================================
 // 8. EXAMINATIONS
@@ -3832,16 +3854,16 @@ export const SEED_EXAMINATIONS: Examination[] = [
     languageCode: "de",
     examFramework: "goethe",
     levelCode: "A1",
-    title: "Đề Thi Thử Goethe-Zertifikat A1: Start Deutsch 1 (Quy Cách Chính Thức)",
+    title: "Bài luyện ngắn Goethe A1 (7 câu)",
     descriptionVi:
-      "Bài thi mô phỏng đầy đủ định dạng Viện Goethe với 3 phần thi: Nghe hiểu (Hören), Đọc hiểu (Lesen) và Viết thư ngắn (Schreiben). Thời gian làm bài 60 phút, điểm đạt tối thiểu 60/100.",
+      "7 câu thực hành nguyên bản gồm 2 câu nghe, 4 câu đọc/ngữ pháp và 1 bài viết. Thời gian gợi ý 60 phút; đây không phải đề thi đầy đủ.",
     durationMinutes: 60,
     passingScore: 60,
     totalScore: 100,
     isPublished: true,
-    materialOrigin: "official_specification",
+    materialOrigin: "original_practice",
     disclaimerVi:
-      "Đề thi được biên soạn theo đúng quy cách, thời lượng và định dạng đề thi Goethe-Zertifikat A1 chính thức của Viện Goethe. ChMany giữ bản quyền câu hỏi luyện tập nguyên bản, không sao chép đề thi thật có bản quyền của đơn vị khảo thí.",
+      "Bài luyện do ChMany biên soạn để thực hành một số mục tiêu CEFR A1. Đây không phải đề thi chính thức hoặc mô phỏng đầy đủ kỳ thi Goethe-Zertifikat A1.",
     sections: [
       {
         id: "sec_de_hoeren_a1",
@@ -3908,16 +3930,16 @@ export const SEED_EXAMINATIONS: Examination[] = [
     languageCode: "de",
     examFramework: "telc",
     levelCode: "A2",
-    title: "Đề Thi Thử Tiếng Đức A2 Quốc Tế (telc Deutsch A2 / Start Deutsch 2)",
+    title: "Bài luyện ngắn telc A2 (7 câu)",
     descriptionVi:
-      "Mô phỏng kỳ thi chứng chỉ tiếng Đức A2 tiêu chuẩn Châu Âu dành cho người định cư và du học nghề. Gồm Nghe hiểu (Hören), Đọc hiểu văn bản công sở (Lesen) và Ngữ pháp tổng hợp.",
+      "7 câu thực hành nguyên bản gồm 2 câu nghe, 4 câu đọc/ngữ pháp và 1 bài viết. Thời gian gợi ý 70 phút; đây không phải đề thi đầy đủ.",
     durationMinutes: 70,
     passingScore: 60,
     totalScore: 100,
     isPublished: true,
-    materialOrigin: "official_specification",
+    materialOrigin: "original_practice",
     disclaimerVi:
-      "Mô phỏng chuẩn quy cách cấu trúc kỳ thi tiếng Đức quốc tế A2 (Hören, Lesen, Schreiben, Sprachbausteine). Toàn bộ nội dung câu hỏi là tài liệu thực hành độc quyền của ChMany.",
+      "Bài luyện do ChMany biên soạn để thực hành một số mục tiêu CEFR A2. Đây không phải đề thi chính thức hoặc mô phỏng đầy đủ kỳ thi telc Deutsch A2.",
     sections: [
       {
         id: "sec_de_hoeren_a2",
@@ -3982,44 +4004,37 @@ export const SEED_EXAMINATIONS: Examination[] = [
   {
     id: "exam_hsk1_mock",
     languageCode: "zh",
-    examFramework: "hsk",
+    examFramework: "hsk_legacy",
     levelCode: "HSK 1",
-    title: "Đề Thi Thử Năng Lực Hán Ngữ HSK 1 Tiêu Chuẩn Quốc Tế",
-    descriptionVi:
-      "Bài thi mô phỏng 40 câu hỏi Nghe (听力) và Đọc hiểu (阅读) theo chuẩn HSK 1 của Trung tâm Hợp tác và Giao lưu Ngôn ngữ Bộ Giáo dục Trung Quốc (CLEC). Thang điểm 200, điểm đạt từ 120.",
-    durationMinutes: 40,
-    passingScore: 120,
-    totalScore: 200,
+    title: "Luyện tập ngắn HSK 1 truyền thống (2 câu)",
+    descriptionVi: "2 câu luyện tập chọn lọc theo khung HSK truyền thống 2.0: 1 câu nghe và 1 câu đọc. Đây không phải đề thi đầy đủ.",
+    durationMinutes: 5,
+    passingScore: 60,
+    totalScore: 100,
     isPublished: true,
-    materialOrigin: "official_specification",
+    materialOrigin: "original_practice",
     disclaimerVi:
-      "Mô phỏng chính xác cấu trúc 2 phần Nghe (20 câu) và Đọc (20 câu) chuẩn Trung tâm Hợp tác và Giao lưu Ngôn ngữ Bộ Giáo dục Trung Quốc (CLEC). Toàn bộ ngữ liệu và câu hỏi do chuyên gia ChMany sáng tác phục vụ ôn luyện.",
+      "Bài luyện ngắn gồm 2 câu do ChMany biên soạn theo khung HSK truyền thống 2.0. Không phải đề thi chính thức hoặc đề mô phỏng đầy đủ.",
     sections: [
       {
         id: "sec_zh_listen_hsk1",
         examinationId: "exam_hsk1_mock",
-        titleVi: "Phần 1: Nghe hiểu (听力部分 - 20 câu)",
+        titleVi: "Phần 1: Nghe hiểu (1 câu)",
         skill: "listening",
-        durationMinutes: 15,
+        durationMinutes: 3,
         sectionOrder: 1,
         weightPercentage: 50.0,
-        questions: [
-          { ...SEED_QUESTIONS[12], points: 50.0, orderIndex: 1 },
-          { ...SEED_QUESTIONS[11], points: 50.0, orderIndex: 2 },
-        ],
+        questions: [{ ...seedQuestion("q_zh_2"), points: 50.0, orderIndex: 1 }],
       },
       {
         id: "sec_zh_reading_hsk1",
         examinationId: "exam_hsk1_mock",
-        titleVi: "Phần 2: Đọc hiểu (阅读部分 - 20 câu)",
+        titleVi: "Phần 2: Đọc hiểu (1 câu)",
         skill: "reading",
-        durationMinutes: 20,
+        durationMinutes: 2,
         sectionOrder: 2,
         weightPercentage: 50.0,
-        questions: [
-          { ...SEED_QUESTIONS[11], points: 50.0, orderIndex: 1 },
-          { ...SEED_QUESTIONS[13], points: 50.0, orderIndex: 2 },
-        ],
+        questions: [{ ...seedQuestion("q_zh_1"), points: 50.0, orderIndex: 1 }],
       },
     ],
   },
@@ -4028,45 +4043,37 @@ export const SEED_EXAMINATIONS: Examination[] = [
   {
     id: "exam_hsk2_mock",
     languageCode: "zh",
-    examFramework: "hsk",
+    examFramework: "hsk_legacy",
     levelCode: "HSK 2",
-    title: "Đề Thi Thử Năng Lực Hán Ngữ HSK 2 Tiêu Chuẩn Quốc Tế",
-    descriptionVi:
-      "Bài thi mô phỏng 60 câu hỏi chuẩn định dạng HSK 2: Nghe hiểu 35 câu và Đọc hiểu 25 câu. Đánh giá vốn từ vựng 300 từ và khả năng xử lý ngữ cảnh thường nhật.",
-    durationMinutes: 55,
-    passingScore: 120,
-    totalScore: 200,
+    title: "Luyện tập ngắn HSK 2 truyền thống (2 câu)",
+    descriptionVi: "2 câu luyện tập chọn lọc theo khung HSK truyền thống 2.0: 1 câu nghe và 1 câu đọc. Đây không phải đề thi đầy đủ.",
+    durationMinutes: 10,
+    passingScore: 60,
+    totalScore: 100,
     isPublished: true,
-    materialOrigin: "official_specification",
+    materialOrigin: "original_practice",
     disclaimerVi:
-      "Mô phỏng định dạng HSK 2 với 35 câu nghe và 25 câu đọc hiểu. Nội dung thực hành nguyên bản không sao chép ngân hàng câu hỏi khảo thí của CLEC.",
+      "Bài luyện ngắn gồm 2 câu do ChMany biên soạn theo khung HSK truyền thống 2.0. Không phải đề thi chính thức hoặc đề mô phỏng đầy đủ.",
     sections: [
       {
         id: "sec_zh_listen_hsk2",
         examinationId: "exam_hsk2_mock",
-        titleVi: "Phần 1: Nghe hiểu HSK 2 (听力部分 - 35 câu)",
+        titleVi: "Phần 1: Nghe hiểu HSK 2 (1 câu)",
         skill: "listening",
-        durationMinutes: 25,
+        durationMinutes: 5,
         sectionOrder: 1,
         weightPercentage: 50.0,
-        questions: [
-          { ...SEED_QUESTIONS[12], points: 50.0, orderIndex: 1 },
-          { ...SEED_QUESTIONS[16], points: 50.0, orderIndex: 2 },
-        ],
+        questions: [{ ...seedQuestion("q_zh_hsk2_listening_1"), points: 50.0, orderIndex: 1 }],
       },
       {
         id: "sec_zh_reading_hsk2",
         examinationId: "exam_hsk2_mock",
-        titleVi: "Phần 2: Đọc hiểu HSK 2 (阅读部分 - 25 câu)",
+        titleVi: "Phần 2: Đọc hiểu HSK 2 (1 câu)",
         skill: "reading",
-        durationMinutes: 25,
+        durationMinutes: 5,
         sectionOrder: 2,
         weightPercentage: 50.0,
-        questions: [
-          { ...SEED_QUESTIONS[14], points: 30.0, orderIndex: 1 },
-          { ...SEED_QUESTIONS[15], points: 35.0, orderIndex: 2 },
-          { ...SEED_QUESTIONS[16], points: 35.0, orderIndex: 3 },
-        ],
+        questions: [{ ...seedQuestion("q_zh_6"), points: 50.0, orderIndex: 1 }],
       },
     ],
   },
@@ -4245,19 +4252,19 @@ export const SEED_EXAMINATIONS: Examination[] = [
   {
     id: "exam_hsk3_mock",
     languageCode: "zh",
-    examFramework: "hsk",
+    examFramework: "hsk_legacy",
     levelCode: "HSK 3",
-    title: "Đề Thi Thử Năng Lực Hán Ngữ HSK 3 Tiêu Chuẩn Quốc Tế",
+    title: "Bản nháp chưa phát hành - HSK 3 (cần biên tập)",
     descriptionVi:
-      "Bài thi mô phỏng 80 câu hỏi chuẩn định dạng HSK 3: Nghe hiểu 40 câu, Đọc hiểu 30 câu và Viết 10 câu. Đánh giá vốn từ 600 từ và khả năng xử lý tình huống độc lập.",
+      "Chưa sẵn sàng cho học viên: số lượng câu và cấp độ câu hỏi hiện không khớp với mô tả. Cần biên tập và thẩm định trước khi phát hành.",
     durationMinutes: 70,
     passingScore: 180,
     totalScore: 300,
-    isPublished: true,
+    isPublished: false,
     isPro: true,
     materialOrigin: "official_specification",
     disclaimerVi:
-      "Mô phỏng chuẩn định dạng HSK 3 của Bộ Giáo dục Trung Quốc CLEC. Ngữ liệu biên soạn độc quyền bởi ChMany.",
+      "Bản nháp nội bộ; không được hiển thị cho học viên trước khi hoàn tất biên tập và thẩm định.",
     sections: [
       {
         id: "sec_zh_listen_hsk3",
@@ -4304,19 +4311,19 @@ export const SEED_EXAMINATIONS: Examination[] = [
   {
     id: "exam_hsk4_mock",
     languageCode: "zh",
-    examFramework: "hsk",
+    examFramework: "hsk_legacy",
     levelCode: "HSK 4",
-    title: "Đề Thi Thử Năng Lực Hán Ngữ HSK 4 Tiêu Chuẩn Quốc Tế",
+    title: "Bản nháp chưa phát hành - HSK 4 (cần biên tập)",
     descriptionVi:
-      "Mô phỏng 100 câu hỏi HSK 4 toàn diện: Nghe hiểu 45 câu, Đọc hiểu 40 câu và Viết 15 câu. Đánh giá vốn từ 1200 từ vựng và khả năng diễn đạt chuyên đề lưu loát.",
+      "Chưa sẵn sàng cho học viên: số lượng câu và cấp độ câu hỏi hiện không khớp với mô tả. Cần biên tập và thẩm định trước khi phát hành.",
     durationMinutes: 85,
     passingScore: 180,
     totalScore: 300,
-    isPublished: true,
+    isPublished: false,
     isPro: true,
     materialOrigin: "official_specification",
     disclaimerVi:
-      "Chuẩn quy cách HSK 4 CLEC. Toàn bộ câu hỏi phục vụ ôn thi được biên tập công phu bởi chuyên gia giảng dạy tiếng Hán.",
+      "Bản nháp nội bộ; không được hiển thị cho học viên trước khi hoàn tất biên tập và thẩm định.",
     sections: [
       {
         id: "sec_zh_listen_hsk4",

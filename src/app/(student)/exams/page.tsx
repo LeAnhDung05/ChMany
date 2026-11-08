@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useAuthStore } from "@/stores/auth-store";
 import { useRouteLanguage } from "@/hooks/use-route-language";
 import { repository } from "@/lib/db/repository";
@@ -17,6 +18,9 @@ import { studentDataReadiness } from "@/config/student-data-readiness";
 export default function ExamsCatalogPage() {
   const { user } = useAuthStore();
   const { activeLanguage, setActiveLanguage } = useRouteLanguage();
+  const searchParams = useSearchParams();
+  const examFramework = searchParams.has("track") ? searchParams.get("track") ?? "" : undefined;
+  const levelCode = searchParams.has("level") ? searchParams.get("level") ?? "" : undefined;
   const [exams, setExams] = useState<Examination[]>([]);
   const [upgradeModalOpen, setUpgradeModalOpen] = useState(false);
   const [selectedLockedExam, setSelectedLockedExam] = useState<Examination | null>(null);
@@ -25,11 +29,11 @@ export default function ExamsCatalogPage() {
 
   useEffect(() => {
     async function load() {
-      const data = await repository.getExaminations(activeLanguage);
+      const data = await repository.getPublishedExaminations(activeLanguage, examFramework, levelCode);
       setExams(data);
     }
     load();
-  }, [activeLanguage]);
+  }, [activeLanguage, examFramework, levelCode]);
 
   const handleExamClick = (exam: Examination) => {
     if (exam.isPro && !hasPro) {
@@ -45,8 +49,12 @@ export default function ExamsCatalogPage() {
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
             {activeLanguage === "de"
-              ? "Kho Đề Thi Thử Tiếng Đức (Goethe / telc)"
-              : "Kho Đề Thi Thử Tiếng Trung (HSK / TOCFL)"}
+              ? levelCode
+                ? `Đề Thi Thử Tiếng Đức ${levelCode}`
+                : "Kho Đề Thi Thử Tiếng Đức (Goethe / telc)"
+              : levelCode
+                ? `Đề Thi Thử Tiếng Trung ${levelCode}`
+                : "Kho Đề Thi Thử Tiếng Trung (HSK / TOCFL)"}
           </h1>
           <p className="mt-1 text-xs text-slate-600">
             Đề luyện tập độc lập. Phiên làm bài, tự lưu và kết quả chưa khả dụng khi chưa có lưu trữ bền vững.
@@ -88,6 +96,11 @@ export default function ExamsCatalogPage() {
 
       {/* Exam Cards Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        {exams.length === 0 ? (
+          <div className="rounded-xl border border-dashed border-slate-300 p-6 text-sm text-slate-600 md:col-span-2" role="status">
+            Không có đề thi đã xuất bản phù hợp với ngôn ngữ, khung và cấp độ đang chọn.
+          </div>
+        ) : null}
         {exams.map((exam) => {
           const isLocked = exam.isPro && !hasPro;
 
@@ -102,7 +115,7 @@ export default function ExamsCatalogPage() {
                 <div className="flex items-center justify-between mb-2">
                   <div className="flex items-center gap-1.5 flex-wrap">
                     <Badge variant={exam.languageCode === "de" ? "german" : "chinese"}>
-                      {exam.examFramework.toUpperCase()} • {exam.levelCode}
+                      {exam.examFramework === "hsk_legacy" ? "HSK LEGACY 2.0" : exam.examFramework.toUpperCase()} • {exam.levelCode}
                     </Badge>
                     {exam.isPro && (
                       <Badge className="bg-gradient-to-r from-amber-500 to-amber-600 text-white font-extrabold text-[10px] px-2 py-0.5 gap-1 shadow-xs border-amber-300">

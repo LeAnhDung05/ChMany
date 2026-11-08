@@ -15,9 +15,11 @@ export async function POST(
     const authUser = await getAuthenticatedUser(request);
     if (!authUser) return NextResponse.json({ error: "Yêu cầu đăng nhập." }, { status: 401 });
 
+    const sanitizedExam = await repository.getPublishedExaminationById(examId, true);
+    if (!sanitizedExam) return NextResponse.json({ error: "Đề thi không khả dụng." }, { status: 404 });
+
     const { attempt, isResumed, remainingSeconds } =
       await repository.getOrResumeExamAttempt(authUser.id, examId);
-    const sanitizedExam = await repository.getExaminationById(examId, true);
 
     return NextResponse.json({
       attemptId: attempt.id,

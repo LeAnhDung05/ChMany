@@ -53,7 +53,7 @@ export default function OnboardingPage() {
         id: "enr_zh",
         userId: user?.id || "demo_student",
         languageCode: "zh" as const,
-        targetFramework: "hsk",
+        targetFramework: "hsk_legacy",
         targetLevel: "HSK 1",
         learningGoal,
         isActive: true,
@@ -119,7 +119,7 @@ export default function OnboardingPage() {
                   <span className="text-3xl">🇨🇳</span>
                   <h3 className="font-bold text-slate-900 mt-2 text-sm">Tiếng Trung</h3>
                   <p className="text-xs text-slate-500 mt-1">
-                    HSK 1-9 & TOCFL Đài Loan (Giản & Phồn thể).
+                    HSK truyền thống 2.0 và TOCFL Đài Loan (Giản & Phồn thể). HSK 3.0 chưa khả dụng.
                   </p>
                 </button>
 

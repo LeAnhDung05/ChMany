@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { resolveRouteLanguage } from "@/lib/language-routing";
+import {
+  buildLanguageSwitchQuery,
+  buildChineseFrameworkQuery,
+  resolveChineseFramework,
+  resolveRouteLanguage,
+} from "@/lib/language-routing";
 
 describe("resolveRouteLanguage", () => {
   it("uses a valid language query as the route language", () => {
@@ -10,5 +15,59 @@ describe("resolveRouteLanguage", () => {
   it("keeps the selected language when the query is absent or invalid", () => {
     expect(resolveRouteLanguage(null, "zh")).toBe("zh");
     expect(resolveRouteLanguage("en", "de")).toBe("de");
+  });
+});
+
+describe("resolveChineseFramework", () => {
+  it("uses HSK as the default only when no framework is selected", () => {
+    expect(resolveChineseFramework(null)).toBe("hsk_legacy");
+    expect(resolveChineseFramework("hsk")).toBe("hsk_legacy");
+    expect(resolveChineseFramework("hsk_legacy")).toBe("hsk_legacy");
+  });
+
+  it("preserves the TOCFL selection from a direct route", () => {
+    expect(resolveChineseFramework("tocfl")).toBe("tocfl");
+  });
+
+  it("keeps legacy HSK query links on the legacy curriculum", () => {
+    expect(resolveChineseFramework("hsk_legacy")).toBe("hsk_legacy");
+  });
+
+  it("does not silently fall back to HSK for an invalid framework", () => {
+    expect(resolveChineseFramework("goethe")).toBeNull();
+    expect(resolveChineseFramework("hsk_3_0")).toBeNull();
+  });
+});
+
+describe("buildLanguageSwitchQuery", () => {
+  it("clears a framework and level that belong to the previous language", () => {
+    const params = new URLSearchParams(buildLanguageSwitchQuery("lang=zh&track=tocfl&level=Band+A", "de", "zh"));
+
+    expect(params.get("lang")).toBe("de");
+    expect(params.has("track")).toBe(false);
+    expect(params.has("level")).toBe(false);
+  });
+
+  it("preserves the selected framework while staying in the same language", () => {
+    const params = new URLSearchParams(buildLanguageSwitchQuery("track=tocfl&level=Band+A", "zh", "zh"));
+
+    expect(params.get("track")).toBe("tocfl");
+    expect(params.get("level")).toBe("Band A");
+  });
+});
+
+describe("buildChineseFrameworkQuery", () => {
+  it("clears the previous framework level when switching between HSK and TOCFL", () => {
+    const params = new URLSearchParams(buildChineseFrameworkQuery("track=tocfl&level=Band+A", "hsk_legacy", "tocfl"));
+
+    expect(params.has("track")).toBe(false);
+    expect(params.has("level")).toBe(false);
+  });
+
+  it("preserves the level when the selected framework does not change", () => {
+    const params = new URLSearchParams(buildChineseFrameworkQuery("track=tocfl&level=Band+A", "tocfl", "tocfl"));
+
+    expect(params.get("track")).toBe("tocfl");
+    expect(params.get("level")).toBe("Band A");
   });
 });

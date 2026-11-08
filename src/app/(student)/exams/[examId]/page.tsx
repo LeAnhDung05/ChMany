@@ -57,7 +57,7 @@ export default function ExamTakingPage() {
   useEffect(() => {
     async function init() {
       if (!user) return;
-      const fullExam = await repository.getExaminationById(examId, true);
+      const fullExam = await repository.getPublishedExaminationById(examId, true);
       if (!fullExam) return;
       setExam(fullExam);
 
@@ -275,7 +275,7 @@ export default function ExamTakingPage() {
                             const textToPlay = currentQ.passageText || currentQ.promptVi;
                             playSpeech(textToPlay, exam?.languageCode || "de", audioSpeed, () => {
                               setIsPlayingAudio(false);
-                            });
+                            }, { variant: exam?.examFramework === "tocfl" ? "taiwan" : "standard" });
                           }
                         }}
                         className={`h-12 w-12 rounded-full flex items-center justify-center transition-all shadow-md ${
@@ -291,7 +291,7 @@ export default function ExamTakingPage() {
                       <div>
                         <div className="flex items-center gap-2">
                           <span className="text-xs font-bold text-slate-800">
-                            {isPlayingAudio ? "Đang phát đoạn băng..." : "Bấm để nghe đoạn ghi âm"}
+                            {isPlayingAudio ? "Đang phát giọng đọc tổng hợp..." : "Phát giọng đọc tổng hợp"}
                           </span>
                           <span className="text-[10px] rounded-full bg-blue-100 text-blue-800 px-2 py-0.5 font-semibold">
                             Đã nghe: {listenCount[currentQ.id] || 0} lần
@@ -299,8 +299,10 @@ export default function ExamTakingPage() {
                         </div>
                         <p className="text-[11px] text-slate-500 mt-0.5">
                           {exam?.languageCode === "de"
-                            ? "Hören Teil • Chuẩn phát âm bản ngữ Đức"
-                            : "听力部分 • Chuẩn phát âm tiếng Trung"}
+                            ? "Hören • Âm thanh tổng hợp tiếng Đức"
+                            : exam?.examFramework === "tocfl"
+                              ? "聽力 • Âm thanh tổng hợp tiếng Hoa Đài Loan"
+                              : "听力 • Âm thanh tổng hợp tiếng Phổ thông"}
                         </p>
                       </div>
                     </div>
@@ -320,7 +322,7 @@ export default function ExamTakingPage() {
                               const textToPlay = currentQ.passageText || currentQ.promptVi;
                               playSpeech(textToPlay, exam?.languageCode || "de", spd, () => {
                                 setIsPlayingAudio(false);
-                              });
+                              }, { variant: exam?.examFramework === "tocfl" ? "taiwan" : "standard" });
                             }
                           }}
                           className={`px-2 py-0.5 rounded text-[10px] font-bold transition-colors ${

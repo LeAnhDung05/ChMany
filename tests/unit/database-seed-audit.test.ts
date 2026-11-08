@@ -33,7 +33,7 @@ describe("Database Seed & Educational Content Audit (Step 2)", () => {
 
   it("should contain real, non-empty proficiency levels for both German and Chinese", () => {
     const germanLevels = SEED_LEVELS.filter((l) => l.frameworkId === "cefr");
-    const chineseLevels = SEED_LEVELS.filter((l) => l.frameworkId === "hsk" || l.frameworkId === "tocfl");
+    const chineseLevels = SEED_LEVELS.filter((l) => l.frameworkId === "hsk_legacy" || l.frameworkId === "tocfl");
 
     expect(germanLevels.length).toBeGreaterThanOrEqual(2);
     expect(chineseLevels.length).toBeGreaterThanOrEqual(2);
@@ -42,6 +42,7 @@ describe("Database Seed & Educational Content Audit (Step 2)", () => {
     expect(germanLevels.some((l) => l.levelCode === "A2")).toBe(true);
     expect(chineseLevels.some((l) => l.levelCode === "HSK 1")).toBe(true);
     expect(chineseLevels.some((l) => l.levelCode === "HSK 2")).toBe(true);
+    expect(SEED_LEVELS.filter((l) => l.frameworkId === "hsk_3_0")).toHaveLength(0);
   });
 
   it("should ensure strict language separation with no cross-contamination", () => {

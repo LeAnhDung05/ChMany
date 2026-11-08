@@ -110,14 +110,14 @@ export default function HomePage() {
               <div className="flex items-center justify-between mb-4">
                 <span className="text-4xl">🇨🇳</span>
                 <Badge variant="chinese" className="font-semibold px-3 py-1 text-xs">
-                  HSK 1–2 | TOCFL Level 1
+                  HSK Legacy 1–2 | TOCFL Level 1 (limited)
                 </Badge>
               </div>
               <h3 className="text-2xl font-bold text-slate-900 group-hover:text-red-800 transition-colors">
                 Tiếng Trung HSK & TOCFL
               </h3>
               <p className="mt-2 text-sm text-slate-600 leading-relaxed">
-                Luyện tập tiếng Trung ở HSK 1, HSK 2 và một số chủ đề TOCFL Level 1.
+                Luyện tập tiếng Trung theo khung HSK truyền thống 2.0 ở cấp 1–2 và một số chủ đề TOCFL Level 1.
               </p>
 
               <div className="mt-6 space-y-2 text-xs text-slate-600">

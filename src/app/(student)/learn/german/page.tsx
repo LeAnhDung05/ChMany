@@ -3,7 +3,8 @@
 import { useEffect } from "react";
 import Link from "next/link";
 import { useAuthStore } from "@/stores/auth-store";
-import { SEED_LEVELS, SEED_COURSES } from "@/lib/db/seed-data";
+import { SEED_LEVELS, SEED_COURSES, SEED_LESSONS, SEED_UNITS, SEED_EXAMINATIONS } from "@/lib/db/seed-data";
+import { getLevelAvailability } from "@/lib/curriculum/availability";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -37,13 +38,21 @@ export default function GermanLearnPathPage() {
       <div className="space-y-6">
         {germanLevels.map((lvl, index) => {
           const courses = SEED_COURSES.filter((c) => c.levelId === lvl.id);
-          const isCurrent = lvl.levelCode === "A1";
+          const levelExams = SEED_EXAMINATIONS.filter(
+            (exam) => exam.languageCode === "de" && exam.levelCode === lvl.levelCode && exam.isPublished
+          );
+          const availability = getLevelAvailability(lvl.id, SEED_COURSES, SEED_UNITS, SEED_LESSONS);
+          const availabilityLabel = availability === "AVAILABLE"
+            ? "Đã thẩm định"
+            : availability === "LIMITED"
+              ? "Nội dung giới hạn"
+              : "Sắp có";
 
           return (
             <Card
               key={lvl.id}
               className={`border transition-all ${
-                isCurrent
+                availability === "LIMITED"
                   ? "border-amber-400 bg-white shadow-sm ring-1 ring-amber-400/30"
                   : "border-slate-200 bg-white/80"
               }`}
@@ -59,15 +68,13 @@ export default function GermanLearnPathPage() {
                         <CardTitle className="text-lg font-bold text-slate-900">
                           {lvl.titleVi}
                         </CardTitle>
-                        {isCurrent ? (
-                          <Badge variant="warning" className="text-[10px]">
-                            Đang học
-                          </Badge>
-                        ) : (
-                          <Badge variant="outline" className="text-[10px]">
-                            Khả dụng
-                          </Badge>
-                        )}
+                        <Badge
+                          variant={availability === "LIMITED" ? "warning" : "outline"}
+                          className="text-[10px]"
+                          title={availability}
+                        >
+                          {availabilityLabel}
+                        </Badge>
                       </div>
                       <CardDescription className="text-xs mt-0.5">
                         {lvl.descriptionVi}
@@ -120,22 +127,28 @@ export default function GermanLearnPathPage() {
                     </div>
                   ) : (
                     <div className="rounded-xl border border-dashed border-slate-200 p-4 text-xs text-slate-500">
-                      Đang cập nhật khóa học chuyên sâu cho trình độ {lvl.levelCode}. Học viên có thể luyện tập qua ngân hàng đề thi thử.
+                      Chưa có khóa học đã công bố cho trình độ {lvl.levelCode}.
                     </div>
                   )}
 
                   {/* Mock Exam Link for this level */}
-                  <div className="mt-3 flex items-center justify-between rounded-lg bg-amber-50/60 p-3 border border-amber-200/60 text-xs">
-                    <div className="flex items-center gap-2 text-amber-900">
-                      <Award className="h-4 w-4 text-amber-600" />
-                      <span>Đề thi thử mô phỏng trình độ {lvl.levelCode} (Goethe / telc)</span>
+                  {levelExams.length > 0 ? levelExams.map((exam) => (
+                    <div key={exam.id} className="mt-3 flex items-center justify-between rounded-lg bg-amber-50/60 p-3 border border-amber-200/60 text-xs">
+                      <div className="flex items-center gap-2 text-amber-900">
+                        <Award className="h-4 w-4 text-amber-600" />
+                        <span>Bài luyện {exam.examFramework.toUpperCase()} {lvl.levelCode}</span>
+                      </div>
+                      <Link href={`/exams?${new URLSearchParams({ lang: "de", track: exam.examFramework, level: lvl.levelCode })}`}>
+                        <Button size="sm" variant="ghost" className="h-7 text-xs text-amber-900 hover:bg-amber-100 font-semibold">
+                          Mở bài luyện →
+                        </Button>
+                      </Link>
                     </div>
-                    <Link href={`/exams?lang=de&level=${lvl.levelCode}`}>
-                      <Button size="sm" variant="ghost" className="h-7 text-xs text-amber-900 hover:bg-amber-100 font-semibold">
-                        Làm đề thi thử →
-                      </Button>
-                    </Link>
-                  </div>
+                  )) : (
+                    <div className="mt-3 rounded-lg border border-dashed border-amber-200 p-3 text-xs text-amber-900">
+                      Chưa có bài thi đã công bố cho trình độ {lvl.levelCode}.
+                    </div>
+                  )}
                 </div>
               </CardContent>
             </Card>

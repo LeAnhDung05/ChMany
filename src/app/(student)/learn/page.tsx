@@ -71,22 +71,22 @@ export default function LearnIndexPage() {
             <div className="flex items-center justify-between mb-4">
               <span className="text-4xl">🇨🇳</span>
               <Badge variant="chinese" className="font-semibold text-xs">
-                HSK 1–9 | TOCFL 1–6
+                HSK Legacy 1–6 | TOCFL Band A
               </Badge>
             </div>
             <h2 className="text-2xl font-bold text-slate-900">Tiếng Trung HSK & TOCFL</h2>
             <p className="mt-2 text-xs text-slate-600 leading-relaxed">
-              Hai khung bài thi độc lập: HSK 3.0 (Trung Quốc đại lục) và TOCFL (Đài Loan). Hỗ trợ song song cả chữ Giản thể, Phồn thể và Pinyin.
+              Lộ trình HSK hiện dùng nội dung theo khung truyền thống 2.0 cho các cấp đầu; HSK 3.0 chưa được xuất bản. TOCFL có một số nội dung Band A, hỗ trợ chữ Phồn thể, Giản thể và Pinyin.
             </p>
 
             <div className="mt-6 space-y-2 text-xs text-slate-600">
               <div className="flex items-center gap-2">
                 <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-                <span>Lộ trình HSK 1 đến HSK 9 (Quy chuẩn HSK 3.0 mới nhất)</span>
+                <span>HSK truyền thống 2.0: nội dung hiện có còn giới hạn; HSK 3.0 đang phát triển</span>
               </div>
               <div className="flex items-center gap-2">
                 <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-                <span>Lộ trình TOCFL Band A, B, C du học Đài Loan</span>
+                <span>TOCFL Band A: một số bài nhập môn; Band B/C đang phát triển</span>
               </div>
               <div className="flex items-center gap-2">
                 <CheckCircle2 className="h-4 w-4 text-emerald-600" />
@@ -96,7 +96,7 @@ export default function LearnIndexPage() {
           </div>
 
           <div className="mt-8 border-t border-red-200/60 pt-4 flex items-center justify-between">
-            <span className="text-xs font-semibold text-red-800">Khung chuẩn CLEC & TOCFL</span>
+            <span className="text-xs font-semibold text-red-800">Khung HSK Legacy 2.0 & TOCFL</span>
             <Link href="/learn/chinese">
               <Button size="sm" className="bg-red-600 hover:bg-red-700 text-white font-semibold gap-1 text-xs">
                 <span>Vào lộ trình Tiếng Trung</span>

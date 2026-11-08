@@ -77,10 +77,10 @@ export const siteConfig = {
       badgeColor: "bg-red-100 text-red-800 border-red-300",
       frameworks: [
         {
-          id: "hsk",
-          name: "Kỳ Thi Năng Lực Hán Ngữ (HSK 3.0)",
-          levels: ["HSK 1", "HSK 2", "HSK 3", "HSK 4", "HSK 5", "HSK 6", "HSK 7-9"],
-          descriptionVi: "Kỳ thi tiêu chuẩn hóa đánh giá năng lực tiếng Hán của Trung Quốc.",
+          id: "hsk_legacy",
+          name: "Kỳ Thi Năng Lực Hán Ngữ (HSK truyền thống 2.0)",
+          levels: ["HSK 1", "HSK 2", "HSK 3", "HSK 4", "HSK 5", "HSK 6"],
+          descriptionVi: "Khung HSK truyền thống; nội dung HSK 3.0 chưa được xuất bản trong ChMany.",
         },
         {
           id: "tocfl",
