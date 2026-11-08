@@ -18,6 +18,7 @@ export interface QuestionGradingResult {
   correctAnswer: any;
   explanationVi?: string;
   isUnanswered: boolean;
+  reviewStatus: "graded" | "pending_review";
 }
 
 export function normalizeText(text: string): string {
@@ -64,6 +65,7 @@ export function gradeSingleQuestion(input: QuestionGradingInput): QuestionGradin
       correctAnswer: question.correctAnswer,
       explanationVi: question.explanationVi,
       isUnanswered: true,
+      reviewStatus: "graded",
     };
   }
 
@@ -195,35 +197,20 @@ export function gradeSingleQuestion(input: QuestionGradingInput): QuestionGradin
       break;
     }
 
-    case "audio_recording": {
-      // Audio speaking submissions in timed exams
-      const audioStr = String(studentAnswer || "").trim();
-      if (audioStr.length > 10) {
-        scoreEarned = parseFloat((points * 0.85).toFixed(2));
-        isCorrect = true;
-      } else {
-        scoreEarned = 0;
-        isCorrect = false;
-      }
-      break;
-    }
-
+    case "audio_recording":
     case "short_response":
     case "essay": {
-      // For subjective questions without immediate AI, assign baseline credit if meets word requirement
-      const wordCount = String(studentAnswer).trim().split(/\s+/).filter(Boolean).length;
-      if (wordCount >= 20) {
-        // Assigned initial provisional score pending teacher/AI evaluation
-        scoreEarned = parseFloat((points * 0.8).toFixed(2));
-        isCorrect = true;
-      } else if (wordCount >= 5) {
-        scoreEarned = parseFloat((points * 0.4).toFixed(2));
-        isCorrect = false;
-      } else {
-        scoreEarned = 0;
-        isCorrect = false;
-      }
-      break;
+      return {
+        questionId: question.id,
+        isCorrect: false,
+        scoreEarned: 0,
+        maxScore: points,
+        studentAnswer,
+        correctAnswer: question.correctAnswer,
+        explanationVi: question.explanationVi,
+        isUnanswered: false,
+        reviewStatus: "pending_review",
+      };
     }
 
     default: {
@@ -243,6 +230,7 @@ export function gradeSingleQuestion(input: QuestionGradingInput): QuestionGradin
     correctAnswer: question.correctAnswer,
     explanationVi: question.explanationVi,
     isUnanswered: false,
+    reviewStatus: "graded",
   };
 }
 
@@ -263,6 +251,7 @@ export function gradeExaminationAttempt(
   let correctCount = 0;
   let incorrectCount = 0;
   let unansweredCount = 0;
+  let pendingReviewCount = 0;
 
   const sectionScores: ExamResult["sectionScores"] = {};
   const questionResults: QuestionGradingResult[] = [];
@@ -285,7 +274,9 @@ export function gradeExaminationAttempt(
       sectionEarned += graded.scoreEarned;
       sectionMax += graded.maxScore;
 
-      if (graded.isUnanswered) {
+      if (graded.reviewStatus === "pending_review") {
+        pendingReviewCount++;
+      } else if (graded.isUnanswered) {
         unansweredCount++;
       } else if (graded.isCorrect) {
         correctCount++;
@@ -309,7 +300,8 @@ export function gradeExaminationAttempt(
   const finalTotal = parseFloat(totalScoreEarned.toFixed(2));
   const percentage =
     totalMaxScore > 0 ? parseFloat(((finalTotal / totalMaxScore) * 100).toFixed(1)) : 0;
-  const isPassed = finalTotal >= exam.passingScore;
+  const gradingStatus = pendingReviewCount > 0 ? "pending_review" : "complete";
+  const isPassed = pendingReviewCount > 0 ? null : finalTotal >= exam.passingScore;
 
   const result: ExamResult = {
     id: `result_${attemptId}`,
@@ -320,6 +312,8 @@ export function gradeExaminationAttempt(
     maxScore: totalMaxScore,
     percentage,
     isPassed,
+    gradingStatus,
+    pendingReviewCount,
     sectionScores,
     correctCount,
     incorrectCount,

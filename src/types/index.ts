@@ -258,7 +258,9 @@ export interface ExamResult {
   totalScore: number;
   maxScore: number;
   percentage: number;
-  isPassed: boolean;
+  isPassed: boolean | null;
+  gradingStatus?: "complete" | "pending_review";
+  pendingReviewCount?: number;
   sectionScores: Record<
     string,
     {

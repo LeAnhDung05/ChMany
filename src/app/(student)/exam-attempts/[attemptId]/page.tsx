@@ -74,6 +74,9 @@ export default function ExamResultPage() {
     );
   }
 
+  const pendingReviewCount = result.pendingReviewCount ?? 0;
+  const needsReview = result.gradingStatus === "pending_review";
+
   return (
     <div className="max-w-4xl mx-auto space-y-8 pb-12">
       {/* Top Breadcrumb */}
@@ -92,18 +95,22 @@ export default function ExamResultPage() {
       {/* 1. SCORE SUMMARY HERO CARD */}
       <Card
         className={`border-2 shadow-md overflow-hidden ${
-          result.isPassed ? "border-emerald-300 bg-gradient-to-br from-emerald-50/40 via-white to-emerald-50/20" : "border-rose-300 bg-gradient-to-br from-rose-50/40 via-white to-rose-50/20"
+          needsReview
+            ? "border-amber-300 bg-gradient-to-br from-amber-50/50 via-white to-amber-50/20"
+            : result.isPassed ? "border-emerald-300 bg-gradient-to-br from-emerald-50/40 via-white to-emerald-50/20" : "border-rose-300 bg-gradient-to-br from-rose-50/40 via-white to-rose-50/20"
         }`}
       >
         <div className="p-8 text-center space-y-4">
           <Badge
             className={`text-xs px-3 py-1 font-bold ${
-              result.isPassed
+              needsReview
+                ? "bg-amber-600 hover:bg-amber-600 text-white"
+                : result.isPassed
                 ? "bg-emerald-600 hover:bg-emerald-600 text-white"
                 : "bg-rose-600 hover:bg-rose-600 text-white"
             }`}
           >
-            {result.isPassed ? "ĐẠT YÊU CẦU (BESTANDEN)" : "CHƯA ĐẠT (NICHT BESTANDEN)"}
+            {needsReview ? `ĐANG CHỜ CHẤM (${pendingReviewCount})` : result.isPassed ? "ĐẠT YÊU CẦU" : "CHƯA ĐẠT"}
           </Badge>
 
           <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900">
@@ -113,7 +120,7 @@ export default function ExamResultPage() {
           <div className="flex items-baseline justify-center gap-2">
             <span
               className={`text-6xl font-black ${
-                result.isPassed ? "text-emerald-700" : "text-rose-700"
+                needsReview ? "text-amber-700" : result.isPassed ? "text-emerald-700" : "text-rose-700"
               }`}
             >
               {result.totalScore}
@@ -121,14 +128,20 @@ export default function ExamResultPage() {
             <span className="text-2xl text-slate-400 font-bold">/ {result.maxScore} điểm</span>
           </div>
 
+          {needsReview ? (
+            <p className="text-[11px] text-amber-800">Điểm đã chấm cho câu trắc nghiệm; {pendingReviewCount} câu viết hoặc ghi âm cần người chấm. Chưa có kết luận đạt/chưa đạt.</p>
+          ) : null}
+
           <p className="text-xs text-slate-600 max-w-md mx-auto">
-            {result.isPassed
+            {needsReview
+              ? "Kết quả chưa hoàn tất. Câu trả lời tự luận sẽ được đánh giá khi có giáo viên hoặc dịch vụ chấm khả dụng."
+              : result.isPassed
               ? "Chúc mừng bạn! Kết quả này cho thấy bạn đã nắm vững các kỹ năng cốt lõi của kỳ thi."
               : "Đừng nản lòng! Hãy xem lại các câu trả lời sai bên dưới để rút kinh nghiệm cho lần thi tiếp theo."}
           </p>
 
           {/* Quick Metrics */}
-          <div className="grid grid-cols-3 gap-3 max-w-md mx-auto pt-4 border-t border-slate-200/60 text-xs">
+          <div className={`grid ${needsReview ? "grid-cols-2 sm:grid-cols-4" : "grid-cols-3"} gap-3 max-w-2xl mx-auto pt-4 border-t border-slate-200/60 text-xs`}>
             <div className="rounded-xl bg-white p-3 border border-slate-100 shadow-2xs">
               <span className="text-slate-400 block text-[11px]">Đúng</span>
               <span className="font-extrabold text-emerald-700 text-lg">{result.correctCount} câu</span>
@@ -141,6 +154,12 @@ export default function ExamResultPage() {
               <span className="text-slate-400 block text-[11px]">Chưa làm</span>
               <span className="font-extrabold text-slate-600 text-lg">{result.unansweredCount} câu</span>
             </div>
+            {needsReview ? (
+              <div className="rounded-xl bg-amber-50 p-3 border border-amber-200 shadow-2xs">
+                <span className="text-amber-700 block text-[11px]">Chờ chấm</span>
+                <span className="font-extrabold text-amber-800 text-lg">{pendingReviewCount} câu</span>
+              </div>
+            ) : null}
           </div>
         </div>
       </Card>

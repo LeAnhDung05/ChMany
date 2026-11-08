@@ -185,5 +185,55 @@ describe("Deterministic Scoring Engine", () => {
     expect(result.sectionScores["sec_1"].score).toBe(50);
     expect(result.sectionScores["sec_2"].score).toBe(0);
   });
+
+  it("marks the exam result pending when a subjective answer needs human or AI review", () => {
+    const exam: Examination = {
+      id: "exam_pending_review",
+      languageCode: "de",
+      examFramework: "goethe",
+      levelCode: "A1",
+      title: "Bài luyện cần chấm viết",
+      descriptionVi: "Bài luyện",
+      durationMinutes: 20,
+      passingScore: 60,
+      totalScore: 100,
+      isPublished: true,
+      sections: [{
+        id: "sec_pending",
+        examinationId: "exam_pending_review",
+        titleVi: "Viết",
+        skill: "writing",
+        durationMinutes: 20,
+        sectionOrder: 1,
+        weightPercentage: 100,
+        questions: [{
+          id: "q_pending",
+          languageCode: "de",
+          levelCode: "A1",
+          skill: "writing",
+          questionType: "short_response",
+          difficulty: "medium",
+          promptVi: "Viết email",
+          correctAnswer: { rubric: "Chấm nội dung và ngữ pháp." },
+          defaultPoints: 100,
+          points: 100,
+          orderIndex: 1,
+          isPublished: true,
+        }],
+      }],
+    };
+
+    const { result, questionResults } = gradeExaminationAttempt(
+      exam,
+      { q_pending: { studentAnswer: "Ich möchte einen Termin vereinbaren.", isFlagged: false } },
+      "attempt_pending",
+      "student_1"
+    );
+
+    expect(result.gradingStatus).toBe("pending_review");
+    expect(result.pendingReviewCount).toBe(1);
+    expect(result.isPassed).toBeNull();
+    expect(questionResults[0].scoreEarned).toBe(0);
+  });
 });
 

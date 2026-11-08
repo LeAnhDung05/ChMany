@@ -217,7 +217,7 @@ describe("Complete Examination Engine Audit & Verification", () => {
       expect(res.isCorrect).toBe(false);
     });
 
-    it("evaluates audio_recording submissions with provisional credit", () => {
+    it("marks submitted audio for review without inventing a language score", () => {
       const audioQ: QuestionBankItem = {
         id: "audio_rec_test",
         languageCode: "de",
@@ -236,8 +236,33 @@ describe("Complete Examination Engine Audit & Verification", () => {
         studentAnswer: "blob:http://localhost:3000/audio-uuid-data",
         points: 5.0,
       });
-      expect(res.isCorrect).toBe(true);
-      expect(res.scoreEarned).toBeGreaterThan(0);
+      expect(res.isCorrect).toBe(false);
+      expect(res.scoreEarned).toBe(0);
+      expect(res.reviewStatus).toBe("pending_review");
+    });
+
+    it("marks written responses for review instead of awarding word-count credit", () => {
+      const writingQ: QuestionBankItem = {
+        id: "writing_test",
+        languageCode: "de",
+        levelCode: "A1",
+        skill: "writing",
+        questionType: "short_response",
+        difficulty: "medium",
+        promptVi: "Viết email ngắn",
+        correctAnswer: { rubric: "Hoàn thành ý, ngữ pháp và chính tả." },
+        defaultPoints: 10,
+        isPublished: true,
+      };
+
+      const res = gradeSingleQuestion({
+        question: writingQ,
+        studentAnswer: "Ich schreibe eine kurze Nachricht an meine Freundin und frage nach dem Termin.",
+        points: 10,
+      });
+
+      expect(res.scoreEarned).toBe(0);
+      expect(res.reviewStatus).toBe("pending_review");
     });
   });
 

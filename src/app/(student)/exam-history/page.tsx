@@ -86,12 +86,14 @@ export default function ExamHistoryPage() {
                     </Badge>
                     <Badge
                       className={
-                        r.isPassed
+                        r.gradingStatus === "pending_review"
+                          ? "bg-amber-600 text-white text-[10px]"
+                          : r.isPassed
                           ? "bg-emerald-600 text-white text-[10px]"
                           : "bg-rose-600 text-white text-[10px]"
                       }
                     >
-                      {r.isPassed ? "Đạt (Passed)" : "Chưa đạt"}
+                      {r.gradingStatus === "pending_review" ? `Chờ chấm (${r.pendingReviewCount ?? 0})` : r.isPassed ? "Đạt" : "Chưa đạt"}
                     </Badge>
                   </div>
 
@@ -103,7 +105,7 @@ export default function ExamHistoryPage() {
                       <span>{formatDate(r.gradedAt)}</span>
                     </div>
                     <span>•</span>
-                    <span>Đúng: {r.correctCount} / {r.correctCount + r.incorrectCount + r.unansweredCount} câu</span>
+                    <span>Đúng: {r.correctCount} / {r.correctCount + r.incorrectCount + r.unansweredCount + (r.pendingReviewCount ?? 0)} câu</span>
                   </div>
                 </div>
 
