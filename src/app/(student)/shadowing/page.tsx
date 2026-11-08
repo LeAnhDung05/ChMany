@@ -2,6 +2,7 @@
 
 import { useState, useRef, useEffect } from "react";
 import { useAuthStore } from "@/stores/auth-store";
+import { useRouteLanguage } from "@/hooks/use-route-language";
 import { playSpeech } from "@/lib/speech";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -133,7 +134,8 @@ const SHADOWING_ITEMS: ShadowingItem[] = [
 ];
 
 export default function ShadowingPage() {
-  const { user, activeLanguage } = useAuthStore();
+  const { user } = useAuthStore();
+  const { activeLanguage } = useRouteLanguage();
   const [selectedScript, setSelectedScript] = useState<"simplified" | "traditional">("simplified");
   const [currentIndex, setCurrentIndex] = useState(0);
   const [speechRate, setSpeechRate] = useState<0.75 | 1.0>(1.0);

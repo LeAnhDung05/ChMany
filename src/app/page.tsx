@@ -31,7 +31,7 @@ export default function HomePage() {
           <div className="mx-auto max-w-4xl text-center">
             <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-4 py-1.5 text-xs font-semibold text-primary mb-6 animate-pulse-slow">
               <Sparkles className="h-3.5 w-3.5" />
-              <span>Nền tảng học & thi thử Tiếng Đức & Tiếng Trung thế hệ mới</span>
+              <span>Học và luyện tập tiếng Đức, tiếng Trung</span>
             </div>
 
             <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl lg:text-6xl text-slate-900 leading-tight">
@@ -42,13 +42,13 @@ export default function HomePage() {
             </h1>
 
             <p className="mt-6 text-lg text-slate-600 sm:text-xl max-w-2xl mx-auto leading-relaxed">
-              Học tiếng Đức và tiếng Trung theo lộ trình khoa học, luyện tập mỗi ngày và chinh phục các kỳ thi quốc tế.
+              Xem các khóa học và hoạt động thực hành đang có. Phạm vi nội dung khác nhau theo ngôn ngữ và cấp độ.
             </p>
 
             <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
-              <Link href="/register">
+              <Link href="/courses">
                 <Button size="lg" className="gap-2 shadow-lg shadow-primary/25 font-semibold text-base">
-                  <span>Bắt đầu học</span>
+                  <span>Xem khóa học</span>
                   <ArrowRight className="h-4 w-4" />
                 </Button>
               </Link>
@@ -67,34 +67,34 @@ export default function HomePage() {
               <div className="flex items-center justify-between mb-4">
                 <span className="text-4xl">🇩🇪</span>
                 <Badge variant="german" className="font-semibold px-3 py-1 text-xs">
-                  CEFR A1 – C2
+                  CEFR A1 – A2
                 </Badge>
               </div>
               <h3 className="text-2xl font-bold text-slate-900 group-hover:text-amber-800 transition-colors">
-                Tiếng Đức Chuẩn Châu Âu
+                Tiếng Đức theo CEFR
               </h3>
               <p className="mt-2 text-sm text-slate-600 leading-relaxed">
-                Chinh phục tiếng Đức bài bản từ con số 0. Làm chủ quán từ <strong>der, die, das</strong>, biến cách và vị trí động từ V2.
+                Bắt đầu với các bài học và luyện tập tiếng Đức hiện có ở A1 và A2.
               </p>
 
               <div className="mt-6 space-y-2 text-xs text-slate-600">
                 <div className="flex items-center gap-2">
                   <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-                  <span>Chuẩn khung CEFR: A1, A2, B1, B2, C1, C2</span>
+                  <span>Nội dung khóa học hiện có: A1 và A2</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-                  <span>Đề thi thử: Goethe-Zertifikat, telc, ÖSD, TestDaF</span>
+                  <span>Bài tập độc lập theo một số mục tiêu luyện thi</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-                  <span>Luyện thi du học nghề (Ausbildung) & định cư Đức</span>
+                  <span>Chủ đề giao tiếp và ngữ pháp trình độ sơ cấp</span>
                 </div>
               </div>
 
               <div className="mt-8 flex items-center justify-between border-t border-amber-200/60 pt-4">
                 <span className="text-xs font-semibold text-amber-800">
-                  Lộ trình 6 cấp độ hoàn chỉnh
+                  Khóa học đang có nội dung: A1–A2
                 </span>
                 <Link href="/learn/german">
                   <Button variant="outline" size="sm" className="border-amber-300 text-amber-900 hover:bg-amber-100 gap-1 text-xs font-semibold">
@@ -110,34 +110,34 @@ export default function HomePage() {
               <div className="flex items-center justify-between mb-4">
                 <span className="text-4xl">🇨🇳</span>
                 <Badge variant="chinese" className="font-semibold px-3 py-1 text-xs">
-                  HSK 1–9 | TOCFL 1–6
+                  HSK 1–2 | TOCFL Level 1
                 </Badge>
               </div>
               <h3 className="text-2xl font-bold text-slate-900 group-hover:text-red-800 transition-colors">
                 Tiếng Trung HSK & TOCFL
               </h3>
               <p className="mt-2 text-sm text-slate-600 leading-relaxed">
-                Học Hán ngữ toàn diện: Pinyin chuẩn Bắc Kinh, chữ Giản thể & Phồn thể, ngữ pháp câu chữ 是, 有 và trợ từ.
+                Luyện tập tiếng Trung ở HSK 1, HSK 2 và một số chủ đề TOCFL Level 1.
               </p>
 
               <div className="mt-6 space-y-2 text-xs text-slate-600">
                 <div className="flex items-center gap-2">
                   <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-                  <span>Khung HSK 3.0 mới nhất (HSK 1 đến HSK 9)</span>
+                  <span>Nội dung khóa học hiện có: HSK 1 và HSK 2</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-                  <span>Chứng chỉ TOCFL Đài Loan (Band A, B, C)</span>
+                  <span>Một số bài học TOCFL Level 1, dùng chữ Phồn thể</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-                  <span>Chuyển đổi Giản thể / Phồn thể & Pinyin tức thì</span>
+                  <span>Hiển thị chữ Hán, Pinyin và Zhuyin trong nội dung có hỗ trợ</span>
                 </div>
               </div>
 
               <div className="mt-8 flex items-center justify-between border-t border-red-200/60 pt-4">
                 <span className="text-xs font-semibold text-red-800">
-                  Lộ trình HSK & TOCFL độc lập
+                  HSK 1–2 và TOCFL Level 1
                 </span>
                 <Link href="/learn/chinese">
                   <Button variant="outline" size="sm" className="border-red-300 text-red-900 hover:bg-red-100 gap-1 text-xs font-semibold">
@@ -156,10 +156,10 @@ export default function HomePage() {
         <div className="container px-4 sm:px-8">
           <div className="text-center max-w-3xl mx-auto mb-16">
             <h2 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
-              Một Tài Khoản Duy Nhất – Hai Hệ Thống Độc Lập
+              Hai Ngôn Ngữ, Nội Dung Được Tách Riêng
             </h2>
             <p className="mt-4 text-slate-600 text-base leading-relaxed">
-              Bạn có thể học song song tiếng Đức và tiếng Trung trên cùng một tài khoản mà không sợ bị trộn lẫn tiến độ, lịch học hay điểm số.
+              Các khóa học và bài tập tiếng Đức, tiếng Trung được gắn ngôn ngữ riêng. Tài khoản và lưu tiến độ bền vững chưa được xác minh.
             </p>
           </div>
 
@@ -169,16 +169,16 @@ export default function HomePage() {
                 <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center text-primary mb-2">
                   <BrainCircuit className="h-5 w-5" />
                 </div>
-                <CardTitle className="text-lg">Ghi Nhớ Siêu Tốc (SM-2 SRS)</CardTitle>
+                <CardTitle className="text-lg">Ôn tập từ vựng</CardTitle>
                 <CardDescription>
-                  Thuật toán lặp lại ngắt quãng khoa học tính toán chính xác thời điểm bạn sắp quên từ để nhắc nhở ôn tập.
+                  Có hàng đợi ôn tập và lịch nhắc theo thuật toán SM-2. Dữ liệu tiến độ chưa được lưu bền vững trên cơ sở dữ liệu đã xác minh.
                 </CardDescription>
               </CardHeader>
               <CardContent>
                 <div className="text-xs text-slate-500 space-y-1">
                   <p>• Đánh giá Again / Hard / Good / Easy</p>
-                  <p>• Hỗ trợ giống danh từ Đức der/die/das</p>
-                  <p>• Hỗ trợ Pinyin & chữ Hán Giản/Phồn</p>
+                  <p>• Từ tiếng Đức và tiếng Trung có dữ liệu phân loại</p>
+                  <p>• Lưu ôn tập lâu dài: đang phát triển</p>
                 </div>
               </CardContent>
             </Card>
@@ -188,16 +188,16 @@ export default function HomePage() {
                 <div className="h-10 w-10 rounded-lg bg-emerald-500/10 flex items-center justify-center text-emerald-600 mb-2">
                   <Award className="h-5 w-5" />
                 </div>
-                <CardTitle className="text-lg">Thi Thử Chấm Điểm Chuẩn Xác</CardTitle>
+                <CardTitle className="text-lg">Bài thi thử</CardTitle>
                 <CardDescription>
-                  Phòng thi mô phỏng nghiêm ngặt với đồng hồ đếm ngược, tự động lưu câu trả lời và phục hồi khi mất mạng.
+                  Có một số bài thi trắc nghiệm luyện tập. Tính năng lưu bài, khôi phục phiên và dữ liệu kết quả chưa được xác minh trên dịch vụ production.
                 </CardDescription>
               </CardHeader>
               <CardContent>
                 <div className="text-xs text-slate-500 space-y-1">
-                  <p>• Chấm điểm khách quan server-authoritative</p>
-                  <p>• Báo cáo chi tiết từng kỹ năng Nghe/Đọc/Viết</p>
-                  <p>• Phân tích điểm yếu và đề xuất bài ôn tập</p>
+                  <p>• Một số câu hỏi trắc nghiệm có đáp án và giải thích</p>
+                  <p>• Đề luyện tập không phải đề thi chính thức</p>
+                  <p>• Viết và nói chưa có chấm điểm khả dụng</p>
                 </div>
               </CardContent>
             </Card>
@@ -207,16 +207,16 @@ export default function HomePage() {
                 <div className="h-10 w-10 rounded-lg bg-purple-500/10 flex items-center justify-center text-purple-600 mb-2">
                   <TrendingUp className="h-5 w-5" />
                 </div>
-                <CardTitle className="text-lg">15 Dạng Bài Tập Tương Tác</CardTitle>
+                <CardTitle className="text-lg">Bài tập tương tác</CardTitle>
                 <CardDescription>
-                  Không chỉ có trắc nghiệm đơn thuần. Hệ thống bài tập đa dạng rèn luyện phản xạ ngữ pháp và từ vựng sâu sắc.
+                  Bài học hiện có câu hỏi chọn đáp án, sắp xếp câu và một số dạng luyện từ vựng.
                 </CardDescription>
               </CardHeader>
               <CardContent>
                 <div className="text-xs text-slate-500 space-y-1">
-                  <p>• Điền từ vào chỗ trống & Nối cặp từ</p>
-                  <p>• Sắp xếp trật tự câu theo quy tắc V2</p>
-                  <p>• Luyện nghe âm thanh nhiều tốc độ (0.75x - 1.5x)</p>
+                  <p>• Có lời giải thích sau một số câu hỏi</p>
+                  <p>• GameZone: Word Master, Sentence Builder, Listening Detective</p>
+                  <p>• Phạm vi và lưu kết quả khác nhau theo môi trường</p>
                 </div>
               </CardContent>
             </Card>
@@ -233,7 +233,7 @@ export default function HomePage() {
                 <span>🇩🇪 Khung Chuẩn Châu Âu CEFR</span>
               </div>
               <h2 className="text-3xl font-bold tracking-tight text-slate-900">
-                Lộ Trình Tiếng Đức Từ A1 Đến C2
+                Nội Dung Tiếng Đức Đang Có: A1–A2
               </h2>
             </div>
             <Link href="/learn/german" className="mt-4 md:mt-0">
@@ -246,13 +246,9 @@ export default function HomePage() {
 
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
             {[
-              { code: "A1", label: "Mới bắt đầu", hours: "80h", tag: "Goethe A1" },
-              { code: "A2", label: "Sơ cấp", hours: "120h", tag: "telc A2" },
-              { code: "B1", label: "Trung cấp", hours: "180h", tag: "B1 Ausbildung" },
-              { code: "B2", label: "Trung cao", hours: "240h", tag: "Goethe B2" },
-              { code: "C1", label: "Cao cấp", hours: "300h", tag: "TestDaF" },
-              { code: "C2", label: "Thành thạo", hours: "350h", tag: "C2 GDS" },
-            ].map((level, idx) => (
+              { code: "A1", label: "Mới bắt đầu", hours: "Nội dung có sẵn", tag: "Bài học và luyện tập" },
+              { code: "A2", label: "Sơ cấp", hours: "Nội dung có sẵn", tag: "Bài học và luyện tập" },
+            ].map((level) => (
               <div
                 key={level.code}
                 className="rounded-xl border border-amber-200 bg-white p-4 shadow-2xs hover:border-amber-400 hover:shadow-xs transition-all"
@@ -279,10 +275,10 @@ export default function HomePage() {
           <div className="flex flex-col md:flex-row md:items-end justify-between mb-12">
             <div>
               <div className="flex items-center gap-2 text-red-700 text-xs font-bold uppercase tracking-wider mb-2">
-                <span>🇨🇳 HSK 3.0 & TOCFL Đài Loan</span>
+                <span>🇨🇳 HSK và TOCFL</span>
               </div>
               <h2 className="text-3xl font-bold tracking-tight text-slate-900">
-                Lộ Trình Tiếng Trung Tiêu Chuẩn Quốc Tế
+                Nội Dung Tiếng Trung Đang Có
               </h2>
             </div>
             <Link href="/learn/chinese" className="mt-4 md:mt-0">
@@ -295,12 +291,9 @@ export default function HomePage() {
 
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
             {[
-              { code: "HSK 1", label: "Nhập môn", words: "500 từ", tag: "Pinyin & 4 Thanh" },
-              { code: "HSK 2", label: "Sơ cấp", words: "1272 từ", tag: "Đời sống hàng ngày" },
-              { code: "HSK 3", label: "Trung cấp", words: "2245 từ", tag: "Giao tiếp tự tin" },
-              { code: "HSK 4", label: "Trung cao", words: "3245 từ", tag: "Thảo luận chuyên đề" },
-              { code: "HSK 5", label: "Nâng cao", words: "4316 từ", tag: "Đọc báo & Tiểu thuyết" },
-              { code: "HSK 6+", label: "Tinh thông", words: "5456+ từ", tag: "Học thuật & Dịch thuật" },
+              { code: "HSK 1", label: "Nhập môn", words: "Nội dung có sẵn", tag: "Bài học và luyện tập" },
+              { code: "HSK 2", label: "Sơ cấp", words: "Nội dung có sẵn", tag: "Bài học và luyện tập" },
+              { code: "TOCFL 1", label: "Cơ bản", words: "Nội dung có sẵn", tag: "Một số bài học Band A" },
             ].map((level) => (
               <div
                 key={level.code}
@@ -337,12 +330,10 @@ export default function HomePage() {
           <div className="space-y-4">
             <div className="rounded-xl border border-slate-200 bg-white p-5">
               <h4 className="font-semibold text-slate-900 text-sm">
-                Tôi có thể học cả Tiếng Đức và Tiếng Trung trên cùng một tài khoản không?
+              Những cấp độ nào hiện có nội dung?
               </h4>
               <p className="mt-2 text-xs text-slate-600 leading-relaxed">
-                Hoàn toàn được! Hệ thống của {siteConfig.name} được thiết kế theo kiến trúc song song độc lập.
-                Bạn có thể chuyển đổi giữa Tiếng Đức và Tiếng Trung bất cứ lúc nào từ thanh điều hướng trên cùng.
-                Tiến độ học tập, điểm số bài thi và kho từ vựng ôn tập của hai ngôn ngữ được phân tách hoàn toàn riêng biệt.
+                Hiện có khóa tiếng Đức A1–A2, tiếng Trung HSK 1–2 và một số bài học TOCFL Level 1. Mỗi trang hiển thị số bài học đang có.
               </p>
             </div>
 
@@ -351,9 +342,7 @@ export default function HomePage() {
                 Bài thi thử (Mock Exam) được chấm điểm như thế nào?
               </h4>
               <p className="mt-2 text-xs text-slate-600 leading-relaxed">
-                Tất cả các bài thi trắc nghiệm khách quan (Nghe, Đọc, Ngữ pháp, Từ vựng) được chấm điểm xác định (deterministic) 100% trên máy chủ.
-                Đáp án đúng không bao giờ được gửi về máy người dùng trước khi nộp bài để ngăn ngừa gian lận.
-                Sau khi nộp bài, bạn sẽ nhận được báo cáo điểm tổng, điểm từng phần và giải thích chi tiết bằng tiếng Việt.
+                Một số câu trắc nghiệm có đáp án và giải thích. Tính năng lưu bài, đồng bộ phiên thi và kết quả lâu dài chưa được xác minh trong production; bài tập không thay thế đề thi chính thức.
               </p>
             </div>
 
@@ -362,8 +351,7 @@ export default function HomePage() {
                 Hệ thống từ vựng SRS (Spaced Repetition) hoạt động ra sao?
               </h4>
               <p className="mt-2 text-xs text-slate-600 leading-relaxed">
-                Chúng tôi áp dụng thuật toán SuperMemo SM-2. Mỗi từ bạn học sẽ được lên lịch ôn tập dựa trên độ khó bạn đánh giá (Again, Hard, Good, Easy).
-                Những từ bạn hay quên sẽ xuất hiện thường xuyên hơn, còn những từ bạn đã thuộc kỹ sẽ dãn cách dần (1 ngày, 6 ngày, 15 ngày, 30 ngày...).
+                Hàng đợi ôn tập dùng thuật toán SM-2 với các mức Again, Hard, Good và Easy. Dữ liệu lịch sử và tiến độ chưa được lưu bền vững trên cơ sở dữ liệu production đã xác minh.
               </p>
             </div>
 
@@ -372,7 +360,7 @@ export default function HomePage() {
                 Tiếng Trung trên web hỗ trợ chữ Giản thể hay Phồn thể?
               </h4>
               <p className="mt-2 text-xs text-slate-600 leading-relaxed">
-                Hệ thống hỗ trợ cả hai! Trong phần Cài đặt tài khoản, bạn có thể chọn chữ Hán mặc định là Giản thể (phổ biến tại Trung Quốc đại lục và thi HSK) hoặc Phồn thể (phổ biến tại Đài Loan và thi TOCFL).
+                Nội dung có thể hiển thị chữ Giản thể hoặc Phồn thể cùng Pinyin/Zhuyin tùy từ và bài học. Lựa chọn mặc định có thể chưa được đồng bộ lâu dài.
               </p>
             </div>
           </div>
@@ -386,12 +374,12 @@ export default function HomePage() {
             Sẵn Sàng Chinh Phục Ngôn Ngữ Mới Hôm Nay?
           </h2>
           <p className="mt-4 text-primary-100 text-base leading-relaxed">
-            Tham gia cùng hàng nghìn học viên Việt Nam đang học tiếng Đức và tiếng Trung mỗi ngày. Hoàn toàn miễn phí để bắt đầu.
+            Xem các khóa học và hoạt động học tập hiện có. Gói trả phí và xử lý tiến độ lâu dài chưa khả dụng.
           </p>
           <div className="mt-8 flex justify-center gap-4">
-            <Link href="/register">
+            <Link href="/courses">
               <Button size="lg" className="bg-white text-primary hover:bg-slate-100 font-bold px-8 shadow-lg">
-                Tạo tài khoản miễn phí
+                Xem các khóa học
               </Button>
             </Link>
           </div>

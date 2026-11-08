@@ -11,6 +11,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { ArrowLeft, BookOpen, Clock, CheckCircle2, PlayCircle, ArrowRight } from "lucide-react";
+import { studentDataReadiness } from "@/config/student-data-readiness";
 
 export default function CourseDetailPage() {
   const params = useParams();
@@ -21,20 +22,38 @@ export default function CourseDetailPage() {
   const [courseData, setCourseData] = useState<{ course: Course; units: CourseUnit[] } | null>(null);
   const [completedLessonIds, setCompletedLessonIds] = useState<Set<string>>(new Set());
   const [loading, setLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [reloadCount, setReloadCount] = useState(0);
 
   useEffect(() => {
+    let isCurrent = true;
+
     async function load() {
-      const data = await repository.getCourseById(courseId);
-      setCourseData(data);
-      if (user) {
-        const progress = await repository.getUserLessonProgress(user.id);
-        const completed = new Set(Object.entries(progress).filter(([_, done]) => done).map(([id]) => id));
-        setCompletedLessonIds(completed);
+      setLoading(true);
+      setLoadError(null);
+      try {
+        const data = await repository.getCourseById(courseId);
+        if (!isCurrent) return;
+        setCourseData(data);
+        if (user && studentDataReadiness.durablePersistence) {
+          const progress = await repository.getUserLessonProgress(user.id);
+          if (!isCurrent) return;
+          const completed = new Set(Object.entries(progress).filter(([_, done]) => done).map(([id]) => id));
+          setCompletedLessonIds(completed);
+        }
+      } catch {
+        if (!isCurrent) return;
+        setCourseData(null);
+        setLoadError("Không thể tải khóa học lúc này. Vui lòng thử lại.");
+      } finally {
+        if (isCurrent) setLoading(false);
       }
-      setLoading(false);
     }
-    load();
-  }, [courseId, user]);
+    void load();
+    return () => {
+      isCurrent = false;
+    };
+  }, [courseId, reloadCount, user]);
 
   if (loading) {
     return <div className="py-12 text-center text-xs text-slate-500">Đang tải thông tin khóa học...</div>;
@@ -42,8 +61,13 @@ export default function CourseDetailPage() {
 
   if (!courseData) {
     return (
-      <div className="py-12 text-center">
-        <h2 className="text-lg font-bold text-slate-800">Không tìm thấy khóa học</h2>
+      <div className="py-12 text-center" role={loadError ? "alert" : undefined}>
+        <h2 className="text-lg font-bold text-slate-800">{loadError || "Không tìm thấy khóa học"}</h2>
+        {loadError && (
+          <Button variant="outline" className="mt-4" onClick={() => setReloadCount((count) => count + 1)}>
+            Thử tải lại
+          </Button>
+        )}
         <Button variant="outline" className="mt-4" onClick={() => router.push("/courses")}>
           Quay lại danh sách khóa học
         </Button>
@@ -84,8 +108,14 @@ export default function CourseDetailPage() {
 
           <div className="mt-6 flex items-center justify-between border-t border-slate-100 pt-4">
             <div className="flex items-center gap-2 text-xs text-slate-500">
-              <CheckCircle2 className={`h-4 w-4 ${completedCount > 0 ? "text-emerald-600" : "text-slate-400"}`} />
-              <span>Tiến độ hoàn thành: {coursePercent}% ({completedCount}/{totalCount} bài)</span>
+              {studentDataReadiness.durablePersistence ? (
+                <>
+                  <CheckCircle2 className={`h-4 w-4 ${completedCount > 0 ? "text-emerald-600" : "text-slate-400"}`} />
+                  <span>Tiến độ hoàn thành: {coursePercent}% ({completedCount}/{totalCount} bài)</span>
+                </>
+              ) : (
+                <span role="status">Tiến độ khóa học chưa khả dụng vì chưa có lưu trữ bền vững.</span>
+              )}
             </div>
           </div>
         </div>

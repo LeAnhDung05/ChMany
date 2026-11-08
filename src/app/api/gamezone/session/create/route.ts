@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { gameSessionService } from "@/services/gamezone/game-session-service";
 import { getAuthenticatedUser } from "@/lib/auth/server-auth";
+import { gameZoneReadiness } from "@/config/gamezone-readiness";
 
 const CreateSessionSchema = z.object({
   gameId: z.string(),
@@ -13,9 +14,18 @@ const CreateSessionSchema = z.object({
 });
 
 export async function POST(req: NextRequest) {
+  if (process.env.NODE_ENV === "production") {
+    return NextResponse.json(
+      { success: false, error: gameZoneReadiness.message, code: "GAME_SESSIONS_NOT_PERSISTED" },
+      { status: 503 }
+    );
+  }
+
   try {
     const user = await getAuthenticatedUser(req);
-    const userId = user?.id || "user_student_demo";
+    if (!user) {
+      return NextResponse.json({ success: false, error: "Đăng nhập để bắt đầu trò chơi." }, { status: 401 });
+    }
 
     const json = await req.json();
     const parsed = CreateSessionSchema.safeParse(json);
@@ -30,7 +40,7 @@ export async function POST(req: NextRequest) {
     const { gameId, language, level, difficulty, questionCount, modeId } = parsed.data;
 
     const session = await gameSessionService.createSession({
-      userId,
+      userId: user.id,
       gameId,
       language,
       level,

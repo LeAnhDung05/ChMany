@@ -10,8 +10,9 @@ export async function POST(
   try {
     const { id } = await params;
     const user = await getAuthenticatedUser(request);
-    const reviewerId = user?.id || "user_admin_demo";
-    const reviewerName = user?.fullName || "Chuyên gia Thẩm định";
+    if (!user) return NextResponse.json({ success: false, error: "Yêu cầu đăng nhập." }, { status: 401 });
+    const reviewerId = user.id;
+    const reviewerName = user.fullName;
 
     const body = await request.json().catch(() => ({}));
     const { reviewNotes = "Đạt chuẩn sư phạm, phê duyệt đưa vào ngân hàng học liệu.", accuracyFeedback, licenseFeedback } = body;

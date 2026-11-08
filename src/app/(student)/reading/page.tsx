@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useAuthStore } from "@/stores/auth-store";
+import { useRouteLanguage } from "@/hooks/use-route-language";
 import { repository } from "@/lib/db/repository";
 import { QuestionBankItem } from "@/types";
 import { Button } from "@/components/ui/button";
@@ -21,30 +21,45 @@ import {
 import { playSpeech, stopSpeech } from "@/lib/speech";
 
 export default function ReadingPage() {
-  const { activeLanguage, setActiveLanguage } = useAuthStore();
+  const { activeLanguage, setActiveLanguage } = useRouteLanguage();
   const [questions, setQuestions] = useState<QuestionBankItem[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [selectedAnswers, setSelectedAnswers] = useState<Record<string, string>>({});
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [fontSize, setFontSize] = useState<"sm" | "base" | "lg">("base");
-  const [isBookmarked, setIsBookmarked] = useState(false);
   const [isReadingAudio, setIsReadingAudio] = useState(false);
 
   useEffect(() => {
+    let isCurrent = true;
+
     async function load() {
-      const allQ = await repository.getQuestions({
-        language: activeLanguage,
-        skill: "reading",
-      });
-      setQuestions(allQ);
-      setCurrentIndex(0);
-      setSelectedAnswers({});
-      setIsSubmitted(false);
-      stopSpeech();
-      setIsReadingAudio(false);
+      setIsLoading(true);
+      setLoadError(null);
+      setQuestions([]);
+      try {
+        const allQ = await repository.getQuestions({
+          language: activeLanguage,
+          skill: "reading",
+        });
+        if (!isCurrent) return;
+        setQuestions(allQ);
+        setCurrentIndex(0);
+        setSelectedAnswers({});
+        setIsSubmitted(false);
+        stopSpeech();
+        setIsReadingAudio(false);
+      } catch {
+        if (!isCurrent) return;
+        setLoadError("Không thể tải bài tập đọc hiểu. Vui lòng thử tải lại trang.");
+      } finally {
+        if (isCurrent) setIsLoading(false);
+      }
     }
-    load();
+    void load();
     return () => {
+      isCurrent = false;
       stopSpeech();
     };
   }, [activeLanguage]);
@@ -128,11 +143,12 @@ export default function ReadingPage() {
           <Button
             variant="outline"
             size="sm"
-            onClick={() => setIsBookmarked(!isBookmarked)}
-            className={`gap-1.5 text-xs ${isBookmarked ? "text-amber-600 border-amber-300" : ""}`}
+            disabled
+            className="gap-1.5 text-xs"
+            title="Lưu bài đọc chưa khả dụng vì chưa có lưu trữ bền vững."
           >
-            <Bookmark className={`h-3.5 w-3.5 ${isBookmarked ? "fill-amber-500" : ""}`} />
-            <span>{isBookmarked ? "Đã lưu bài" : "Lưu bài"}</span>
+            <Bookmark className="h-3.5 w-3.5" />
+            <span>Lưu bài chưa khả dụng</span>
           </Button>
 
           {/* Language switch */}
@@ -309,8 +325,8 @@ export default function ReadingPage() {
           </div>
         </div>
       ) : (
-        <div className="py-12 text-center text-xs text-slate-500">
-          Chưa có bài tập đọc hiểu cho ngôn ngữ này.
+        <div className="py-12 text-center text-sm text-slate-500" role={isLoading ? "status" : loadError ? "alert" : "status"}>
+          {isLoading ? "Đang tải bài tập đọc hiểu..." : loadError || "Chưa có bài tập đọc hiểu cho ngôn ngữ này."}
         </div>
       )}
     </div>

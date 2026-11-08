@@ -5,6 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { siteConfig } from "@/config/site";
 import { useAuthStore } from "@/stores/auth-store";
+import { useRouteLanguage } from "@/hooks/use-route-language";
 import { Button } from "@/components/ui/button";
 import { UpgradeModal } from "@/components/subscription/UpgradeModal";
 import { isUserPro } from "@/lib/subscription";
@@ -49,7 +50,8 @@ const ICON_MAP: Record<string, any> = {
 
 export function Sidebar() {
   const pathname = usePathname();
-  const { user, activeLanguage, setActiveLanguage } = useAuthStore();
+  const { user } = useAuthStore();
+  const { activeLanguage, setActiveLanguage } = useRouteLanguage();
   const [showUpgradeModal, setShowUpgradeModal] = useState(false);
   const isProUser = isUserPro(user);
 
@@ -142,14 +144,14 @@ export function Sidebar() {
               <span>Gói Chuyên Sâu Pro</span>
             </div>
             <p className="text-[11px] text-slate-600 mt-1 leading-snug">
-              Mở khóa toàn bộ bài học B1-C2, HSK 3-9, và đề thi 4 kỹ năng không giới hạn.
+              Chưa mở bán gói trả phí. Các quyền lợi trả phí chưa khả dụng.
             </p>
             <Button
               size="sm"
               onClick={() => setShowUpgradeModal(true)}
               className="mt-2.5 w-full h-7 bg-primary hover:bg-primary/90 text-white font-bold text-[11px] shadow-xs"
             >
-              Nâng cấp ngay
+              Xem trạng thái
             </Button>
           </div>
         )}
@@ -158,7 +160,7 @@ export function Sidebar() {
       <UpgradeModal
         open={showUpgradeModal}
         onOpenChange={setShowUpgradeModal}
-        reasonMessage="Nâng cấp Pro để truy cập đầy đủ tất cả khoá học, đề thi thử và tính năng chuyên sâu."
+        reasonMessage="Chưa có gói trả phí hoặc quyền lợi Pro/VIP nào đang được bán hay kích hoạt."
       />
     </aside>
   );

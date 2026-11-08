@@ -1,6 +1,6 @@
 import { gameRegistry } from "./game-registry";
 import { gameSessionService } from "./game-session-service";
-import { GameDefinition, DailyChallenge } from "@/types/gamezone";
+import { GameDefinition } from "@/types/gamezone";
 import { LanguageCode } from "@/types";
 
 export class GameRecommendationService {
@@ -76,46 +76,6 @@ export class GameRecommendationService {
     };
   }
 
-  /**
-   * Generates a dynamic Daily Learning Challenge tailored to the target language and level.
-   */
-  getDailyChallenge(language: LanguageCode, level: string): DailyChallenge {
-    const today = new Date().toISOString().split("T")[0];
-
-    const isGerman = language === "de";
-
-    return {
-      id: `daily_${language}_${today}`,
-      challengeDate: today,
-      languageCode: language,
-      targetLevel: level,
-      titleVi: isGerman
-        ? `Thử Thách Ngày: Chinh Phục Tiếng Đức (${today})`
-        : `Thử Thách Ngày: Chinh Phục Tiếng Trung (${today})`,
-      descriptionVi: isGerman
-        ? "Hoàn thành 10 thử thách từ vựng và 5 câu ngữ pháp tiếng Đức hôm nay để nhận thêm +50 XP!"
-        : "Hoàn thành 10 thử thách từ vựng và 5 thử thách Hán tự hôm nay để nhận thêm +50 XP!",
-      tasks: [
-        {
-          gameId: "word-master",
-          gameTitleVi: "Bậc Thầy Từ Vựng",
-          requiredCount: 10,
-          currentProgress: 10,
-          isFinished: true,
-        },
-        {
-          gameId: "sentence-builder",
-          gameTitleVi: "Kiến Trúc Ngữ Pháp",
-          requiredCount: 5,
-          currentProgress: 3,
-          isFinished: false,
-        },
-      ],
-      bonusXp: 50,
-      isCompleted: false,
-      progressPercentage: 65,
-    };
-  }
 }
 
 export const gameRecommendationService = new GameRecommendationService();

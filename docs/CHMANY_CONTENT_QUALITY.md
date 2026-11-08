@@ -38,3 +38,4 @@ Every candidate lesson, vocabulary list, or question is rated across 6 objective
 6. **Citation Completeness (Weight 10%):** Accurate metadata, licensing terms, and publisher attributions.
 
 A composite score of **>= 80%** with zero critical linguistic errors is required for automated validation pass.
+

@@ -1,159 +1,87 @@
 import { siteConfig } from "@/config/site";
-import { ShieldCheck, Lock, Eye, FileText, UserCheck, AlertTriangle } from "lucide-react";
+import { AlertTriangle, Eye, FileText, Lock, ShieldCheck } from "lucide-react";
 
 export default function PrivacyPage() {
   return (
-    <div className="container max-w-4xl px-4 py-12 sm:px-8 space-y-8">
-      {/* HEADER */}
-      <div className="space-y-3 border-b border-slate-200 pb-6">
-        <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 border border-indigo-200 text-xs font-bold text-primary">
-          <ShieldCheck className="h-3.5 w-3.5 text-primary" />
-          <span>Tuân Thủ Nghị Định 13/2023/NĐ-CP Về Bảo Vệ Dữ Liệu Cá Nhân</span>
+    <main className="container max-w-4xl space-y-8 px-4 py-12 sm:px-8">
+      <header className="space-y-3 border-b border-slate-200 pb-6">
+        <div className="inline-flex items-center gap-2 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-bold text-amber-900">
+          <AlertTriangle className="h-4 w-4" />
+          Thông báo quyền riêng tư tạm thời
         </div>
-        <h1 className="text-3xl sm:text-4xl font-black text-slate-900 tracking-tight">
-          Chính Sách Bảo Mật & Thông Báo Xử Lý Dữ Liệu Cá Nhân
+        <h1 className="text-3xl font-black tracking-tight text-slate-900 sm:text-4xl">
+          Thông báo về dữ liệu cá nhân
         </h1>
-        <p className="text-xs sm:text-sm text-slate-600">
-          Có hiệu lực từ ngày 01 tháng 01 năm 2026. Cập nhật lần cuối: Tháng 11/2026.
+        <p className="text-sm text-slate-600">Cập nhật: 09/11/2026</p>
+        <p className="text-sm leading-relaxed text-slate-700">
+          Tài liệu này mô tả những gì hiện có thể xác minh trong {siteConfig.name}. Đây chưa phải thông báo pháp lý
+          hoàn chỉnh: chủ thể vận hành, địa chỉ và kênh liên hệ chính thức chưa được xác nhận. Dịch vụ chưa sẵn sàng
+          cho việc thu phí hoặc xử lý dữ liệu nhạy cảm.
         </p>
-      </div>
+      </header>
 
-      <div className="prose prose-slate max-w-none text-xs sm:text-sm text-slate-700 space-y-6 leading-relaxed">
+      <div className="space-y-7 text-sm leading-relaxed text-slate-700">
         <section className="space-y-3">
-          <h2 className="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
-            <FileText className="h-4 w-4 text-primary" />
-            1. Nguyên tắc chung & Cam kết tuân thủ
+          <h2 className="flex items-center gap-2 text-lg font-bold text-slate-900">
+            <Eye className="h-5 w-5 text-primary" /> Dữ liệu và cách sử dụng hiện tại
           </h2>
           <p>
-            Chào mừng bạn đến với <strong>{siteConfig.name}</strong> (&quot;Nền tảng&quot; hoặc &quot;Chúng tôi&quot;).
-            Chính sách này thông báo đến Bạn (Chủ thể dữ liệu) cách thức Chúng tôi thu thập, xử lý,
-            lưu trữ và bảo vệ dữ liệu cá nhân theo quy định của <strong>Nghị định số 13/2023/NĐ-CP</strong> của
-            Chính phủ Việt Nam về bảo vệ dữ liệu cá nhân.
+            Các trang học tập có thể xử lý tên, email, lựa chọn ngôn ngữ, câu trả lời luyện tập và tiến độ trong
+            phiên sử dụng. Bản ghi đăng nhập và dữ liệu học hiện dựa trên kho lưu trữ trong bộ nhớ ứng dụng hoặc
+            trình duyệt; chưa có cơ sở để cam kết lưu trữ lâu dài, đồng bộ giữa thiết bị, thời hạn xóa hay khả năng
+            khôi phục sau khi phiên máy chủ kết thúc.
           </p>
           <p>
-            Bằng việc đăng ký tài khoản hoặc sử dụng dịch vụ trên {siteConfig.name}, Bạn xác nhận đã đọc, hiểu
-            và tự nguyện đồng ý cho phép {siteConfig.name} xử lý dữ liệu cá nhân theo các điều khoản nêu dưới đây.
+            Trang luyện nói thu âm cục bộ trong trình duyệt để người học nghe lại. Bản ghi không được gửi lên máy
+            chủ bởi tính năng này và sẽ mất khi rời trang. Chấm điểm giọng nói chưa được tích hợp. Bài viết chỉ
+            được gửi đến nhà cung cấp AI khi dịch vụ đó được cấu hình và người học chủ động bật lựa chọn đồng ý;
+            hiện trạng cấu hình phải được kiểm tra lại theo môi trường triển khai.
+          </p>
+          <p>
+            Ứng dụng chưa có tích hợp thanh toán hoạt động. Không nhập dữ liệu tài chính, thông tin định danh nhạy
+            cảm hoặc nội dung cá nhân không cần thiết vào bài tập.
           </p>
         </section>
 
         <section className="space-y-3">
-          <h2 className="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
-            <Eye className="h-4 w-4 text-primary" />
-            2. Các loại dữ liệu cá nhân được thu thập
-          </h2>
-          <p>Chúng tôi chỉ thu thập dữ liệu cần thiết phục vụ trực tiếp cho hoạt động giảng dạy và học tập:</p>
-          <ul className="list-disc pl-5 space-y-1.5">
-            <li>
-              <strong>Dữ liệu định danh tài khoản:</strong> Họ và tên, địa chỉ email, ảnh đại diện,
-              ngôn ngữ giao diện ưa thích (Tiếng Việt), tùy chọn hệ chữ Hán (Giản thể / Phồn thể), múi giờ học tập.
-            </li>
-            <li>
-              <strong>Dữ liệu học tập & tiến độ:</strong> Các khóa học đã đăng ký (Tiếng Đức CEFR A1–C2 hoặc
-              Tiếng Trung HSK/TOCFL), tiến độ hoàn thành bài học, kết quả ôn tập ngắt quãng (Spaced Repetition SM-2),
-              chuỗi ngày học liên tục (Streak), điểm kinh nghiệm (XP) và danh hiệu GameZone.
-            </li>
-            <li>
-              <strong>Dữ liệu thi thử & đánh giá:</strong> Nhật ký làm bài thi thử, câu trả lời trắc nghiệm,
-              thời gian làm bài, bài làm Viết (Writing), bản thu âm bài Nói (Speaking) và điểm số chi tiết từng kỹ năng.
-            </li>
-            <li>
-              <strong>Dữ liệu âm thanh & giọng nói:</strong> Các bản ghi âm phát âm khi Bạn chủ động cấp quyền micro
-              trong phòng luyện nói hoặc thi thử. <em>Chúng tôi không ghi âm nền khi Bạn không tương tác tính năng Nói.</em>
-            </li>
-            <li>
-              <strong>Dữ liệu giao dịch thanh toán:</strong> Mã đơn hàng, gói cước đăng ký (Gói Pro Tháng / Năm),
-              số tiền, ngân hàng thụ hưởng, mã tham chiếu ngân hàng chuyển khoản VietQR.{" "}
-              <em>{siteConfig.name} TUYỆT ĐỐI KHÔNG lưu trữ mật khẩu tài khoản ngân hàng, mã PIN hoặc mã OTP của Bạn.</em>
-            </li>
-          </ul>
-        </section>
-
-        <section className="space-y-3">
-          <h2 className="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
-            <Lock className="h-4 w-4 text-primary" />
-            3. Mục đích và phạm vi xử lý dữ liệu
-          </h2>
-          <p>Dữ liệu cá nhân chỉ được sử dụng cho các mục đích hợp pháp sau:</p>
-          <ol className="list-decimal pl-5 space-y-1.5">
-            <li>Cung cấp và duy trì dịch vụ học tập trực tuyến, đồng bộ hóa tiến độ bài học giữa các thiết bị.</li>
-            <li>Cá nhân hóa lộ trình học tập, đề xuất từ vựng cần ôn tập dựa trên thuật toán ghi nhớ SM-2.</li>
-            <li>Chấm điểm bài thi tự động và hỗ trợ giảng viên/AI chấm bài Viết và Nói có chiều sâu.</li>
-            <li>Kích hoạt bản quyền gói Pro khi nhận được thanh toán chuyển khoản hợp lệ từ hệ thống ngân hàng.</li>
-            <li>Ngăn chặn gian lận thi cử, tấn công bảo mật và lạm dụng tài nguyên hệ thống.</li>
-            <li>Gửi thông báo tiến độ, nhắc nhở ôn tập hàng ngày và thông báo cập nhật đề thi mới.</li>
-          </ol>
-        </section>
-
-        <section className="space-y-3">
-          <h2 className="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
-            <ShieldCheck className="h-4 w-4 text-primary" />
-            4. Biện pháp bảo vệ & Cam kết bảo mật
+          <h2 className="flex items-center gap-2 text-lg font-bold text-slate-900">
+            <Lock className="h-5 w-5 text-primary" /> Nhà cung cấp và bảo vệ dữ liệu
           </h2>
           <p>
-            Chúng tôi áp dụng các tiêu chuẩn an toàn thông tin hiện đại nhằm ngăn chặn việc truy cập,
-            tiết lộ hoặc phá hủy trái phép dữ liệu cá nhân:
+            Môi trường hiện tại chưa xác nhận kết nối cơ sở dữ liệu Supabase thật; một số cấu hình dùng giá trị dự
+            phòng và dữ liệu demo trong bộ nhớ. Vì vậy {siteConfig.name} chưa thể xác nhận các tuyên bố về RLS,
+            mã hóa lưu trữ, kiểm soát truy cập, sao lưu, thời hạn lưu giữ hoặc xóa dữ liệu trên máy chủ.
           </p>
-          <ul className="list-disc pl-5 space-y-1.5">
-            <li>Mã hóa toàn bộ đường truyền dữ liệu bằng giao thức SSL/TLS (HTTPS) chuẩn 256-bit.</li>
-            <li>
-              Cơ chế phân quyền dữ liệu hàng (Row Level Security - RLS) trên PostgreSQL/Supabase:
-              mỗi học viên chỉ có quyền đọc và ghi dữ liệu của chính mình.
-            </li>
-            <li>
-              Chữ ký số xác thực HMAC-SHA256 đối với mọi giao dịch chuyển khoản VietQR Napas và Webhook.
-            </li>
-            <li>
-              Kiểm soát phân quyền nghiêm ngặt (RBAC): Chỉ đội ngũ quản trị viên và giảng viên được phân công
-              mới có quyền xem xét bài làm để đánh giá chất lượng sư phạm.
-            </li>
-          </ul>
+          <p>
+            Trước khi mở dịch vụ thương mại, đơn vị vận hành cần công bố danh tính pháp lý, địa chỉ, đầu mối tiếp
+            nhận yêu cầu, mục đích và căn cứ xử lý, nhà cung cấp nhận dữ liệu, thời hạn lưu giữ, cách thực hiện
+            quyền của chủ thể dữ liệu và quy trình xử lý sự cố. Không coi việc truy cập website là sự đồng ý mặc
+            định cho mọi hoạt động xử lý dữ liệu.
+          </p>
         </section>
 
         <section className="space-y-3">
-          <h2 className="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
-            <UserCheck className="h-4 w-4 text-primary" />
-            5. Quyền của Chủ thể dữ liệu (Điều 9 Nghị định 13/2023/NĐ-CP)
-          </h2>
-          <p>Theo luật định, Bạn được hưởng đầy đủ các quyền lợi sau đối với dữ liệu của mình trên {siteConfig.name}:</p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-            <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
-              <h4 className="font-bold text-slate-900 text-xs mb-1">Quyền truy cập & Xem dữ liệu</h4>
-              <p className="text-[11px] text-slate-600">
-                Bạn có thể xem toàn bộ hồ sơ, bảng điểm thi và danh sách từ vựng bất kỳ lúc nào trong mục Hồ Sơ.
-              </p>
-            </div>
-            <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
-              <h4 className="font-bold text-slate-900 text-xs mb-1">Quyền rút lại sự đồng ý & Xóa ghi âm</h4>
-              <p className="text-[11px] text-slate-600">
-                Bạn có quyền chủ động bấm nút &quot;Xóa Toàn Bộ Bản Ghi Âm Giọng Nói&quot; trong trang Cài Đặt Cá Nhân.
-              </p>
-            </div>
-            <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
-              <h4 className="font-bold text-slate-900 text-xs mb-1">Quyền yêu cầu xóa tài khoản</h4>
-              <p className="text-[11px] text-slate-600">
-                Bạn có quyền yêu cầu xóa vĩnh viễn tài khoản và toàn bộ lịch sử học tập khỏi máy chủ hệ thống.
-              </p>
-            </div>
-            <div className="p-3 rounded-xl bg-slate-50 border border-slate-200">
-              <h4 className="font-bold text-slate-900 text-xs mb-1">Quyền khiếu nại & Phản ánh</h4>
-              <p className="text-[11px] text-slate-600">
-                Mọi thắc mắc về quyền riêng tư xin gửi về hộp thư tiếp nhận: <code>hotro@chmany.edu.vn</code>.
-              </p>
-            </div>
-          </div>
-        </section>
-
-        <section className="space-y-3 pt-2">
-          <h2 className="text-base sm:text-lg font-bold text-slate-900">
-            6. Thời gian lưu trữ dữ liệu
+          <h2 className="flex items-center gap-2 text-lg font-bold text-slate-900">
+            <ShieldCheck className="h-5 w-5 text-primary" /> Cơ sở pháp lý cần rà soát
           </h2>
           <p>
-            Dữ liệu cá nhân của Bạn được lưu trữ trong suốt thời gian tài khoản của Bạn hoạt động trên hệ thống.
-            Nếu Bạn không đăng nhập hoặc sử dụng dịch vụ trong vòng 24 tháng liên tục và không có gói Pro đang hoạt động,
-            chúng tôi có thể lưu trữ ở trạng thái ẩn hoặc xóa theo chu kỳ bảo trì hệ thống định kỳ.
+            Việc hoàn thiện thông báo và quy trình cần được rà soát theo Luật Bảo vệ dữ liệu cá nhân số
+            91/2025/QH15 và Nghị định 356/2025/NĐ-CP, cùng quy định có liên quan tại thời điểm cung cấp dịch vụ.
+            Hai văn bản này có hiệu lực từ ngày 01/01/2026. Thông tin này không phải xác nhận rằng sản phẩm đã
+            tuân thủ các nghĩa vụ đó.
+          </p>
+        </section>
+
+        <section className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-amber-950">
+          <h2 className="flex items-center gap-2 font-bold">
+            <FileText className="h-4 w-4" /> Trạng thái yêu cầu dữ liệu
+          </h2>
+          <p className="mt-2">
+            Chưa có kênh liên hệ pháp lý đã xác minh để nhận yêu cầu truy cập, sửa, rút lại sự đồng ý hoặc xóa dữ
+            liệu. Chủ thể vận hành phải bổ sung kênh này và kiểm thử quy trình trước khi mở đăng ký thương mại.
           </p>
         </section>
       </div>
-    </div>
+    </main>
   );
 }

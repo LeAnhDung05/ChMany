@@ -1,90 +1,74 @@
+import Link from "next/link";
 import { siteConfig } from "@/config/site";
-import {
-  BrainCircuit,
-  Headphones,
-  BookOpen,
-  PenTool,
-  Mic,
-  Award,
-  Layers,
-  Sparkles,
-  CheckCircle2,
-} from "lucide-react";
+import { CheckCircle2, Clock3, XCircle } from "lucide-react";
+
+const featureGroups = [
+  {
+    title: "Đang khả dụng",
+    icon: CheckCircle2,
+    tone: "border-emerald-200 bg-emerald-50 text-emerald-900",
+    items: [
+      "Một số khóa tiếng Đức A1–A2, tiếng Trung HSK 1–2 và TOCFL Level 1.",
+      "Các bộ từ vựng, chủ điểm ngữ pháp, bài đọc và bài nghe đang có trong từng trang.",
+      "Một số bài học có câu hỏi tương tác, đáp án và giải thích tiếng Việt.",
+      "Thu âm và nghe lại trên thiết bị trong trang luyện nói; bản ghi không được tải lên máy chủ.",
+    ],
+  },
+  {
+    title: "Đang phát triển hoặc chưa xác minh",
+    icon: Clock3,
+    tone: "border-amber-200 bg-amber-50 text-amber-950",
+    items: [
+      "Xác thực Supabase, xác minh email, lưu hồ sơ và tiến độ bền vững.",
+      "Mở rộng nội dung đủ mục tiêu, thực hành và giải thích cho từng cấp độ và kỹ năng.",
+      "Đồng bộ tiến độ ôn từ vựng, bài làm và kết quả giữa các thiết bị.",
+      "Đánh giá bài viết bằng AI chỉ hoạt động khi nhà cung cấp được cấu hình và người học đồng ý gửi bài.",
+    ],
+  },
+  {
+    title: "Chưa khả dụng",
+    icon: XCircle,
+    tone: "border-slate-200 bg-slate-50 text-slate-800",
+    items: [
+      "Chấm điểm hoặc nhận diện bài nói bằng AI.",
+      "GameZone có lưu phiên, XP, thành tích hoặc phân tích học tập bền vững trong production.",
+      "Gói Pro/VIP, thanh toán, kích hoạt thuê bao hoặc mua nội dung.",
+      "Dịch vụ hỗ trợ và xử lý yêu cầu dữ liệu qua đầu mối liên hệ đã xác minh.",
+    ],
+  },
+];
 
 export default function FeaturesPage() {
-  const features = [
-    {
-      icon: BrainCircuit,
-      title: "Học Từ Vựng Thông Minh (SM-2 SRS)",
-      description: "Thuật toán lặp lại ngắt quãng tự động tính toán thời gian sắp quên của từng từ để kích hoạt phiên ôn tập tối ưu.",
-      points: ["Hỗ trợ danh từ tiếng Đức: der/die/das, số nhiều", "Hỗ trợ tiếng Trung: Giản thể, Phồn thể, Pinyin, Thanh điệu", "9 chế độ luyện tập từ flashcard đến trắc nghiệm"],
-    },
-    {
-      icon: Award,
-      title: "Phòng Thi Thử Chuẩn Quốc Tế",
-      description: "Mô phỏng chân thực các kỳ thi Goethe-Zertifikat, telc, TestDaF, HSK 1-6 và TOCFL với đồng hồ đếm ngược.",
-      points: ["Tự động lưu câu trả lời mỗi 15 giây", "Khôi phục trạng thái bài thi khi gặp sự cố mạng hoặc tải lại trang", "Chấm điểm xác định trên máy chủ, phân tích điểm yếu từng phần"],
-    },
-    {
-      icon: Headphones,
-      title: "Luyện Nghe Đa Tốc Độ",
-      description: "Trình phát âm thanh chuyên dụng hỗ trợ tăng giảm tốc độ từ 0.75x đến 1.5x phù hợp với từng giai đoạn học tập.",
-      points: ["Nghe giọng bản xứ chuẩn Đức & Trung", "Tùy chọn ẩn/hiện transcript", "Kiểm soát số lần nghe theo quy định bài thi"],
-    },
-    {
-      icon: PenTool,
-      title: "Xưởng Luyện Viết & Chấm Điểm Rubric",
-      description: "Môi trường soạn thảo bài viết với bộ đếm ký tự, đếm từ và hướng dẫn dàn ý chi tiết.",
-      points: ["Tự động lưu bản nháp theo thời gian thực", "Chấm điểm ước lượng theo tiêu chuẩn bài thi", "Giáo viên nhận xét và sửa lỗi chuyên sâu"],
-    },
-    {
-      icon: Mic,
-      title: "Luyện Nói Thu Âm Trực Tiếp",
-      description: "Thu âm câu trả lời qua micro trình duyệt với các chủ đề thuyết trình, hội thoại và miêu tả tranh.",
-      points: ["Ghi âm và nghe lại bài nói", "Lưu trữ lịch sử luyện nói", "Hỗ trợ AI phân tích độ trôi chảy và phát âm"],
-    },
-    {
-      icon: Layers,
-      title: "Kho Chuyên Đề Ngữ Pháp Khoa Học",
-      description: "Tổng hợp các chủ điểm ngữ pháp cốt lõi giải thích bằng tiếng Việt với các bảng ví dụ minh họa trực quan.",
-      points: ["Cấu trúc ngữ pháp tiếng Đức: 4 cách, V2, câu phụ Nebensatz", "Ngữ pháp tiếng Trung: Lượng từ, câu chữ 是/有, bổ ngữ", "Bài tập kiểm tra nhanh sau mỗi chủ điểm"],
-    },
-  ];
-
   return (
-    <div className="container max-w-5xl px-4 py-16 sm:px-8">
-      <div className="text-center mb-16">
-        <h1 className="text-3xl font-extrabold text-slate-900 sm:text-4xl">
-          Tính Năng Đột Phá Tại {siteConfig.name}
-        </h1>
-        <p className="mt-4 text-base text-slate-600 max-w-2xl mx-auto">
-          Công nghệ EdTech tiên tiến được tối ưu hóa cho hành trình chinh phục tiếng Đức và tiếng Trung.
+    <main className="container max-w-5xl space-y-10 px-4 py-16 sm:px-8">
+      <header className="mx-auto max-w-3xl space-y-4 text-center">
+        <h1 className="text-3xl font-extrabold text-slate-900 sm:text-4xl">Trạng thái tính năng của {siteConfig.name}</h1>
+        <p className="text-sm leading-relaxed text-slate-600">
+          Nội dung và khả năng lưu dữ liệu hiện khác nhau theo trang và môi trường triển khai. Xem số bài học thực tế trước khi bắt đầu; kết quả không phải chứng chỉ chính thức.
         </p>
-      </div>
+      </header>
 
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-        {features.map((feat) => {
-          const Icon = feat.icon;
+      <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+        {featureGroups.map((group) => {
+          const Icon = group.icon;
           return (
-            <div key={feat.title} className="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs hover:shadow-sm transition-all">
-              <div className="h-12 w-12 rounded-xl bg-primary/10 text-primary flex items-center justify-center mb-4">
-                <Icon className="h-6 w-6" />
-              </div>
-              <h3 className="text-lg font-bold text-slate-900 mb-2">{feat.title}</h3>
-              <p className="text-xs text-slate-600 leading-relaxed mb-4">{feat.description}</p>
-              <div className="space-y-1.5 border-t border-slate-100 pt-3">
-                {feat.points.map((pt) => (
-                  <div key={pt} className="flex items-center gap-2 text-xs text-slate-700">
-                    <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
-                    <span>{pt}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
+            <section key={group.title} className={`rounded-2xl border p-6 ${group.tone}`}>
+              <h2 className="mb-4 flex items-center gap-2 text-lg font-bold">
+                <Icon aria-hidden="true" className="h-5 w-5" /> {group.title}
+              </h2>
+              <ul className="space-y-3 text-sm leading-relaxed">
+                {group.items.map((item) => <li key={item}>{item}</li>)}
+              </ul>
+            </section>
           );
         })}
       </div>
-    </div>
+
+      <nav className="flex flex-wrap justify-center gap-5 text-sm">
+        <Link className="font-semibold text-primary underline" href="/courses">Xem khóa học</Link>
+        <Link className="font-semibold text-primary underline" href="/pricing">Trạng thái giá và thanh toán</Link>
+        <Link className="font-semibold text-primary underline" href="/privacy">Thông báo dữ liệu cá nhân</Link>
+      </nav>
+    </main>
   );
 }
-

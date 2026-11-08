@@ -1,6 +1,6 @@
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
-import { BillingCycle, Profile, SubscriptionTier, UserLanguageEnrollment, UserRole } from "@/types";
+import { Profile, UserLanguageEnrollment, UserRole } from "@/types";
 import { isUserPro } from "@/lib/subscription";
 
 interface AuthState {
@@ -20,9 +20,7 @@ interface AuthState {
     password: string;
     role?: "student" | "teacher";
     language?: "de" | "zh";
-  }) => Promise<Profile>;
-  upgradeToPremium: (tier?: SubscriptionTier, cycle?: BillingCycle) => Promise<Profile | null>;
-  loginAsDemo: (role: "student" | "admin" | "teacher") => void;
+  }) => Promise<Profile | null>;
   logout: () => Promise<void>;
   checkAuth: () => Promise<void>;
 }
@@ -68,11 +66,6 @@ export const useAuthStore = create<AuthState>()(
             isLoading: false,
           });
 
-          // Set client-side session cookie fallback
-          if (typeof document !== "undefined") {
-            document.cookie = `auth-user-id=${data.user.id}; path=/; max-age=2592000; SameSite=Lax`;
-          }
-
           return data.user;
         } catch (error: any) {
           set({ isLoading: false });
@@ -89,6 +82,10 @@ export const useAuthStore = create<AuthState>()(
             body: JSON.stringify(params),
           });
           const data = await res.json();
+          if (res.status === 202 && data.requiresEmailVerification === true) {
+            set({ isLoading: false });
+            return null;
+          }
           if (!res.ok || !data.success) {
             throw new Error(data.error || "Đăng ký thất bại");
           }
@@ -101,123 +98,10 @@ export const useAuthStore = create<AuthState>()(
             isLoading: false,
           });
 
-          // Set client-side session cookie fallback
-          if (typeof document !== "undefined") {
-            document.cookie = `auth-user-id=${data.user.id}; path=/; max-age=2592000; SameSite=Lax`;
-          }
-
           return data.user;
         } catch (error: any) {
           set({ isLoading: false });
           throw error;
-        }
-      },
-
-      upgradeToPremium: async (tier = "pro", cycle = "monthly") => {
-        const currentUser = get().user;
-        if (!currentUser) return null;
-
-        const durationDays = cycle === "yearly" ? 365 : cycle === "lifetime" ? 36500 : 30;
-        const expiresAt = new Date(Date.now() + durationDays * 24 * 60 * 60 * 1000).toISOString();
-
-        const updatedUser: Profile = {
-          ...currentUser,
-          isPremium: true,
-          subscriptionTier: tier,
-          billingCycle: cycle,
-          subscriptionExpiresAt: expiresAt,
-        };
-
-        set({ user: updatedUser });
-
-        try {
-          if (typeof window !== "undefined") {
-            await fetch("/api/subscription/upgrade", {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                userId: currentUser.id,
-                tier,
-                billingCycle: cycle,
-              }),
-            }).catch(() => {});
-          }
-        } catch {}
-
-        return updatedUser;
-      },
-
-      loginAsDemo: (role) => {
-        let demoUser: Profile;
-        let demoEnrollments: UserLanguageEnrollment[] = [];
-
-        if (role === "admin") {
-          demoUser = {
-            id: "user_admin_demo",
-            email: "admin@chmany.edu.vn",
-            fullName: "Quản Trị Viên (Admin)",
-            preferredLocale: "vi-VN",
-            preferredChineseScript: "simplified",
-            timezone: "Asia/Ho_Chi_Minh",
-            roles: ["admin", "super_admin"],
-            isPremium: true,
-            subscriptionTier: "vip",
-            createdAt: new Date().toISOString(),
-          };
-        } else if (role === "teacher") {
-          demoUser = {
-            id: "user_teacher_demo",
-            email: "teacher@chmany.edu.vn",
-            fullName: "Cô Lê Thị Hoa",
-            preferredLocale: "vi-VN",
-            preferredChineseScript: "traditional",
-            timezone: "Asia/Ho_Chi_Minh",
-            roles: ["teacher"],
-            isPremium: true,
-            subscriptionTier: "vip",
-            createdAt: new Date().toISOString(),
-          };
-        } else {
-          demoUser = {
-            id: "user_student_demo",
-            email: "student@chmany.edu.vn",
-            fullName: "Nguyễn Văn Đức",
-            preferredLocale: "vi-VN",
-            preferredChineseScript: "simplified",
-            timezone: "Asia/Ho_Chi_Minh",
-            roles: ["student"],
-            isPremium: false,
-            subscriptionTier: "free",
-            createdAt: new Date().toISOString(),
-          };
-          demoEnrollments = [
-            {
-              id: "enr_1",
-              userId: "user_student_demo",
-              languageCode: "de",
-              targetFramework: "cefr",
-              targetLevel: "A1",
-              learningGoal: "study_abroad",
-              isActive: true,
-              createdAt: new Date().toISOString(),
-            },
-            {
-              id: "enr_2",
-              userId: "user_student_demo",
-              languageCode: "zh",
-              targetFramework: "hsk",
-              targetLevel: "HSK 1",
-              learningGoal: "exam_prep",
-              isActive: true,
-              createdAt: new Date().toISOString(),
-            },
-          ];
-        }
-
-        set({ user: demoUser, enrollments: demoEnrollments });
-
-        if (typeof document !== "undefined") {
-          document.cookie = `auth-user-id=${demoUser.id}; path=/; max-age=2592000; SameSite=Lax`;
         }
       },
 
@@ -227,10 +111,6 @@ export const useAuthStore = create<AuthState>()(
             await fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
           }
         } catch {}
-
-        if (typeof document !== "undefined") {
-          document.cookie = "auth-user-id=; path=/; max-age=0;";
-        }
 
         set({ user: null, enrollments: [] });
       },
@@ -242,19 +122,19 @@ export const useAuthStore = create<AuthState>()(
             const data = await res.json();
             if (data.authenticated && data.user) {
               set({ user: data.user, enrollments: data.enrollments || [] });
+            } else {
+              set({ user: null, enrollments: [] });
             }
           }
-        } catch {}
+        } catch {
+          set({ user: null, enrollments: [] });
+        }
       },
     }),
     {
       name: "chmany-auth-session",
       storage: createJSONStorage(() => localStorage),
-      partialize: (state) => ({
-        user: state.user,
-        enrollments: state.enrollments,
-        activeLanguage: state.activeLanguage,
-      }),
+      partialize: (state) => ({ activeLanguage: state.activeLanguage }),
     }
   )
 );

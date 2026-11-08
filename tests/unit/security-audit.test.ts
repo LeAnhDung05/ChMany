@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect, afterEach, beforeEach, vi } from "vitest";
 import { NextRequest } from "next/server";
 import { repository } from "@/lib/db/repository";
 import {
@@ -18,6 +18,7 @@ import {
 import { ExamAttempt, Profile } from "@/types";
 
 describe("Security Audit: Authentication, Authorization & RBAC", () => {
+  afterEach(() => vi.unstubAllEnvs());
   const studentUser: Profile = {
     id: "sec_student_01",
     email: "student@test.chmany.vn",
@@ -60,37 +61,27 @@ describe("Security Audit: Authentication, Authorization & RBAC", () => {
       await expect(requireAuth(req)).rejects.toThrow(/Unauthorized/i);
     });
 
-    it("identifies user from x-user-id header or Bearer token", async () => {
+    it("does not treat caller-provided IDs as authenticated identities", async () => {
+      vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "");
+      vi.stubEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", "");
       const req = new NextRequest("http://localhost:3000/api/dashboard", {
-        headers: { "x-user-id": "sec_student_01" },
+        headers: { "x-user-id": "sec_student_01", authorization: "Bearer ey.fake.admin" },
       });
-      const user = await getAuthenticatedUser(req);
-      expect(user).not.toBeNull();
-      expect(user?.id).toBe("sec_student_01");
+      await expect(getAuthenticatedUser(req)).resolves.toBeNull();
     });
 
     it("blocks student role from accessing admin-only actions (403 Forbidden)", async () => {
-      const studentReq = new NextRequest("http://localhost:3000/api/admin/users", {
-        headers: { "x-user-id": "sec_student_01" },
-      });
-      await expect(requireRole(studentReq, ["admin", "super_admin"])).rejects.toThrow(
-        /Từ chối truy cập/i
-      );
+      vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "");
+      vi.stubEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", "");
+      const studentReq = new NextRequest("http://localhost:3000/api/admin/users", { headers: { "x-user-id": "sec_student_01" } });
+      await expect(requireRole(studentReq, ["admin", "super_admin"])).rejects.toThrow(/Unauthorized/i);
     });
 
-    it("permits admin role to access admin-only actions", async () => {
-      // Register admin in repository
-      await repository.createUser({
-        ...adminUser,
-        roles: ["admin"],
-      });
-
-      const adminReq = new NextRequest("http://localhost:3000/api/admin/users", {
-        headers: { "x-user-id": adminUser.id },
-      });
-      const authorizedAdmin = await requireRole(adminReq, ["admin", "super_admin"]);
-      expect(authorizedAdmin.id).toBe(adminUser.id);
-      expect(isAdmin(authorizedAdmin)).toBe(true);
+    it("does not authenticate a fabricated admin profile from an ID header", async () => {
+      vi.stubEnv("NEXT_PUBLIC_SUPABASE_URL", "");
+      vi.stubEnv("NEXT_PUBLIC_SUPABASE_ANON_KEY", "");
+      const adminReq = new NextRequest("http://localhost:3000/api/admin/users", { headers: { "x-user-id": adminUser.id } });
+      await expect(requireRole(adminReq, ["admin", "super_admin"])).rejects.toThrow(/Unauthorized/i);
     });
   });
 

@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useAuthStore } from "@/stores/auth-store";
+import { useRouteLanguage } from "@/hooks/use-route-language";
 import { repository } from "@/lib/db/repository";
 import { Course } from "@/types";
 import { Button } from "@/components/ui/button";
@@ -14,7 +15,8 @@ import { UpgradeModal } from "@/components/subscription/UpgradeModal";
 import { isUserPro } from "@/lib/subscription";
 
 export default function CoursesPage() {
-  const { user, activeLanguage } = useAuthStore();
+  const { user } = useAuthStore();
+  const { activeLanguage } = useRouteLanguage();
   const [courses, setCourses] = useState<Course[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [upgradeModalOpen, setUpgradeModalOpen] = useState(false);
@@ -145,11 +147,7 @@ export default function CoursesPage() {
       <UpgradeModal
         open={upgradeModalOpen}
         onOpenChange={setUpgradeModalOpen}
-        reasonMessage={
-          selectedLockedCourse
-            ? `Khóa học '${selectedLockedCourse.titleVi}' thuộc lộ trình nâng cao B1-B2. Nâng cấp Pro để mở khóa toàn bộ bài học và tài liệu chuyên sâu!`
-            : "Nâng cấp Pro để truy cập tất cả các khóa học nâng cao."
-        }
+        reasonMessage="Một số khóa học nâng cao đang bị giới hạn. Gói trả phí chưa khả dụng nên hiện chưa thể mở khóa các bài này."
       />
     </div>
   );

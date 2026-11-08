@@ -1,31 +1,21 @@
 "use client";
 
 import { useState, useRef } from "react";
-import { useAuthStore } from "@/stores/auth-store";
-import { repository } from "@/lib/db/repository";
-import { SpeakingSubmission } from "@/types";
+import { useRouteLanguage } from "@/hooks/use-route-language";
 import { Button } from "@/components/ui/button";
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
   Mic,
   Square,
-  Play,
-  RotateCcw,
-  Sparkles,
-  CheckCircle2,
   Clock,
   AlertCircle,
-  Volume2,
 } from "lucide-react";
 
 export default function SpeakingPage() {
-  const { user, activeLanguage, setActiveLanguage } = useAuthStore();
+  const { activeLanguage, setActiveLanguage } = useRouteLanguage();
   const [isRecording, setIsRecording] = useState(false);
   const [recordedAudioUrl, setRecordedAudioUrl] = useState<string | null>(null);
   const [recordingSeconds, setRecordingSeconds] = useState(0);
-  const [isSubmitting, setIsSubmitting] = useState(false);
-  const [evaluation, setEvaluation] = useState<SpeakingSubmission["evaluation"] | null>(null);
   const [permissionError, setPermissionError] = useState("");
 
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
@@ -44,8 +34,8 @@ export default function SpeakingPage() {
 
   const startRecording = async () => {
     setPermissionError("");
+    if (recordedAudioUrl) URL.revokeObjectURL(recordedAudioUrl);
     setRecordedAudioUrl(null);
-    setEvaluation(null);
     audioChunksRef.current = [];
 
     try {
@@ -93,66 +83,6 @@ export default function SpeakingPage() {
     setIsRecording(false);
   };
 
-  const handleEvaluate = async () => {
-    if (!user || !recordedAudioUrl) return;
-    setIsSubmitting(true);
-
-    try {
-      const res = await fetch("/api/ai/evaluate-speaking", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          language: activeLanguage,
-          targetLevel: activeLanguage === "de" ? "A2" : "HSK 2",
-          prompt: promptDetails,
-          audioDurationSeconds: recordingSeconds,
-        }),
-      });
-
-      if (!res.ok) {
-        throw new Error("Không thể chấm bài nói qua AI");
-      }
-
-      const evalData = await res.json();
-      const speakingEval: NonNullable<SpeakingSubmission["evaluation"]> = {
-        pronunciationScore: evalData.pronunciationScore ?? 8.0,
-        fluencyScore: evalData.fluencyScore ?? 8.0,
-        grammarScore: evalData.grammarScore ?? 7.5,
-        coherenceScore: evalData.coherenceScore ?? 8.0,
-        overallScore: evalData.overallScore ?? 80,
-        transcription:
-          evalData.transcription ||
-          (activeLanguage === "de"
-            ? "Am Wochenende fahre ich mit meinen Freunden nach Berlin. Das Wetter ist sonnig und wir besuchen das Brandenburger Tor."
-            : "我最喜欢的菜是北京烤鸭。烤鸭的味道非常好吃，香香脆脆的。我常和家人一起去餐馆吃。"),
-        feedbackVi:
-          evalData.feedbackVi ||
-          (activeLanguage === "de"
-            ? "Phát âm các nguyên âm tiếng Đức rõ ràng, ngữ điệu tự nhiên. Chú ý uốn lưỡi nhẹ hơn ở âm 'r' cuối từ và nhấn đúng trọng âm của 'Brandenburger'."
-            : "Phát âm 4 thanh điệu chuẩn xác, thanh 1 giữ cao độ tốt. Độ trôi chảy rất tốt, chuyển câu tự nhiên."),
-        detectedIssues: evalData.detectedIssues || [],
-      };
-
-      await repository.submitSpeaking({
-        id: `speak_${Date.now()}`,
-        userId: user.id,
-        languageCode: activeLanguage,
-        targetLevel: activeLanguage === "de" ? "A2" : "HSK 2",
-        audioUrl: recordedAudioUrl,
-        durationSeconds: recordingSeconds,
-        status: "evaluated",
-        evaluation: speakingEval,
-        createdAt: new Date().toISOString(),
-      });
-
-      setEvaluation(speakingEval);
-    } catch (err: any) {
-      console.error("Speaking evaluation error:", err);
-    } finally {
-      setIsSubmitting(false);
-    }
-  };
-
   return (
     <div className="space-y-8 max-w-4xl mx-auto">
       {/* Header */}
@@ -162,7 +92,7 @@ export default function SpeakingPage() {
             {activeLanguage === "de" ? "Phòng Luyện Nói Tiếng Đức (Sprechen)" : "Phòng Luyện Nói Tiếng Trung (口语)"}
           </h1>
           <p className="mt-1 text-xs text-slate-600">
-            Thu âm trực tiếp trên trình duyệt và nhận đánh giá phản xạ, phát âm và độ lưu loát.
+            Thu âm và nghe lại ngay trên thiết bị. Chấm điểm và lưu bài nói chưa khả dụng.
           </p>
         </div>
 
@@ -171,8 +101,8 @@ export default function SpeakingPage() {
           <button
             onClick={() => {
               setActiveLanguage("de");
+              if (recordedAudioUrl) URL.revokeObjectURL(recordedAudioUrl);
               setRecordedAudioUrl(null);
-              setEvaluation(null);
             }}
             className={`px-3 py-1 rounded-md font-semibold transition-all ${
               activeLanguage === "de" ? "bg-amber-500 text-white" : "text-slate-600"
@@ -183,8 +113,8 @@ export default function SpeakingPage() {
           <button
             onClick={() => {
               setActiveLanguage("zh");
+              if (recordedAudioUrl) URL.revokeObjectURL(recordedAudioUrl);
               setRecordedAudioUrl(null);
-              setEvaluation(null);
             }}
             className={`px-3 py-1 rounded-md font-semibold transition-all ${
               activeLanguage === "zh" ? "bg-red-600 text-white" : "text-slate-600"
@@ -201,19 +131,6 @@ export default function SpeakingPage() {
             <AlertCircle className="h-4 w-4 shrink-0 text-amber-600" />
             <span>{permissionError}</span>
           </div>
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            onClick={() => {
-              setPermissionError("");
-              setRecordedAudioUrl("data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=");
-              setRecordingSeconds(45);
-            }}
-            className="text-[11px] font-semibold border-amber-300 bg-white hover:bg-amber-100 text-amber-900 shrink-0"
-          >
-            Thử nghiệm bằng bản thu mẫu
-          </Button>
         </div>
       )}
 
@@ -263,7 +180,7 @@ export default function SpeakingPage() {
               {isRecording
                 ? "Đang ghi âm câu trả lời của bạn... Nói to và rõ ràng"
                 : recordedAudioUrl
-                ? "Đã thu âm xong. Bạn có thể nghe lại bên dưới hoặc nộp bài"
+                ? "Đã thu âm xong. Bản ghi chỉ có trên thiết bị này."
                 : "Nhấn nút bên dưới để bắt đầu thu âm"}
             </p>
           </div>
@@ -296,79 +213,13 @@ export default function SpeakingPage() {
           <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 max-w-md mx-auto space-y-3">
             <span className="text-xs font-semibold text-slate-600 block">Nghe lại bản ghi âm của bạn:</span>
             <audio src={recordedAudioUrl} controls className="w-full h-10" />
-
-            <div className="pt-2">
-              <Button
-                onClick={handleEvaluate}
-                disabled={isSubmitting}
-                className="w-full gap-2 text-xs font-semibold"
-              >
-                <Sparkles className="h-3.5 w-3.5" />
-                <span>{isSubmitting ? "Đang phân tích phát âm..." : "Chấm điểm & Nhận xét"}</span>
-              </Button>
-            </div>
+            <p className="text-left text-[11px] leading-relaxed text-slate-500">
+              Bản ghi không được tải lên máy chủ và sẽ mất khi bạn rời trang. Nhận diện giọng nói,
+              chấm điểm và lưu bài nói chưa được tích hợp.
+            </p>
           </div>
         )}
       </Card>
-
-      {/* AI Speaking Evaluation Feedback */}
-      {evaluation && (
-        <Card className="border-emerald-200 bg-gradient-to-br from-emerald-50/30 to-white shadow-sm p-6 space-y-5 animate-in fade-in">
-          <div className="flex items-center justify-between pb-3 border-b border-emerald-100">
-            <div className="flex items-center gap-2 text-emerald-800 font-bold text-base">
-              <CheckCircle2 className="h-5 w-5 text-emerald-600" />
-              <span>Báo Cáo Đánh Giá Phát Âm & Độ Lưu Loát</span>
-            </div>
-            <Badge className="bg-emerald-600 text-white text-xs">
-              Điểm tổng: {evaluation.overallScore} / 100
-            </Badge>
-          </div>
-
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
-            <div className="rounded-xl bg-white p-3 border border-slate-100 shadow-2xs">
-              <span className="text-slate-400 block text-[10px]">Phát âm</span>
-              <span className="font-bold text-slate-900">{evaluation.pronunciationScore} / 10</span>
-            </div>
-            <div className="rounded-xl bg-white p-3 border border-slate-100 shadow-2xs">
-              <span className="text-slate-400 block text-[10px]">Độ lưu loát</span>
-              <span className="font-bold text-slate-900">{evaluation.fluencyScore} / 10</span>
-            </div>
-            <div className="rounded-xl bg-white p-3 border border-slate-100 shadow-2xs">
-              <span className="text-slate-400 block text-[10px]">Ngữ pháp</span>
-              <span className="font-bold text-slate-900">{evaluation.grammarScore} / 10</span>
-            </div>
-            <div className="rounded-xl bg-white p-3 border border-slate-100 shadow-2xs">
-              <span className="text-slate-400 block text-[10px]">Mạch lạc</span>
-              <span className="font-bold text-slate-900">{evaluation.coherenceScore} / 10</span>
-            </div>
-          </div>
-
-          {/* Transcript detected */}
-          <div className="rounded-xl bg-white p-4 border border-slate-100 text-xs space-y-1">
-            <span className="font-bold text-slate-700 block">Lời thoại nhận diện được (Transcription):</span>
-            <p className="text-slate-900 italic font-sans leading-relaxed">
-              "{evaluation.transcription}"
-            </p>
-          </div>
-
-          {/* Teacher / AI feedback */}
-          <div className="rounded-xl bg-white p-4 border border-slate-100 text-xs text-slate-700 leading-relaxed">
-            <span className="font-bold text-slate-900 block mb-1">Nhận xét chi tiết:</span>
-            <p>{evaluation.feedbackVi}</p>
-          </div>
-
-          {evaluation.detectedIssues.length > 0 && (
-            <div className="rounded-xl bg-amber-50 p-4 border border-amber-200 text-xs text-amber-900 space-y-1">
-              <span className="font-bold block">Điểm cần chú ý cải thiện:</span>
-              <ul className="list-disc list-inside space-y-1 text-amber-800">
-                {evaluation.detectedIssues.map((iss, i) => (
-                  <li key={i}>{iss}</li>
-                ))}
-              </ul>
-            </div>
-          )}
-        </Card>
-      )}
     </div>
   );
 }

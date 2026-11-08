@@ -25,9 +25,10 @@ import { useAuthStore } from "@/stores/auth-store";
 import { DiscoveredResource, TrustTier, LicenseType } from "@/types/research";
 
 export default function StudentLearningResourcesPage() {
-  const { user, activeLanguage, setActiveLanguage } = useAuthStore();
+  const { activeLanguage, setActiveLanguage } = useAuthStore();
   const [resources, setResources] = useState<(DiscoveredResource & { isBookmarked?: boolean })[]>([]);
   const [loading, setLoading] = useState(true);
+  const [resourceError, setResourceError] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedLevel, setSelectedLevel] = useState<string>("all");
   const [onlyBookmarked, setOnlyBookmarked] = useState(false);
@@ -35,6 +36,7 @@ export default function StudentLearningResourcesPage() {
 
   const fetchResources = async () => {
     setLoading(true);
+    setResourceError(null);
     try {
       const params = new URLSearchParams();
       if (activeLanguage) params.append("language", activeLanguage);
@@ -43,11 +45,11 @@ export default function StudentLearningResourcesPage() {
 
       const res = await fetch(`/api/learning-resources?${params.toString()}`);
       const data = await res.json();
-      if (data.success) {
-        setResources(data.resources || []);
-      }
+      if (!res.ok || !data.success) throw new Error(data.error || "Không thể tải kho tài nguyên.");
+      setResources(data.resources || []);
     } catch (err) {
-      console.error("Failed to load learning resources:", err);
+      setResources([]);
+      setResourceError(err instanceof Error ? err.message : "Không thể tải kho tài nguyên.");
     } finally {
       setLoading(false);
     }
@@ -125,15 +127,15 @@ export default function StudentLearningResourcesPage() {
         <div className="relative z-10 space-y-4 max-w-3xl">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/20 text-xs font-semibold text-purple-200">
             <Compass className="h-3.5 w-3.5" />
-            <span>Kho Tri Thức & Học Liệu Xác Thực Độc Quyền</span>
+            <span>Kho tài nguyên tham khảo</span>
           </div>
 
           <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-white leading-tight">
-            Kho Tài Liệu Học Tập & Khảo Thí Chuẩn Quốc Tế
+            Tài nguyên học tập
           </h1>
 
           <p className="text-slate-300 text-xs sm:text-sm leading-relaxed">
-            Tuyển tập tài liệu tham khảo chính thống từ Viện Goethe, DW, Chinesetest.cn (CTI) và SC-TOP Đài Loan. Mọi học liệu đều được kiểm định tính chính xác, phân cấp độ chuẩn xác và liên kết trực tiếp với hệ thống luyện thi của ChMany.
+            Kho tài nguyên đang tạm dừng trong khi nguồn, giấy phép và nội dung chờ xác minh. ChMany chưa xác nhận tài liệu bên ngoài nào là chính thức hoặc đã được kiểm định.
           </p>
 
           {/* Language Switcher Buttons */}
@@ -149,7 +151,7 @@ export default function StudentLearningResourcesPage() {
               }`}
             >
               <span>🇩🇪</span>
-              <span>Tài Liệu Tiếng Đức (CEFR A1–C2)</span>
+              <span>Tiếng Đức (A1–A2)</span>
             </Button>
 
             <Button
@@ -163,11 +165,17 @@ export default function StudentLearningResourcesPage() {
               }`}
             >
               <span>🇨🇳</span>
-              <span>Tài Liệu Tiếng Trung (HSK 3.0 & TOCFL)</span>
+              <span>Tiếng Trung (HSK 1–2, TOCFL 1)</span>
             </Button>
           </div>
         </div>
       </div>
+
+      {resourceError && (
+        <div role="status" className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">
+          {resourceError}
+        </div>
+      )}
 
       {/* Filter and Search Bar */}
       <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs space-y-4">
@@ -177,13 +185,14 @@ export default function StudentLearningResourcesPage() {
             <div className="relative flex-1">
               <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
               <Input
+                disabled={Boolean(resourceError)}
                 placeholder="Tìm kiếm theo chủ đề, tiêu đề hoặc viện khảo thí..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="pl-9 text-xs"
               />
             </div>
-            <Button type="submit" size="sm" className="bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold">
+            <Button type="submit" disabled={Boolean(resourceError)} size="sm" className="bg-purple-600 hover:bg-purple-700 text-white text-xs font-semibold">
               Tìm kiếm
             </Button>
           </form>
@@ -194,6 +203,7 @@ export default function StudentLearningResourcesPage() {
               <Filter className="h-3.5 w-3.5" /> Cấp độ:
             </span>
             <Button
+              disabled={Boolean(resourceError)}
               variant={selectedLevel === "all" ? "default" : "outline"}
               size="sm"
               onClick={() => setSelectedLevel("all")}
@@ -203,9 +213,10 @@ export default function StudentLearningResourcesPage() {
             </Button>
             {activeLanguage === "de" ? (
               <>
-                {["A1", "A2", "B1", "B2"].map((lvl) => (
+                {["A1", "A2"].map((lvl) => (
                   <Button
                     key={lvl}
+                    disabled={Boolean(resourceError)}
                     variant={selectedLevel === lvl ? "default" : "outline"}
                     size="sm"
                     onClick={() => setSelectedLevel(lvl)}
@@ -217,9 +228,10 @@ export default function StudentLearningResourcesPage() {
               </>
             ) : (
               <>
-                {["HSK 1", "HSK 2", "HSK 3", "HSK 4"].map((lvl) => (
+                {["HSK 1", "HSK 2", "Level 1"].map((lvl) => (
                   <Button
                     key={lvl}
+                    disabled={Boolean(resourceError)}
                     variant={selectedLevel === lvl ? "default" : "outline"}
                     size="sm"
                     onClick={() => setSelectedLevel(lvl)}
@@ -237,6 +249,7 @@ export default function StudentLearningResourcesPage() {
         <div className="flex items-center justify-between pt-2 border-t border-slate-100 text-xs">
           <div className="flex items-center gap-2">
             <button
+              disabled={Boolean(resourceError)}
               onClick={() => setOnlyBookmarked(false)}
               className={`font-semibold pb-1 border-b-2 transition-all ${
                 !onlyBookmarked
@@ -244,9 +257,10 @@ export default function StudentLearningResourcesPage() {
                   : "border-transparent text-slate-500 hover:text-slate-800"
               }`}
             >
-              Tất cả tài liệu ({resources.length})
+              {resourceError ? "Tài liệu (kho tạm dừng)" : `Tất cả tài liệu (${resources.length})`}
             </button>
             <button
+              disabled={Boolean(resourceError)}
               onClick={() => setOnlyBookmarked(true)}
               className={`font-semibold pb-1 border-b-2 transition-all flex items-center gap-1 ${
                 onlyBookmarked
@@ -260,7 +274,7 @@ export default function StudentLearningResourcesPage() {
           </div>
 
           <span className="text-[11px] text-slate-500">
-            Hiển thị <strong>{filteredResources.length}</strong> học liệu uy tín
+            {resourceError ? "Kho tài nguyên đang tạm dừng xác minh" : <>Hiển thị <strong>{filteredResources.length}</strong> tài liệu</>}
           </span>
         </div>
       </div>
@@ -272,7 +286,7 @@ export default function StudentLearningResourcesPage() {
             <div key={i} className="h-48 rounded-2xl bg-slate-100 animate-pulse border border-slate-200" />
           ))}
         </div>
-      ) : filteredResources.length === 0 ? (
+      ) : resourceError ? null : filteredResources.length === 0 ? (
         <div className="p-12 text-center bg-white border border-slate-200 rounded-3xl space-y-3">
           <div className="h-12 w-12 rounded-2xl bg-purple-50 text-purple-600 flex items-center justify-center mx-auto">
             <BookOpen className="h-6 w-6" />

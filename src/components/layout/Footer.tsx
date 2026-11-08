@@ -17,8 +17,8 @@ export function Footer() {
               />
             </Link>
             <p className="text-xs text-slate-500 leading-relaxed max-w-sm">
-              Hệ thống học và luyện thi tiếng Đức & tiếng Trung chuẩn hóa quốc tế dành riêng cho người Việt.
-              Đột phá với thuật toán ghi nhớ siêu tốc SRS, kho đề thi thử chuẩn Goethe, telc, HSK, TOCFL và chấm điểm tự động.
+              Học và luyện tập tiếng Đức, tiếng Trung với các khóa, từ vựng, ngữ pháp và bài thực hành hiện có.
+              Phạm vi nội dung khác nhau theo cấp độ; kết quả luyện tập không phải chứng chỉ chính thức.
             </p>
             <div className="mt-4 flex items-center gap-2 text-xs text-slate-400">
               <span>Được xây dựng với</span>
@@ -35,7 +35,7 @@ export function Footer() {
             <ul className="space-y-2 text-xs">
               <li>
                 <Link href="/learn/german" className="hover:text-primary transition-colors">
-                  Lộ trình CEFR A1 - C2
+                  Khóa tiếng Đức đang có: A1 - A2
                 </Link>
               </li>
               <li>
@@ -69,12 +69,12 @@ export function Footer() {
             <ul className="space-y-2 text-xs">
               <li>
                 <Link href="/learn/chinese" className="hover:text-primary transition-colors">
-                  Lộ trình HSK 1 - 9 (Bản mới 3.0)
+                  Khóa tiếng Trung đang có: HSK 1 - 2
                 </Link>
               </li>
               <li>
                 <Link href="/learn/chinese?track=tocfl" className="hover:text-primary transition-colors">
-                  Lộ trình TOCFL Đài Loan (Band A/B/C)
+                  Khóa TOCFL Band A đang có
                 </Link>
               </li>
               <li>
@@ -138,7 +138,7 @@ export function Footer() {
         <div className="mt-8 border-t border-slate-200/60 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
           <p>© {new Date().getFullYear()} {siteConfig.name}. Bảo lưu mọi quyền.</p>
           <p>
-            Các bài thi thử được thiết kế độc lập phục vụ mục đích ôn tập và không đại diện cho chứng chỉ chính thức của Viện Goethe, telc GmbH hay CLEC.
+              Bài luyện tập độc lập; không đại diện cho hoặc cấp chứng chỉ của Goethe-Institut, telc, HSK/CLEC hay SC-TOP/TOCFL.
           </p>
         </div>
       </div>

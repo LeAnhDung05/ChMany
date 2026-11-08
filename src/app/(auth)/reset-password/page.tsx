@@ -14,21 +14,35 @@ export default function ResetPasswordPage() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (password.length < 6) {
-      setError("Mật khẩu phải chứa ít nhất 6 ký tự.");
+    if (password.length < 8) {
+      setError("Mật khẩu phải chứa ít nhất 8 ký tự.");
       return;
     }
     if (password !== confirmPassword) {
       setError("Mật khẩu xác nhận không khớp.");
       return;
     }
-    setSubmitted(true);
-    setTimeout(() => {
-      router.push("/login");
-    }, 2000);
+    setLoading(true);
+    setError("");
+    try {
+      const response = await fetch("/api/auth/reset-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Không thể cập nhật mật khẩu.");
+      setSubmitted(true);
+      setTimeout(() => router.push("/login"), 1500);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Không thể cập nhật mật khẩu.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -53,7 +67,7 @@ export default function ResetPasswordPage() {
           {submitted ? (
             <div className="rounded-xl bg-emerald-50 p-6 text-center text-emerald-800">
               <CheckCircle2 className="h-10 w-10 text-emerald-600 mx-auto mb-2" />
-              <h4 className="font-bold text-sm">Cập nhật mật khẩu thành công!</h4>
+              <h4 className="font-bold text-sm">Mật khẩu đã được cập nhật.</h4>
               <p className="text-xs text-emerald-700 mt-1">
                 Đang chuyển hướng về trang đăng nhập...
               </p>
@@ -62,7 +76,7 @@ export default function ResetPasswordPage() {
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
                 <label className="text-xs font-semibold text-slate-700 block mb-1">
-                  Mật khẩu mới (tối thiểu 6 ký tự)
+                  Mật khẩu mới (tối thiểu 8 ký tự)
                 </label>
                 <Input
                   type="password"
@@ -84,8 +98,8 @@ export default function ResetPasswordPage() {
                   required
                 />
               </div>
-              <Button type="submit" className="w-full text-xs font-semibold">
-                Lưu mật khẩu mới
+              <Button type="submit" disabled={loading} className="w-full text-xs font-semibold">
+                {loading ? "Đang lưu..." : "Lưu mật khẩu mới"}
               </Button>
             </form>
           )}

@@ -9,12 +9,16 @@ export async function POST(
 ) {
   try {
     const user = await getAuthenticatedUser(request);
+    if (!user) return NextResponse.json({ success: false, error: "Yêu cầu đăng nhập." }, { status: 401 });
+    if (!user.roles.some((role) => ["admin", "super_admin", "teacher", "content_editor"].includes(role))) {
+      return NextResponse.json({ success: false, error: "Yêu cầu quyền quản lý giáo trình." }, { status: 403 });
+    }
     const body = await request.json();
     const { action, newStatus, notes, rejectionReason, qualityScore } = body;
 
     const actor = {
-      id: user?.id || "admin_user",
-      name: user?.fullName || "Ban Quản Trị ChMany",
+      id: user.id,
+      name: user.fullName,
     };
 
     // 1. Resolve gap with strict acceptance criteria check (Section 10)

@@ -9,14 +9,7 @@ export async function POST(request: NextRequest) {
     const { vocabularyId, rating } = body;
     const authUser = await getAuthenticatedUser(request);
 
-    // IDOR protection: only record review for own account
-    let targetUserId = authUser?.id || body.userId || "user_student_demo";
-    if (authUser && body.userId && body.userId !== authUser.id && !authUser.roles.includes("admin")) {
-      return NextResponse.json(
-        { error: "Từ chối truy cập: Không được phép cập nhật tiến độ cho tài khoản khác (IDOR Blocked)" },
-        { status: 403 }
-      );
-    }
+    if (!authUser) return NextResponse.json({ error: "Yêu cầu đăng nhập." }, { status: 401 });
 
     if (!vocabularyId || !rating) {
       return NextResponse.json(
@@ -26,7 +19,7 @@ export async function POST(request: NextRequest) {
     }
 
     const updatedReview = await repository.recordSrsReview(
-      targetUserId,
+      authUser.id,
       vocabularyId,
       rating as ReviewRating
     );
@@ -35,9 +28,9 @@ export async function POST(request: NextRequest) {
       success: true,
       review: updatedReview,
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     return NextResponse.json(
-      { error: error.message || "Failed to record review" },
+      { error: error instanceof Error ? error.message : "Failed to record review" },
       { status: 500 }
     );
   }

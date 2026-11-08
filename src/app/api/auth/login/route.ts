@@ -1,58 +1,43 @@
 import { NextRequest, NextResponse } from "next/server";
-import { repository } from "@/lib/db/repository";
 import { z } from "zod";
+import { createClient } from "@/lib/supabase/server";
+import { isSupabaseConfigured, authUnavailableMessage } from "@/lib/supabase/config";
+import { getProfileForAuthUser, getUserEnrollments } from "@/lib/auth/server-auth";
 
 const LoginSchema = z.object({
-  email: z.string().email("Địa chỉ email không hợp lệ"),
-  password: z.string().min(1, "Vui lòng nhập mật khẩu"),
+  email: z.string().email("Địa chỉ email không hợp lệ").max(254),
+  password: z.string().min(1, "Vui lòng nhập mật khẩu").max(128),
 });
 
 export async function POST(request: NextRequest) {
+  const rawBody = await request.json().catch(() => ({}));
+  const parsed = LoginSchema.safeParse(rawBody);
+  if (!parsed.success) {
+    return NextResponse.json(
+      { error: "Thông tin đăng nhập không hợp lệ", details: parsed.error.issues },
+      { status: 400 }
+    );
+  }
+  if (!isSupabaseConfigured()) {
+    return NextResponse.json({ error: authUnavailableMessage }, { status: 503 });
+  }
+
   try {
-    const rawBody = await request.json().catch(() => ({}));
-    const parsed = LoginSchema.safeParse(rawBody);
-
-    if (!parsed.success) {
+    const supabase = createClient();
+    const { data, error } = await supabase.auth.signInWithPassword(parsed.data);
+    if (error || !data.user) {
       return NextResponse.json(
-        { error: "Thông tin đăng nhập không hợp lệ", details: parsed.error.issues },
-        { status: 400 }
-      );
-    }
-
-    const { email, password } = parsed.data;
-
-    const user = await repository.authenticateUser(email, password);
-    if (!user) {
-      return NextResponse.json(
-        { error: "Email hoặc mật khẩu không chính xác. Vui lòng kiểm tra lại." },
+        { error: "Email hoặc mật khẩu không chính xác, hoặc email chưa được xác minh." },
         { status: 401 }
       );
     }
 
-    const enrollments = await repository.getEnrollments(user.id);
+    const user = await getProfileForAuthUser(supabase, data.user);
+    if (!user) return NextResponse.json({ error: "Tài khoản chưa có hồ sơ hợp lệ." }, { status: 403 });
 
-    const response = NextResponse.json({
-      success: true,
-      message: `Chào mừng trở lại, ${user.fullName}!`,
-      user,
-      enrollments,
-    });
-
-    // Set cookie for session persistence
-    response.cookies.set("auth-user-id", user.id, {
-      path: "/",
-      httpOnly: false,
-      maxAge: 60 * 60 * 24 * 30, // 30 days
-      sameSite: "lax",
-    });
-
-    return response;
-  } catch (error: any) {
-    console.error("Login error:", error);
-    return NextResponse.json(
-      { error: error?.message || "Không thể đăng nhập lúc này." },
-      { status: 500 }
-    );
+    const enrollments = await getUserEnrollments(supabase, user.id);
+    return NextResponse.json({ success: true, message: `Chào mừng trở lại, ${user.fullName}!`, user, enrollments });
+  } catch {
+    return NextResponse.json({ error: authUnavailableMessage }, { status: 503 });
   }
 }
-

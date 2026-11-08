@@ -1,6 +1,5 @@
 import {
   BillingCycle,
-  ChineseScript,
   Course,
   CourseUnit,
   ExamAttempt,
@@ -112,7 +111,6 @@ class ChManyRepository {
   private subscriptionOrders: Map<number, SubscriptionOrder> = new Map();
   private paymentTransactions: PaymentTransaction[] = [];
   private issueReports: ContentIssueReport[] = [];
-  private credentials: Map<string, string> = new Map();
 
   // AI Learning Research Engine State
   private contentSources: ContentSource[] = [...INITIAL_RESEARCH_SOURCES];
@@ -192,164 +190,7 @@ class ChManyRepository {
   private curriculumSettings: CurriculumIntelligenceSettings = { ...DEFAULT_CURRICULUM_SETTINGS };
 
   constructor() {
-    this.seedDefaultUsers();
     this.seedCurriculumIntelligence();
-    this.seedIssueReports();
-  }
-
-  private seedIssueReports() {
-    const now = new Date();
-    this.issueReports = [
-      {
-        id: "rep_001",
-        userId: "user_student_demo",
-        userEmail: "student@chmany.edu.vn",
-        userName: "Nguyễn Văn Đức",
-        category: "wrong_answer",
-        language: "de",
-        targetLevel: "B1",
-        contextType: "exam",
-        contextId: "exam_de_b1_01",
-        contextTitle: "Goethe-Zertifikat B1 - Đề Thi Thử Chuẩn Hóa Số 01",
-        pageUrl: "/exams/exam_de_b1_01",
-        description: "Phần Reading Teil 2 câu 3: Đáp án đúng nên chấp nhận cả từ đồng nghĩa 'Arbeitsplatz' thay vì chỉ 'Beruf'.",
-        status: "in_review",
-        adminNote: "Ban chuyên môn Tiếng Đức đang kiểm tra lại đáp án chính thức từ ngân hàng đề.",
-        createdAt: new Date(now.getTime() - 2 * 3600 * 1000).toISOString(),
-        updatedAt: new Date(now.getTime() - 1 * 3600 * 1000).toISOString(),
-      },
-      {
-        id: "rep_002",
-        userId: "user_student_demo",
-        userEmail: "student@chmany.edu.vn",
-        userName: "Nguyễn Văn Đức",
-        category: "audio_issue",
-        language: "zh",
-        targetLevel: "HSK 3",
-        contextType: "lesson",
-        contextId: "lesson_zh_hsk3_04",
-        contextTitle: "Cấu Trúc Câu Chữ 把 (Ba-Sentence)",
-        pageUrl: "/courses/chinese-hsk-3/lesson-4",
-        description: "File âm thanh phát âm câu ví dụ số 2 bị ngắt tiếng ở 2 chữ cuối.",
-        status: "pending",
-        createdAt: new Date(now.getTime() - 5 * 3600 * 1000).toISOString(),
-        updatedAt: new Date(now.getTime() - 5 * 3600 * 1000).toISOString(),
-      },
-      {
-        id: "rep_003",
-        userId: "user_student_demo",
-        userEmail: "student@chmany.edu.vn",
-        userName: "Nguyễn Văn Đức",
-        category: "typo_grammar",
-        language: "de",
-        targetLevel: "A1",
-        contextType: "question",
-        contextId: "vocab_de_haus",
-        contextTitle: "Từ vựng: das Haus",
-        pageUrl: "/vocabulary",
-        description: "Từ vựng 'das Haus' giải thích rất dễ hiểu, nhưng mong muốn bổ sung thêm dạng số nhiều 'die Häuser' vào thẻ tóm tắt.",
-        status: "resolved",
-        adminNote: "Đã cập nhật dạng số nhiều 'die Häuser' vào thẻ từ vựng.",
-        createdAt: new Date(now.getTime() - 24 * 3600 * 1000).toISOString(),
-        updatedAt: new Date(now.getTime() - 12 * 3600 * 1000).toISOString(),
-        resolvedAt: new Date(now.getTime() - 12 * 3600 * 1000).toISOString(),
-      },
-    ];
-  }
-
-  private seedDefaultUsers() {
-    // 1. Student Demo User
-    const studentId = "user_student_demo";
-    this.profiles.set(studentId, {
-      id: studentId,
-      email: "student@chmany.edu.vn",
-      fullName: "Nguyễn Văn Đức",
-      preferredLocale: "vi-VN",
-      preferredChineseScript: "simplified",
-      timezone: "Asia/Ho_Chi_Minh",
-      roles: ["student"],
-      isPremium: false,
-      subscriptionTier: "free",
-      createdAt: new Date().toISOString(),
-    });
-
-    this.enrollments.set(studentId, [
-      {
-        id: "enr_1",
-        userId: studentId,
-        languageCode: "de",
-        targetFramework: "cefr",
-        targetLevel: "A1",
-        learningGoal: "study_abroad",
-        isActive: true,
-        createdAt: new Date().toISOString(),
-      },
-      {
-        id: "enr_2",
-        userId: studentId,
-        languageCode: "zh",
-        targetFramework: "hsk",
-        targetLevel: "HSK 1",
-        learningGoal: "exam_prep",
-        isActive: true,
-        createdAt: new Date().toISOString(),
-      },
-    ]);
-
-    this.streaks.set(studentId, {
-      userId: studentId,
-      currentStreak: 5,
-      longestStreak: 12,
-      lastActiveDate: new Date().toISOString().split("T")[0],
-    });
-
-    // 2. Admin Demo User
-    const adminId = "user_admin_demo";
-    this.profiles.set(adminId, {
-      id: adminId,
-      email: "admin@chmany.edu.vn",
-      fullName: "Quản Trị Viên (Admin)",
-      preferredLocale: "vi-VN",
-      preferredChineseScript: "simplified",
-      timezone: "Asia/Ho_Chi_Minh",
-      roles: ["admin", "super_admin"],
-      createdAt: new Date().toISOString(),
-    });
-
-    // 3. Teacher Demo User
-    const teacherId = "user_teacher_demo";
-    this.profiles.set(teacherId, {
-      id: teacherId,
-      email: "teacher@chmany.edu.vn",
-      fullName: "Cô Lê Thị Hoa",
-      preferredLocale: "vi-VN",
-      preferredChineseScript: "traditional",
-      timezone: "Asia/Ho_Chi_Minh",
-      roles: ["teacher"],
-      createdAt: new Date().toISOString(),
-    });
-
-    // Seed some initial SRS reviews for the student
-    this.vocabulary.forEach((v, idx) => {
-      if (idx < 4) {
-        this.srsReviews.set(`${studentId}_${v.id}`, {
-          id: `rev_${v.id}`,
-          userId: studentId,
-          vocabularyId: v.id,
-          repetitionCount: 1,
-          intervalDays: 1,
-          easeFactor: 2.5,
-          nextReviewAt: new Date(Date.now() - 1000 * 60 * 60).toISOString(), // ready now!
-          status: "learning",
-          vocabulary: v,
-        });
-      }
-    });
-
-    // Default passwords for demo accounts
-    this.credentials.set("student@chmany.edu.vn", "password123");
-    this.credentials.set("admin@chmany.edu.vn", "password123");
-    this.credentials.set("teacher@chmany.edu.vn", "password123");
   }
 
   // User & Profile
@@ -371,55 +212,6 @@ class ChManyRepository {
 
   async createUser(profile: Profile): Promise<Profile> {
     return this.createProfile(profile);
-  }
-
-  async registerUser(params: {
-    fullName: string;
-    email: string;
-    password: string;
-    roles?: UserRole[];
-    preferredLocale?: string;
-    preferredChineseScript?: ChineseScript;
-  }): Promise<Profile> {
-    const normalizedEmail = params.email.toLowerCase().trim();
-    const existing = await this.getProfileByEmail(normalizedEmail);
-    if (existing) {
-      throw new Error("Địa chỉ email này đã được sử dụng. Vui lòng đăng nhập hoặc sử dụng email khác.");
-    }
-
-    const userId = `user_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
-    const profile: Profile = {
-      id: userId,
-      email: normalizedEmail,
-      fullName: params.fullName.trim(),
-      roles: params.roles || ["student"],
-      preferredLocale: params.preferredLocale || "vi-VN",
-      preferredChineseScript: params.preferredChineseScript || "simplified",
-      timezone: "Asia/Ho_Chi_Minh",
-      isPremium: false,
-      subscriptionTier: "free",
-      createdAt: new Date().toISOString(),
-    };
-
-    this.profiles.set(userId, profile);
-    this.credentials.set(normalizedEmail, params.password);
-    return profile;
-  }
-
-  async authenticateUser(email: string, password: string): Promise<Profile | null> {
-    const normalizedEmail = email.toLowerCase().trim();
-    const profile = await this.getProfileByEmail(normalizedEmail);
-    if (!profile) return null;
-
-    const storedPassword = this.credentials.get(normalizedEmail);
-    if (storedPassword && storedPassword !== password) {
-      return null;
-    }
-    if (!storedPassword) {
-      this.credentials.set(normalizedEmail, password);
-    }
-
-    return profile;
   }
 
   async getAllUsers(): Promise<Profile[]> {
@@ -615,7 +407,12 @@ class ChManyRepository {
   }
 
   async getLessonById(lessonId: string): Promise<Lesson | null> {
-    return this.lessons.find((l) => l.id === lessonId) || null;
+    const lesson = this.lessons.find((l) => l.id === lessonId);
+    if (!lesson) return null;
+
+    const unit = this.units.find((item) => item.id === lesson.unitId);
+    const course = unit && this.courses.find((item) => item.id === unit.courseId);
+    return course ? { ...lesson, languageCode: course.languageCode } : lesson;
   }
 
   async createCourse(course: Course): Promise<Course> {

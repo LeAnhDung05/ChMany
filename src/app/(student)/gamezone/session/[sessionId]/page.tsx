@@ -48,8 +48,9 @@ export default function GameSessionPage() {
   const [selectedOption, setSelectedOption] = useState<string>("");
   const [assembledWords, setAssembledWords] = useState<string[]>([]);
   const [availableWords, setAvailableWords] = useState<string[]>([]);
-  const [hintsUsed, setHintsUsed] = useState(0);
   const [showHint, setShowHint] = useState(false);
+  const [hintText, setHintText] = useState("");
+  const [hintError, setHintError] = useState("");
 
   // Audio Player State (For Listening Detective)
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
@@ -86,7 +87,8 @@ export default function GameSessionPage() {
     setSelectedOption("");
     setEvalResult(null);
     setShowHint(false);
-    setHintsUsed(0);
+    setHintText("");
+    setHintError("");
     setIsPlayingAudio(false);
 
     if (q?.questionType === "sentence_order" && q.scrambledWords) {
@@ -114,6 +116,24 @@ export default function GameSessionPage() {
     if (evalResult || !currentQ?.scrambledWords) return;
     setAssembledWords([]);
     setAvailableWords([...currentQ.scrambledWords]);
+  };
+
+  const handleRequestHint = async () => {
+    if (!currentQ || showHint) return;
+    setHintError("");
+    try {
+      const res = await fetch(`/api/gamezone/session/${sessionId}/hint`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ questionId: currentQ.id }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.success) throw new Error(data.error || "Không tải được gợi ý.");
+      setHintText(data.data.hintVi);
+      setShowHint(true);
+    } catch (error) {
+      setHintError(error instanceof Error ? error.message : "Không tải được gợi ý.");
+    }
   };
 
   // Audio Playback simulation / speech synthesis
@@ -157,7 +177,6 @@ export default function GameSessionPage() {
         body: JSON.stringify({
           questionId: currentQ.id,
           studentAnswer: answerPayload,
-          hintsUsed,
           responseTimeMs: 2500,
         }),
       });
@@ -292,13 +311,10 @@ export default function GameSessionPage() {
               <Badge className="bg-slate-100 text-slate-700 hover:bg-slate-100 border-none text-[10px]">
                 {currentQ.topic}
               </Badge>
-              {currentQ.hintVi && !showHint && (
+              {currentQ.hintAvailable && !showHint && (
                 <button
                   type="button"
-                  onClick={() => {
-                    setShowHint(true);
-                    setHintsUsed((prev) => prev + 1);
-                  }}
+                  onClick={handleRequestHint}
                   className="flex items-center gap-1 text-[11px] font-bold text-amber-600 hover:text-amber-700 cursor-pointer"
                 >
                   <HelpCircle className="h-3.5 w-3.5" />
@@ -306,6 +322,8 @@ export default function GameSessionPage() {
                 </button>
               )}
             </div>
+
+            {hintError && <p role="alert" className="text-xs font-medium text-rose-700">{hintError}</p>}
 
             <h2 className="text-xl sm:text-2xl font-black text-slate-900 leading-snug">
               {currentQ.prompt}
@@ -323,10 +341,10 @@ export default function GameSessionPage() {
               </p>
             )}
 
-            {showHint && currentQ.hintVi && (
+            {showHint && hintText && (
               <div className="rounded-xl bg-amber-50/80 border border-amber-200/80 p-3 text-xs text-amber-900 animate-in fade-in flex items-start gap-2">
                 <HelpCircle className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
-                <span>{currentQ.hintVi}</span>
+                <span>{hintText}</span>
               </div>
             )}
           </div>

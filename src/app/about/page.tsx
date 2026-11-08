@@ -1,63 +1,51 @@
+import Link from "next/link";
 import { siteConfig } from "@/config/site";
-import { GraduationCap, Target, HeartHandshake, Award } from "lucide-react";
+import { BookOpen, Languages, Target } from "lucide-react";
 
 export default function AboutPage() {
   return (
-    <div className="container max-w-4xl px-4 py-16 sm:px-8">
-      <div className="text-center mb-12">
-        <h1 className="text-3xl font-extrabold text-slate-900 sm:text-4xl">
-          Về Chúng Tôi – {siteConfig.name}
-        </h1>
-        <p className="mt-4 text-base text-slate-600 leading-relaxed max-w-2xl mx-auto">
-          Sứ mệnh đem lại nền tảng học tiếng Đức và tiếng Trung khoa học, hiệu quả và chuẩn mực nhất cho người Việt Nam.
+    <main className="container max-w-4xl space-y-10 px-4 py-16 sm:px-8">
+      <header className="space-y-4 text-center">
+        <h1 className="text-3xl font-extrabold text-slate-900 sm:text-4xl">Về {siteConfig.name}</h1>
+        <p className="mx-auto max-w-2xl text-base leading-relaxed text-slate-600">
+          Một nền tảng học và luyện tập tiếng Đức, tiếng Trung với nội dung hiển thị theo từng khóa học và cấp độ.
         </p>
-      </div>
+      </header>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-16">
-        <div className="rounded-xl border border-slate-200 bg-white p-6 text-center">
-          <div className="h-12 w-12 rounded-xl bg-primary/10 text-primary mx-auto flex items-center justify-center mb-4">
-            <Target className="h-6 w-6" />
-          </div>
-          <h3 className="font-bold text-slate-900 mb-2">Mục Tiêu Rõ Ràng</h3>
-          <p className="text-xs text-slate-600 leading-relaxed">
-            Mỗi bài học được thiết kế sát theo khung đề thi quốc tế: Goethe, telc, HSK và TOCFL.
-          </p>
-        </div>
+      <section className="grid grid-cols-1 gap-6 md:grid-cols-3">
+        <article className="rounded-xl border border-slate-200 bg-white p-6">
+          <Target className="mb-4 h-7 w-7 text-primary" />
+          <h2 className="mb-2 font-bold text-slate-900">Nội dung theo cấp độ</h2>
+          <p className="text-sm leading-relaxed text-slate-600">Hiện có khóa tiếng Đức A1–A2, tiếng Trung HSK 1–2 và một số bài TOCFL Level 1.</p>
+        </article>
+        <article className="rounded-xl border border-slate-200 bg-white p-6">
+          <Languages className="mb-4 h-7 w-7 text-primary" />
+          <h2 className="mb-2 font-bold text-slate-900">Ngôn ngữ riêng biệt</h2>
+          <p className="text-sm leading-relaxed text-slate-600">Khóa học, từ vựng và bài tập được gắn ngôn ngữ để giữ riêng dữ liệu Đức và Trung.</p>
+        </article>
+        <article className="rounded-xl border border-slate-200 bg-white p-6">
+          <BookOpen className="mb-4 h-7 w-7 text-primary" />
+          <h2 className="mb-2 font-bold text-slate-900">Trạng thái minh bạch</h2>
+          <p className="text-sm leading-relaxed text-slate-600">Một số chức năng, lưu tiến độ lâu dài và nội dung ở cấp độ nâng cao chưa sẵn sàng.</p>
+        </article>
+      </section>
 
-        <div className="rounded-xl border border-slate-200 bg-white p-6 text-center">
-          <div className="h-12 w-12 rounded-xl bg-emerald-500/10 text-emerald-600 mx-auto flex items-center justify-center mb-4">
-            <HeartHandshake className="h-6 w-6" />
-          </div>
-          <h3 className="font-bold text-slate-900 mb-2">Đồng Hành Tận Tâm</h3>
-          <p className="text-xs text-slate-600 leading-relaxed">
-            Hỗ trợ giải thích ngữ pháp bằng tiếng Việt dễ hiểu, kết hợp thuật toán ghi nhớ thông minh.
-          </p>
-        </div>
-
-        <div className="rounded-xl border border-slate-200 bg-white p-6 text-center">
-          <div className="h-12 w-12 rounded-xl bg-amber-500/10 text-amber-600 mx-auto flex items-center justify-center mb-4">
-            <Award className="h-6 w-6" />
-          </div>
-          <h3 className="font-bold text-slate-900 mb-2">Chuẩn Quốc Tế</h3>
-          <p className="text-xs text-slate-600 leading-relaxed">
-            Hệ thống chấm điểm xác định, đề thi mô phỏng nghiêm ngặt giúp học viên tự tin vượt qua kỳ thi thực tế.
-          </p>
-        </div>
-      </div>
-
-      <div className="prose prose-slate max-w-none text-sm leading-relaxed text-slate-700 space-y-4">
-        <h2 className="text-xl font-bold text-slate-900">Câu chuyện phát triển</h2>
+      <section className="space-y-4 text-sm leading-relaxed text-slate-700">
+        <h2 className="text-xl font-bold text-slate-900">Phạm vi hiện tại</h2>
         <p>
-          Chúng tôi nhận thấy học viên Việt Nam học tiếng Đức và tiếng Trung thường gặp hai rào cản lớn:
-          thiếu một lộ trình có cấu trúc khoa học và không có môi trường luyện đề thi thử bám sát đề thi thực tế với hệ thống chấm điểm tức thì.
+          {siteConfig.name} có một số khóa học, bộ từ vựng, chủ điểm ngữ pháp, hoạt động nghe/đọc, bài tập và trò chơi.
+          Mức độ bao phủ chưa phải giáo trình đầy đủ cho toàn bộ CEFR, HSK hoặc TOCFL; hãy xem số bài học và trạng thái tính năng hiển thị trước khi bắt đầu.
         </p>
         <p>
-          {siteConfig.name} được thành lập để giải quyết bài toán đó: cung cấp một nền tảng đồng nhất nhưng có hai phân hệ ngôn ngữ độc lập,
-          giúp người học xây dựng nền tảng từ vựng vững chắc qua thuật toán lặp lại ngắt quãng (Spaced Repetition), hiểu rõ bản chất ngữ pháp
-          và tự tin thử sức với các bài thi mô phỏng theo chuẩn quốc tế.
+          Nội dung luyện tập không phải đề thi chính thức hay chứng chỉ. Đơn vị vận hành, thông tin liên hệ pháp lý,
+          xác minh email, lưu tiến độ bền vững và các gói trả phí chưa được xác nhận.
         </p>
-      </div>
-    </div>
+        <div className="flex flex-wrap gap-4 pt-2">
+          <Link className="font-semibold text-primary underline" href="/courses">Xem các khóa học hiện có</Link>
+          <Link className="font-semibold text-primary underline" href="/pricing">Xem trạng thái gói và thanh toán</Link>
+          <Link className="font-semibold text-primary underline" href="/privacy">Thông báo dữ liệu cá nhân</Link>
+        </div>
+      </section>
+    </main>
   );
 }
-

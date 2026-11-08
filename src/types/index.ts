@@ -99,7 +99,9 @@ export interface LessonBlock {
 export interface Lesson {
   id: string;
   unitId: string;
+  languageCode?: LanguageCode;
   titleVi: string;
+  objectives?: string[];
   estimatedMinutes: number;
   orderIndex: number;
   isPublished: boolean;

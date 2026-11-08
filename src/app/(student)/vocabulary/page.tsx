@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useAuthStore } from "@/stores/auth-store";
+import { useRouteLanguage } from "@/hooks/use-route-language";
 import { repository } from "@/lib/db/repository";
 import { ReviewRating, VocabularyItem, VocabularyReview } from "@/types";
 import { Button } from "@/components/ui/button";
@@ -29,9 +30,12 @@ import {
 } from "lucide-react";
 
 export default function VocabularyPage() {
-  const { user, activeLanguage, setActiveLanguage } = useAuthStore();
+  const { user } = useAuthStore();
+  const { activeLanguage, setActiveLanguage } = useRouteLanguage();
   const [items, setItems] = useState<VocabularyItem[]>([]);
   const [srsQueue, setSrsQueue] = useState<VocabularyReview[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isFlipped, setIsFlipped] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
@@ -42,34 +46,55 @@ export default function VocabularyPage() {
   const hasPro = isUserPro(user);
 
   useEffect(() => {
-    async function load() {
-      // Load vocabulary regardless of whether user is logged in or a guest
-      const allVocab = await repository.getVocabulary({ language: activeLanguage, search: searchTerm });
-      setItems(allVocab);
+    let isCurrent = true;
 
-      let queue: VocabularyReview[] = [];
-      if (user) {
-        queue = await repository.getSrsQueue(user.id, activeLanguage);
-      } else {
-        // Guest mode: generate demo flashcards from vocabulary list so visitors can practice immediately
-        queue = allVocab.slice(0, 8).map((v) => ({
-          id: `guest_rev_${v.id}`,
-          userId: "guest",
-          vocabularyId: v.id,
-          repetitionCount: 0,
-          intervalDays: 1,
-          easeFactor: 2.5,
-          nextReviewAt: new Date().toISOString(),
-          lastReviewedAt: new Date().toISOString(),
-          status: "new" as const,
-          vocabulary: v,
-        }));
+    async function load() {
+      setIsLoading(true);
+      setLoadError(null);
+      setItems([]);
+      setSrsQueue([]);
+      try {
+        // Load vocabulary regardless of whether user is logged in or a guest
+        const allVocab = await repository.getVocabulary({ language: activeLanguage, search: searchTerm });
+
+        let queue: VocabularyReview[] = [];
+        if (user) {
+          queue = await repository.getSrsQueue(user.id, activeLanguage);
+        } else {
+          // Guest mode: generate demo flashcards from vocabulary list so visitors can practice immediately
+          queue = allVocab.slice(0, 8).map((v) => ({
+            id: `guest_rev_${v.id}`,
+            userId: "guest",
+            vocabularyId: v.id,
+            repetitionCount: 0,
+            intervalDays: 1,
+            easeFactor: 2.5,
+            nextReviewAt: new Date().toISOString(),
+            lastReviewedAt: new Date().toISOString(),
+            status: "new" as const,
+            vocabulary: v,
+          }));
+        }
+
+        if (!isCurrent) return;
+        setItems(allVocab);
+        setSrsQueue(queue);
+        setCurrentIndex(0);
+        setIsFlipped(false);
+      } catch {
+        if (!isCurrent) return;
+        setItems([]);
+        setSrsQueue([]);
+        setLoadError("Không thể tải dữ liệu từ vựng. Vui lòng thử tải lại trang.");
+      } finally {
+        if (isCurrent) setIsLoading(false);
       }
-      setSrsQueue(queue);
-      setCurrentIndex(0);
-      setIsFlipped(false);
     }
-    load();
+
+    void load();
+    return () => {
+      isCurrent = false;
+    };
   }, [user, activeLanguage, searchTerm]);
 
   const currentReview = srsQueue[currentIndex];
@@ -101,7 +126,7 @@ export default function VocabularyPage() {
             {activeLanguage === "de" ? "Từ Vựng Tiếng Đức (SRS)" : "Từ Vựng Tiếng Trung (SRS)"}
           </h1>
           <p className="mt-1 text-xs text-slate-600">
-            Học từ vựng thông minh theo thuật toán SuperMemo SM-2. Ôn đúng lúc - Nhớ siêu lâu.
+            Luyện tập theo thuật toán SM-2. Trạng thái ôn tập của phiên này chưa được lưu bền vững.
           </p>
         </div>
 
@@ -150,11 +175,11 @@ export default function VocabularyPage() {
           <TabsList className="bg-slate-100 p-1">
             <TabsTrigger value="srs" className="gap-2 text-xs">
               <BrainCircuit className="h-4 w-4" />
-              <span>Phiên ôn tập SRS ({srsQueue.length - currentIndex > 0 ? srsQueue.length - currentIndex : 0})</span>
+              <span>Phiên ôn tập SRS ({isLoading ? "…" : srsQueue.length - currentIndex > 0 ? srsQueue.length - currentIndex : 0})</span>
             </TabsTrigger>
             <TabsTrigger value="dictionary" className="gap-2 text-xs">
               <BookOpen className="h-4 w-4" />
-              <span>Kho từ vựng ({items.length} từ)</span>
+              <span>Kho từ vựng ({isLoading ? "đang tải" : `${items.length} từ`})</span>
             </TabsTrigger>
           </TabsList>
 
@@ -186,7 +211,11 @@ export default function VocabularyPage() {
 
         {/* TAB 1: SM-2 SPACED REPETITION FLASHCARD SESSION */}
         <TabsContent value="srs">
-          {currentReview && currentIndex < srsQueue.length ? (
+          {isLoading ? (
+            <div className="py-12 text-center text-sm text-slate-500" role="status">Đang tải phiên ôn tập...</div>
+          ) : loadError ? (
+            <div className="py-12 text-center text-sm text-red-700" role="alert">{loadError}</div>
+          ) : currentReview && currentIndex < srsQueue.length ? (
             <div className="max-w-xl mx-auto space-y-6">
               <div className="flex items-center justify-between text-xs text-slate-500">
                 <span>Thẻ {currentIndex + 1} / {srsQueue.length}</span>
@@ -339,7 +368,7 @@ export default function VocabularyPage() {
               )}
             </div>
           ) : (
-            <div className="max-w-md mx-auto rounded-3xl border border-emerald-200 bg-emerald-50/50 p-8 text-center space-y-4">
+            <div className="max-w-md mx-auto rounded-3xl border border-emerald-200 bg-emerald-50/50 p-8 text-center space-y-4" role="status">
               <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-600">
                 <Check className="h-8 w-8" />
               </div>
@@ -398,8 +427,17 @@ export default function VocabularyPage() {
             </div>
 
             {/* Vocabulary Table / Cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              {filteredItems.map((item) => (
+            {isLoading ? (
+              <div className="py-12 text-center text-sm text-slate-500" role="status">Đang tải kho từ vựng...</div>
+            ) : loadError ? (
+              <div className="py-12 text-center text-sm text-red-700" role="alert">{loadError}</div>
+            ) : filteredItems.length === 0 ? (
+              <div className="py-12 text-center text-sm text-slate-500" role="status">
+                {searchTerm ? "Không tìm thấy từ phù hợp." : "Chưa có từ vựng cho ngôn ngữ này."}
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                {filteredItems.map((item) => (
                 <Card key={item.id} className="border-slate-200 shadow-2xs hover:border-primary/50 transition-all">
                   <CardContent className="p-4 space-y-2">
                     <div className="flex items-center justify-between">
@@ -477,8 +515,9 @@ export default function VocabularyPage() {
                     )}
                   </CardContent>
                 </Card>
-              ))}
-            </div>
+                ))}
+              </div>
+            )}
           </div>
         </TabsContent>
       </Tabs>
@@ -486,7 +525,7 @@ export default function VocabularyPage() {
       <UpgradeModal
         open={upgradeModalOpen}
         onOpenChange={setUpgradeModalOpen}
-        reasonMessage="Nâng cấp gói Pro để ôn tập từ vựng không giới hạn mỗi ngày và mở khóa toàn bộ kho từ vựng nâng cao B1-C2 & HSK 3-9!"
+        reasonMessage="Chưa có gói trả phí hoặc quyền lợi Pro/VIP nào đang được bán hay kích hoạt."
       />
     </div>
   );

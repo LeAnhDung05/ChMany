@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, Suspense } from "react";
+import { useEffect, useState, Suspense } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { siteConfig } from "@/config/site";
@@ -34,9 +34,18 @@ function LoginForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  const [rememberMe, setRememberMe] = useState(true);
   const [error, setError] = useState("");
+  const [authAvailable, setAuthAvailable] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  useEffect(() => {
+    fetch("/api/auth/status")
+      .then((response) => response.json())
+      .then((data: unknown) => {
+        setAuthAvailable(typeof data === "object" && data !== null && "available" in data && data.available === true);
+      })
+      .catch(() => setAuthAvailable(false));
+  }, []);
 
   // Role metadata configurations
   const roleConfigs = {
@@ -47,8 +56,7 @@ function LoginForm() {
       accentBg: "bg-gradient-to-r from-indigo-50 to-blue-50/40 border-indigo-200",
       icon: GraduationCap,
       iconColor: "text-primary bg-primary/10",
-      description: "Truy cập lộ trình Tiếng Đức & Tiếng Trung, luyện từ vựng SRS, làm bài thi thử Goethe/HSK và GameZone.",
-      defaultEmail: "student@chmany.edu.vn",
+      description: "Đăng nhập vào tài khoản học viên đã xác minh.",
       redirectPath: "/dashboard",
       buttonText: "Đăng nhập Học Viên → Bàn học",
     },
@@ -59,8 +67,7 @@ function LoginForm() {
       accentBg: "bg-gradient-to-r from-emerald-50 to-teal-50/40 border-emerald-200",
       icon: User,
       iconColor: "text-emerald-700 bg-emerald-100",
-      description: "Chấm điểm bài luận viết (Schreiben), nhận xét phát âm bài nói (Sprechen), theo dõi học viên và bài giảng.",
-      defaultEmail: "teacher@chmany.edu.vn",
+      description: "Chỉ tài khoản được cấp vai trò giảng viên mới có quyền truy cập.",
       redirectPath: "/dashboard",
       buttonText: "Đăng nhập Giảng Viên → Bàn làm việc",
     },
@@ -71,8 +78,7 @@ function LoginForm() {
       accentBg: "bg-gradient-to-r from-purple-50 to-violet-50/40 border-purple-200",
       icon: ShieldCheck,
       iconColor: "text-purple-700 bg-purple-100",
-      description: "Quản trị toàn diện: khóa học, GameZone, ngân hàng câu hỏi, đề thi thử, học liệu và phân quyền người dùng.",
-      defaultEmail: "admin@chmany.edu.vn",
+      description: "Quyền quản trị phải được cấp riêng; chọn tab không cấp quyền.",
       redirectPath: "/admin/dashboard",
       buttonText: "Đăng nhập Quản Trị → Cổng CMS",
     },
@@ -128,7 +134,7 @@ function LoginForm() {
             Đăng Nhập Tài Khoản
           </h1>
           <p className="text-xs text-slate-500 max-w-md mx-auto">
-            Đăng nhập bằng tài khoản thật của bạn để lưu vết lộ trình học và chứng chỉ quốc tế.
+            Vai trò được xác định bởi máy chủ sau khi đăng nhập. Chọn tab chỉ đổi mô tả, không cấp quyền.
           </p>
         </div>
 
@@ -159,7 +165,7 @@ function LoginForm() {
           >
             <span className="text-lg mb-1">👨‍🏫</span>
             <span>Giáo Viên</span>
-            <span className="text-[10px] font-normal opacity-90 hidden sm:inline">Chấm bài viết/nói</span>
+            <span className="text-[10px] font-normal opacity-90 hidden sm:inline">Cần được cấp quyền</span>
           </button>
 
           <button
@@ -173,7 +179,7 @@ function LoginForm() {
           >
             <span className="text-lg mb-1">🛡️</span>
             <span>Quản Trị (Admin)</span>
-            <span className="text-[10px] font-normal opacity-90 hidden sm:inline">Hệ thống CMS</span>
+            <span className="text-[10px] font-normal opacity-90 hidden sm:inline">Cần được cấp quyền</span>
           </button>
         </div>
 
@@ -200,6 +206,11 @@ function LoginForm() {
           </div>
 
           <CardContent className="p-6 pt-5">
+            {!authAvailable && (
+              <div role="status" className="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-950">
+                Đăng nhập đang tạm dừng vì dịch vụ xác thực chưa được cấu hình. Không nhập mật khẩu ở trang này.
+              </div>
+            )}
             {error && (
               <div className="mb-4 rounded-xl bg-red-50 p-3 text-xs text-red-700 border border-red-200 flex items-center gap-2 animate-in fade-in">
                 <AlertCircle className="h-4 w-4 shrink-0" />
@@ -207,7 +218,8 @@ function LoginForm() {
               </div>
             )}
 
-            <form onSubmit={handleLogin} className="space-y-4">
+            <form onSubmit={handleLogin}>
+              <fieldset disabled={!authAvailable || isSubmitting} className="space-y-4 disabled:opacity-60">
               {/* Email Input */}
               <div>
                 <label className="text-xs font-semibold text-slate-700 block mb-1">
@@ -255,19 +267,7 @@ function LoginForm() {
                 </div>
               </div>
 
-              {/* Remember Me Checkbox */}
-              <div className="flex items-center justify-between text-xs pt-1">
-                <label className="flex items-center gap-2 text-slate-600 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={rememberMe}
-                    onChange={(e) => setRememberMe(e.target.checked)}
-                    className="rounded border-slate-300 text-primary focus:ring-primary h-4 w-4"
-                  />
-                  <span>Ghi nhớ đăng nhập trên thiết bị này</span>
-                </label>
-                <span className="text-[11px] text-slate-400">SSL 256-bit</span>
-              </div>
+              <p className="pt-1 text-[11px] text-slate-500">Phiên đăng nhập được xác minh bởi nhà cung cấp xác thực.</p>
 
               {/* Main Submit Button */}
               <Button
@@ -284,6 +284,7 @@ function LoginForm() {
                 <span>{isSubmitting ? "Đang xác thực thông tin..." : currentConfig.buttonText}</span>
                 <ArrowRight className="h-4 w-4" />
               </Button>
+              </fieldset>
             </form>
           </CardContent>
 

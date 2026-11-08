@@ -1,29 +1,22 @@
 import { NextRequest, NextResponse } from "next/server";
 import { repository } from "@/lib/db/repository";
-import { getAuthenticatedUser, isAdmin } from "@/lib/auth/server-auth";
+import { getAuthenticatedUser } from "@/lib/auth/server-auth";
+import { studentDataReadiness } from "@/config/student-data-readiness";
 
 export async function POST(
   request: NextRequest,
   { params }: { params: { examId: string } }
 ) {
+  if (!studentDataReadiness.durablePersistence) {
+    return NextResponse.json({ error: studentDataReadiness.message }, { status: 503 });
+  }
   try {
     const examId = params.examId;
-    const body = await request.json().catch(() => ({}));
     const authUser = await getAuthenticatedUser(request);
-
-    // Prevent IDOR: target userId defaults to authenticated user
-    let targetUserId = authUser?.id || body.userId || "user_student_demo";
-
-    // If a specific userId was passed in body that differs from authenticated user, require admin role
-    if (authUser && body.userId && body.userId !== authUser.id && !isAdmin(authUser)) {
-      return NextResponse.json(
-        { error: "Từ chối truy cập: Không được phép khởi tạo bài thi cho người dùng khác (IDOR blocked)" },
-        { status: 403 }
-      );
-    }
+    if (!authUser) return NextResponse.json({ error: "Yêu cầu đăng nhập." }, { status: 401 });
 
     const { attempt, isResumed, remainingSeconds } =
-      await repository.getOrResumeExamAttempt(targetUserId, examId);
+      await repository.getOrResumeExamAttempt(authUser.id, examId);
     const sanitizedExam = await repository.getExaminationById(examId, true);
 
     return NextResponse.json({

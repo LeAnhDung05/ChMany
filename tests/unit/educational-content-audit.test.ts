@@ -165,6 +165,24 @@ describe("Educational Content Audit: German A1-A2, Chinese HSK 1-2, and TOCFL Le
       expect(hsk2Courses.length).toBeGreaterThan(0);
       expect(tocflCourses.length).toBeGreaterThan(0);
     });
+
+    it("requires specific objectives and answer-keyed practice in every priority beginner lesson", () => {
+      const priorityLevelIds = new Set(["de_a1", "de_a2", "zh_hsk1", "zh_hsk2", "zh_tocfl1"]);
+      const priorityCourseIds = new Set(SEED_COURSES.filter((course) => priorityLevelIds.has(course.levelId)).map((course) => course.id));
+      const priorityUnitIds = new Set(SEED_UNITS.filter((unit) => priorityCourseIds.has(unit.courseId)).map((unit) => unit.id));
+      const priorityLessons = SEED_LESSONS.filter((lesson) => priorityUnitIds.has(lesson.unitId));
+
+      expect(priorityLessons.length).toBeGreaterThan(20);
+      priorityLessons.forEach((lesson) => {
+        expect(lesson.objectives?.length, `${lesson.id} must have measurable objectives`).toBeGreaterThanOrEqual(2);
+        const practiceBlocks = lesson.blocks?.filter((block) => block.blockType === "exercise_embed") ?? [];
+        expect(practiceBlocks.length, `${lesson.id} must have interactive practice`).toBeGreaterThan(0);
+        practiceBlocks.forEach((block) => {
+          expect(block.content.correctAnswer, `${lesson.id}/${block.id} must include an answer key`).toBeDefined();
+          expect(block.content.explanationVi, `${lesson.id}/${block.id} must explain its answer`).toBeTruthy();
+        });
+      });
+    });
   });
 
   // 5. EXAM SPECIFICATIONS VS ORIGINAL PRACTICE MATERIAL

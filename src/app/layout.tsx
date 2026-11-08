@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { Be_Vietnam_Pro, Inter } from "next/font/google";
 import { siteConfig } from "@/config/site";
 import { Navbar } from "@/components/layout/Navbar";
@@ -36,7 +37,9 @@ export default function RootLayout({
     <html lang="vi" className={`scroll-smooth ${beVietnamPro.variable} ${inter.variable}`}>
       <body className="min-h-screen bg-background font-sans text-foreground antialiased flex flex-col justify-between">
         <div className="flex-1 flex flex-col">
-          <Navbar />
+          <Suspense fallback={<div className="h-16 border-b border-border bg-white" aria-hidden="true" />}>
+            <Navbar />
+          </Suspense>
           <main className="flex-1">{children}</main>
         </div>
         <Footer />

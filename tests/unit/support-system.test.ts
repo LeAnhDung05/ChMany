@@ -3,14 +3,14 @@ import { repository } from "@/lib/db/repository";
 import { ContentIssueReport } from "@/types";
 
 describe("Learner Error Reporting & Support CMS", () => {
-  const testUserId = "user_student_demo";
+  const testUserId = "support_test_student_01";
 
   it("should create and save a new content issue report", async () => {
     const reportData: ContentIssueReport = {
       id: `rep_test_${Date.now()}`,
       userId: testUserId,
-      userEmail: "student@chmany.edu.vn",
-      userName: "Nguyễn Văn Đức",
+      userEmail: "student@example.test",
+      userName: "Learner Test",
       category: "wrong_answer",
       language: "de",
       targetLevel: "B1",
@@ -35,6 +35,26 @@ describe("Learner Error Reporting & Support CMS", () => {
   });
 
   it("should list issue reports filtered by language and status", async () => {
+    const now = new Date().toISOString();
+    for (const [id, language, status] of [
+      ["support_filter_de", "de", "pending"],
+      ["support_filter_zh", "zh", "resolved"],
+    ] as const) {
+      await repository.saveIssueReport({
+        id,
+        userId: testUserId,
+        userEmail: "student@example.test",
+        userName: "Learner Test",
+        category: "feedback",
+        language,
+        contextType: "general",
+        description: "Test fixture for filtering persisted support reports.",
+        status,
+        createdAt: now,
+        updatedAt: now,
+      });
+    }
+
     const germanReports = await repository.listIssueReports({ language: "de" });
     expect(germanReports.length).toBeGreaterThan(0);
     germanReports.forEach((r) => expect(r.language).toBe("de"));
@@ -51,8 +71,8 @@ describe("Learner Error Reporting & Support CMS", () => {
     const reportData: ContentIssueReport = {
       id: `rep_status_test_${Date.now()}`,
       userId: testUserId,
-      userEmail: "student@chmany.edu.vn",
-      userName: "Nguyễn Văn Đức",
+      userEmail: "student@example.test",
+      userName: "Learner Test",
       category: "audio_issue",
       language: "zh",
       contextType: "lesson",

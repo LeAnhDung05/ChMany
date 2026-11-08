@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useAuthStore } from "@/stores/auth-store";
+import { useRouteLanguage } from "@/hooks/use-route-language";
 import { repository } from "@/lib/db/repository";
 import { Examination } from "@/types";
 import { Button } from "@/components/ui/button";
@@ -11,9 +12,11 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Award, Clock, ArrowRight, ShieldCheck, CheckCircle2, History, Lock, Crown, Sparkles } from "lucide-react";
 import { UpgradeModal } from "@/components/subscription/UpgradeModal";
 import { isUserPro } from "@/lib/subscription";
+import { studentDataReadiness } from "@/config/student-data-readiness";
 
 export default function ExamsCatalogPage() {
-  const { user, activeLanguage, setActiveLanguage } = useAuthStore();
+  const { user } = useAuthStore();
+  const { activeLanguage, setActiveLanguage } = useRouteLanguage();
   const [exams, setExams] = useState<Examination[]>([]);
   const [upgradeModalOpen, setUpgradeModalOpen] = useState(false);
   const [selectedLockedExam, setSelectedLockedExam] = useState<Examination | null>(null);
@@ -46,7 +49,7 @@ export default function ExamsCatalogPage() {
               : "Kho Đề Thi Thử Tiếng Trung (HSK / TOCFL)"}
           </h1>
           <p className="mt-1 text-xs text-slate-600">
-            Mô phỏng kỳ thi thực tế với đồng hồ tính giờ nghiêm ngặt, tự động lưu bài làm và chấm điểm xác thực.
+            Đề luyện tập độc lập. Phiên làm bài, tự lưu và kết quả chưa khả dụng khi chưa có lưu trữ bền vững.
           </p>
         </div>
 
@@ -77,6 +80,10 @@ export default function ExamsCatalogPage() {
             </button>
           </div>
         </div>
+      </div>
+
+      <div role="status" className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-950">
+        {studentDataReadiness.message}
       </div>
 
       {/* Exam Cards Grid */}
@@ -153,7 +160,7 @@ export default function ExamsCatalogPage() {
                 <div className="flex items-center justify-between">
                   <span className="text-[11px] text-slate-400 flex items-center gap-1">
                     <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" />
-                    <span>Chống gian lận & Autosave</span>
+                    <span>Phiên thi và điểm chưa lưu</span>
                   </span>
 
                   {isLocked ? (
@@ -165,13 +172,15 @@ export default function ExamsCatalogPage() {
                       <Lock className="h-3.5 w-3.5" />
                       <span>Mở khóa đề Pro</span>
                     </Button>
-                  ) : (
+                  ) : studentDataReadiness.durablePersistence ? (
                     <Link href={`/exams/${exam.id}`}>
                       <Button size="sm" className="gap-1.5 text-xs font-semibold">
                         <span>Bắt đầu thi thử</span>
                         <ArrowRight className="h-3.5 w-3.5" />
                       </Button>
                     </Link>
+                  ) : (
+                    <Button size="sm" disabled className="text-xs">Tạm thời chưa khả dụng</Button>
                   )}
                 </div>
               </CardContent>
@@ -183,11 +192,7 @@ export default function ExamsCatalogPage() {
       <UpgradeModal
         open={upgradeModalOpen}
         onOpenChange={setUpgradeModalOpen}
-        reasonMessage={
-          selectedLockedExam
-            ? `Đề thi '${selectedLockedExam.title}' thuộc kho đề thi nâng cao VIP Pro. Nâng cấp Pro để làm bài và nhận kết quả chấm điểm chi tiết 4 kỹ năng!`
-            : "Nâng cấp gói Pro để làm bài thi này và truy cập toàn bộ kho đề thi thử chuẩn quốc tế."
-        }
+        reasonMessage="Một số đề luyện tập bị giới hạn theo gói, nhưng hiện chưa có gói trả phí hoặc quyền lợi Pro/VIP nào đang được bán hay kích hoạt."
       />
     </div>
   );

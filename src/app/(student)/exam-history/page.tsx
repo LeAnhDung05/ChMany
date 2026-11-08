@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useAuthStore } from "@/stores/auth-store";
+import { useRouteLanguage } from "@/hooks/use-route-language";
 import { repository } from "@/lib/db/repository";
 import { ExamResult } from "@/types";
 import { Button } from "@/components/ui/button";
@@ -12,7 +13,8 @@ import { formatDate } from "@/lib/utils";
 import { Award, CheckCircle2, XCircle, ArrowRight, Calendar, Clock } from "lucide-react";
 
 export default function ExamHistoryPage() {
-  const { user, activeLanguage, setActiveLanguage } = useAuthStore();
+  const { user } = useAuthStore();
+  const { activeLanguage, setActiveLanguage } = useRouteLanguage();
   const [results, setResults] = useState<ExamResult[]>([]);
   const [selectedLanguage, setSelectedLanguage] = useState<"all" | "de" | "zh">("all");
 

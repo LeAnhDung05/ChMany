@@ -36,7 +36,8 @@ export async function GET(request: NextRequest) {
 export async function POST(request: NextRequest) {
   try {
     const user = await getAuthenticatedUser(request);
-    const userId = user?.id || "user_admin_demo";
+    if (!user) return NextResponse.json({ success: false, error: "Yêu cầu đăng nhập." }, { status: 401 });
+    const userId = user.id;
     const body = await request.json();
 
     const {

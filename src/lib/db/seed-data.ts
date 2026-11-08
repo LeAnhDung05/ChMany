@@ -488,7 +488,7 @@ export const SEED_UNITS: CourseUnit[] = [
 // ==========================================
 // 4. LESSONS
 // ==========================================
-export const SEED_LESSONS: Lesson[] = [
+const SEED_LESSONS_BASE: Lesson[] = [
   // Lesson 1: German A1 Hello
   {
     id: "lesson_de_hello",
@@ -638,6 +638,20 @@ export const SEED_LESSONS: Lesson[] = [
         content: {
           title: "Cách 4 trực tiếp (Akkusativ) với đồ ăn thức uống",
           explanation: "Khi gọi món hoặc mua đồ, tân ngữ trực tiếp chịu tác động của động từ (nehmen, bestellen, kaufen, haben, essen) sẽ biến đổi ở giống đực: der -> den, ein -> einen, kein -> keinen. Giống cái và giống trung giữ nguyên dạng.",
+        },
+      },
+      {
+        id: "b_de_3_ex",
+        lessonId: "lesson_de_essen",
+        blockType: "exercise_embed",
+        orderIndex: 3,
+        content: {
+          title: "Thực hành: Gọi món và dùng Akkusativ",
+          prompt: "Chọn câu gọi một ly nước khoáng đúng ngữ pháp.",
+          questionType: "single_choice",
+          options: ["Ich möchte ein Glas Mineralwasser.", "Ich möchte einen Glas Mineralwasser.", "Ich möchten ein Glas Mineralwasser."],
+          correctAnswer: "Ich möchte ein Glas Mineralwasser.",
+          explanationVi: "Glas là danh từ giống trung (das Glas), nên mạo từ không xác định ở Akkusativ vẫn là ein. Động từ möchten chia theo chủ ngữ ich thành möchte.",
         },
       },
     ],
@@ -1051,6 +1065,20 @@ export const SEED_LESSONS: Lesson[] = [
         content: {
           title: "Điểm khác biệt từ vựng Đài Loan",
           text: "Tại Đài Loan, hệ thống tàu điện ngầm luôn được gọi là 捷運 (jiéyùn), không dùng 地鐵 (dìtiě) như đại lục. Thẻ thanh toán giao thông phổ biến nhất là 悠遊卡 (yōuyóukǎ - EasyCard).",
+        },
+      },
+      {
+        id: "b_tocfl_mrt_ex",
+        lessonId: "lesson_zh_tocfl_mrt",
+        blockType: "exercise_embed",
+        orderIndex: 3,
+        content: {
+          title: "Thực hành: Hỏi tuyến MRT",
+          prompt: "Bạn muốn hỏi ga tàu điện ngầm ở đâu. Chọn câu hỏi tự nhiên nhất bằng chữ Phồn thể.",
+          questionType: "single_choice",
+          options: ["捷運站在哪裡？", "捷運站是幾歲？", "捷運站喜歡什麼？"],
+          correctAnswer: "捷運站在哪裡？",
+          explanationVi: "在哪裡 (zài nǎlǐ) dùng để hỏi vị trí. Hai lựa chọn còn lại lần lượt hỏi tuổi và sở thích nên không phù hợp với địa điểm.",
         },
       },
     ],
@@ -2008,6 +2036,51 @@ export const SEED_LESSONS: Lesson[] = [
     ],
   },
 ];
+
+const LESSON_OBJECTIVES: Record<string, string[]> = {
+  lesson_de_hello: ["Tự giới thiệu tên và quốc gia bằng câu Ich heiße… / Ich komme aus…", "Dùng lời chào và đại từ lịch sự Sie trong hội thoại với người mới gặp."],
+  lesson_de_articles: ["Chọn đúng der, die hoặc das cho ba danh từ mẫu Tisch, Lampe và Buch.", "Nhớ danh từ cùng giống và dạng số nhiều của các từ mẫu trong bài."],
+  lesson_de_essen: ["Gọi một món ăn và một đồ uống bằng mẫu Ich möchte… bitte.", "Chọn đúng mạo từ Akkusativ trong câu gọi món có danh từ giống trung."],
+  lesson_de_uhrzeit: ["Nói giờ 14:30 theo cách trang trọng và cách nói thân mật halb drei.", "Hỏi giờ và đề nghị một thời điểm hẹn bằng câu hỏi đơn giản."],
+  lesson_de_wohnen: ["Phân biệt câu hỏi Wo? với Wohin? trong tình huống đặt và để đồ vật.", "Chọn Dativ cho vị trí tĩnh và Akkusativ cho hướng chuyển động với giới từ hai cách."],
+  lesson_de_gesundheit: ["Nêu ít nhất một triệu chứng và thời gian triệu chứng kéo dài.", "Hiểu lời khuyên sức khỏe có sollten trong hội thoại tại phòng khám."],
+  lesson_de_perfekt: ["Tạo câu Perfekt về hoạt động đã hoàn tất bằng trợ động từ phù hợp.", "Nhận diện vị trí của Partizip II ở cuối câu chính."],
+  lesson_de_weil: ["Nối một lý do với kết quả bằng mệnh đề phụ bắt đầu bằng weil.", "Đặt động từ đã chia ở cuối mệnh đề weil."],
+  lesson_zh_pinyin: ["Nhận ra dấu thanh trong các âm tiết Pinyin mẫu và phân biệt thanh điệu.", "Chào hỏi và hỏi tên trong một hội thoại ngắn bằng tiếng Trung."],
+  lesson_zh_family: ["Dùng 的 để chỉ quan hệ sở hữu trong cụm danh từ đơn giản.", "Giới thiệu một thành viên gia đình bằng câu có đại từ nhân xưng và 是."],
+  lesson_zh_restaurant: ["Gọi món bằng 想 hoặc 要 trong hội thoại nhà hàng.", "Hiểu lượt hỏi và đáp cơ bản về món ăn và đồ uống."],
+  lesson_zh_comparison: ["Tạo câu so sánh hơn với mẫu A 比 B + tính từ.", "Nhận diện vị trí của 比 và tính từ trong câu so sánh."],
+  lesson_zh_tocfl_mrt: ["Hỏi tuyến và điểm chuyển tàu trong bối cảnh MRT Đài Bắc.", "Nhận diện từ vựng Đài Loan 捷運 và 悠遊卡 bằng chữ Phồn thể."],
+  lesson_zh_tocfl_market: ["Gọi một món ăn hoặc thức uống tại chợ đêm bằng mẫu câu trong hội thoại.", "Hiểu thông tin món và phản hồi của người bán trong hội thoại ngắn."],
+  lesson_de_b1_bewerbung: ["Tìm thông tin về kinh nghiệm và vị trí trong hội thoại phỏng vấn mẫu.", "Dùng các cụm từ Bewerbung và Vorstellungsgespräch trong phần tự giới thiệu nghề nghiệp."],
+  lesson_de_b1_passiv: ["Nhận diện cấu trúc werden + Partizip II trong câu bị động hiện tại.", "Chuyển một câu chủ động đơn giản sang câu bị động theo ví dụ bài học."],
+  lesson_de_b2_praesentation: ["Tổ chức phần mở đầu, luận điểm và kết luận cho bài thuyết trình ngắn.", "Dùng các cụm liên kết trong bài để nêu và làm rõ quan điểm."],
+  lesson_zh_hsk3_ba: ["Nhận diện trật tự Chủ ngữ + 把 + tân ngữ + động từ trong ví dụ.", "Giải thích vai trò của 把 khi nhấn mạnh cách xử lý một vật."],
+  lesson_zh_hsk4_environment: ["Tìm thông tin chính trong hội thoại về hành động bảo vệ môi trường.", "Nhận diện 被 trong câu bị động mẫu và xác định bên chịu tác động."],
+  lesson_zh_tocfl_campus: ["Hỏi và xác nhận thông tin đăng ký môn học trong hội thoại đại học.", "Nhận diện các từ Phồn thể 選課 và 學分 trong ngữ cảnh."],
+  lesson_de_alphabet_zahlen: ["Đọc tên chữ cái và đánh vần một tên riêng ngắn bằng tiếng Đức.", "Đọc và hiểu số đếm từ 0 đến 100 trong ví dụ bài học."],
+  lesson_de_schulsachen_plural: ["Tạo dạng số nhiều của các danh từ đồ dùng học tập mẫu.", "Dùng kein / keine để phủ định danh từ trong câu đơn giản."],
+  lesson_de_supermarkt_akkusativ: ["Yêu cầu hoặc mua một món hàng bằng möchten và kaufen.", "Chọn dạng Akkusativ đúng cho danh từ giống đực sau động từ mua."],
+  lesson_de_termine_vereinbaren: ["Đề nghị hoặc xác nhận lịch hẹn bằng ngày và giờ.", "Chọn am cho ngày và um cho giờ trong các câu mẫu."],
+  lesson_de_moebel_einrichten: ["Mô tả vị trí đồ nội thất bằng câu trả lời cho Wo?.", "Phân biệt đặt đồ vật (Wohin? + Akkusativ) với vị trí (Wo? + Dativ)."],
+  lesson_de_apotheke_ratschlag: ["Mô tả triệu chứng và hỏi mua thuốc tại hiệu thuốc.", "Đưa ra một lời khuyên đơn giản bằng sollten."],
+  lesson_de_urlaub_erzaehlen: ["Kể hai hoạt động đã làm trong kỳ nghỉ bằng Perfekt.", "Chọn haben hoặc sein theo động từ trong ví dụ của bài."],
+  lesson_de_bewerbung_beruf: ["Viết email ngắn nêu lý do liên hệ về một công việc.", "Dùng weil để giải thích lý do chọn nghề với động từ ở cuối mệnh đề."],
+  lesson_zh_numbers_dates: ["Đọc số, ngày tháng và thứ trong tuần trong ví dụ tiếng Trung.", "Hỏi hoặc trả lời ngày diễn ra một hoạt động bằng mẫu câu trong bài."],
+  lesson_zh_nationality_jobs: ["Nói quốc tịch và nghề nghiệp bằng câu khẳng định có 是.", "Hỏi và trả lời thông tin cá nhân trong hội thoại ngắn."],
+  lesson_zh_restaurant_order: ["Gọi món và nêu sở thích ăn uống bằng cấu trúc trong bài.", "Hiểu câu hỏi đơn giản về món ăn, vị và lựa chọn của thực khách."],
+  lesson_zh_weather_seasons: ["Nêu thời tiết hoặc mùa trong một câu tiếng Trung đơn giản.", "Dùng 太…了 để diễn đạt mức độ cao trong ví dụ bài học."],
+  lesson_zh_tocfl_bus_directions: ["Đọc bảng chỉ dẫn xe buýt và tìm thông tin tuyến trong bối cảnh Đài Bắc.", "Dùng từ Phồn thể 公車站牌 và các từ chỉ lên hoặc xuống xe trong ngữ cảnh."],
+  lesson_zh_tocfl_convenience_store: ["Hiểu từ 發票 khi thanh toán tại cửa hàng tiện lợi Đài Loan.", "Nhận biết yêu cầu cơ bản của nhân viên quầy trong tình huống mua hàng."],
+};
+
+export const SEED_LESSONS: Lesson[] = SEED_LESSONS_BASE.map((lesson) => {
+  const objectives = LESSON_OBJECTIVES[lesson.id];
+  if (lesson.isPublished && !objectives) {
+    throw new Error(`Published lesson ${lesson.id} is missing learning objectives.`);
+  }
+  return { ...lesson, objectives };
+});
 
 // ==========================================
 // 5. VOCABULARY ITEMS

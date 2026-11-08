@@ -40,10 +40,13 @@ describe("ChMany Universal Game Engine & GameZone Verification", () => {
       expect(deGames.some((g) => g.id === "word-master")).toBe(true);
       expect(deGames.some((g) => g.id === "sentence-builder")).toBe(true);
       expect(deGames.some((g) => g.id === "listening-detective")).toBe(true);
-      // Hanzi & Tone Master is Chinese only
+      // Unverified Wave 2 games remain hidden until they are implemented.
       expect(deGames.some((g) => g.id === "hanzi-tone-master")).toBe(false);
 
-      expect(zhGames.some((g) => g.id === "hanzi-tone-master")).toBe(true);
+      expect(zhGames.some((g) => g.id === "hanzi-tone-master")).toBe(false);
+      expect(zhGames.map((g) => g.id)).toEqual(
+        expect.arrayContaining(["word-master", "sentence-builder", "listening-detective"])
+      );
       expect(zhGames.some((g) => g.id === "word-master")).toBe(true);
     });
   });
@@ -69,6 +72,19 @@ describe("ChMany Universal Game Engine & GameZone Verification", () => {
       });
     });
 
+    it("does not mix other levels into a short HSK 1 vocabulary set", async () => {
+      const questions = await gameQuestionService.generateQuestionsForGame({
+        gameId: "word-master",
+        language: "zh",
+        level: "HSK 1",
+        count: 20,
+      });
+
+      expect(questions.length).toBeLessThan(20);
+      expect(questions.length).toBeGreaterThan(0);
+      expect(questions.every((question) => question.level === "HSK 1")).toBe(true);
+    });
+
     it("generates Sentence Builder questions supporting multiple valid word orders", async () => {
       const deQuestions = await gameQuestionService.generateQuestionsForGame({
         gameId: "sentence-builder",
@@ -88,7 +104,20 @@ describe("ChMany Universal Game Engine & GameZone Verification", () => {
       });
     });
 
-    it("generates Listening Detective questions with audio metadata and hidden transcript", async () => {
+    it("keeps Chinese HSK 1 Sentence Builder content at HSK 1", async () => {
+      const questions = await gameQuestionService.generateQuestionsForGame({
+        gameId: "sentence-builder",
+        language: "zh",
+        level: "HSK 1",
+        count: 10,
+      });
+
+      expect(questions).toHaveLength(5);
+      expect(questions.every((question) => question.level === "HSK 1")).toBe(true);
+      expect(questions.map((question) => question.topic)).not.toContain("Câu chữ 把 (Bǎ construction)");
+    });
+
+    it("generates German A1 Listening Detective practice with synthesized speech text", async () => {
       const listenQuestions = await gameQuestionService.generateQuestionsForGame({
         gameId: "listening-detective",
         language: "de",
@@ -99,11 +128,23 @@ describe("ChMany Universal Game Engine & GameZone Verification", () => {
       expect(listenQuestions.length).toBeGreaterThanOrEqual(3);
       listenQuestions.forEach((q) => {
         expect(q.questionType).toBe("listening_detect");
-        expect(q.audioUrl).toBeDefined();
         expect(q.options?.length).toBe(4);
         expect(q.speakerName).toBeDefined();
         expect(q.transcriptOriginal).toBeDefined();
+        expect(q.level).toBe("A1");
       });
+    });
+
+    it("generates only HSK 1 Chinese listening content for HSK 1 selection", async () => {
+      const questions = await gameQuestionService.generateQuestionsForGame({
+        gameId: "listening-detective",
+        language: "zh",
+        level: "HSK 1",
+        count: 10,
+      });
+
+      expect(questions).toHaveLength(3);
+      expect(questions.every((question) => question.language === "zh" && question.level === "HSK 1")).toBe(true);
     });
   });
 
@@ -172,6 +213,33 @@ describe("ChMany Universal Game Engine & GameZone Verification", () => {
       expect(result.feedbackVi).toContain("Chưa chính xác");
       expect(result.weakTopic).toBe("Động từ vị trí 2");
     });
+
+    it("accepts Chinese sentence-builder tokens joined with spaces", () => {
+      const chineseQuestion: GameQuestion = {
+        id: "test_q_sb_zh",
+        questionId: "test_q_sb_zh",
+        orderIndex: 0,
+        questionType: "sentence_order",
+        prompt: "Sắp xếp câu tiếng Trung",
+        scrambledWords: ["我", "昨天", "在学校", "看书"],
+        expectedAnswer: "我昨天在学校看书。",
+        acceptableAnswers: ["我昨天在学校看书。", "昨天我在学校看书。"],
+        grammarExplanationVi: "Trật tự thời gian và nơi chốn trong câu tiếng Trung.",
+        topic: "Trật tự câu",
+        level: "HSK 1",
+        language: "zh",
+        points: 15,
+      };
+
+      const result = gameScoringService.evaluateAnswer({
+        question: chineseQuestion,
+        studentAnswer: "昨天 我 在学校 看书",
+        currentStreak: 0,
+        maxStreak: 0,
+      });
+
+      expect(result.isCorrect).toBe(true);
+    });
   });
 
   // =========================================================================
@@ -239,7 +307,9 @@ describe("ChMany Universal Game Engine & GameZone Verification", () => {
       // 2. Sanitize for client inspection
       const sanitized = gameSessionService.getSession(session.id, true);
       expect(sanitized).not.toBeNull();
-      // Future questions must have expectedAnswer stripped
+      // Current and future answers must be stripped until submitted.
+      expect(sanitized?.questions[0].expectedAnswer).toBe("");
+      expect(sanitized?.questions[0].grammarExplanationVi).toBe("");
       expect(sanitized?.questions[1].expectedAnswer).toBe("");
 
       // 3. Answer Question 1 correctly
@@ -276,17 +346,47 @@ describe("ChMany Universal Game Engine & GameZone Verification", () => {
       expect(ans3.summary?.accuracyPercentage).toBe(100);
       expect(ans3.summary?.totalXpAwarded).toBeGreaterThan(0);
     });
+
+    it("records a hint on the server and applies the hint penalty during scoring", async () => {
+      const session = await gameSessionService.createSession({
+        userId: "user_game_hint_test",
+        gameId: "word-master",
+        language: "de",
+        level: "A1",
+        questionCount: 3,
+      });
+      const question = session.questions[0];
+
+      expect(gameSessionService.requestHint(session.id, question.id).hintsUsed).toBe(1);
+      expect(() => gameSessionService.requestHint(session.id, question.id)).toThrow("đã được sử dụng");
+
+      const answer = await gameSessionService.submitAnswer({
+        sessionId: session.id,
+        questionId: question.id,
+        studentAnswer: question.expectedAnswer,
+      });
+
+      expect(answer.evaluation.isCorrect).toBe(true);
+      expect(answer.evaluation.pointsEarned).toBe(8);
+      expect(answer.updatedSession.answers[0].hintsUsed).toBe(1);
+    });
   });
 
   // =========================================================================
-  // 6. RECOMMENDATIONS & DAILY CHALLENGE
+  // 6. RECOMMENDATIONS
   // =========================================================================
   describe("6. GameRecommendationService", () => {
-    it("generates daily learning challenge with tasks and bonus XP", () => {
-      const challenge = gameRecommendationService.getDailyChallenge("de", "A1");
-      expect(challenge.tasks.length).toBeGreaterThanOrEqual(2);
-      expect(challenge.bonusXp).toBe(50);
-      expect(challenge.titleVi).toContain("Tiếng Đức");
+    it("recommends an active language-compatible game to a new learner", () => {
+      const recommendation = gameRecommendationService.getRecommendations({
+        userId: "new_recommendation_test_user",
+        language: "de",
+        level: "A1",
+      });
+
+      expect(gameRegistry.getGamesByLanguage("de").map((game) => game.id)).toContain(
+        recommendation.primaryRecommendation.id
+      );
+      expect(recommendation.primaryRecommendation.id).toBe("word-master");
     });
   });
 });

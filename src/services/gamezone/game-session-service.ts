@@ -15,6 +15,7 @@ import { LanguageCode } from "@/types";
 
 export class GameSessionService {
   private sessions: Map<string, GameSession> = new Map();
+  private currentQuestionHintCounts: Map<string, number> = new Map();
 
   /**
    * Initializes a new stateful GameSession with an authoritative question queue.
@@ -39,7 +40,7 @@ export class GameSessionService {
     } = params;
 
     const gameDef = gameRegistry.getGameById(gameId);
-    if (!gameDef) {
+    if (!gameDef || !gameDef.isActive) {
       throw new Error(`Trò chơi không tồn tại hoặc chưa kích hoạt: ${gameId}`);
     }
 
@@ -82,7 +83,25 @@ export class GameSessionService {
     };
 
     this.sessions.set(sessionId, newSession);
+    this.currentQuestionHintCounts.set(sessionId, 0);
     return newSession;
+  }
+
+  requestHint(sessionId: string, questionId: string): { hintVi: string; hintsUsed: number } {
+    const session = this.sessions.get(sessionId);
+    const currentQuestion = session?.questions[session.currentQuestionIndex];
+    if (!session || session.status !== "active" || currentQuestion?.id !== questionId) {
+      throw new Error("Câu hỏi hiện tại không tồn tại.");
+    }
+    if (!currentQuestion.hintVi) {
+      throw new Error("Câu hỏi này chưa có gợi ý.");
+    }
+    const hintsUsed = this.currentQuestionHintCounts.get(sessionId) ?? 0;
+    if (hintsUsed >= 1) {
+      throw new Error("Gợi ý cho câu hỏi này đã được sử dụng.");
+    }
+    this.currentQuestionHintCounts.set(sessionId, hintsUsed + 1);
+    return { hintVi: currentQuestion.hintVi, hintsUsed: hintsUsed + 1 };
   }
 
   /**
@@ -97,14 +116,16 @@ export class GameSessionService {
       return session;
     }
 
-    // Sanitize upcoming questions so client-side inspect cannot see answers before answering
+    // Hide answers for every question that has not been submitted yet.
     const sanitizedQuestions = session.questions.map((q, idx) => {
-      if (idx > session.currentQuestionIndex) {
+      if (idx >= session.currentQuestionIndex) {
         return {
           ...q,
           expectedAnswer: "",
           acceptableAnswers: undefined,
           grammarExplanationVi: "",
+          hintAvailable: Boolean(q.hintVi),
+          hintVi: "",
         };
       }
       return q;
@@ -123,14 +144,13 @@ export class GameSessionService {
     sessionId: string;
     questionId: string;
     studentAnswer: string | string[];
-    hintsUsed?: number;
     responseTimeMs?: number;
   }): Promise<{
     evaluation: GameEvaluationResult;
     updatedSession: GameSession;
     summary?: GameSessionSummary;
   }> {
-    const { sessionId, questionId, studentAnswer, hintsUsed = 0, responseTimeMs = 0 } = params;
+    const { sessionId, questionId, studentAnswer, responseTimeMs = 0 } = params;
 
     const session = this.sessions.get(sessionId);
     if (!session) {
@@ -145,6 +165,8 @@ export class GameSessionService {
     if (!currentQ || currentQ.id !== questionId) {
       throw new Error("Câu hỏi nộp không khớp với lượt chơi hiện tại.");
     }
+
+    const hintsUsed = this.currentQuestionHintCounts.get(sessionId) ?? 0;
 
     // 1. Evaluate with scoring service
     const evalResult = gameScoringService.evaluateAnswer({
@@ -187,6 +209,7 @@ export class GameSessionService {
 
     // 3. Advance to next question or complete
     session.currentQuestionIndex += 1;
+    this.currentQuestionHintCounts.set(sessionId, 0);
 
     let summary: GameSessionSummary | undefined;
     if (session.currentQuestionIndex >= session.totalQuestions) {

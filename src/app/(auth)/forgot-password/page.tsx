@@ -10,11 +10,28 @@ import { KeyRound, ArrowLeft, CheckCircle2 } from "lucide-react";
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState("");
   const [submitted, setSubmitted] = useState(false);
+  const [error, setError] = useState("");
+  const [loading, setLoading] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email) return;
-    setSubmitted(true);
+    setLoading(true);
+    setError("");
+    try {
+      const response = await fetch("/api/auth/recover", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error || "Không thể gửi email khôi phục.");
+      setSubmitted(true);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Không thể gửi email khôi phục.");
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -40,20 +57,21 @@ export default function ForgotPasswordPage() {
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4">
+              {error && <p role="alert" className="rounded-lg bg-red-50 p-3 text-xs text-red-700">{error}</p>}
               <div>
                 <label className="text-xs font-semibold text-slate-700 block mb-1">
                   Địa chỉ Email tài khoản
                 </label>
                 <Input
                   type="email"
-                  placeholder="student@chmany.edu.vn"
+                  placeholder="you@example.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   required
                 />
               </div>
-              <Button type="submit" className="w-full text-xs font-semibold">
-                Gửi liên kết khôi phục
+              <Button type="submit" disabled={loading} className="w-full text-xs font-semibold">
+                {loading ? "Đang gửi..." : "Gửi liên kết khôi phục"}
               </Button>
             </form>
           )}

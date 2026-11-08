@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useAuthStore } from "@/stores/auth-store";
+import { useRouteLanguage } from "@/hooks/use-route-language";
 import { repository } from "@/lib/db/repository";
 import { Course, ExamResult, VocabularyReview } from "@/types";
 import { Button } from "@/components/ui/button";
@@ -17,37 +18,30 @@ import {
   ArrowRight,
   Headphones,
   Calendar,
-  CheckCircle2,
-  Clock,
-  TrendingUp,
   BrainCircuit,
   Layers,
-  ChevronRight,
   Zap,
   Volume2,
-  Crown,
 } from "lucide-react";
-import { UpgradeModal } from "@/components/subscription/UpgradeModal";
-import { isUserPro } from "@/lib/subscription";
+import { studentDataReadiness } from "@/config/student-data-readiness";
 
 export default function StudentDashboardPage() {
-  const { user, activeLanguage, setActiveLanguage } = useAuthStore();
+  const { user } = useAuthStore();
+  const { activeLanguage, setActiveLanguage } = useRouteLanguage();
   const [courses, setCourses] = useState<Course[]>([]);
   const [srsQueue, setSrsQueue] = useState<VocabularyReview[]>([]);
   const [examResults, setExamResults] = useState<ExamResult[]>([]);
   const [totalXp, setTotalXp] = useState(0);
   const [streakDays, setStreakDays] = useState(0);
   const [completedLessonsCount, setCompletedLessonsCount] = useState(0);
-  const [upgradeModalOpen, setUpgradeModalOpen] = useState(false);
-
-  const hasPro = isUserPro(user);
+  const metricsAvailable = Boolean(user) && studentDataReadiness.durablePersistence;
 
   useEffect(() => {
     async function loadData() {
       const loadedCourses = await repository.getCourses(activeLanguage);
       setCourses(loadedCourses);
 
-      if (user) {
+      if (user && studentDataReadiness.durablePersistence) {
         const [queue, results, streak, xp, progress] = await Promise.all([
           repository.getSrsQueue(user.id, activeLanguage),
           repository.getExamResultsByUserId(user.id),
@@ -62,19 +56,17 @@ export default function StudentDashboardPage() {
         const count = Object.values(progress).filter(Boolean).length;
         setCompletedLessonsCount(count);
       } else {
-        // Fallback for guest view
-        const queue = await repository.getSrsQueue("user_student_demo", activeLanguage);
-        setSrsQueue(queue);
-        setStreakDays(1);
-        setTotalXp(50);
-        setCompletedLessonsCount(1);
+        setSrsQueue([]);
+        setStreakDays(0);
+        setTotalXp(0);
+        setCompletedLessonsCount(0);
       }
     }
     loadData();
   }, [user, activeLanguage]);
 
   const activeCourse = courses[0];
-  const totalCourseLessons = activeCourse?.totalLessons || 4;
+  const totalCourseLessons = activeCourse?.totalLessons ?? 0;
   const progressPercent = Math.min(100, Math.round((completedLessonsCount / Math.max(1, totalCourseLessons)) * 100));
 
   const formattedDate = new Intl.DateTimeFormat("vi-VN", {
@@ -84,13 +76,15 @@ export default function StudentDashboardPage() {
     day: "numeric",
   }).format(new Date());
 
-  const recommendationText = activeLanguage === "de"
+  const recommendationText = !metricsAvailable
+    ? "Tiến độ, lịch ôn tập và thành tích chưa khả dụng vì chưa có lưu trữ học tập bền vững."
+    : activeLanguage === "de"
     ? srsQueue.length > 0
       ? `Hôm nay bạn có ${srsQueue.length} từ vựng tiếng Đức cần ôn tập và bài học A1 sẵn sàng.`
-      : "Bạn đã hoàn thành các từ vựng đến hạn hôm nay! Hãy tiếp tục với bài học mới hoặc thử thách GameZone."
+      : "Chưa có từ vựng nào đến hạn ôn tập. Tiến độ ôn tập cần tài khoản và chưa được lưu bền vững."
     : srsQueue.length > 0
       ? `Hôm nay bạn có ${srsQueue.length} chữ Hán HSK cần ôn tập và bài luyện nghe thanh điệu.`
-      : "Hôm nay không có từ vựng tồn đọng! Hãy luyện tập xây dựng câu mới trong Sentence Builder.";
+      : "Chưa có từ vựng nào đến hạn ôn tập. Tiến độ ôn tập cần tài khoản và chưa được lưu bền vững.";
 
   return (
     <div className="space-y-8">
@@ -137,6 +131,7 @@ export default function StudentDashboardPage() {
       </div>
 
       {/* 2. STATS & GAMIFICATION METRICS */}
+      {metricsAvailable ? (
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Streak */}
         <Card className="border-amber-200/80 bg-gradient-to-br from-amber-50/50 to-white shadow-2xs">
@@ -198,6 +193,11 @@ export default function StudentDashboardPage() {
           </CardContent>
         </Card>
       </div>
+      ) : (
+        <div role="status" className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">
+          Tiến độ học tập, XP, chuỗi ngày, số từ đến hạn và kết quả thi sẽ hiển thị khi có tài khoản đã xác thực và lưu trữ bền vững.
+        </div>
+      )}
 
       {/* 3. CONTINUE LEARNING & DAILY GOALS */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
@@ -207,7 +207,7 @@ export default function StudentDashboardPage() {
             <CardHeader className="bg-slate-50/70 border-b border-slate-100 py-3.5 px-6">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold uppercase tracking-wider text-primary">
-                  Tiếp tục bài học dở dang
+                  Khóa học đang có
                 </span>
                 <Badge variant={activeLanguage === "de" ? "german" : "chinese"}>
                   {activeLanguage === "de" ? "Tiếng Đức A1.1" : "Tiếng Trung HSK 1"}
@@ -222,13 +222,13 @@ export default function StudentDashboardPage() {
                     {activeCourse.descriptionVi}
                   </p>
 
-                  <div className="mt-4">
+                  {metricsAvailable && <div className="mt-4">
                     <div className="flex items-center justify-between text-xs text-slate-500 mb-1.5">
                       <span>Tiến độ khóa học</span>
                       <span className="font-semibold text-slate-700">{progressPercent}% ({completedLessonsCount}/{totalCourseLessons} bài học)</span>
                     </div>
                     <Progress value={progressPercent} className="h-2" />
-                  </div>
+                  </div>}
 
                   <div className="mt-6 flex flex-wrap items-center gap-3">
                     <Link
@@ -236,7 +236,7 @@ export default function StudentDashboardPage() {
                     >
                       <Button size="sm" className="gap-2 text-xs font-semibold">
                         <BookOpen className="h-3.5 w-3.5" />
-                        <span>Học tiếp bài hiện tại</span>
+                        <span>Mở bài học</span>
                         <ArrowRight className="h-3.5 w-3.5" />
                       </Button>
                     </Link>
@@ -325,34 +325,14 @@ export default function StudentDashboardPage() {
               <div className="h-10 w-10 rounded-xl bg-purple-500/10 text-purple-600 flex items-center justify-center mb-2 group-hover:scale-110 transition-transform">
                 <Award className="h-5 w-5" />
               </div>
-              <span className="font-bold text-xs text-slate-900">Thi Thử Mock</span>
-              <span className="text-[10px] text-slate-500 mt-0.5">Chấm điểm chuẩn</span>
+              <span className="font-bold text-xs text-slate-900">Đề thi thực hành</span>
+              <span className="text-[10px] text-slate-500 mt-0.5">Phiên thi chưa khả dụng</span>
             </Link>
           </div>
 
-          {/* PRO VIP PROMOTION CARD FOR FREE LEARNERS */}
-          {!hasPro && (
-            <div className="rounded-2xl border-2 border-primary/30 bg-gradient-to-r from-indigo-900 via-primary to-purple-900 p-5 text-white flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 shadow-md">
-              <div className="space-y-1">
-                <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-amber-400 text-amber-950 font-black text-[10px]">
-                  <Crown className="h-3 w-3 fill-amber-950" />
-                  <span>MỞ KHÓA GÓI PRO</span>
-                </div>
-                <h4 className="font-black text-sm text-white">
-                  Chinh phục Tiếng Đức B1-C2 & Tiếng Trung HSK 3-9
-                </h4>
-                <p className="text-xs text-indigo-100 max-w-md">
-                  Mở khóa toàn bộ bài học nâng cao, không giới hạn đề thi thử 4 kỹ năng và trợ lý AI chữa bài.
-                </p>
-              </div>
-              <Button
-                onClick={() => setUpgradeModalOpen(true)}
-                className="shrink-0 bg-amber-400 hover:bg-amber-300 text-amber-950 font-extrabold text-xs h-9 shadow-sm"
-              >
-                Nâng cấp Pro ngay
-              </Button>
-            </div>
-          )}
+          <div role="status" className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-700">
+            Gói trả phí chưa khả dụng. Hiện chưa nhận thanh toán hoặc kích hoạt quyền lợi Pro.
+          </div>
         </div>
 
         {/* TODAY'S LEARNING GOALS & RECENT ACTIVITY (1 COL) */}
@@ -360,48 +340,12 @@ export default function StudentDashboardPage() {
           {/* Daily Goals */}
           <Card className="border-slate-200 shadow-xs">
             <CardHeader className="py-4 px-5 border-b border-slate-100">
-              <CardTitle className="text-sm font-bold text-slate-900 flex items-center justify-between">
-                <span>Mục tiêu hôm nay</span>
-                <Badge variant="outline" className="text-[10px] font-normal">
-                  2/3 Hoàn thành
-                </Badge>
-              </CardTitle>
+              <CardTitle className="text-sm font-bold text-slate-900">Mục tiêu hôm nay</CardTitle>
             </CardHeader>
-            <CardContent className="p-5 space-y-3">
-              <div className="flex items-start gap-2.5 text-xs">
-                <CheckCircle2 className="h-4 w-4 text-emerald-600 mt-0.5 shrink-0" />
-                <div className="flex-1">
-                  <p className="font-semibold text-slate-800 line-through text-slate-400">
-                    Học 1 bài ngữ pháp mới
-                  </p>
-                  <p className="text-[10px] text-slate-400">Đã hoàn thành lúc 09:15</p>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-2.5 text-xs">
-                <CheckCircle2 className="h-4 w-4 text-emerald-600 mt-0.5 shrink-0" />
-                <div className="flex-1">
-                  <p className="font-semibold text-slate-800 line-through text-slate-400">
-                    Luyện nghe 1 đoạn hội thoại
-                  </p>
-                  <p className="text-[10px] text-slate-400">Đã hoàn thành lúc 11:30</p>
-                </div>
-              </div>
-
-              <div className="flex items-start gap-2.5 text-xs">
-                <div className="h-4 w-4 rounded-full border-2 border-primary/40 mt-0.5 shrink-0" />
-                <div className="flex-1">
-                  <p className="font-semibold text-slate-900">
-                    Ôn tập {srsQueue.length} từ vựng SRS
-                  </p>
-                  <p className="text-[10px] text-slate-500">Cần hoàn thành trước 23:59</p>
-                </div>
-                <Link href={`/vocabulary?lang=${activeLanguage}`}>
-                  <Button size="sm" variant="outline" className="h-7 text-[11px] px-2">
-                    Ôn ngay
-                  </Button>
-                </Link>
-              </div>
+            <CardContent className="p-5">
+              <p role="status" className="text-xs leading-relaxed text-slate-600">
+                Mục tiêu và hoạt động trong ngày chưa khả dụng khi tiến độ chưa được lưu bền vững.
+              </p>
             </CardContent>
           </Card>
 
@@ -409,30 +353,22 @@ export default function StudentDashboardPage() {
           <Card className="border-purple-200 bg-gradient-to-br from-purple-50/40 via-white to-purple-50/20 shadow-xs">
             <CardHeader className="p-5 pb-2">
               <span className="text-[10px] font-bold text-purple-700 uppercase tracking-wider">
-                Đề thi đề xuất
+                Danh mục đề thi
               </span>
               <CardTitle className="text-sm font-bold text-slate-900 mt-1">
                 {activeLanguage === "de"
-                  ? "Goethe-Zertifikat A1 (Mô Phỏng 60 phút)"
-                  : "HSK 1 Chuẩn Quốc Tế (40 phút)"}
+                  ? "Luyện tập tiếng Đức A1"
+                  : "Luyện tập tiếng Trung HSK 1"}
               </CardTitle>
               <CardDescription className="text-xs">
-                {activeLanguage === "de"
-                  ? "Kiểm tra 4 kỹ năng Nghe, Đọc, Viết, Nói theo chuẩn Viện Goethe."
-                  : "Luyện thi 40 câu hỏi Nghe và Đọc theo chuẩn CLEC."}
+                Đề luyện tập độc lập. Phiên thi, tự lưu bài và điểm hiện chưa khả dụng.
               </CardDescription>
             </CardHeader>
             <CardContent className="p-5 pt-3">
-              <Link
-                href={
-                  activeLanguage === "de"
-                    ? "/exams/exam_goethe_a1_mock"
-                    : "/exams/exam_hsk1_mock"
-                }
-              >
+              <Link href={`/exams?lang=${activeLanguage}`}>
                 <Button size="sm" className="w-full bg-purple-700 hover:bg-purple-800 text-xs font-semibold gap-1.5">
                   <Award className="h-3.5 w-3.5" />
-                  <span>Vào thi thử ngay</span>
+                  <span>Xem danh mục đề</span>
                 </Button>
               </Link>
             </CardContent>
@@ -440,11 +376,6 @@ export default function StudentDashboardPage() {
         </div>
       </div>
 
-      <UpgradeModal
-        open={upgradeModalOpen}
-        onOpenChange={setUpgradeModalOpen}
-        reasonMessage="Nâng cấp gói VIP Pro để mở khóa toàn bộ lộ trình Tiếng Đức B1-C2, Tiếng Trung HSK 3-9 & TOCFL!"
-      />
     </div>
   );
 }

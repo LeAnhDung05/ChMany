@@ -415,7 +415,7 @@ export default function ProfilePage() {
       <UpgradeModal
         open={upgradeModalOpen}
         onOpenChange={setUpgradeModalOpen}
-        reasonMessage="Nâng cấp gói Pro để truy cập đầy đủ bài học, kho từ vựng và đề thi nâng cao."
+        reasonMessage="Chưa có gói trả phí hoặc quyền lợi Pro/VIP nào đang được bán hay kích hoạt."
       />
     </div>
   );

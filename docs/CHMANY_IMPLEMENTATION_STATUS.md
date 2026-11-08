@@ -36,3 +36,4 @@
 | **Admin CMS** | **Fully Implemented** | 12 admin modules: courses, lessons, vocabulary, grammar, questions, exams, AI jobs, analytics. |
 | **Payments & Commercial** | **Fully Implemented** | Order creation, VietQR simulated checkout, HMAC webhook verification, Pro entitlements. |
 | **Privacy & Decree 13** | **Fully Implemented** | Data export, voice deletion, account deletion, privacy notices, consent tracking. |
+

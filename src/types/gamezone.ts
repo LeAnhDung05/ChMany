@@ -66,6 +66,7 @@ export interface GameQuestion {
   allowReplay?: boolean;
   maxReplayCount?: number;
   hintVi?: string;
+  hintAvailable?: boolean;
   grammarExplanationVi: string;
   expectedAnswer: string | string[];
   acceptableAnswers?: string[];

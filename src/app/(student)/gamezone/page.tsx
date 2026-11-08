@@ -2,56 +2,38 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
-import { useAuthStore } from "@/stores/auth-store";
+import { useRouteLanguage } from "@/hooks/use-route-language";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import {
   Gamepad2,
   Sparkles,
-  Flame,
-  Trophy,
-  Award,
-  Zap,
   Clock,
   ArrowRight,
   Headphones,
   LayoutGrid,
   Swords,
   Languages,
-  CheckCircle2,
   BarChart3,
-  Calendar,
-  ChevronRight,
-  Shield,
-  Crown,
 } from "lucide-react";
-import { GameDefinition, DailyChallenge, GameCategory } from "@/types/gamezone";
+import { GameDefinition } from "@/types/gamezone";
 
 export default function GameZoneLobbyPage() {
-  const { activeLanguage, setActiveLanguage, user } = useAuthStore();
+  const { activeLanguage, setActiveLanguage } = useRouteLanguage();
   const [games, setGames] = useState<GameDefinition[]>([]);
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
-  const [dailyChallenge, setDailyChallenge] = useState<DailyChallenge | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     async function loadData() {
       setLoading(true);
       try {
-        const [gamesRes, challengeRes] = await Promise.all([
-          fetch(`/api/gamezone/games?lang=${activeLanguage}`),
-          fetch(`/api/gamezone/daily-challenge?lang=${activeLanguage}`),
-        ]);
+        const gamesRes = await fetch(`/api/gamezone/games?lang=${activeLanguage}`);
 
         if (gamesRes.ok) {
           const gJson = await gamesRes.json();
           setGames(gJson.data || []);
-        }
-
-        if (challengeRes.ok) {
-          const cJson = await challengeRes.json();
-          setDailyChallenge(cJson.data || null);
         }
       } catch (err) {
         console.error("Error loading GameZone data:", err);
@@ -110,8 +92,8 @@ export default function GameZoneLobbyPage() {
               Learn. Play. Improve.
             </h1>
             <p className="text-sm sm:text-base text-indigo-100 leading-relaxed">
-              Biến các bài tập từ vựng, ngữ pháp và luyện nghe thành những thử thách phản xạ hấp dẫn.
-              Mỗi màn chơi đều bám sát chuẩn quốc tế CEFR (Đức) & HSK/TOCFL (Trung) và tích hợp thuật toán ghi nhớ SRS.
+              Luyện từ vựng, sắp xếp câu và nghe hiểu với các câu hỏi có sẵn cho từng ngôn ngữ.
+              Nội dung và cấp độ trò chơi đang được rà soát, còn lịch sử học tập chưa được lưu bền vững.
             </p>
 
             {/* Language Switcher in GameZone */}
@@ -142,117 +124,11 @@ export default function GameZoneLobbyPage() {
             </div>
           </div>
 
-          {/* Quick Stats Pill */}
-          <div className="flex flex-col sm:flex-row md:flex-col gap-3 shrink-0">
-            <Link
-              href="/gamezone/daily-challenges"
-              className="flex items-center gap-3 rounded-2xl bg-white/10 hover:bg-white/15 backdrop-blur-md p-3.5 border border-white/15 transition-all group cursor-pointer"
-            >
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-400/20 text-amber-300 shadow-inner">
-                <Calendar className="h-5 w-5" />
-              </div>
-              <div className="text-left">
-                <div className="text-[11px] font-medium text-indigo-200">Thử Thách Ngày</div>
-                <div className="text-xs font-bold text-white group-hover:text-amber-200 flex items-center gap-1">
-                  <span>+50 XP Thưởng</span>
-                  <ChevronRight className="h-3 w-3" />
-                </div>
-              </div>
-            </Link>
-
-            <Link
-              href="/gamezone/leaderboard"
-              className="flex items-center gap-3 rounded-2xl bg-white/10 hover:bg-white/15 backdrop-blur-md p-3.5 border border-white/15 transition-all group cursor-pointer"
-            >
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-purple-400/20 text-purple-200 shadow-inner">
-                <Trophy className="h-5 w-5" />
-              </div>
-              <div className="text-left">
-                <div className="text-[11px] font-medium text-indigo-200">Bảng Vinh Danh</div>
-                <div className="text-xs font-bold text-white group-hover:text-purple-200 flex items-center gap-1">
-                  <span>Top Học Viên Tuần</span>
-                  <ChevronRight className="h-3 w-3" />
-                </div>
-              </div>
-            </Link>
-
-            <Link
-              href="/gamezone/achievements"
-              className="flex items-center gap-3 rounded-2xl bg-white/10 hover:bg-white/15 backdrop-blur-md p-3.5 border border-white/15 transition-all group cursor-pointer"
-            >
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-400/20 text-emerald-300 shadow-inner">
-                <Award className="h-5 w-5" />
-              </div>
-              <div className="text-left">
-                <div className="text-[11px] font-medium text-indigo-200">Huy Hiệu & Thành Tựu</div>
-                <div className="text-xs font-bold text-white group-hover:text-emerald-200 flex items-center gap-1">
-                  <span>Mở Khóa Huy Hiệu</span>
-                  <ChevronRight className="h-3 w-3" />
-                </div>
-              </div>
-            </Link>
-          </div>
+          <p className="max-w-xs rounded-xl border border-white/15 bg-white/10 p-4 text-xs leading-relaxed text-indigo-100">
+            Lưu tiến độ, lịch sử, thành tựu và thử thách hàng ngày chưa khả dụng cho đến khi có lưu trữ bền vững.
+          </p>
         </div>
       </div>
-
-      {/* 2. DAILY CHALLENGE HIGHLIGHT */}
-      {dailyChallenge && (
-        <Card className="border-indigo-100 bg-gradient-to-r from-indigo-50/70 via-purple-50/50 to-white shadow-xs">
-          <CardHeader className="p-4 sm:p-6 pb-3">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <Badge className="bg-amber-500 text-white font-extrabold text-[10px] px-2 py-0.5 gap-1 shadow-2xs">
-                  <Flame className="h-3 w-3 fill-amber-200" />
-                  <span>NHIỆM VỤ NGÀY</span>
-                </Badge>
-                <CardTitle className="text-base font-bold text-slate-900">
-                  {dailyChallenge.titleVi}
-                </CardTitle>
-              </div>
-              <Badge variant="outline" className="text-xs font-bold text-indigo-700 border-indigo-200">
-                +{dailyChallenge.bonusXp} XP Thưởng
-              </Badge>
-            </div>
-            <CardDescription className="text-xs text-slate-600 mt-1">
-              {dailyChallenge.descriptionVi}
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="p-4 sm:p-6 pt-0">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-1">
-              {dailyChallenge.tasks.map((task, idx) => (
-                <div
-                  key={idx}
-                  className="flex items-center justify-between p-3 rounded-xl bg-white border border-slate-200/80 shadow-2xs text-xs"
-                >
-                  <div className="flex items-center gap-2.5">
-                    <div
-                      className={`h-6 w-6 rounded-lg flex items-center justify-center font-bold text-xs ${
-                        task.isFinished
-                          ? "bg-emerald-100 text-emerald-700"
-                          : "bg-indigo-100 text-indigo-700"
-                      }`}
-                    >
-                      {task.isFinished ? <CheckCircle2 className="h-4 w-4" /> : idx + 1}
-                    </div>
-                    <div>
-                      <span className="font-bold text-slate-800">{task.gameTitleVi}</span>
-                      <span className="text-slate-400 text-[11px] block">
-                        Tiến độ: {task.currentProgress}/{task.requiredCount} câu
-                      </span>
-                    </div>
-                  </div>
-
-                  <Link href={`/gamezone/games/${task.gameId}`}>
-                    <Button size="sm" variant={task.isFinished ? "outline" : "default"} className="h-7 text-xs font-bold">
-                      {task.isFinished ? "Đã Xong" : "Làm Ngay"}
-                    </Button>
-                  </Link>
-                </div>
-              ))}
-            </div>
-          </CardContent>
-        </Card>
-      )}
 
       {/* 3. CATEGORY SELECTOR */}
       <div className="space-y-4">
@@ -315,12 +191,6 @@ export default function GameZoneLobbyPage() {
                 <Badge className="bg-black/30 backdrop-blur-md text-white border-white/20 text-[10px] py-0 px-2 font-bold">
                   {game.releaseWave === 1 ? "WAVE 1 • CHÍNH THỨC" : "WAVE 2 • BETA"}
                 </Badge>
-                {game.isProOnly && (
-                  <Badge className="bg-amber-400 text-amber-950 font-black text-[10px] py-0 px-1.5 gap-1">
-                    <Crown className="h-2.5 w-2.5 fill-amber-950" />
-                    <span>PRO</span>
-                  </Badge>
-                )}
               </div>
             </div>
 

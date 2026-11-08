@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useAuthStore } from "@/stores/auth-store";
+import { useRouteLanguage } from "@/hooks/use-route-language";
 import { repository } from "@/lib/db/repository";
 import { GrammarTopic } from "@/types";
 import { Button } from "@/components/ui/button";
@@ -13,7 +13,7 @@ import { playSpeech } from "@/lib/speech";
 import { AudioPronounceButton } from "@/components/ui/audio-pronounce-button";
 
 export default function GrammarPage() {
-  const { activeLanguage, setActiveLanguage } = useAuthStore();
+  const { activeLanguage, setActiveLanguage } = useRouteLanguage();
   const [topics, setTopics] = useState<GrammarTopic[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [expandedId, setExpandedId] = useState<string | null>(null);

@@ -47,3 +47,4 @@ A comprehensive application security audit was conducted covering the Next.js Ap
 
 ### 2.8. Vietnamese Data Privacy Compliance (Law 91/2025/QH15 & Decree 13/2023/NĐ-CP)
 - **Verification:** User data export (`/api/user/export-data`), voice recording deletion (`/api/user/delete-voice-recordings`), and account deletion requests (`/api/user/request-deletion`) are implemented and accessible in user profile settings. Audio recordings are stored with explicit consent and configurable retention periods.
+

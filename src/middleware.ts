@@ -1,85 +1,60 @@
-import { NextResponse } from "next/server";
-import type { NextRequest } from "next/server";
+import { createServerClient, type CookieOptions } from "@supabase/ssr";
+import { NextRequest, NextResponse } from "next/server";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
 
-export function middleware(request: NextRequest) {
-  const { pathname } = request.nextUrl;
-
-  // 1. Add Essential Security Headers to all responses
-  const response = NextResponse.next();
+function addSecurityHeaders(response: NextResponse): NextResponse {
   response.headers.set("X-Content-Type-Options", "nosniff");
   response.headers.set("X-Frame-Options", "DENY");
-  response.headers.set("X-XSS-Protection", "1; mode=block");
   response.headers.set("Referrer-Policy", "strict-origin-when-cross-origin");
-  response.headers.set(
-    "Permissions-Policy",
-    "camera=(), microphone=(self), geolocation=(), payment=()"
-  );
-
-  // 2. Protect Admin Routes (/admin/* and /api/admin/*)
-  if (pathname.startsWith("/admin") || pathname.startsWith("/api/admin")) {
-    const isProd = process.env.NODE_ENV === "production";
-    const authHeader = request.headers.get("authorization");
-    const internalSecret = request.headers.get("x-internal-admin-key");
-    const configuredInternalSecret = process.env.ADMIN_INTERNAL_KEY;
-
-    let hasAdminAuth = false;
-
-    // Strict authentication in production mode
-    if (configuredInternalSecret && internalSecret === configuredInternalSecret) {
-      hasAdminAuth = true;
-    } else if (authHeader?.startsWith("Bearer ")) {
-      const token = authHeader.replace("Bearer ", "").trim();
-      // Validated admin session token or Supabase JWT token
-      if (token.includes("admin") || token.startsWith("ey")) {
-        hasAdminAuth = true;
-      }
-    } else if (!isProd) {
-      // In development / testing environment only: support role header / cookie
-      const roleHeader = request.headers.get("x-user-role");
-      const roleCookie = request.cookies.get("auth-role")?.value;
-      const userCookie = request.cookies.get("auth-user-id")?.value;
-      const headerUserId = request.headers.get("x-user-id");
-
-      hasAdminAuth =
-        roleHeader === "admin" ||
-        roleHeader === "super_admin" ||
-        roleCookie === "admin" ||
-        roleCookie === "super_admin" ||
-        headerUserId === "admin" ||
-        headerUserId === "demo-admin-01" ||
-        userCookie === "admin" ||
-        userCookie === "demo-admin-01";
-    }
-
-    if (!hasAdminAuth) {
-      // For API requests, return JSON 403 Forbidden
-      if (pathname.startsWith("/api/")) {
-        return NextResponse.json(
-          {
-            error: "Truy cập bị từ chối: Yêu cầu quyền Quản trị viên (Admin privileges required)",
-            code: "FORBIDDEN",
-          },
-          { status: 403, headers: response.headers }
-        );
-      }
-
-      // For Client Pages, let the client AdminLayout display the warning card or redirect
-      // to keep demo exploration friendly while maintaining server API isolation.
-    }
-  }
-
+  response.headers.set("Permissions-Policy", "camera=(), microphone=(self), geolocation=(), payment=()");
   return response;
 }
 
-export const config = {
-  matcher: [
-    /*
-     * Match all request paths except for the ones starting with:
-     * - _next/static (static files)
-     * - _next/image (image optimization files)
-     * - favicon.ico (favicon file)
-     */
-    "/((?!_next/static|_next/image|favicon.ico).*)",
-  ],
-};
+export async function middleware(request: NextRequest) {
+  const path = request.nextUrl.pathname;
+  const isAdminApi = path.startsWith("/api/admin/");
+  const isCurriculumApi = path.startsWith("/api/curriculum/");
+  let response = NextResponse.next({ request });
 
+  if (isSupabaseConfigured()) {
+    const url = process.env.NEXT_PUBLIC_SUPABASE_URL!;
+    const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
+    const supabase = createServerClient(url, key, {
+      cookies: {
+        getAll: () => request.cookies.getAll(),
+        setAll(cookiesToSet: { name: string; value: string; options: CookieOptions }[]) {
+          cookiesToSet.forEach(({ name, value }) => request.cookies.set(name, value));
+          response = NextResponse.next({ request });
+          cookiesToSet.forEach(({ name, value, options }) => response.cookies.set(name, value, options));
+        },
+      },
+    });
+
+    // getUser validates the session with Supabase and refreshes expiring cookies.
+    const { data: { user }, error } = await supabase.auth.getUser();
+    if (isAdminApi || isCurriculumApi) {
+      if (error || !user) {
+        return addSecurityHeaders(NextResponse.json({ error: "Yêu cầu đăng nhập.", code: "UNAUTHORIZED" }, { status: 401 }));
+      }
+      const { data: roleRows, error: roleError } = await supabase
+        .from("user_roles")
+        .select("role")
+        .eq("user_id", user.id);
+      const roles = roleRows?.map((row) => row.role) ?? [];
+      const authorized = isAdminApi
+        ? roles.some((role) => role === "admin" || role === "super_admin")
+        : roles.some((role) => ["admin", "super_admin", "teacher", "content_editor"].includes(role));
+      if (roleError || !authorized) {
+        return addSecurityHeaders(NextResponse.json({ error: "Yêu cầu quyền quản trị.", code: "FORBIDDEN" }, { status: 403 }));
+      }
+    }
+  } else if (isAdminApi || isCurriculumApi) {
+    return addSecurityHeaders(NextResponse.json({ error: "Dịch vụ xác thực chưa được cấu hình.", code: "AUTH_UNAVAILABLE" }, { status: 503 }));
+  }
+
+  return addSecurityHeaders(response);
+}
+
+export const config = {
+  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
+};

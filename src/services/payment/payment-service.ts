@@ -1,5 +1,6 @@
 import crypto from "crypto";
 import { repository } from "@/lib/db/repository";
+import { paymentReadiness } from "@/config/payment-readiness";
 import {
   BankAccountInfo,
   BillingCycle,
@@ -14,10 +15,10 @@ import {
 } from "@/types";
 
 export const PAYMENT_BANK_CONFIG: BankAccountInfo = {
-  bankId: process.env.PAYMENT_BANK_ID || "MB",
-  bankName: process.env.PAYMENT_BANK_NAME || "Ngân hàng TMCP Quân Đội (MBBank)",
-  accountNo: process.env.PAYMENT_ACCOUNT_NO || "0398889999",
-  accountName: process.env.PAYMENT_ACCOUNT_NAME || "CHMANY EDTECH VIETNAM",
+  bankId: process.env.PAYMENT_BANK_ID || "",
+  bankName: process.env.PAYMENT_BANK_NAME || "",
+  accountNo: process.env.PAYMENT_ACCOUNT_NO || "",
+  accountName: process.env.PAYMENT_ACCOUNT_NAME || "",
 };
 
 export const PRICING_TIERS = {
@@ -64,7 +65,7 @@ export class CommercialPaymentService {
     this.checksumKey =
       process.env.PAYOS_CHECKSUM_KEY ||
       process.env.PAYMENT_WEBHOOK_SECRET ||
-      "chmany_secure_webhook_secret_token_2026";
+      "";
   }
 
   /**
@@ -97,6 +98,10 @@ export class CommercialPaymentService {
     request: CreateOrderRequest,
     ipAddress?: string
   ): Promise<CreateOrderResponse> {
+    if (process.env.NODE_ENV?.toString() === "production") {
+      throw new Error(paymentReadiness.message);
+    }
+
     const tier: SubscriptionTier = request.tier === "vip" ? "vip" : "pro";
     const billingCycle: BillingCycle =
       request.billingCycle === "yearly" || request.billingCycle === "lifetime"
@@ -182,10 +187,7 @@ export class CommercialPaymentService {
    * Verify HMAC-SHA256 signature for incoming webhooks
    */
   public verifyWebhookSignature(data: any, signature?: string): boolean {
-    if (!signature) {
-      // In development / demo environment without keys, allow fallback if explicitly enabled
-      return process.env.NODE_ENV !== "production";
-    }
+    if (!signature || !this.checksumKey) return false;
 
     try {
       let dataString = "";
@@ -223,6 +225,14 @@ export class CommercialPaymentService {
     order?: SubscriptionOrder;
     error?: string;
   }> {
+    if (process.env.NODE_ENV?.toString() === "production") {
+      return {
+        success: false,
+        message: paymentReadiness.message,
+        error: "PAYMENTS_DISABLED",
+      };
+    }
+
     const orderData = payload?.data;
     if (!orderData || !orderData.orderCode) {
       return { success: false, message: "Dữ liệu webhook thiếu orderCode", error: "INVALID_PAYLOAD" };
@@ -250,7 +260,7 @@ export class CommercialPaymentService {
 
     // Verify signature in production
     const isSignatureValid = this.verifyWebhookSignature(orderData, signature || payload.signature);
-    if (!isSignatureValid && process.env.NODE_ENV === "production") {
+    if (!isSignatureValid && process.env.NODE_ENV?.toString() === "production") {
       return {
         success: false,
         message: "Chữ ký webhook không hợp lệ (HMAC SHA256 mismatch)",
@@ -312,6 +322,10 @@ export class CommercialPaymentService {
     message: string;
     order?: SubscriptionOrder;
   }> {
+    if (process.env.NODE_ENV?.toString() === "production") {
+      throw new Error("Mô phỏng thanh toán chỉ được phép trong môi trường kiểm thử.");
+    }
+
     const order = await repository.getSubscriptionOrderByCode(orderCode);
     if (!order) {
       throw new Error(`Đơn hàng #${orderCode} không tồn tại.`);

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useRef } from "react";
-import { useAuthStore } from "@/stores/auth-store";
+import { useRouteLanguage } from "@/hooks/use-route-language";
 import { repository } from "@/lib/db/repository";
 import { QuestionBankItem } from "@/types";
 import { Button } from "@/components/ui/button";
@@ -21,8 +21,10 @@ import {
 } from "lucide-react";
 
 export default function ListeningPage() {
-  const { activeLanguage, setActiveLanguage } = useAuthStore();
+  const { activeLanguage, setActiveLanguage } = useRouteLanguage();
   const [questions, setQuestions] = useState<QuestionBankItem[]>([]);
+  const [isLoading, setIsLoading] = useState(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [selectedAnswers, setSelectedAnswers] = useState<Record<string, string>>({});
   const [showTranscript, setShowTranscript] = useState(false);
@@ -32,22 +34,37 @@ export default function ListeningPage() {
   const [isSubmitted, setIsSubmitted] = useState(false);
 
   useEffect(() => {
+    let isCurrent = true;
+
     async function load() {
-      const allQ = await repository.getQuestions({
-        language: activeLanguage,
-        skill: "listening",
-      });
-      setQuestions(allQ);
-      setCurrentIndex(0);
-      setSelectedAnswers({});
-      setIsSubmitted(false);
-      setShowTranscript(false);
-      setPlayCount(0);
-      stopSpeech();
-      setIsPlaying(false);
+      setIsLoading(true);
+      setLoadError(null);
+      setQuestions([]);
+      try {
+        const allQ = await repository.getQuestions({
+          language: activeLanguage,
+          skill: "listening",
+        });
+        if (!isCurrent) return;
+        setQuestions(allQ);
+        setCurrentIndex(0);
+        setSelectedAnswers({});
+        setIsSubmitted(false);
+        setShowTranscript(false);
+        setPlayCount(0);
+        stopSpeech();
+        setIsPlaying(false);
+      } catch {
+        if (!isCurrent) return;
+        setQuestions([]);
+        setLoadError("Không thể tải bài tập nghe. Vui lòng thử tải lại trang.");
+      } finally {
+        if (isCurrent) setIsLoading(false);
+      }
     }
-    load();
+    void load();
     return () => {
+      isCurrent = false;
       stopSpeech();
     };
   }, [activeLanguage]);
@@ -323,8 +340,8 @@ export default function ListeningPage() {
           </Card>
         </div>
       ) : (
-        <div className="py-12 text-center text-xs text-slate-500">
-          Chưa có bài tập nghe nào cho ngôn ngữ này.
+        <div className="py-12 text-center text-sm text-slate-500" role={isLoading ? "status" : loadError ? "alert" : "status"}>
+          {isLoading ? "Đang tải bài tập nghe..." : loadError || "Chưa có bài tập nghe nào cho ngôn ngữ này."}
         </div>
       )}
     </div>

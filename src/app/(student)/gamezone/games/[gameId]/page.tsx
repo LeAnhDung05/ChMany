@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
-import { useAuthStore } from "@/stores/auth-store";
+import { useRouteLanguage } from "@/hooks/use-route-language";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -22,23 +22,34 @@ import {
   Layers,
 } from "lucide-react";
 import { GameDefinition, GameDifficulty } from "@/types/gamezone";
+import { gameZoneReadiness } from "@/config/gamezone-readiness";
 
 export default function GameDetailPage() {
   const params = useParams();
   const router = useRouter();
   const gameId = params.gameId as string;
-  const { activeLanguage, user } = useAuthStore();
+  const { activeLanguage } = useRouteLanguage();
 
   const [game, setGame] = useState<GameDefinition | null>(null);
   const [loading, setLoading] = useState(true);
   const [selectedDifficulty, setSelectedDifficulty] = useState<GameDifficulty>("adaptive");
   const [selectedMode, setSelectedMode] = useState<string>("");
-  const [questionCount, setQuestionCount] = useState<number>(10);
+  const [selectedLevel, setSelectedLevel] = useState(activeLanguage === "de" ? "A1" : "HSK 1");
+  const [questionCount, setQuestionCount] = useState<number>(5);
+  const [availableQuestionCount, setAvailableQuestionCount] = useState<number | null>(null);
+  const [availabilityError, setAvailabilityError] = useState("");
+  const [isAvailabilityLoading, setIsAvailabilityLoading] = useState(false);
   const [isStarting, setIsStarting] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
 
   useEffect(() => {
+    setSelectedLevel(activeLanguage === "de" ? "A1" : "HSK 1");
+  }, [activeLanguage]);
+
+  useEffect(() => {
     async function loadGame() {
+      setLoading(true);
+      setGame(null);
       try {
         const res = await fetch(`/api/gamezone/games?lang=${activeLanguage}`);
         if (res.ok) {
@@ -60,6 +71,34 @@ export default function GameDetailPage() {
     loadGame();
   }, [gameId, activeLanguage]);
 
+  useEffect(() => {
+    if (!game) return;
+    let cancelled = false;
+    setAvailableQuestionCount(null);
+    setAvailabilityError("");
+    setIsAvailabilityLoading(true);
+    const query = new URLSearchParams({ language: activeLanguage, level: selectedLevel });
+    fetch(`/api/gamezone/games/${game.id}/availability?${query.toString()}`)
+      .then(async (response) => {
+        const data = await response.json();
+        if (!response.ok || !data.success) throw new Error(data.error || "Không tải được số câu hỏi.");
+        return data.data.availableQuestions as number;
+      })
+      .then((count) => {
+        if (cancelled) return;
+        setAvailableQuestionCount(count);
+        const allowed = [3, 5, 10, 15].filter((value) => value <= count);
+        setQuestionCount((previous) => allowed.includes(previous) ? previous : allowed[allowed.length - 1] ?? 0);
+      })
+      .catch((error) => {
+        if (!cancelled) setAvailabilityError(error instanceof Error ? error.message : "Không tải được số câu hỏi.");
+      })
+      .finally(() => {
+        if (!cancelled) setIsAvailabilityLoading(false);
+      });
+    return () => { cancelled = true; };
+  }, [game, activeLanguage, selectedLevel]);
+
   const handleStartSession = async () => {
     if (!game) return;
     setIsStarting(true);
@@ -72,7 +111,7 @@ export default function GameDetailPage() {
         body: JSON.stringify({
           gameId: game.id,
           language: activeLanguage,
-          level: game.minLevel,
+          level: selectedLevel,
           difficulty: selectedDifficulty,
           questionCount,
           modeId: selectedMode,
@@ -134,7 +173,7 @@ export default function GameDetailPage() {
             {game.category.toUpperCase()}
           </Badge>
           <Badge className="bg-white/20 text-white border-white/20 text-xs font-bold py-0.5 px-2.5">
-            Trình độ: {game.minLevel} - {game.maxLevel}
+            {activeLanguage === "de" ? "Tiếng Đức A1–A2" : "Tiếng Trung HSK 1–2"}
           </Badge>
           <Badge className="bg-white/20 text-white border-white/20 text-xs font-bold py-0.5 px-2.5">
             {activeLanguage === "de" ? "🇩🇪 Tiếng Đức CEFR" : "🇨🇳 Tiếng Trung HSK/TOCFL"}
@@ -185,10 +224,31 @@ export default function GameDetailPage() {
 
           {/* Difficulty Selection */}
           <div className="space-y-2">
+            <label className="text-xs font-bold text-slate-700 block">Cấp độ luyện tập:</label>
+            <div className="flex flex-wrap gap-2">
+              {(activeLanguage === "de" ? ["A1", "A2"] : ["HSK 1", "HSK 2"]).map((level) => (
+                <button
+                  key={level}
+                  type="button"
+                  onClick={() => setSelectedLevel(level)}
+                  className={`rounded-lg border px-4 py-2 text-xs font-bold ${
+                    selectedLevel === level
+                      ? "border-indigo-700 bg-indigo-700 text-white"
+                      : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                  }`}
+                >
+                  {level}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Difficulty Selection */}
+          <div className="space-y-2">
             <label className="text-xs font-bold text-slate-700 block">Độ khó (Difficulty):</label>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
               {[
-                { id: "adaptive", label: "🎯 Tự Động (AI Adaptive)" },
+                { id: "adaptive", label: "🎯 Tự Động" },
                 { id: "beginner", label: "🌱 Nhập Môn" },
                 { id: "intermediate", label: "⚡ Trung Cấp" },
                 { id: "advanced", label: "🔥 Nâng Cao" },
@@ -213,7 +273,7 @@ export default function GameDetailPage() {
           <div className="space-y-2">
             <label className="text-xs font-bold text-slate-700 block">Số lượng câu hỏi:</label>
             <div className="flex gap-2">
-              {[5, 10, 15].map((cnt) => (
+              {[3, 5, 10, 15].filter((cnt) => availableQuestionCount !== null && cnt <= availableQuestionCount).map((cnt) => (
                 <button
                   key={cnt}
                   type="button"
@@ -228,7 +288,22 @@ export default function GameDetailPage() {
                 </button>
               ))}
             </div>
+            <p className="text-[11px] text-slate-500" role="status">
+              {isAvailabilityLoading
+                ? "Đang kiểm tra số câu có sẵn…"
+                : availabilityError
+                ? availabilityError
+                : availableQuestionCount === null
+                ? ""
+                : `${availableQuestionCount} câu hỏi đã được biên soạn cho lựa chọn này. Không tự thêm câu để đủ số lượng.`}
+            </p>
           </div>
+
+          {process.env.NODE_ENV === "production" && (
+            <div role="status" className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-950">
+              {gameZoneReadiness.message}
+            </div>
+          )}
 
           {errorMsg && (
             <div className="rounded-xl bg-red-50 p-3 text-xs text-red-700 border border-red-200 font-medium">
@@ -240,12 +315,12 @@ export default function GameDetailPage() {
           <div className="pt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center gap-2 text-xs text-slate-500">
               <ShieldCheck className="h-4 w-4 text-emerald-600" />
-              <span>Điểm số và XP sẽ được lưu trữ tự động vào hồ sơ học tập.</span>
+              <span>Điểm được tính trong phiên. Lịch sử và XP chưa được lưu bền vững.</span>
             </div>
 
             <Button
               onClick={handleStartSession}
-              disabled={isStarting}
+              disabled={isStarting || process.env.NODE_ENV === "production" || isAvailabilityLoading || questionCount < 3 || availableQuestionCount === null}
               className="h-11 px-6 bg-indigo-700 hover:bg-indigo-800 text-white font-bold text-sm shadow-md gap-2 cursor-pointer"
             >
               {isStarting ? (
@@ -253,6 +328,8 @@ export default function GameDetailPage() {
                   <Loader2 className="h-4 w-4 animate-spin" />
                   <span>Đang khởi tạo câu hỏi...</span>
                 </>
+              ) : process.env.NODE_ENV === "production" ? (
+                <span>Phiên chơi chưa khả dụng</span>
               ) : (
                 <>
                   <Play className="h-4 w-4 fill-white" />

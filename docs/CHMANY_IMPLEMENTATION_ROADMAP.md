@@ -80,3 +80,4 @@ flowchart LR
 - Vercel production deployment and CDN caching verification.
 - Closed beta pilot with 30–50 students (German and Chinese cohorts).
 - Monitoring, error logging, and operational runbook.
+

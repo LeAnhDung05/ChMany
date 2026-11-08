@@ -70,3 +70,4 @@ All tables in `supabase/migrations/002_security_rls_hardening.sql` enforce RLS:
 ## 4. In-Memory Fallback vs PostgreSQL Migration
 
 When running in local development or beta preview without live Supabase database credentials, the application uses `LinguaLabRepository` (`src/lib/db/repository.ts`) as a fully compliant, relational-equivalent repository. All queries, transactions, SM-2 computations, and deterministic exam scoring behave identically to the SQL implementation.
+

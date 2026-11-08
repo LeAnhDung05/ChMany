@@ -1,15 +1,22 @@
 import { NextRequest, NextResponse } from "next/server";
 import { repository } from "@/lib/db/repository";
 import { getAuthenticatedUser, canAccessAttempt } from "@/lib/auth/server-auth";
+import { studentDataReadiness } from "@/config/student-data-readiness";
 
 export async function POST(
   request: NextRequest,
   { params }: { params: { attemptId: string } }
 ) {
+  if (!studentDataReadiness.durablePersistence) {
+    return NextResponse.json({ error: studentDataReadiness.message }, { status: 503 });
+  }
   try {
     const attemptId = params.attemptId;
     const body = await request.json().catch(() => ({}));
     const finalAnswers = body.answers;
+
+    const authUser = await getAuthenticatedUser(request);
+    if (!authUser) return NextResponse.json({ error: "Yêu cầu đăng nhập." }, { status: 401 });
 
     const existingAttempt = await repository.getExamAttemptById(attemptId);
     if (!existingAttempt) {
@@ -17,8 +24,7 @@ export async function POST(
     }
 
     // IDOR Prevention: Enforce ownership check
-    const authUser = await getAuthenticatedUser(request);
-    if (authUser && !canAccessAttempt(authUser, existingAttempt)) {
+    if (!canAccessAttempt(authUser, existingAttempt)) {
       return NextResponse.json(
         { error: "Từ chối truy cập: Bạn không có quyền nộp bài thay người khác (IDOR Blocked)" },
         { status: 403 }

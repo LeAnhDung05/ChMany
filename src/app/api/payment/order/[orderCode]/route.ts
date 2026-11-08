@@ -1,10 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { paymentService } from "@/services/payment/payment-service";
+import { paymentReadiness } from "@/config/payment-readiness";
 
 export async function GET(
   request: NextRequest,
   context: { params: Promise<{ orderCode: string }> }
 ) {
+  if (paymentReadiness.status !== "available") {
+    return NextResponse.json({ success: false, error: paymentReadiness.message }, { status: 503 });
+  }
+
   try {
     const params = await context.params;
     const orderCode = Number(params.orderCode);

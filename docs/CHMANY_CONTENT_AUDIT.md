@@ -77,3 +77,4 @@ To ensure no course presents only 2 lessons, the curriculum has been expanded wi
 - **Chinese HSK 2:** 3 comprehensive courses, 6 units, 12 lessons.
 - **Chinese TOCFL Band A:** 3 comprehensive courses, 6 units, 12 lessons.
 - Roadmapped higher levels (B1, B2, HSK 3, HSK 4, TOCFL Band B) are explicitly labeled as active expansion preview tracks with verified mock examinations.
+

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAuthenticatedUser } from "@/lib/auth/server-auth";
 import { paymentService } from "@/services/payment/payment-service";
+import { paymentReadiness } from "@/config/payment-readiness";
 import { z } from "zod";
 
 const CreateOrderSchema = z.object({
@@ -9,10 +10,13 @@ const CreateOrderSchema = z.object({
   paymentMethod: z
     .enum(["vietqr_payos", "vnpay", "momo", "bank_transfer"])
     .default("vietqr_payos"),
-  userId: z.string().optional(),
 });
 
 export async function POST(request: NextRequest) {
+  if (paymentReadiness.status !== "available") {
+    return NextResponse.json({ success: false, error: paymentReadiness.message }, { status: 503 });
+  }
+
   try {
     const rawBody = await request.json().catch(() => ({}));
     const parsed = CreateOrderSchema.safeParse(rawBody);
@@ -25,7 +29,7 @@ export async function POST(request: NextRequest) {
     }
 
     const authUser = await getAuthenticatedUser(request);
-    const userId = authUser?.id || parsed.data.userId || "user_student_demo";
+    if (!authUser) return NextResponse.json({ error: "Yêu cầu đăng nhập." }, { status: 401 });
 
     const ipAddress =
       request.headers.get("x-forwarded-for") ||
@@ -33,7 +37,7 @@ export async function POST(request: NextRequest) {
       "127.0.0.1";
 
     const response = await paymentService.createSubscriptionOrder(
-      userId,
+      authUser.id,
       {
         tier: parsed.data.tier,
         billingCycle: parsed.data.billingCycle,

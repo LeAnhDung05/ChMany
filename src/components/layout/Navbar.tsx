@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { siteConfig } from "@/config/site";
 import { useAuthStore } from "@/stores/auth-store";
+import { useRouteLanguage } from "@/hooks/use-route-language";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -43,7 +44,8 @@ import { isUserPro } from "@/lib/subscription";
 export function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
-  const { user: rawUser, activeLanguage, setActiveLanguage, logout } = useAuthStore();
+  const { user: rawUser, logout } = useAuthStore();
+  const { activeLanguage, setActiveLanguage } = useRouteLanguage();
   const [mounted, setMounted] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [showUpgradeModal, setShowUpgradeModal] = useState(false);
@@ -765,7 +767,7 @@ export function Navbar() {
                   pathname.startsWith("/learning-resources") ? "bg-primary/10 text-primary font-bold" : "text-slate-700 hover:bg-slate-50"
                 }`}
               >
-                Kho học liệu chuẩn quốc tế
+                Kho học liệu tham khảo
               </Link>
               <Link
                 href="/pricing"
@@ -774,7 +776,7 @@ export function Navbar() {
                   pathname === "/pricing" ? "bg-primary/10 text-primary font-bold" : "text-slate-700 hover:bg-slate-50"
                 }`}
               >
-                Bảng giá & Gói Pro VIP
+                Giá và trạng thái dịch vụ
               </Link>
               {user?.roles.includes("admin") && (
                 <Link
@@ -793,7 +795,7 @@ export function Navbar() {
       <UpgradeModal
         open={showUpgradeModal}
         onOpenChange={setShowUpgradeModal}
-        reasonMessage="Nâng cấp Pro để mở khóa toàn bộ bài học A1-C2, HSK 1-9 & TOCFL và kho đề thi 4 kỹ năng không giới hạn."
+        reasonMessage="Chưa có gói trả phí hoặc quyền lợi Pro/VIP nào đang được bán hay kích hoạt."
       />
 
       <AIPersonalTutorDrawer

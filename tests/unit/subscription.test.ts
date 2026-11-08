@@ -112,21 +112,14 @@ describe("Subscription System & Content Gating Audit", () => {
   };
 
   describe("Subscription Plans & Matrix", () => {
-    it("defines clear free and pro subscription plans with transparent pricing", () => {
-      expect(SUBSCRIPTION_PLANS.length).toBeGreaterThanOrEqual(3);
+    it("lists the current free access only and does not offer unavailable paid plans", () => {
+      expect(SUBSCRIPTION_PLANS).toHaveLength(1);
 
       const freePlan = SUBSCRIPTION_PLANS.find((p) => p.tier === "free");
       expect(freePlan).toBeDefined();
       expect(freePlan?.priceVnd).toBe(0);
 
-      const monthlyPlan = SUBSCRIPTION_PLANS.find((p) => p.id === "plan_pro_monthly");
-      expect(monthlyPlan).toBeDefined();
-      expect(monthlyPlan?.priceVnd).toBe(199000);
-
-      const yearlyPlan = SUBSCRIPTION_PLANS.find((p) => p.id === "plan_pro_yearly");
-      expect(yearlyPlan).toBeDefined();
-      expect(yearlyPlan?.priceVnd).toBe(1490000);
-      expect(yearlyPlan?.isPopular).toBe(true);
+      expect(SUBSCRIPTION_PLANS.some((p) => p.tier === "pro" || p.tier === "vip")).toBe(false);
     });
   });
 

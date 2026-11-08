@@ -1,9 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useAuthStore } from "@/stores/auth-store";
-import { repository } from "@/lib/db/repository";
+import { useRouteLanguage } from "@/hooks/use-route-language";
 import { WritingSubmission } from "@/types";
+import { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -18,13 +19,26 @@ import {
 } from "lucide-react";
 
 export default function WritingPage() {
-  const { user, activeLanguage, setActiveLanguage } = useAuthStore();
+  const { user } = useAuthStore();
+  const { activeLanguage, setActiveLanguage } = useRouteLanguage();
   const [content, setContent] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [evaluation, setEvaluation] = useState<WritingSubmission["evaluation"] | null>(null);
+  const [evaluationAvailable, setEvaluationAvailable] = useState(false);
+  const [sharedWithAi, setSharedWithAi] = useState(false);
+  const [errorMessage, setErrorMessage] = useState("");
+
+  useEffect(() => {
+    fetch("/api/ai/evaluate-writing")
+      .then((response) => response.json())
+      .then((data) => setEvaluationAvailable(data.available === true))
+      .catch(() => setEvaluationAvailable(false));
+  }, []);
 
   const wordCount = content.trim().split(/\s+/).filter(Boolean).length;
   const charCount = content.length;
+  const chineseCharacterCount = Array.from(content).filter((character) => /\p{Script=Han}/u.test(character)).length;
+  const contentCount = activeLanguage === "de" ? wordCount : chineseCharacterCount;
 
   const promptTitle =
     activeLanguage === "de"
@@ -37,8 +51,9 @@ export default function WritingPage() {
       : "Hãy viết một đoạn văn ngắn (khoảng 80-100 chữ Hán) giới thiệu về một sở thích của bạn (đọc sách, thể thao, du lịch hoặc âm nhạc):\n1. Sở thích của bạn là gì?\n2. Bạn bắt đầu sở thích này từ khi nào?\n3. Sở thích này mang lại lợi ích gì cho bạn?";
 
   const handleEvaluate = async () => {
-    if (!user || wordCount < 10) return;
+    if (!user || contentCount < 10 || !evaluationAvailable || !sharedWithAi) return;
     setIsSubmitting(true);
+    setErrorMessage("");
 
     try {
       const res = await fetch("/api/ai/evaluate-writing", {
@@ -52,39 +67,39 @@ export default function WritingPage() {
         }),
       });
 
+      const responseBody: unknown = await res.json();
       if (!res.ok) {
-        throw new Error("Không thể chấm bài viết qua AI");
+        const error = z.object({ error: z.string().optional() }).safeParse(responseBody);
+        throw new Error(error.success ? error.data.error || "Không thể chấm bài viết qua AI" : "Không thể chấm bài viết qua AI");
       }
 
-      const evalData = await res.json();
+      const evaluationSchema = z.object({
+        overallScore: z.number().min(0).max(100),
+        maxScore: z.number().min(1).max(100),
+        estimatedBand: z.string().min(1),
+        taskAchievement: z.number().min(0).max(10),
+        grammarAccuracy: z.number().min(0).max(10),
+        vocabularyRange: z.number().min(0).max(10),
+        coherence: z.number().min(0).max(10),
+        feedbackVi: z.string().min(1),
+        corrections: z.array(z.object({ original: z.string(), suggested: z.string(), explanationVi: z.string() })),
+      });
+      const evalData = evaluationSchema.parse(responseBody);
       const writingEval: NonNullable<WritingSubmission["evaluation"]> = {
-        overallScore: evalData.overallScore ?? 80,
-        maxScore: evalData.maxScore ?? 100,
-        estimatedBand: evalData.estimatedBand || (activeLanguage === "de" ? "B1" : "HSK 3"),
-        taskAchievement: evalData.taskAchievement ?? 8.0,
-        grammarAccuracy: evalData.grammarAccuracy ?? 8.0,
-        vocabularyRange: evalData.vocabularyRange ?? 8.0,
-        coherence: evalData.coherence ?? 8.0,
-        feedbackVi: evalData.feedbackVi || "Đã hoàn thành đánh giá.",
-        corrections: evalData.corrections || [],
+        overallScore: evalData.overallScore,
+        maxScore: evalData.maxScore,
+        estimatedBand: evalData.estimatedBand,
+        taskAchievement: evalData.taskAchievement,
+        grammarAccuracy: evalData.grammarAccuracy,
+        vocabularyRange: evalData.vocabularyRange,
+        coherence: evalData.coherence,
+        feedbackVi: evalData.feedbackVi,
+        corrections: evalData.corrections,
       };
 
-      await repository.submitWriting({
-        id: `write_${Date.now()}`,
-        userId: user.id,
-        languageCode: activeLanguage,
-        targetLevel: activeLanguage === "de" ? "B1" : "HSK 3",
-        title: promptTitle,
-        content,
-        wordCount,
-        status: "evaluated",
-        evaluation: writingEval,
-        createdAt: new Date().toISOString(),
-      });
-
       setEvaluation(writingEval);
-    } catch (err: any) {
-      console.error("Evaluation error:", err);
+    } catch (err) {
+      setErrorMessage(err instanceof Error ? err.message : "Không thể đánh giá bài viết lúc này.");
     } finally {
       setIsSubmitting(false);
     }
@@ -99,7 +114,7 @@ export default function WritingPage() {
             {activeLanguage === "de" ? "Xưởng Luyện Viết Tiếng Đức (Schreiben)" : "Xưởng Luyện Viết Tiếng Trung (书写)"}
           </h1>
           <p className="mt-1 text-xs text-slate-600">
-            Luyện viết luận, email công việc, thư từ lịch sự và nhận đánh giá theo rubric tiêu chuẩn.
+            Viết bài luyện tập theo đề gợi ý. Chấm bài chỉ khả dụng khi nhà cung cấp AI được cấu hình.
           </p>
         </div>
 
@@ -141,7 +156,7 @@ export default function WritingPage() {
               </CardTitle>
             </div>
             <Badge variant="outline" className="text-[10px]">
-              Yêu cầu: 80 - 100 từ
+              {activeLanguage === "de" ? "Yêu cầu: 80 - 100 từ" : "Yêu cầu: 80 - 100 chữ Hán"}
             </Badge>
           </div>
         </CardHeader>
@@ -151,6 +166,11 @@ export default function WritingPage() {
       </Card>
 
       {/* Interactive Editor */}
+      {!evaluationAvailable && (
+        <div role="status" className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs leading-relaxed text-amber-950">
+          Chấm bài viết chưa khả dụng. Bài của bạn không được gửi đi hoặc chấm bằng điểm mẫu.
+        </div>
+      )}
       <Card className="border-slate-200 shadow-sm">
         <CardContent className="p-5 space-y-4">
           <textarea
@@ -208,7 +228,7 @@ export default function WritingPage() {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-slate-100 text-xs">
             <div className="flex items-center gap-4 text-slate-500">
               <span>
-                Số từ: <strong className="text-slate-800">{wordCount}</strong> từ
+                {activeLanguage === "de" ? "Số từ:" : "Số chữ Hán:"} <strong className="text-slate-800">{activeLanguage === "de" ? wordCount : chineseCharacterCount}</strong>
               </span>
               <span>•</span>
               <span>
@@ -216,9 +236,13 @@ export default function WritingPage() {
               </span>
             </div>
 
+            <label className="flex items-start gap-2 text-[11px] leading-relaxed text-slate-600 sm:max-w-xs">
+              <input type="checkbox" checked={sharedWithAi} onChange={(event) => setSharedWithAi(event.target.checked)} className="mt-0.5" />
+              <span>Cho phép gửi bài viết này đến nhà cung cấp AI để đánh giá khi tính năng khả dụng.</span>
+            </label>
             <Button
               onClick={handleEvaluate}
-              disabled={wordCount < 10 || isSubmitting}
+              disabled={contentCount < 10 || isSubmitting || !evaluationAvailable || !sharedWithAi}
               className="gap-2 text-xs font-semibold"
             >
               <Sparkles className="h-3.5 w-3.5" />
@@ -227,6 +251,8 @@ export default function WritingPage() {
           </div>
         </CardContent>
       </Card>
+
+      {errorMessage && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-800">{errorMessage}</p>}
 
       {/* Evaluation Result Report */}
       {evaluation && (
@@ -296,6 +322,7 @@ export default function WritingPage() {
           </CardContent>
         </Card>
       )}
+      {evaluation && <p className="text-xs text-slate-500">Kết quả chỉ tồn tại trên trang này và chưa được lưu vào hồ sơ học tập.</p>}
     </div>
   );
 }

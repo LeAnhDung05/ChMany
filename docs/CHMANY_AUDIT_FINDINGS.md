@@ -42,3 +42,4 @@
 - `npm run test` passes **150/150 unit and integration tests** across 19 test suites.
 - `next build` builds all 54 routes successfully.
 - Vercel production deployment is active at `https://chmany.vercel.app`.
+

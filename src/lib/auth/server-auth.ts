@@ -1,132 +1,146 @@
 import { NextRequest } from "next/server";
-import { Profile, UserRole, ExamAttempt } from "@/types";
-import { repository } from "@/lib/db/repository";
+import { Profile, UserLanguageEnrollment, UserRole, ExamAttempt } from "@/types";
+import { createClient } from "@/lib/supabase/server";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
+import { z } from "zod";
 
 export interface AuthError {
   status: number;
   message: string;
 }
 
-/**
- * Extracts and verifies the authenticated user from the request headers/cookies.
- * Works seamlessly with Supabase tokens, session cookies, and developer testing headers.
- */
-export async function getAuthenticatedUser(request: NextRequest): Promise<Profile | null> {
-  // 1. Check custom Authorization header or x-user-id header
-  const authHeader = request.headers.get("authorization");
-  const headerUserId = request.headers.get("x-user-id");
+const UserRoleSchema = z.enum(["student", "content_editor", "teacher", "admin", "super_admin"]);
+const ProfileRowSchema = z.object({
+  full_name: z.string().min(1),
+  avatar_url: z.string().nullable().optional(),
+  preferred_locale: z.string().nullable().optional(),
+  preferred_chinese_script: z.enum(["simplified", "traditional"]).nullable().optional(),
+  timezone: z.string().nullable().optional(),
+  created_at: z.string().nullable().optional(),
+});
+const EnrollmentRowsSchema = z.array(z.object({
+  id: z.string(),
+  user_id: z.string(),
+  language_code: z.enum(["de", "zh"]),
+  target_framework: z.string(),
+  target_level: z.string(),
+  learning_goal: z.string().nullable().optional(),
+  is_active: z.boolean().optional(),
+  created_at: z.string().nullable().optional(),
+}));
 
-  let userId: string | null = null;
+type ServerSupabaseClient = ReturnType<typeof createClient>;
 
-  if (headerUserId) {
-    userId = headerUserId;
-  } else if (authHeader?.startsWith("Bearer ")) {
-    const token = authHeader.replace("Bearer ", "").trim();
-    // Support direct user ID token in test/dev environments or extract sub from JWT
-    userId = token.startsWith("user_") || token.startsWith("demo-") ? token : null;
-  }
+export async function getProfileForAuthUser(
+  supabase: ServerSupabaseClient,
+  authUser: { id: string; email?: string | null; created_at?: string; user_metadata?: Record<string, unknown> }
+): Promise<Profile | null> {
+  if (!authUser.email) return null;
 
-  // 2. Check cookies if header not present
-  if (!userId) {
-    const sessionCookie = request.cookies.get("auth-user-id")?.value;
-    if (sessionCookie) {
-      userId = sessionCookie;
-    }
-  }
+  const [profileResult, rolesResult] = await Promise.all([
+    supabase
+      .from("profiles")
+      .select("full_name, avatar_url, preferred_locale, preferred_chinese_script, timezone, created_at")
+      .eq("id", authUser.id)
+      .maybeSingle(),
+    supabase.from("user_roles").select("role").eq("user_id", authUser.id),
+  ]);
 
-  // Default fallback for demo student if unauthenticated in local testing environment
-  if (!userId) {
-    return null;
-  }
+  const profileRow = ProfileRowSchema.safeParse(profileResult.data);
+  const rolesRows = z.array(z.object({ role: UserRoleSchema })).safeParse(rolesResult.data);
+  const metadataName = authUser.user_metadata?.full_name;
+  const roles: UserRole[] = rolesRows.success && rolesRows.data.length
+    ? [...new Set(rolesRows.data.map((row) => row.role))]
+    : ["student"];
 
-  // Look up user in repository
-  const users = await repository.getAllUsers();
-  const found = users.find((u) => u.id === userId || u.email === userId);
-  if (found) {
-    return found;
-  }
-
-  // Return standard mock profile if user ID exists but not in default list
   return {
-    id: userId,
-    email: `${userId}@chmany.edu.vn`,
-    fullName: `User ${userId}`,
-    preferredLocale: "vi-VN",
-    preferredChineseScript: "simplified",
-    timezone: "Asia/Ho_Chi_Minh",
-    roles: ["student"],
-    createdAt: new Date().toISOString(),
+    id: authUser.id,
+    email: authUser.email,
+    fullName: profileRow.success
+      ? profileRow.data.full_name
+      : typeof metadataName === "string" && metadataName.trim()
+        ? metadataName.trim()
+        : authUser.email,
+    avatarUrl: profileRow.success ? profileRow.data.avatar_url ?? undefined : undefined,
+    preferredLocale: profileRow.success ? profileRow.data.preferred_locale || "vi-VN" : "vi-VN",
+    preferredChineseScript: profileRow.success ? profileRow.data.preferred_chinese_script || "simplified" : "simplified",
+    timezone: profileRow.success ? profileRow.data.timezone || "Asia/Ho_Chi_Minh" : "Asia/Ho_Chi_Minh",
+    roles,
+    createdAt: profileRow.success
+      ? profileRow.data.created_at || authUser.created_at || new Date().toISOString()
+      : authUser.created_at || new Date().toISOString(),
   };
 }
 
-/**
- * Enforces that a request has an authenticated user.
- * Throws an AuthError (401) if not authenticated.
- */
+export async function getUserEnrollments(
+  supabase: ServerSupabaseClient,
+  userId: string
+): Promise<UserLanguageEnrollment[]> {
+  const { data, error } = await supabase
+    .from("user_language_enrollments")
+    .select("id, user_id, language_code, target_framework, target_level, learning_goal, is_active, created_at")
+    .eq("user_id", userId)
+    .order("created_at", { ascending: true });
+  if (error) return [];
+
+  const rows = EnrollmentRowsSchema.safeParse(data);
+  if (!rows.success) return [];
+  return rows.data.map((row) => ({
+    id: row.id,
+    userId: row.user_id,
+    languageCode: row.language_code,
+    targetFramework: row.target_framework,
+    targetLevel: row.target_level,
+    learningGoal: row.learning_goal || undefined,
+    isActive: row.is_active ?? true,
+    createdAt: row.created_at || new Date().toISOString(),
+  }));
+}
+
+/** Verify the cookie-backed Supabase session. Client-supplied IDs and unsigned cookies are never identities. */
+export async function getAuthenticatedUser(_request: NextRequest): Promise<Profile | null> {
+  if (!isSupabaseConfigured()) return null;
+
+  try {
+    const supabase = createClient();
+    const { data, error } = await supabase.auth.getUser();
+    if (error || !data.user) return null;
+    return getProfileForAuthUser(supabase, data.user);
+  } catch {
+    return null;
+  }
+}
+
 export async function requireAuth(request: NextRequest): Promise<Profile> {
   const user = await getAuthenticatedUser(request);
   if (!user) {
-    const error: any = new Error("Yêu cầu đăng nhập để truy cập tài nguyên này (Unauthorized)");
-    error.status = 401;
+    const error: AuthError & Error = Object.assign(new Error("Yêu cầu đăng nhập để truy cập tài nguyên này (Unauthorized)"), { status: 401 });
     throw error;
   }
   return user;
 }
 
-/**
- * Enforces Role-Based Access Control (RBAC).
- * Throws an AuthError (403) if the user does not possess at least one of the allowed roles.
- */
-export async function requireRole(
-  request: NextRequest,
-  allowedRoles: UserRole[]
-): Promise<Profile> {
+export async function requireRole(request: NextRequest, allowedRoles: UserRole[]): Promise<Profile> {
   const user = await requireAuth(request);
-
-  const hasAllowedRole = user.roles.some((r) => allowedRoles.includes(r));
-  if (!hasAllowedRole) {
-    const error: any = new Error(
-      `Từ chối truy cập: Bạn không có quyền hạn yêu cầu (Yêu cầu vai trò: ${allowedRoles.join(
-        " hoặc "
-      )}, vai trò hiện tại: ${user.roles.join(", ")})`
+  if (!user.roles.some((role) => allowedRoles.includes(role))) {
+    const error: AuthError & Error = Object.assign(
+      new Error(`Từ chối truy cập: Bạn không có quyền hạn yêu cầu (Yêu cầu vai trò: ${allowedRoles.join(" hoặc ")})`),
+      { status: 403 }
     );
-    error.status = 403;
     throw error;
   }
-
   return user;
 }
 
-/**
- * Enforces that a caller can only access or modify an exam attempt if they are:
- * 1. The student who owns the attempt
- * 2. An administrator or super administrator
- * 3. A teacher
- */
 export function canAccessAttempt(user: Profile, attempt: ExamAttempt): boolean {
-  if (user.roles.includes("admin") || user.roles.includes("super_admin")) {
-    return true;
-  }
-  if (user.roles.includes("teacher")) {
-    return true;
-  }
+  if (user.roles.includes("admin") || user.roles.includes("super_admin") || user.roles.includes("teacher")) return true;
   return attempt.userId === user.id;
 }
 
-/**
- * Checks if a user has administrative privileges
- */
 export function isAdmin(user: Profile): boolean {
   return user.roles.includes("admin") || user.roles.includes("super_admin");
 }
 
-/**
- * Checks if a user has teaching/grading privileges
- */
 export function isTeacher(user: Profile): boolean {
-  return (
-    user.roles.includes("teacher") ||
-    user.roles.includes("admin") ||
-    user.roles.includes("super_admin")
-  );
+  return user.roles.includes("teacher") || isAdmin(user);
 }

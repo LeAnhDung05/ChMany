@@ -30,7 +30,7 @@ export default function AdminLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
-  const { user, loginAsDemo } = useAuthStore();
+  const { user } = useAuthStore();
 
   const isAdmin = user?.roles.includes("admin") || user?.roles.includes("super_admin");
 
@@ -47,12 +47,6 @@ export default function AdminLayout({
           </p>
 
           <div className="pt-2 flex flex-col gap-2">
-            <Button
-              onClick={() => loginAsDemo("admin")}
-              className="w-full text-xs font-semibold bg-purple-700 hover:bg-purple-800 text-white"
-            >
-              Chuyển sang tài khoản Admin Demo
-            </Button>
             <Link href="/dashboard">
               <Button variant="outline" className="w-full text-xs">
                 Quay lại Bàn học sinh

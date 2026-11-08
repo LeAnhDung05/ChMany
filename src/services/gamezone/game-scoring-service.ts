@@ -24,7 +24,12 @@ export class GameScoringService {
     let isCorrect = false;
 
     if (question.questionType === "sentence_order") {
-      isCorrect = this.matchesSentenceOrder(studentAnswer, question.expectedAnswer, question.acceptableAnswers);
+      isCorrect = this.matchesSentenceOrder(
+        studentAnswer,
+        question.expectedAnswer,
+        question.acceptableAnswers,
+        question.language
+      );
     } else if (Array.isArray(studentAnswer)) {
       isCorrect = this.matchesArrayAnswer(studentAnswer, question.expectedAnswer);
     } else {
@@ -93,32 +98,34 @@ export class GameScoringService {
    * Normalizes sentence text for comparison:
    * Strips extra spaces, trailing punctuation (. ! ? 。), and lowercases for Latin text.
    */
-  private normalizeSentence(str: string): string {
-    return str
+  private normalizeSentence(str: string, language: GameQuestion["language"]): string {
+    const normalized = str
       .trim()
       .replace(/[.!?。！？\s]+$/g, "")
       .replace(/\s+/g, " ")
       .toLowerCase();
+    return language === "zh" ? normalized.replace(/\s+/g, "") : normalized;
   }
 
   private matchesSentenceOrder(
     student: string | string[],
     expected: string | string[],
-    acceptable?: string[]
+    acceptable: string[] | undefined,
+    language: GameQuestion["language"]
   ): boolean {
     const studentStr = Array.isArray(student) ? student.join(" ") : student;
-    const normStudent = this.normalizeSentence(studentStr);
+    const normStudent = this.normalizeSentence(studentStr, language);
 
     // 1. Check primary expected answer
     const expectedStr = Array.isArray(expected) ? expected.join(" ") : expected;
-    if (this.normalizeSentence(expectedStr) === normStudent) {
+    if (this.normalizeSentence(expectedStr, language) === normStudent) {
       return true;
     }
 
     // 2. Check all acceptable alternative answers (e.g., German inverted word order, Chinese time-first)
     if (acceptable && acceptable.length > 0) {
       for (const alt of acceptable) {
-        if (this.normalizeSentence(alt) === normStudent) {
+        if (this.normalizeSentence(alt, language) === normStudent) {
           return true;
         }
       }

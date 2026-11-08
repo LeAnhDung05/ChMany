@@ -1,20 +1,36 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { gameSessionService } from "@/services/gamezone/game-session-service";
+import { getAuthenticatedUser } from "@/lib/auth/server-auth";
+import { gameZoneReadiness } from "@/config/gamezone-readiness";
 
 const AnswerSchema = z.object({
   questionId: z.string(),
   studentAnswer: z.union([z.string(), z.array(z.string())]),
-  hintsUsed: z.number().default(0),
-  responseTimeMs: z.number().default(0),
+  responseTimeMs: z.number().int().min(0).max(600_000).default(0),
 });
 
 export async function POST(
   req: NextRequest,
   { params }: { params: { id: string } }
 ) {
+  if (process.env.NODE_ENV === "production") {
+    return NextResponse.json(
+      { success: false, error: gameZoneReadiness.message, code: "GAME_SESSIONS_NOT_PERSISTED" },
+      { status: 503 }
+    );
+  }
+
   try {
+    const user = await getAuthenticatedUser(req);
+    if (!user) {
+      return NextResponse.json({ success: false, error: "Đăng nhập để nộp câu trả lời." }, { status: 401 });
+    }
     const sessionId = params.id;
+    const session = gameSessionService.getSession(sessionId);
+    if (!session || session.userId !== user.id) {
+      return NextResponse.json({ success: false, error: "Phiên chơi không tồn tại." }, { status: 404 });
+    }
     const json = await req.json();
     const parsed = AnswerSchema.safeParse(json);
 
@@ -25,13 +41,12 @@ export async function POST(
       );
     }
 
-    const { questionId, studentAnswer, hintsUsed, responseTimeMs } = parsed.data;
+    const { questionId, studentAnswer, responseTimeMs } = parsed.data;
 
     const result = await gameSessionService.submitAnswer({
       sessionId,
       questionId,
       studentAnswer,
-      hintsUsed,
       responseTimeMs,
     });
 

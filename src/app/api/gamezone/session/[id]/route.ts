@@ -1,15 +1,28 @@
 import { NextRequest, NextResponse } from "next/server";
 import { gameSessionService } from "@/services/gamezone/game-session-service";
+import { getAuthenticatedUser } from "@/lib/auth/server-auth";
+import { gameZoneReadiness } from "@/config/gamezone-readiness";
 
 export async function GET(
   req: NextRequest,
   { params }: { params: { id: string } }
 ) {
+  if (process.env.NODE_ENV === "production") {
+    return NextResponse.json(
+      { success: false, error: gameZoneReadiness.message, code: "GAME_SESSIONS_NOT_PERSISTED" },
+      { status: 503 }
+    );
+  }
+
   try {
+    const user = await getAuthenticatedUser(req);
+    if (!user) {
+      return NextResponse.json({ success: false, error: "Đăng nhập để xem phiên chơi." }, { status: 401 });
+    }
     const sessionId = params.id;
     const session = gameSessionService.getSession(sessionId, true);
 
-    if (!session) {
+    if (!session || session.userId !== user.id) {
       return NextResponse.json(
         { success: false, error: "Phiên chơi không tồn tại" },
         { status: 404 }

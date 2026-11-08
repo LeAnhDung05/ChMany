@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect, beforeEach, vi } from "vitest";
 import { CommercialPaymentService, PAYMENT_BANK_CONFIG } from "@/services/payment/payment-service";
 import { repository } from "@/lib/db/repository";
 import crypto from "crypto";
@@ -181,6 +181,37 @@ describe("Commercial Payment Engine (PayOS / VietQR Napas)", () => {
     const userProfile = await repository.getProfile(testUserId);
     expect(userProfile?.billingCycle).toBe("yearly");
     expect(userProfile?.isPremium).toBe(true);
+  });
+
+  it("must not create a checkout order in production until payments are integrated", async () => {
+    vi.stubEnv("NODE_ENV", "production");
+
+    try {
+      await expect(
+        paymentService.createSubscriptionOrder(testUserId, {
+          tier: "pro",
+          billingCycle: "monthly",
+        })
+      ).rejects.toThrow("Thanh toán trực tuyến hiện chưa khả dụng");
+    } finally {
+      vi.unstubAllEnvs();
+    }
+  });
+
+  it("must reject webhook signatures when no verification secret is configured", () => {
+    const previousChecksum = process.env.PAYOS_CHECKSUM_KEY;
+    const previousWebhookSecret = process.env.PAYMENT_WEBHOOK_SECRET;
+    delete process.env.PAYOS_CHECKSUM_KEY;
+    delete process.env.PAYMENT_WEBHOOK_SECRET;
+
+    try {
+      expect(new CommercialPaymentService().verifyWebhookSignature({ orderCode: 123456 }, "abcd")).toBe(false);
+    } finally {
+      if (previousChecksum === undefined) delete process.env.PAYOS_CHECKSUM_KEY;
+      else process.env.PAYOS_CHECKSUM_KEY = previousChecksum;
+      if (previousWebhookSecret === undefined) delete process.env.PAYMENT_WEBHOOK_SECRET;
+      else process.env.PAYMENT_WEBHOOK_SECRET = previousWebhookSecret;
+    }
   });
 });
 

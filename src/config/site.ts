@@ -20,9 +20,9 @@ export interface LanguageMeta {
 
 export const siteConfig = {
   name: process.env.NEXT_PUBLIC_APP_NAME || "ChMany",
-  title: "ChMany - Nền Tảng Học & Luyện Thi Tiếng Đức & Tiếng Trung Hàng Đầu",
+  title: "ChMany - Học tiếng Đức và tiếng Trung",
   description:
-    "Hệ thống học tiếng Đức (A1-C2, Goethe, telc) và tiếng Trung (HSK 1-9, TOCFL 1-6) chuẩn quốc tế. Lộ trình khoa học, từ vựng thông minh SRS, phản xạ 60s, shadowing bản xứ và luyện thi 4 kỹ năng.",
+    "Nền tảng học và luyện tập tiếng Đức, tiếng Trung với nội dung hiện có theo từng khóa và cấp độ.",
   logo: "/images/logo.png",
   logoIcon: "/images/logo-icon.png",
   url: process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000",

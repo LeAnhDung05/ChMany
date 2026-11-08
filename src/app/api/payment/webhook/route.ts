@@ -1,7 +1,12 @@
 import { NextRequest, NextResponse } from "next/server";
 import { paymentService } from "@/services/payment/payment-service";
+import { paymentReadiness } from "@/config/payment-readiness";
 
 export async function POST(request: NextRequest) {
+  if (paymentReadiness.status !== "available") {
+    return NextResponse.json({ error: paymentReadiness.message }, { status: 503 });
+  }
+
   try {
     const rawBody = await request.json().catch(() => null);
     if (!rawBody) {

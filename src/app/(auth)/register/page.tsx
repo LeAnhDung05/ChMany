@@ -1,8 +1,8 @@
 "use client";
 
-import { useState, Suspense } from "react";
+import { useEffect, useState, Suspense } from "react";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import { siteConfig } from "@/config/site";
 import { useAuthStore } from "@/stores/auth-store";
 import { Button } from "@/components/ui/button";
@@ -28,23 +28,29 @@ export type RegisterRole = "student" | "teacher";
 
 function RegisterForm() {
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const initialRole = (searchParams.get("role") as RegisterRole) || "student";
-
   const { register } = useAuthStore();
-  const [selectedRole, setSelectedRole] = useState<RegisterRole>(
-    initialRole === "teacher" ? "teacher" : "student"
-  );
+  const selectedRole: RegisterRole = "student";
 
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
-  const [primaryLanguage, setPrimaryLanguage] = useState<"de" | "zh" | "both">("de");
+  const [primaryLanguage, setPrimaryLanguage] = useState<"de" | "zh">("de");
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [agreeTerms, setAgreeTerms] = useState(true);
   const [error, setError] = useState("");
+  const [successMessage, setSuccessMessage] = useState("");
+  const [authAvailable, setAuthAvailable] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+
+  useEffect(() => {
+    fetch("/api/auth/status")
+      .then((response) => response.json())
+      .then((data: unknown) => {
+        setAuthAvailable(typeof data === "object" && data !== null && "available" in data && data.available === true);
+      })
+      .catch(() => setAuthAvailable(false));
+  }, []);
 
   // Password strength calculation
   const getPasswordStrength = () => {
@@ -70,8 +76,8 @@ function RegisterForm() {
       setError("Vui lòng điền đầy đủ các thông tin bắt buộc.");
       return;
     }
-    if (password.length < 6) {
-      setError("Mật khẩu phải chứa ít nhất 6 ký tự.");
+    if (password.length < 8) {
+      setError("Mật khẩu phải chứa ít nhất 8 ký tự.");
       return;
     }
     if (password !== confirmPassword) {
@@ -85,10 +91,11 @@ function RegisterForm() {
 
     setIsSubmitting(true);
     setError("");
+    setSuccessMessage("");
 
     try {
-      const targetLang = primaryLanguage === "zh" ? "zh" : "de";
-      await register({
+      const targetLang = primaryLanguage;
+      const registeredUser = await register({
         fullName: fullName.trim(),
         email: email.trim(),
         password,
@@ -96,11 +103,12 @@ function RegisterForm() {
         language: targetLang,
       });
 
-      if (selectedRole === "teacher") {
-        router.push("/dashboard");
-      } else {
-        router.push("/onboarding");
+      if (!registeredUser) {
+        setSuccessMessage("Đã gửi hướng dẫn xác minh đến email của bạn. Hãy xác minh email trước khi đăng nhập.");
+        return;
       }
+
+      router.push("/onboarding");
     } catch (err: any) {
       setError(err?.message || "Đăng ký tài khoản thất bại. Vui lòng thử lại.");
     } finally {
@@ -128,7 +136,7 @@ function RegisterForm() {
             Đăng Ký Tài Khoản Phân Quyền
           </h1>
           <p className="text-xs text-slate-500 max-w-md mx-auto">
-            Chọn đúng vai trò đăng ký để hệ thống tối ưu hóa quyền hạn và giao diện dành riêng cho bạn.
+            Hiện chỉ nhận đăng ký học viên khi dịch vụ xác thực đã được cấu hình. Vai trò giảng viên cần được cấp riêng.
           </p>
         </div>
 
@@ -136,10 +144,7 @@ function RegisterForm() {
         <div className="grid grid-cols-2 gap-3 p-1.5 rounded-2xl bg-white border border-slate-200/80 shadow-xs">
           <button
             type="button"
-            onClick={() => {
-              setSelectedRole("student");
-              setError("");
-            }}
+            onClick={() => setError("")}
             className={`flex flex-col items-center justify-center py-3.5 px-3 rounded-xl text-xs font-bold transition-all ${
               selectedRole === "student"
                 ? "bg-primary text-white shadow-sm ring-1 ring-primary/40"
@@ -149,26 +154,20 @@ function RegisterForm() {
             <span className="text-xl mb-1">🎓</span>
             <span>Tài Khoản Học Viên</span>
             <span className="text-[10px] font-normal opacity-90 text-center mt-0.5">
-              Học A1-C2, HSK, ôn từ vựng & thi thử
+              Đức A1-A2, HSK 1-2, TOCFL Level 1
             </span>
           </button>
 
           <button
             type="button"
-            onClick={() => {
-              setSelectedRole("teacher");
-              setError("");
-            }}
-            className={`flex flex-col items-center justify-center py-3.5 px-3 rounded-xl text-xs font-bold transition-all ${
-              selectedRole === "teacher"
-                ? "bg-emerald-600 text-white shadow-sm ring-1 ring-emerald-600/40"
-                : "text-slate-600 hover:bg-slate-50 hover:text-slate-900"
-            }`}
+            disabled
+            aria-disabled="true"
+            className="flex cursor-not-allowed flex-col items-center justify-center rounded-xl px-3 py-3.5 text-xs font-bold text-slate-400 opacity-70"
           >
             <span className="text-xl mb-1">👨‍🏫</span>
-            <span>Tài Khoản Giảng Viên</span>
+            <span>Giảng viên (chưa khả dụng)</span>
             <span className="text-[10px] font-normal opacity-90 text-center mt-0.5">
-              Chấm bài luận viết, nhận xét bài nói
+              Vai trò chỉ được cấp riêng
             </span>
           </button>
         </div>
@@ -189,7 +188,7 @@ function RegisterForm() {
                 </h3>
                 <p className="text-[11px] text-slate-500 mt-0.5">
                   {selectedRole === "student"
-                    ? "Tạo tài khoản học viên để nhận lộ trình cá nhân hóa và 150+ từ vựng miễn phí."
+                    ? "Tạo tài khoản học viên để chọn ngôn ngữ và xem nội dung hiện có."
                     : "Tạo tài khoản giáo viên để tham gia hội đồng chấm thi và hỗ trợ học viên."}
                 </p>
               </div>
@@ -206,13 +205,24 @@ function RegisterForm() {
           </div>
 
           <CardContent className="p-6 pt-5">
+            {!authAvailable && (
+              <div role="status" className="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-950">
+                Đăng ký đang tạm dừng vì dịch vụ xác thực chưa được cấu hình. Không nhập mật khẩu ở trang này.
+              </div>
+            )}
+            {successMessage && (
+              <div role="status" className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-xs text-emerald-900">
+                {successMessage}
+              </div>
+            )}
             {error && (
               <div className="mb-4 rounded-xl bg-red-50 p-3 text-xs text-red-700 border border-red-200 flex items-center gap-2 animate-in fade-in">
                 <span>{error}</span>
               </div>
             )}
 
-            <form onSubmit={handleRegister} className="space-y-4">
+            <form onSubmit={handleRegister}>
+              <fieldset disabled={!authAvailable || isSubmitting} className="space-y-4 disabled:opacity-60">
               {/* Full Name */}
               <div>
                 <label className="text-xs font-semibold text-slate-700 block mb-1">
@@ -233,14 +243,14 @@ function RegisterForm() {
               {/* Email */}
               <div>
                 <label className="text-xs font-semibold text-slate-700 block mb-1">
-                  Địa chỉ Email {selectedRole === "teacher" ? "công tác / trường học" : "cá nhân"}
+                  Địa chỉ Email {"cá nhân"}
                 </label>
                 <div className="relative">
                   <Mail className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
                   <Input
                     type="email"
                     required
-                    placeholder={selectedRole === "teacher" ? "giangvien@university.edu.vn" : "hocvien@example.com"}
+                    placeholder={"hocvien@example.com"}
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     className="pl-9 text-xs h-10"
@@ -251,9 +261,9 @@ function RegisterForm() {
               {/* Language Selection */}
               <div>
                 <label className="text-xs font-semibold text-slate-700 block mb-1.5">
-                  Ngôn ngữ {selectedRole === "teacher" ? "chuyên môn giảng dạy" : "mục tiêu học chính"}
+                  Ngôn ngữ {"mục tiêu học chính"}
                 </label>
-                <div className="grid grid-cols-3 gap-2">
+                <div className="grid grid-cols-2 gap-2">
                   <button
                     type="button"
                     onClick={() => setPrimaryLanguage("de")}
@@ -280,18 +290,6 @@ function RegisterForm() {
                     <span>Tiếng Trung</span>
                   </button>
 
-                  <button
-                    type="button"
-                    onClick={() => setPrimaryLanguage("both")}
-                    className={`flex items-center justify-center gap-1.5 p-2 rounded-xl border text-xs font-semibold transition-all ${
-                      primaryLanguage === "both"
-                        ? "border-primary bg-indigo-50 text-primary shadow-xs"
-                        : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
-                    }`}
-                  >
-                    <span>🌍</span>
-                    <span>Cả hai</span>
-                  </button>
                 </div>
               </div>
 
@@ -305,8 +303,8 @@ function RegisterForm() {
                   <Input
                     type={showPassword ? "text" : "password"}
                     required
-                    minLength={6}
-                    placeholder="Tối thiểu 6 ký tự..."
+                    minLength={8}
+                    placeholder="Tối thiểu 8 ký tự..."
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     className="pl-9 pr-10 text-xs h-10 font-mono"
@@ -402,26 +400,19 @@ function RegisterForm() {
               <Button
                 type="submit"
                 disabled={isSubmitting}
-                className={`w-full gap-2 text-xs font-bold py-5 shadow-sm transition-all ${
-                  selectedRole === "teacher"
-                    ? "bg-emerald-600 hover:bg-emerald-700 text-white"
-                    : "bg-primary hover:bg-primary/90 text-white"
-                }`}
+                className="w-full gap-2 text-xs font-bold py-5 shadow-sm transition-all bg-primary hover:bg-primary/90 text-white"
               >
                 <span>
-                  {isSubmitting
-                    ? "Đang khởi tạo tài khoản..."
-                    : selectedRole === "teacher"
-                    ? "Đăng Ký Tài Khoản Giảng Viên"
-                    : "Đăng Ký Học Viên → Thiết Lập Lộ Trình"}
+                  {isSubmitting ? "Đang khởi tạo tài khoản..." : "Đăng Ký Học Viên → Thiết Lập Lộ Trình"}
                 </span>
                 <ArrowRight className="h-4 w-4" />
               </Button>
+              </fieldset>
             </form>
           </CardContent>
 
           <CardFooter className="flex justify-center border-t border-slate-100 pt-4 pb-4 text-xs text-slate-500 bg-white">
-            Đã có tài khoản {selectedRole === "teacher" ? "Giảng viên" : "Học viên"}?
+            Đã có tài khoản {"Học viên"}?
             <Link
               href={`/login?role=${selectedRole}`}
               className="ml-1 font-bold text-primary hover:underline"

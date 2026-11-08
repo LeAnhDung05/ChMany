@@ -16,6 +16,7 @@ import confetti from "canvas-confetti";
 import { UpgradeModal } from "@/components/subscription/UpgradeModal";
 import { AIPersonalTutorDrawer } from "@/components/ai/AIPersonalTutorDrawer";
 import { isUserPro } from "@/lib/subscription";
+import { studentDataReadiness } from "@/config/student-data-readiness";
 import {
   ArrowLeft,
   ArrowRight,
@@ -60,6 +61,7 @@ export default function LessonDetailPage() {
 
   // Flashcard flip states
   const [flippedCards, setFlippedCards] = useState<Record<string, boolean>>({});
+  const lessonLanguage = lesson?.languageCode ?? activeLanguage;
 
   const isLessonPro =
     lessonId.includes("_b1_") ||
@@ -73,7 +75,7 @@ export default function LessonDetailPage() {
     async function load() {
       const data = await repository.getLessonById(lessonId);
       setLesson(data);
-      if (user) {
+      if (user && studentDataReadiness.durablePersistence) {
         const completed = await repository.getLessonProgress(user.id, lessonId);
         setIsCompleted(completed);
       }
@@ -104,7 +106,7 @@ export default function LessonDetailPage() {
   };
 
   const handleMarkCompleted = async () => {
-    if (!user || !lesson) return;
+    if (!user || !lesson || !studentDataReadiness.durablePersistence) return;
     await repository.saveLessonProgress(user.id, lesson.id, true);
     setIsCompleted(true);
 
@@ -175,7 +177,7 @@ export default function LessonDetailPage() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <span className="text-xs font-bold uppercase tracking-wider text-primary">
-              Bài học tương tác {activeLanguage === "de" ? "🇩🇪 Tiếng Đức" : "🇨🇳 Tiếng Trung"}
+              Bài học tương tác {lessonLanguage === "de" ? "🇩🇪 Tiếng Đức" : "🇨🇳 Tiếng Trung"}
             </span>
             <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl mt-1">
               {lesson.titleVi}
@@ -194,24 +196,18 @@ export default function LessonDetailPage() {
             <Target className="h-4 w-4" />
             <span>MỤC TIÊU BÀI HỌC (LEARNING OBJECTIVES)</span>
           </div>
-          <ul className="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs text-slate-700">
-            <li className="flex items-start gap-2">
-              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 mt-0.5 shrink-0" />
-              <span>Nhận diện và hiểu đúng ngữ cảnh áp dụng của kiến thức trọng tâm.</span>
-            </li>
-            <li className="flex items-start gap-2">
-              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 mt-0.5 shrink-0" />
-              <span>Vận dụng từ vựng & cấu trúc vào các câu hội thoại giao tiếp thực tế.</span>
-            </li>
-            <li className="flex items-start gap-2">
-              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 mt-0.5 shrink-0" />
-              <span>Luyện nghe phát âm chuẩn bản xứ và phản xạ nhắc lại câu (Shadowing).</span>
-            </li>
-            <li className="flex items-start gap-2">
-              <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 mt-0.5 shrink-0" />
-              <span>Hoàn thành bài tập trắc nghiệm củng cố ngay trong bài học.</span>
-            </li>
-          </ul>
+          {lesson.objectives?.length ? (
+            <ul className="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs text-slate-700">
+              {lesson.objectives.map((objective) => (
+                <li key={objective} className="flex items-start gap-2">
+                  <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600 mt-0.5 shrink-0" />
+                  <span>{objective}</span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-xs text-amber-800">Mục tiêu học tập cho bài này chưa được xác định.</p>
+          )}
         </div>
       </div>
 
@@ -225,7 +221,7 @@ export default function LessonDetailPage() {
             </CardTitle>
             {notesSaved && (
               <span className="text-xs text-emerald-600 font-semibold flex items-center gap-1">
-                <Check className="h-3.5 w-3.5" /> Đã lưu tự động!
+                <Check className="h-3.5 w-3.5" /> Đã lưu trên thiết bị này
               </span>
             )}
           </CardHeader>
@@ -239,7 +235,7 @@ export default function LessonDetailPage() {
             />
             <div className="flex justify-end">
               <Button size="sm" onClick={handleSaveNotes} className="text-xs font-semibold h-8 bg-primary hover:bg-primary/90 text-white">
-                Lưu ghi chú
+                Lưu trên thiết bị này
               </Button>
             </div>
           </CardContent>
@@ -305,7 +301,7 @@ export default function LessonDetailPage() {
                           <span className="font-bold text-xs text-primary">{line.speaker}</span>
                           <AudioPronounceButton
                             text={line.text}
-                            language={activeLanguage}
+                            language={lessonLanguage}
                             size="xs"
                           />
                         </div>
@@ -334,7 +330,7 @@ export default function LessonDetailPage() {
                             <span className="font-bold text-sm text-amber-900">{w.word}</span>
                             <AudioPronounceButton
                               text={w.word}
-                              language={activeLanguage}
+                              language={lessonLanguage}
                               size="xs"
                             />
                           </div>
@@ -484,23 +480,27 @@ export default function LessonDetailPage() {
       {/* Completion & Navigation Action Bar */}
       <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-4">
         <div>
-          <h4 className="font-bold text-sm text-slate-900">Hoàn thành bài học này?</h4>
+        <h4 className="font-bold text-sm text-slate-900">Trạng thái bài học</h4>
           <p className="text-xs text-slate-500 mt-0.5">
-            Nhận 20 XP và lưu lại tiến độ để mở khóa các bài học kế tiếp.
+            {studentDataReadiness.durablePersistence
+              ? "Hoàn thành bài học để lưu tiến độ của bạn."
+              : "Tiến độ bài học và XP chưa khả dụng vì chưa có lưu trữ bền vững."}
           </p>
         </div>
 
         <div className="flex items-center gap-3">
-          {!isCompleted ? (
+          {!isCompleted && studentDataReadiness.durablePersistence ? (
             <Button onClick={handleMarkCompleted} variant="success" className="gap-2 text-xs font-semibold">
               <CheckCircle2 className="h-4 w-4" />
-              <span>Đánh dấu hoàn thành (+20 XP)</span>
+              <span>Đánh dấu hoàn thành</span>
             </Button>
-          ) : (
+          ) : isCompleted ? (
             <Button variant="outline" disabled className="gap-2 text-xs">
               <CheckCircle2 className="h-4 w-4 text-emerald-600" />
               <span>Đã hoàn thành</span>
             </Button>
+          ) : (
+            <Button variant="outline" disabled className="text-xs">Hoàn thành chưa khả dụng</Button>
           )}
 
           <Link href="/courses">
@@ -515,11 +515,7 @@ export default function LessonDetailPage() {
       <UpgradeModal
         open={upgradeModalOpen}
         onOpenChange={setUpgradeModalOpen}
-        reasonMessage={
-          lesson
-            ? `Bài học '${lesson.titleVi}' yêu cầu tài khoản Pro để mở khóa đầy đủ.`
-            : "Nâng cấp Pro để truy cập tất cả bài học nâng cao."
-        }
+        reasonMessage="Một số bài học nâng cao đang bị giới hạn. Gói trả phí chưa khả dụng nên hiện chưa thể mở khóa các bài này."
       />
 
       <AIPersonalTutorDrawer

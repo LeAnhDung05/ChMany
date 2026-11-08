@@ -3,6 +3,7 @@
 import { useEffect, useState, useRef } from "react";
 import Link from "next/link";
 import { useAuthStore } from "@/stores/auth-store";
+import { useRouteLanguage } from "@/hooks/use-route-language";
 import { repository } from "@/lib/db/repository";
 import { VocabularyItem } from "@/types";
 import { playSpeech, cleanTextForSpeech } from "@/lib/speech";
@@ -36,7 +37,8 @@ interface SpeedQuestion {
 }
 
 export default function SpeedQuizPage() {
-  const { user, activeLanguage } = useAuthStore();
+  const { user } = useAuthStore();
+  const { activeLanguage } = useRouteLanguage();
   const [vocabList, setVocabList] = useState<VocabularyItem[]>([]);
   const [gameState, setGameState] = useState<"ready" | "playing" | "game_over">("ready");
   const [timeLeft, setTimeLeft] = useState(60);
