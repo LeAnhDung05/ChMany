@@ -86,6 +86,7 @@ import { AIContentPlannerService } from "@/services/curriculum/ai-content-planne
 import { StudentPerformanceIntelligenceService } from "@/services/curriculum/student-performance-intelligence";
 import { calculateSM2 } from "@/services/srs/sm2";
 import { gradeExaminationAttempt } from "@/services/scoring/scoring-engine";
+import { syncToSupabase } from "@/lib/supabase/db-client";
 
 /**
  * In-memory / Persisted Mock Database State
@@ -560,6 +561,22 @@ class ChManyRepository {
 
     this.srsReviews.set(key, updated);
     this.awardXp(userId, 5, "Học từ vựng thông minh SRS");
+
+    syncToSupabase(
+      "vocabulary_reviews",
+      {
+        user_id: userId,
+        vocabulary_id: vocabularyId,
+        repetition_count: updated.repetitionCount,
+        interval_days: updated.intervalDays,
+        ease_factor: updated.easeFactor,
+        next_review_at: updated.nextReviewAt,
+        last_reviewed_at: updated.lastReviewedAt,
+        status: updated.status,
+      },
+      "user_id,vocabulary_id"
+    );
+
     return updated;
   }
 
@@ -722,6 +739,20 @@ class ChManyRepository {
     };
 
     this.attempts.set(attempt.id, attempt);
+
+    syncToSupabase(
+      "examination_attempts",
+      {
+        id: attempt.id,
+        user_id: attempt.userId,
+        examination_id: attempt.examinationId,
+        status: attempt.status,
+        started_at: attempt.startedAt,
+        expires_at: attempt.expiresAt,
+      },
+      "id"
+    );
+
     return attempt;
   }
 
@@ -852,6 +883,40 @@ class ChManyRepository {
     this.attempts.set(attemptId, attempt);
     this.results.set(attemptId, result);
 
+    syncToSupabase(
+      "examination_results",
+      {
+        id: result.id,
+        attempt_id: result.attemptId,
+        user_id: result.userId,
+        examination_id: result.examinationId,
+        total_score: result.totalScore,
+        max_score: result.maxScore,
+        percentage: result.percentage,
+        is_passed: result.isPassed,
+        section_scores: result.sectionScores,
+        correct_count: result.correctCount,
+        incorrect_count: result.incorrectCount,
+        unanswered_count: result.unansweredCount,
+        graded_at: result.gradedAt,
+      },
+      "id"
+    );
+
+    syncToSupabase(
+      "examination_attempts",
+      {
+        id: attempt.id,
+        user_id: attempt.userId,
+        examination_id: attempt.examinationId,
+        status: attempt.status,
+        started_at: attempt.startedAt,
+        expires_at: attempt.expiresAt,
+        submitted_at: attempt.submittedAt,
+      },
+      "id"
+    );
+
     // Award XP based on exam completion (awarded exactly once)
     this.awardXp(attempt.userId, result.isPassed ? 100 : 40, `Hoàn thành bài thi ${exam.title}`);
 
@@ -876,6 +941,17 @@ class ChManyRepository {
     if (isCompleted) {
       this.awardXp(userId, 20, "Hoàn thành bài học mới");
     }
+
+    syncToSupabase(
+      "lesson_progress",
+      {
+        user_id: userId,
+        lesson_id: lessonId,
+        is_completed: isCompleted,
+        completed_at: isCompleted ? new Date().toISOString() : null,
+      },
+      "user_id,lesson_id"
+    );
   }
 
   async getLessonProgress(userId: string, lessonId: string): Promise<boolean> {
@@ -913,6 +989,13 @@ class ChManyRepository {
       source: "activity",
       descriptionVi,
       createdAt: new Date().toISOString(),
+    });
+
+    syncToSupabase("xp_transactions", {
+      user_id: userId,
+      amount,
+      source: "activity",
+      description_vi: descriptionVi,
     });
   }
 

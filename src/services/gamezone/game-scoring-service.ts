@@ -135,10 +135,11 @@ export class GameScoringService {
   }
 
   private matchesTextAnswer(student: string, expected: string | string[]): boolean {
+    if (!student || !expected) return false;
     if (Array.isArray(expected)) {
-      return expected.some((exp) => exp.trim().toLowerCase() === student.trim().toLowerCase());
+      return expected.some((exp) => exp && exp.trim().toLowerCase() === String(student).trim().toLowerCase());
     }
-    return student.trim().toLowerCase() === expected.trim().toLowerCase();
+    return String(student).trim().toLowerCase() === String(expected).trim().toLowerCase();
   }
 
   private matchesArrayAnswer(student: string[], expected: string | string[]): boolean {

@@ -51,3 +51,4 @@ Through the ChMany Admin CMS (`/admin/curriculum-research` -> Tab "Thư viện n
 2. **Add / Edit Source**: Administrators and Content Editors can register new institutional domains, configure license types, and update status.
 3. **Manual URL Ingestion**: Administrators can supply any specific deep-link URL (e.g. a Goethe sample or TOCFL PDF page); the system performs live server-side fetching, computes quality and license compliance, and converts it into a `DiscoveredResource`.
 4. **Periodic Connectivity Check**: Automated crawler validates HTTP availability (`lastCheckedAt`), updates response latencies, and flags broken URLs.
+

@@ -7,7 +7,12 @@ describe("End-to-End Route Health & API Audit (Step 8)", () => {
   beforeAll(async () => {
     try {
       const res = await fetch(`${baseUrl}/`, { signal: AbortSignal.timeout(1000) });
-      if (res.status) isServerRunning = true;
+      if (res.ok) {
+        const text = await res.text();
+        if (text.includes("ChMany")) {
+          isServerRunning = true;
+        }
+      }
     } catch {
       isServerRunning = false;
     }

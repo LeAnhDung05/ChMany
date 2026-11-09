@@ -125,3 +125,4 @@ The review studio (`/admin/curriculum-research` -> Tab "Review & Publish") provi
 - **Student Privacy & Leak Prevention**: Unpublished drafts, research logs, and raw discovery caches are strictly blocked from learner API queries and client responses.
 - **Prompt Injection Defense**: All fetched external HTML, metadata, and user notes are sanitized and wrapped in strict markdown delimiters before LLM evaluation. External websites cannot override system instructions.
 - **Cost Controls**: Enforces daily search request limits, monthly AI token budgets, job concurrency limits (max 3 concurrent jobs), and deduplication caching.
+

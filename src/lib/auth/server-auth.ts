@@ -31,6 +31,54 @@ const EnrollmentRowsSchema = z.array(z.object({
 
 type ServerSupabaseClient = ReturnType<typeof createClient>;
 
+export async function ensureStudentProfile(
+  supabase: ServerSupabaseClient,
+  authUser: { id: string; email?: string | null; user_metadata?: Record<string, unknown> }
+): Promise<void> {
+  if (!authUser.id || !authUser.email) return;
+
+  const rawFullName = authUser.user_metadata?.full_name;
+  const fullName = typeof rawFullName === "string" && rawFullName.trim()
+    ? rawFullName.trim()
+    : "Học viên";
+  const rawLang = authUser.user_metadata?.language;
+  const language = rawLang === "zh" ? "zh" : "de";
+  const framework = language === "zh" ? "hsk" : "cefr";
+  const level = language === "zh" ? "HSK 1" : "A1";
+
+  try {
+    await supabase.from("profiles").upsert(
+      {
+        id: authUser.id,
+        email: authUser.email,
+        full_name: fullName,
+        preferred_locale: "vi-VN",
+        preferred_chinese_script: "simplified",
+        timezone: "Asia/Ho_Chi_Minh",
+      },
+      { onConflict: "id" }
+    );
+  } catch {}
+
+  try {
+    await supabase.from("user_roles").insert({
+      user_id: authUser.id,
+      role: "student",
+    });
+  } catch {}
+
+  try {
+    await supabase.from("user_language_enrollments").insert({
+      user_id: authUser.id,
+      language_code: language,
+      target_framework: framework,
+      target_level: level,
+      learning_goal: "exam_prep",
+      is_active: true,
+    });
+  } catch {}
+}
+
 export async function getProfileForAuthUser(
   supabase: ServerSupabaseClient,
   authUser: { id: string; email?: string | null; created_at?: string; user_metadata?: Record<string, unknown> }
@@ -45,6 +93,11 @@ export async function getProfileForAuthUser(
       .maybeSingle(),
     supabase.from("user_roles").select("role").eq("user_id", authUser.id),
   ]);
+
+  if (!profileResult.data) {
+    // Self-healing profile initialization
+    await ensureStudentProfile(supabase, authUser).catch(() => null);
+  }
 
   const profileRow = ProfileRowSchema.safeParse(profileResult.data);
   const rolesRows = z.array(z.object({ role: UserRoleSchema })).safeParse(rolesResult.data);

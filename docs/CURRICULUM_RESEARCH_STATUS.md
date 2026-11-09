@@ -58,3 +58,4 @@ Audited directly from live seeded entities in `src/lib/db/seed-data.ts` and repo
 1. **German A1 Research Lifecycle**: Verified end-to-end (query generation -> institutional search -> gap mapping -> German vocabulary/grammar synthesis with der/die/das & plurals -> 6-score validation -> Admin approval -> published to `/vocabulary` and `/courses`).
 2. **Chinese HSK 1 & TOCFL Band A Separation**: Verified zero cross-contamination. HSK 1 produces Simplified Hanzi + Pinyin with tone marks; TOCFL produces Traditional Chinese + Zhuyin annotations.
 3. **Rights & Plagiarism Guard**: Verified that Tier A "All Rights Reserved" materials are synthesized only as original Can-Do exercises, with full provenance attribution, blocking raw verbatim copying.
+

@@ -49,3 +49,4 @@ All educational materials published on ChMany must be either:
 - **Automated License Gate**: The `ContentValidator` automatically inspects `contentLicense` and `reusePermission`. Any item marked `unknown`, `prohibited`, or `permission_required` without explicit synthesis clearance will fail validation (`passedChecks: false`) and cannot be approved in CMS.
 - **Content Issue Reporting**: Learner-facing reporting tools (`/api/support/report-error`) allow users and rights-holders to flag potential intellectual property concerns.
 - **Notice & Takedown Procedure**: Upon receipt of an infringement notification, the affected item can be immediately unpublished or archived with a single click in the Admin CMS, preserving full audit logs and provenance records.
+

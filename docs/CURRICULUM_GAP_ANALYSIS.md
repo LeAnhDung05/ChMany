@@ -52,3 +52,4 @@ flowchart TD
 1. **German A1 Doctor & Daily Health**: Launch Research Job `job_de_a1_gesundheit` to enrich `unit_de_2` with 1 full lesson unit, 12 vocabulary items, and 6 practice questions.
 2. **Chinese HSK 1 Time & Calendar**: Launch Research Job `job_zh_hsk1_time` to expand HSK 1 course with clock-telling dialogues, Pinyin tone drills, and 6 exercises.
 3. **Taiwanese TOCFL Band A Market Culture**: Launch Research Job `job_zh_tocfl_market` to populate Traditional Chinese vocabulary and dialogues into `course_zh_tocfl_a`.
+

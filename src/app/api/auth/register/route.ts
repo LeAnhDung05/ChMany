@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
-import { isSupabaseConfigured, authUnavailableMessage } from "@/lib/supabase/config";
+import { isSupabaseConfigured, authUnavailableMessage, getSiteUrl } from "@/lib/supabase/config";
 import { getProfileForAuthUser, getUserEnrollments } from "@/lib/auth/server-auth";
 
 const RegisterSchema = z.object({
@@ -13,10 +13,6 @@ const RegisterSchema = z.object({
 });
 
 export async function POST(request: NextRequest) {
-  if (!isSupabaseConfigured()) {
-    return NextResponse.json({ error: authUnavailableMessage }, { status: 503 });
-  }
-
   const rawBody = await request.json().catch(() => ({}));
   const parsed = RegisterSchema.safeParse(rawBody);
   if (!parsed.success) {
@@ -31,13 +27,16 @@ export async function POST(request: NextRequest) {
       { status: 403 }
     );
   }
+  if (!isSupabaseConfigured()) {
+    return NextResponse.json({ error: authUnavailableMessage }, { status: 503 });
+  }
   try {
     const supabase = createClient();
     const { data: existingSession } = await supabase.auth.getUser();
     if (existingSession.user) {
       return NextResponse.json({ error: "Hãy đăng xuất trước khi đăng ký tài khoản mới." }, { status: 409 });
     }
-    const emailRedirectTo = new URL("/auth/callback", request.nextUrl.origin).toString();
+    const emailRedirectTo = new URL("/auth/callback", getSiteUrl()).toString();
     const { data, error } = await supabase.auth.signUp({
       email: parsed.data.email.trim().toLowerCase(),
       password: parsed.data.password,

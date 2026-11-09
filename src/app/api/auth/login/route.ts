@@ -26,8 +26,12 @@ export async function POST(request: NextRequest) {
     const supabase = createClient();
     const { data, error } = await supabase.auth.signInWithPassword(parsed.data);
     if (error || !data.user) {
+      const isEmailNotConfirmed = error?.message?.toLowerCase().includes("email not confirmed");
+      const errorMsg = isEmailNotConfirmed
+        ? "Tài khoản chưa được kích hoạt. Hãy kiểm tra hộp thư email và nhấn liên kết xác nhận trước khi đăng nhập."
+        : "Email hoặc mật khẩu không chính xác, hoặc tài khoản chưa đăng ký.";
       return NextResponse.json(
-        { error: "Email hoặc mật khẩu không chính xác, hoặc email chưa được xác minh." },
+        { error: errorMsg, code: isEmailNotConfirmed ? "EMAIL_NOT_CONFIRMED" : "INVALID_CREDENTIALS" },
         { status: 401 }
       );
     }
