@@ -14,6 +14,23 @@ export class LicenseManager {
     const text = (contentText || "").toLowerCase();
     const urlLower = url.toLowerCase();
 
+    // 0. Prohibited copying / strict rights check
+    if (
+      text.includes("reproduction prohibited") ||
+      text.includes("unauthorized copying prohibited") ||
+      text.includes("do not copy") ||
+      text.includes("strictly prohibited")
+    ) {
+      return {
+        licenseType: "all_rights_reserved",
+        reusePermission: "prohibited",
+        isPermittedForReuse: false,
+        attributionRequired: true,
+        attributionText: `Bản quyền được bảo hộ nghiêm ngặt. Nghiêm cấm sao chép hoặc phân phối lại. Nguồn: ${url}`,
+        restrictionsVi: ["Nghiêm cấm sao chép hoặc phân phối lại dưới mọi hình thức."],
+      };
+    }
+
     // 1. Creative Commons detection
     if (text.includes("creativecommons.org/publicdomain/zero") || text.includes("cc0")) {
       return {

@@ -41,6 +41,90 @@ export class SearchService {
   }
 
   /**
+   * Search specifically across Tier-A official authority domains (Goethe, DW, CTI, SC-TOP, CoE)
+   */
+  async searchOfficialSources(options: SearchOptions): Promise<SearchResultItem[]> {
+    const isGerman = options.language === "de" || /deutsch|goethe|dw|cefr/i.test(options.query);
+    const domainFilter = isGerman
+      ? ["goethe.de", "dw.com", "vhs-lernportal.de", "coe.int", "duden.de"]
+      : ["chinesetest.cn", "tocfl.edu.tw", "mandarin.ac.cn", "blcu.edu.cn", "ntnu.edu.tw"];
+
+    return this.search({
+      ...options,
+      domainFilter,
+    });
+  }
+
+  /**
+   * Search for curriculum updates & examination specification revisions (Mode A)
+   */
+  async searchCurriculumUpdates(options: SearchOptions): Promise<SearchResultItem[]> {
+    const isGerman = options.language === "de";
+    const updateKeywords = isGerman
+      ? "Prüfungsordnung Lehrplan Modelltest Aktualisierung Descriptors"
+      : "大纲 考试大纲 词汇表 考题标准 规范更新 Syllabus";
+    return this.search({
+      ...options,
+      query: `${options.query} ${updateKeywords}`,
+    });
+  }
+
+  /**
+   * Search educational materials & supplementary practice (Mode B)
+   */
+  async searchEducationalMaterials(options: SearchOptions): Promise<SearchResultItem[]> {
+    return this.search({
+      ...options,
+      category: options.category || "materials",
+    });
+  }
+
+  async searchVocabularyResources(options: SearchOptions): Promise<SearchResultItem[]> {
+    const suffix = options.language === "de" ? "Wortschatz Vokabeln Beispielsätze" : "生词 词汇 例句 拼音 繁体";
+    return this.search({
+      ...options,
+      query: `${options.query} ${suffix}`,
+      category: "vocabulary",
+    });
+  }
+
+  async searchGrammarResources(options: SearchOptions): Promise<SearchResultItem[]> {
+    const suffix = options.language === "de" ? "Grammatik Regeln Satzbau Übungen" : "语法 句型 补语 结构 练习";
+    return this.search({
+      ...options,
+      query: `${options.query} ${suffix}`,
+      category: "grammar",
+    });
+  }
+
+  async searchListeningResources(options: SearchOptions): Promise<SearchResultItem[]> {
+    const suffix = options.language === "de" ? "Hörverstehen Dialog Transkript Audio" : "听力 对话 录音材料 问答";
+    return this.search({
+      ...options,
+      query: `${options.query} ${suffix}`,
+      category: "listening",
+    });
+  }
+
+  async searchReadingResources(options: SearchOptions): Promise<SearchResultItem[]> {
+    const suffix = options.language === "de" ? "Lesetext Leseverstehen Leseverständnis Aufgaben" : "阅读理解 短文 题目 答案";
+    return this.search({
+      ...options,
+      query: `${options.query} ${suffix}`,
+      category: "reading",
+    });
+  }
+
+  async searchTeachingResearch(options: SearchOptions): Promise<SearchResultItem[]> {
+    const suffix = options.language === "de" ? "Fachdidaktik Deutsch als Fremdsprache DaF" : "对外汉语 教学法 教学设计 语言研究";
+    return this.search({
+      ...options,
+      query: `${options.query} ${suffix}`,
+      category: "pedagogy",
+    });
+  }
+
+  /**
    * Real Manual URL Import Workflow:
    * Fetches public page content, extracts real metadata, calculates quality score & license,
    * and registers it into Discovered Resources.
@@ -88,4 +172,7 @@ export class SearchService {
   }
 }
 
+export class EducationalSearchService extends SearchService {}
+
 export const searchService = new SearchService();
+export const educationalSearchService = new EducationalSearchService();

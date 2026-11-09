@@ -23,7 +23,11 @@ export type CurriculumSkill =
 export type GapImportance = "critical" | "high" | "medium" | "low";
 export type GapPriority = "critical" | "high" | "medium" | "low";
 
-export type GapClassification = "curriculum_gap" | "learner_performance_gap";
+export type GapClassification =
+  | "curriculum_gap"
+  | "source_update"
+  | "content_quality_issue"
+  | "learner_performance_gap";
 
 export type GapType =
   | "missing_topic"

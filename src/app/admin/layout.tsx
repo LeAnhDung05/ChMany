@@ -63,6 +63,7 @@ export default function AdminLayout({
     { title: "Quản trị GameZone", href: "/admin/gamezone", icon: Gamepad2 },
     { title: "Hỗ trợ & Báo lỗi", href: "/admin/support", icon: Flag },
     { title: "Trí tuệ giáo trình (AI)", href: "/admin/curriculum-intelligence", icon: Brain },
+    { title: "Nghiên cứu giáo trình (AI)", href: "/admin/curriculum-research", icon: Compass },
     { title: "AI Nghiên cứu & Làm giàu", href: "/admin/ai-research", icon: Compass },
     { title: "Quản lý khóa học", href: "/admin/courses", icon: BookOpen },
     { title: "Kho từ vựng & CSV", href: "/admin/vocabulary", icon: Layers },
