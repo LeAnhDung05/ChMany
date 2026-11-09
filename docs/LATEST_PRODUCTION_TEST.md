@@ -59,8 +59,11 @@ Read-only requests made without a session:
 ## Scope limits
 
 - A separate Supabase project `chmany-staging` (`irdetobgivbrjjxpbejn`) now exists. Migrations 001–008 were applied in the prior staging audit; the curriculum and learner tables had no rows. Vercel Preview has encrypted `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` entries.
-- Staging deployment is **Blocked**: the configured Vercel CLI token is invalid and the Vercel dashboard browser is at its login screen. No Preview deployment was created. The Preview variables do not prove that the app is connected to usable Auth, mail delivery, or a persisted content repository.
-- No registration, verification email, login, logout, progress write, game session, exam submission, or payment could be completed.
+- A Vercel Preview deployment was created after re-authenticating the CLI: [Preview](https://chmany-3391abig7-wearefarmers.vercel.app), deployment `dpl_2i9VGhredavNF42uvYcjUBCtjXs8`, target `preview`, status **Ready**. The production alias remains untouched.
+- Preview browser smoke checks: homepage rendered; `/learn/chinese?track=tocfl` stayed on TOCFL Band A after load; `/exams?lang=zh&track=hsk_legacy&level=HSK%201` showed the HSK 1 title and correctly disabled starting because durable exam storage is unavailable; `/courses/course_zh_hsk1_basics` showed the Chinese course and four lessons; `/pricing` clearly marked paid plans and payments unavailable; `/login` rendered a sign-in form.
+- Preview `GET /api/auth/status` returned `{"available":true,"message":"Thông số Supabase đã có; cần xác minh dự án, migration và gửi email trước khi mở đăng ký."}`. This confirms the app sees Supabase configuration, but not which project it reaches, whether migrations are usable at runtime, email verification delivery, or database persistence. No registration or write workflow was performed.
+- Vercel's logged-out browser prompt protected the Preview URL; the Preview smoke check was performed in the already authenticated Chrome Vercel session. Do not treat this as authentication to ChMany or proof of student-session workflows.
+- No registration, verification email, ChMany login/logout, progress write, game session, exam submission, or payment was completed on Preview.
 - The report distinguishes visible seeded/catalog content from database persistence. A rendered word count is not proof of a live Supabase record.
 - No production code or data was modified. Candidate changes are local and committed on `codex/chmany-8-quality-upgrade`; there is no configured Git remote.
 
