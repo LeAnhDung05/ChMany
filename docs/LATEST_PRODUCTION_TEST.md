@@ -65,7 +65,7 @@ Read-only requests made without a session:
 - Vercel's logged-out browser prompt protected the Preview URL; the Preview smoke check was performed in the already authenticated Chrome Vercel session. Do not treat this as authentication to ChMany or proof of student-session workflows.
 - No registration, verification email, ChMany login/logout, progress write, game session, exam submission, or payment was completed on Preview.
 - The report distinguishes visible seeded/catalog content from database persistence. A rendered word count is not proof of a live Supabase record.
-- The production code deployment changed the public alias, but no database rows, learner records, or payment data were changed. Candidate changes are committed on `codex/chmany-8-quality-upgrade`; there is no configured Git remote.
+- The production code deployment changed the public alias, but no database rows, learner records, or payment data were changed. There is no configured Git remote. The current worktree also contains uncommitted research/curriculum changes; they were not included in this deployment and are outside this production smoke test.
 
 ## Post-deployment smoke test
 
