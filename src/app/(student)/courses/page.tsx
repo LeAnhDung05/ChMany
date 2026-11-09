@@ -246,6 +246,7 @@ export default function CoursesPage() {
           <div className="flex items-center gap-1.5 flex-wrap">
             <span className="text-xs font-semibold text-slate-500 mr-1">Chương trình:</span>
             <select
+              data-testid="filter-framework"
               aria-label="Chọn chương trình học"
               value={selectedFramework}
               onChange={(e) => setSelectedFramework(e.target.value)}
@@ -270,6 +271,7 @@ export default function CoursesPage() {
         <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
           <div className="flex items-center gap-2">
             <button
+              data-testid="filter-status-all"
               onClick={() => setStatusFilter("all")}
               className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all ${
                 statusFilter === "all"
@@ -280,6 +282,7 @@ export default function CoursesPage() {
               Tất cả trạng thái ({totalCount})
             </button>
             <button
+              data-testid="filter-status-published"
               onClick={() => setStatusFilter("published")}
               className={`flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold transition-all ${
                 statusFilter === "published"
@@ -291,6 +294,7 @@ export default function CoursesPage() {
               <span>Đã phát hành ({publishedCount})</span>
             </button>
             <button
+              data-testid="filter-status-preview"
               onClick={() => setStatusFilter("preview")}
               className={`flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold transition-all ${
                 statusFilter === "preview"
@@ -372,6 +376,8 @@ export default function CoursesPage() {
               return (
                 <Card
                   key={course.id}
+                  data-testid="course-card"
+                  data-course-id={course.id}
                   className={`border-slate-200 shadow-2xs hover:shadow-sm transition-all flex flex-col justify-between ${
                     isLocked ? "bg-slate-50/60" : "bg-white"
                   }`}
