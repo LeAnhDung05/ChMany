@@ -110,34 +110,34 @@ export default function HomePage() {
               <div className="flex items-center justify-between mb-4">
                 <span className="text-4xl">🇨🇳</span>
                 <Badge variant="chinese" className="font-semibold px-3 py-1 text-xs">
-                  HSK Legacy 1–2 | TOCFL Level 1 (limited)
+                  HSK Cấp 1–2 | TOCFL Band A (Level 1)
                 </Badge>
               </div>
               <h3 className="text-2xl font-bold text-slate-900 group-hover:text-red-800 transition-colors">
                 Tiếng Trung HSK & TOCFL
               </h3>
               <p className="mt-2 text-sm text-slate-600 leading-relaxed">
-                Luyện tập tiếng Trung theo khung HSK truyền thống 2.0 ở cấp 1–2 và một số chủ đề TOCFL Level 1.
+                Luyện tập tiếng Trung theo chuẩn HSK (chữ Giản thể) và TOCFL Band A (chữ Phồn thể Đài Loan).
               </p>
 
               <div className="mt-6 space-y-2 text-xs text-slate-600">
                 <div className="flex items-center gap-2">
                   <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-                  <span>Nội dung khóa học hiện có: HSK 1 và HSK 2</span>
+                  <span>Khóa học đã phát hành: HSK 1–2 (khung truyền thống) và TOCFL Level 1 (Band A)</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <CheckCircle2 className="h-4 w-4 text-amber-600" />
+                  <span>Bản xem trước nội bộ: HSK 3.0 Cấp 1–2 và TOCFL Level 2 (đang thẩm định)</span>
                 </div>
                 <div className="flex items-center gap-2">
                   <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-                  <span>Một số bài học TOCFL Level 1, dùng chữ Phồn thể</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-                  <span>Hiển thị chữ Hán, Pinyin và Zhuyin trong nội dung có hỗ trợ</span>
+                  <span>Phân biệt rạch ròi Giản thể (Đại Lục) vs Phồn thể (Đài Loan), Pinyin kèm thanh điệu</span>
                 </div>
               </div>
 
               <div className="mt-8 flex items-center justify-between border-t border-red-200/60 pt-4">
                 <span className="text-xs font-semibold text-red-800">
-                  HSK 1–2 và TOCFL Level 1
+                  HSK 1–2 & TOCFL Level 1
                 </span>
                 <Link href="/learn/chinese">
                   <Button variant="outline" size="sm" className="border-red-300 text-red-900 hover:bg-red-100 gap-1 text-xs font-semibold">
@@ -244,10 +244,12 @@ export default function HomePage() {
             </Link>
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             {[
-              { code: "A1", label: "Mới bắt đầu", hours: "Nội dung có sẵn", tag: "Bài học và luyện tập" },
-              { code: "A2", label: "Sơ cấp", hours: "Nội dung có sẵn", tag: "Bài học và luyện tập" },
+              { code: "A1", label: "Mới bắt đầu", hours: "Đã phát hành", tag: "Khóa A1.1 & A1.2" },
+              { code: "A2", label: "Sơ cấp", hours: "Đã phát hành", tag: "Khóa A2.1 & A2.2" },
+              { code: "A1-A2 (Mới)", label: "Chuẩn hóa Wave 1", hours: "Bản xem trước", tag: "Đang thẩm định nội bộ" },
+              { code: "B1 – C2", label: "Trung & Cao cấp", hours: "Lộ trình", tag: "Chưa phát hành" },
             ].map((level) => (
               <div
                 key={level.code}
@@ -291,9 +293,12 @@ export default function HomePage() {
 
           <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
             {[
-              { code: "HSK 1", label: "Nhập môn", words: "Nội dung có sẵn", tag: "Bài học và luyện tập" },
-              { code: "HSK 2", label: "Sơ cấp", words: "Nội dung có sẵn", tag: "Bài học và luyện tập" },
-              { code: "TOCFL 1", label: "Cơ bản", words: "Nội dung có sẵn", tag: "Một số bài học Band A" },
+              { code: "HSK 1", label: "Nhập môn HSK", words: "Đã phát hành", tag: "HSK 2.0 (4 bài)" },
+              { code: "HSK 2", label: "Sơ cấp HSK", words: "Đã phát hành", tag: "HSK 2.0 (4 bài)" },
+              { code: "TOCFL 1", label: "Đài Loan cơ bản", words: "Đã phát hành", tag: "Band A (4 bài)" },
+              { code: "HSK 3.0 (1-2)", label: "Chuẩn mới 2025", words: "Bản xem trước", tag: "Đang thẩm định" },
+              { code: "TOCFL 2", label: "Band A Cấp 2", words: "Bản xem trước", tag: "Đang thẩm định" },
+              { code: "HSK 3–9", label: "Trung & Cao cấp", words: "Lộ trình", tag: "Chưa phát hành" },
             ].map((level) => (
               <div
                 key={level.code}

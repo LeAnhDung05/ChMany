@@ -18,6 +18,7 @@ export default function CoursesPage() {
   const { activeLanguage } = useRouteLanguage();
   const [courses, setCourses] = useState<Course[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
+  const [statusFilter, setStatusFilter] = useState<"all" | "published" | "preview">("all");
 
   const hasPro = isUserPro(user);
 
@@ -29,10 +30,18 @@ export default function CoursesPage() {
     load();
   }, [activeLanguage]);
 
-  const filteredCourses = courses.filter((c) =>
-    c.titleVi.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    c.descriptionVi.toLowerCase().includes(searchTerm.toLowerCase())
-  );
+  const publishedCount = courses.filter((c) => c.isPublished).length;
+  const previewCount = courses.filter((c) => !c.isPublished).length;
+
+  const filteredCourses = courses.filter((c) => {
+    const matchesSearch =
+      c.titleVi.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      c.descriptionVi.toLowerCase().includes(searchTerm.toLowerCase());
+    if (!matchesSearch) return false;
+    if (statusFilter === "published") return c.isPublished;
+    if (statusFilter === "preview") return !c.isPublished;
+    return true;
+  });
 
   return (
     <div className="space-y-8">
@@ -57,6 +66,42 @@ export default function CoursesPage() {
             className="pl-9 text-xs"
           />
         </div>
+      </div>
+
+      {/* Publication Status Filter Tabs */}
+      <div className="flex flex-wrap items-center gap-2 border-b border-slate-100 pb-3">
+        <button
+          onClick={() => setStatusFilter("all")}
+          className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+            statusFilter === "all"
+              ? "bg-slate-900 text-white shadow-xs"
+              : "bg-slate-100 text-slate-600 hover:bg-slate-200"
+          }`}
+        >
+          Tất cả khóa học ({courses.length})
+        </button>
+        <button
+          onClick={() => setStatusFilter("published")}
+          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+            statusFilter === "published"
+              ? "bg-emerald-700 text-white shadow-xs"
+              : "bg-emerald-50 text-emerald-800 hover:bg-emerald-100 border border-emerald-200"
+          }`}
+        >
+          <CheckCircle2 className="h-3.5 w-3.5" />
+          <span>Đã phát hành ({publishedCount})</span>
+        </button>
+        <button
+          onClick={() => setStatusFilter("preview")}
+          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
+            statusFilter === "preview"
+              ? "bg-amber-700 text-white shadow-xs"
+              : "bg-amber-50 text-amber-900 hover:bg-amber-100 border border-amber-200"
+          }`}
+        >
+          <Clock className="h-3.5 w-3.5" />
+          <span>Bản xem trước · Thẩm định ({previewCount})</span>
+        </button>
       </div>
 
       {/* Courses Grid */}

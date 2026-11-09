@@ -22,6 +22,8 @@ import {
   XCircle,
   Sparkles,
   BookOpen,
+  Clock3,
+  AlertTriangle,
 } from "lucide-react";
 
 export type RegisterRole = "student" | "teacher";
@@ -47,7 +49,16 @@ function RegisterForm() {
     fetch("/api/auth/status")
       .then((response) => response.json())
       .then((data: unknown) => {
-        setAuthAvailable(typeof data === "object" && data !== null && "available" in data && data.available === true);
+        const isDataObj = typeof data === "object" && data !== null;
+        const checks = isDataObj && "checks" in data ? (data as any).checks : null;
+        const isReady = Boolean(
+          isDataObj &&
+          "overall_available" in data &&
+          (data as any).overall_available === true &&
+          checks?.database_ready === true &&
+          checks?.migration_status === "ready"
+        );
+        setAuthAvailable(isReady);
       })
       .catch(() => setAuthAvailable(false));
   }, []);
@@ -140,6 +151,74 @@ function RegisterForm() {
           </p>
         </div>
 
+        {!authAvailable ? (
+          <Card className="border-amber-200 shadow-sm bg-white overflow-hidden">
+            <div className="p-6 sm:p-8 text-center space-y-6">
+              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-100 text-amber-800">
+                <Lock className="h-7 w-7" />
+              </div>
+
+              <div className="space-y-2">
+                <Badge variant="warning" className="text-xs px-3 py-1 font-bold">
+                  Tính năng đang tạm dừng
+                </Badge>
+                <h2 className="text-xl font-extrabold text-slate-900 sm:text-2xl">
+                  Đăng Ký Tài Khoản Học Viên Đang Tạm Dừng
+                </h2>
+                <p className="text-xs sm:text-sm text-slate-600 max-w-md mx-auto leading-relaxed">
+                  Hệ thống xác thực người dùng đang hoàn tất thiết lập hạ tầng bảo mật dữ liệu và phân quyền cơ sở dữ liệu.
+                  Để bảo vệ quyền riêng tư và an toàn thông tin, tính năng tự đăng ký và biểu mẫu nhập mật khẩu hiện được ẩn hoàn toàn trên giao diện.
+                </p>
+              </div>
+
+              <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-4 text-xs text-amber-950 text-left space-y-2.5 max-w-md mx-auto">
+                <div className="flex items-center gap-2 font-bold text-amber-900">
+                  <ShieldCheck className="h-4 w-4 shrink-0" />
+                  <span>Trạng thái bảo vệ an toàn thông tin:</span>
+                </div>
+                <ul className="space-y-1.5 text-slate-600 list-disc pl-4 leading-relaxed">
+                  <li>
+                    Biểu mẫu <strong>không tiếp nhận mật khẩu</strong> hoặc dữ liệu cá nhân tại trang này.
+                  </li>
+                  <li>
+                    Tuyệt đối <strong>không gửi bất kỳ dữ liệu biểu mẫu nào</strong> lên máy chủ.
+                  </li>
+                  <li>
+                    Học viên có thể trực tiếp trải nghiệm đầy đủ các bài học và bài tập công khai mà <strong>không cần tài khoản</strong>.
+                  </li>
+                </ul>
+              </div>
+
+              <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+                <Link href="/courses" className="w-full sm:w-auto">
+                  <Button className="w-full gap-2 text-xs font-bold py-2.5 shadow-sm">
+                    <BookOpen className="h-4 w-4" />
+                    <span>Khám phá các khóa học công khai</span>
+                  </Button>
+                </Link>
+                <Link href="/login" className="w-full sm:w-auto">
+                  <Button variant="outline" className="w-full gap-2 text-xs font-semibold py-2.5 border-slate-300">
+                    <span>Đăng nhập tài khoản nội bộ</span>
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </Button>
+                </Link>
+              </div>
+
+              <div className="border-t border-slate-100 pt-4 text-xs text-slate-500">
+                Tìm hiểu thêm tại{" "}
+                <Link href="/features" className="text-primary hover:underline font-semibold">
+                  Trạng thái tính năng
+                </Link>{" "}
+                hoặc{" "}
+                <Link href="/privacy" className="text-primary hover:underline font-semibold">
+                  Thông báo dữ liệu cá nhân
+                </Link>
+                .
+              </div>
+            </div>
+          </Card>
+        ) : (
+          <>
         {/* 2 ROLE SELECTION TABS */}
         <div className="grid grid-cols-2 gap-3 p-1.5 rounded-2xl bg-white border border-slate-200/80 shadow-xs">
           <button
@@ -421,6 +500,8 @@ function RegisterForm() {
             </Link>
           </CardFooter>
         </Card>
+        </>
+        )}
       </div>
     </div>
   );

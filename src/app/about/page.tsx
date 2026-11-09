@@ -16,7 +16,7 @@ export default function AboutPage() {
         <article className="rounded-xl border border-slate-200 bg-white p-6">
           <Target className="mb-4 h-7 w-7 text-primary" />
           <h2 className="mb-2 font-bold text-slate-900">Nội dung theo cấp độ</h2>
-          <p className="text-sm leading-relaxed text-slate-600">Hiện có khóa tiếng Đức A1–A2, tiếng Trung HSK 1–2 và một số bài TOCFL Level 1.</p>
+          <p className="text-sm leading-relaxed text-slate-600">Đã phát hành: Đức A1–A2, HSK 1–2 (khung truyền thống), TOCFL Band A (Level 1). Bản xem trước nội bộ: HSK 3.0 L1–L2 và TOCFL Level 2.</p>
         </article>
         <article className="rounded-xl border border-slate-200 bg-white p-6">
           <Languages className="mb-4 h-7 w-7 text-primary" />
