@@ -53,10 +53,10 @@ function RegisterForm() {
         const checks = isDataObj && "checks" in data ? (data as any).checks : null;
         const isReady = Boolean(
           isDataObj &&
-          "overall_available" in data &&
-          (data as any).overall_available === true &&
-          checks?.database_ready === true &&
-          checks?.migration_status === "ready"
+          ("overall_available" in data
+            ? (data as any).overall_available === true
+            : (data as any).available === true) &&
+          checks?.auth_service_ready !== false
         );
         setAuthAvailable(isReady);
       })

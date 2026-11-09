@@ -25,6 +25,14 @@ import { GameDefinition, GameDifficulty } from "@/types/gamezone";
 import { gameZoneReadiness } from "@/config/gamezone-readiness";
 import { resolveGameRouteSelection } from "@/lib/vocabulary-routing";
 
+const GAME_BANNER_GRADIENTS: Record<string, string> = {
+  "word-master": "bg-gradient-to-r from-blue-600 via-indigo-600 to-indigo-800 bg-indigo-700",
+  "sentence-builder": "bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-800 bg-teal-700",
+  "speed-quiz": "bg-gradient-to-r from-purple-600 via-violet-600 to-purple-800 bg-purple-700",
+  "tone-trainer": "bg-gradient-to-r from-rose-600 via-red-600 to-rose-800 bg-rose-700",
+  "shadowing-arcade": "bg-gradient-to-r from-amber-600 via-orange-600 to-amber-800 bg-amber-700",
+};
+
 export default function GameDetailPage() {
   const params = useParams();
   const router = useRouter();
@@ -191,7 +199,7 @@ export default function GameDetailPage() {
       </div>
 
       {/* Header Banner */}
-      <div className={`rounded-3xl bg-gradient-to-r ${game.coverGradient} p-6 sm:p-8 text-white shadow-lg space-y-4`}>
+      <div className={`rounded-3xl ${GAME_BANNER_GRADIENTS[game.id] || "bg-gradient-to-r from-blue-600 via-indigo-600 to-indigo-800 bg-indigo-700"} p-6 sm:p-8 text-white shadow-lg space-y-4`}>
         <div className="flex flex-wrap items-center gap-2">
           <Badge className="bg-white/20 text-white border-white/20 text-xs font-bold py-0.5 px-2.5">
             {game.category.toUpperCase()}

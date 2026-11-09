@@ -20,6 +20,14 @@ import {
 } from "lucide-react";
 import { GameDefinition } from "@/types/gamezone";
 
+const GAME_BANNER_GRADIENTS: Record<string, string> = {
+  "word-master": "bg-gradient-to-r from-blue-600 via-indigo-600 to-indigo-800 bg-indigo-700",
+  "sentence-builder": "bg-gradient-to-r from-emerald-600 via-teal-600 to-emerald-800 bg-teal-700",
+  "speed-quiz": "bg-gradient-to-r from-purple-600 via-violet-600 to-purple-800 bg-purple-700",
+  "tone-trainer": "bg-gradient-to-r from-rose-600 via-red-600 to-rose-800 bg-rose-700",
+  "shadowing-arcade": "bg-gradient-to-r from-amber-600 via-orange-600 to-amber-800 bg-amber-700",
+};
+
 export default function GameZoneLobbyPage() {
   const { activeLanguage, setActiveLanguage } = useRouteLanguage();
   const searchParams = useSearchParams();
@@ -199,7 +207,7 @@ export default function GameZoneLobbyPage() {
             className="flex flex-col overflow-hidden border-slate-200 shadow-xs hover:shadow-md transition-all duration-200 group rounded-2xl"
           >
             {/* Cover Banner */}
-            <div className={`h-28 bg-gradient-to-r ${game.coverGradient} p-4 flex items-start justify-between relative`}>
+            <div className={`h-28 ${GAME_BANNER_GRADIENTS[game.id] || "bg-gradient-to-r from-blue-600 via-indigo-600 to-indigo-800 bg-indigo-700"} p-4 flex items-start justify-between relative`}>
               <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/20 backdrop-blur-md shadow-inner border border-white/20">
                 {getGameIcon(game.iconName)}
               </div>
