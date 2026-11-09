@@ -40,6 +40,6 @@ The catalogue and question inventory render. Game completion, answer feedback in
 
 - The local candidate still has no durable GameZone repository. Its start control remains intentionally disabled; no local or staging session was completed, so there is no evidence for a saved score, XP transaction, analytics record, or result after refresh.
 - The staging Supabase project exists, but its learner/game tables had no records in the prior database audit. No authenticated game workflow or RLS check was run against it in this turn.
-- Vercel Preview deployment is **Blocked** by an invalid CLI token and an unauthenticated Vercel dashboard. The public production behavior above has not changed.
+- Vercel Preview `dpl_2i9VGhredavNF42uvYcjUBCtjXs8` and production `dpl_bv64RRXvZcnVo1Uav2vdyUbthcna` are Ready. No post-deploy gameplay session was completed; production auth and durable storage remain unavailable, so the existing blocked-gameplay result is still applicable.
 - `tests/unit/gamezone-engine.test.ts` passes as part of the local suite (17 game-engine tests); this validates scoring/question-selection code paths, not browser gameplay or persistence.
 

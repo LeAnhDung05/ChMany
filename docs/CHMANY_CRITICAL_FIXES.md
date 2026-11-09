@@ -1,7 +1,7 @@
 # ChMany critical fixes
 
 **Audit date:** 2026-11-09  
-**Scope:** Repository and local production build, plus read-only checks against the public site. No deployment or production data writes were performed.
+**Scope:** Repository, local production build, Preview smoke checks, and selected read-only production checks after deployment `dpl_bv64RRXvZcnVo1Uav2vdyUbthcna`. No production database, learner-account, or payment writes were performed.
 
 ## Root causes found
 
@@ -43,4 +43,4 @@ During the read-only production inspection, `/api/srs/queue?language=zh` returne
 
 ## Important limitation
 
-These fixes make the app more truthful and close unsafe or non-durable paths. They do **not** connect the repository to a live Supabase database, complete the requested curriculum, or make registration, exam, game, and persistence workflows production-ready. The staging Supabase project exists, but there is no Preview deployment yet because Vercel auth is unavailable. Production was not modified.
+These fixes make the app more truthful and close unsafe or non-durable paths. They do **not** connect the learning repository to a live Supabase database, complete the requested curriculum, or make registration, exam, game, and persistence workflows production-ready. The Preview and production code deployments are Ready; Preview detects Supabase environment configuration, but the target project, SMTP, database writes, and RLS behavior were not verified. Production auth remains unavailable because it has no environment variables.

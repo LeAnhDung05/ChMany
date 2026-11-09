@@ -5,22 +5,22 @@
 ## Kết quả xác minh
 
 - Ứng dụng hiện có là Next.js 14 App Router, TypeScript, Tailwind, Supabase client/schema và repository service layer. Nội dung trang học vẫn đến từ các mảng seed trong `src/lib/db/seed-data.ts`; các bản ghi học viên, SRS, bài thi và GameZone vẫn dùng Map trong `src/lib/db/repository.ts`.
-- Production đang chạy deployment `dpl_JCVH5PLM1TfgHRKqbpLPCFxdxkqW` (READY, tạo 2026-11-08 UTC). Production auth readiness báo `available:false`; chưa có biến Supabase cho môi trường production. Mã local không đồng nghĩa mã deployed.
+- Production đang chạy deployment `dpl_bv64RRXvZcnVo1Uav2vdyUbthcna` (READY); alias `chmany.vercel.app` đã trỏ tới bản này. Deployment trước `dpl_JCVH5PLM1TfgHRKqbpLPCFxdxkqW` vẫn READY để khôi phục thủ công. Production auth readiness báo `available:false`; không có biến môi trường Production.
 - Git checkpoint trước thay đổi: branch `checkpoint/chmany-before-8.0-2026-11-09`, tag `chmany-checkpoint-2026-11-09`, commit `943f32d`. Nhánh công việc có ba commit sửa lỗi và phần thay đổi gần nhất còn trong working tree; không có remote Git được cấu hình.
-- Dự án Supabase staging ChMany tồn tại (`irdetobgivbrjjxpbejn`). Migrations 001–008 đã chạy theo lần audit staging trước; bảng nội dung/người học không có bản ghi. Vercel Preview có URL/key public được lưu mã hóa, nhưng Preview chưa deploy vì CLI token không hợp lệ và dashboard chưa đăng nhập. SMTP gửi email chưa được cấu hình.
-- Trình duyệt local xác nhận deep link TOCFL, chuyển ngôn ngữ từ lộ trình, lọc bài HSK 1, và trang khóa học HSK 1 đúng ID hoạt động. Đây là xác minh seed local, không phải production/staging.
+- Dự án Supabase staging ChMany tồn tại (`irdetobgivbrjjxpbejn`). Migrations 001–008 và bảng nội dung/người học rỗng là kết quả lần audit trước, chưa được xác minh lại. Preview deployment Ready và readiness báo `available:true`, nhưng chưa xác nhận project identity, email, ghi DB hoặc RLS. SMTP chưa cấu hình.
+- Trình duyệt production xác nhận homepage, deep link TOCFL, đề HSK 1, chi tiết khóa HSK 1 và thông tin bảng giá. Đây là xác minh render/route; không chứng minh ghi dữ liệu. Auth production vẫn không khả dụng.
 
 ## Tình trạng theo luồng
 
 | Khu vực | Trạng thái hiện tại |
 |---|---|
-| Tách ngôn ngữ/framework | Bản local sửa và test pass; production chưa có bản sửa. |
+| Tách ngôn ngữ/framework | Deep link TOCFL được sửa và smoke-test trên production; chưa kiểm tra toàn bộ ma trận đổi ngôn ngữ. |
 | Nội dung | Seed có học liệu mẫu; mức ưu tiên Đức A1–A2, HSK 1–2, TOCFL Band A vẫn LIMITED, chưa qua duyệt giáo dục. |
 | Course loading | ID đúng tải; ID sai kết thúc bằng trạng thái not-found. Bản local đã kiểm tra bằng trình duyệt. |
-| Auth và email | Production Auth tắt; staging chưa deploy và SMTP chưa sẵn sàng. |
+| Auth và email | Production Auth tắt; Preview nhận cấu hình nhưng đăng ký, xác minh email và session chưa kiểm thử; SMTP chưa sẵn sàng. |
 | Tiến độ/SRS/thi/GameZone | Lưu trữ ứng dụng chưa bền vững; thao tác ghi được khóa hoặc báo unavailable. |
 | Thương mại | Gói Pro, thanh toán và đánh giá viết/nói chưa khả dụng; bản local đã bỏ một số CTA và số liệu sai. |
-| Phát hành | Chưa có staging smoke test; không được coi bản này là phát hành production. |
+| Phát hành | Preview và production code đã deploy; smoke test giới hạn đã qua. Full student workflows, DB/RLS và payment vẫn chưa đạt; không coi nền tảng đã sẵn sàng. |
 
 ## Bằng chứng chi tiết
 

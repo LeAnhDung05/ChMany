@@ -7,16 +7,16 @@
 | Surface | Result | Evidence |
 |---|---|---|
 | Homepage | **Passed** | Homepage says paid plans and durable progress are not available and directs visitors to current learning content. Header has no active payment CTA. |
-| Pricing page | **Failed: availability overstatement** | `/pricing` says paid plans are not for sale and groups features by status, but its “Đang có” list says exams are available. German and Chinese exam catalogues render while every visible attempt-start control is disabled. |
+| Pricing page | **Passed post-deploy spot check** | Current `/pricing` states paid plans and online payments are unavailable and separates available, in-development, and unavailable features. Exam attempts remain unavailable. |
 | Dashboard | **Passed** | Says no paid package is available and no payment/Pro entitlement is activated. |
-| Learning/exam upsells | **Failed: inconsistent labels** | Vocabulary shows “Mở khóa SRS Pro”; higher exam cards show “PRO VIP” and enabled “Mở khóa đề Pro” controls, while pricing says no Pro plan or payment is available. These controls may lead to pricing, but their destination/action was not opened. |
+| Learning/exam upsells | **Not fully reverified after deployment** | The pre-deploy audit found “Mở khóa SRS Pro”/“PRO VIP” controls. The candidate changes those CTAs, but a complete production sweep of vocabulary, exam, course, and profile surfaces was not performed. |
 | Subscription entitlement accuracy | **Blocked** | No live subscription record or authenticated account was available to compare against entitlements. |
 | Payment integration | **Not tested** | No order was created and no payment control was activated. The pricing page states payments are unavailable; no end-to-end provider workflow was verified. |
 | Legal compliance for Vietnam | **Not tested** | This run did not conduct a legal review or validate statutory disclosures. |
 
-## Local candidate correction
+## Deployed correction
 
-The pricing page's “Đang có” list previously grouped short exercises and mock exams together, although exam attempt creation and result storage are disabled. The local candidate now states that short feedback exercises exist only in some activities and that mock exam sessions/results are not available. Navbar and course/exam/vocabulary/profile upgrade calls-to-action now state that Pro is unavailable or are disabled, and unsupported price/quota claims were removed. Browser inspection confirmed the candidate pricing copy. These changes have not been deployed to Preview or production; the previously observed production copy remains until a release is promoted.
+The pricing page now states that short feedback exercises exist only in some activities and that mock exam sessions/results are unavailable. Production spot-check confirms paid plans and online payments are unavailable and feature status is separated. Navbar and course/exam/vocabulary/profile upgrade-call-to-action fixes are in the deployed candidate, but a full public text/CTA sweep has not been repeated.
 
 ## Current feature status
 
@@ -26,5 +26,5 @@ The pricing page's “Đang có” list previously grouped short exercises and m
 
 The local candidate aligns the reviewed pricing and upgrade surfaces with the unavailable state. Other public surfaces still need a complete text inventory before release. Payment must remain unavailable until an end-to-end staging payment test covers order creation, provider confirmation/webhook verification, entitlement grant, cancellation/refund handling, idempotency, and receipt/status display. No production payment activation was attempted.
 
-**Staging:** the separate Supabase project exists and Vercel Preview environment entries are present, but no Preview deployment could be created because the Vercel CLI token is invalid and the dashboard is logged out. Payments remain **Not tested** and **Blocked**; no payment button or provider request was activated.
+**Staging/Preview:** Preview deployment is Ready and detects Supabase configuration; project identity, email delivery, and learner workflows remain unverified. Payments remain **Not tested** and **Blocked**; no payment button or provider request was activated. Production deployment is live, but production has no environment variables and payments remain unavailable.
 

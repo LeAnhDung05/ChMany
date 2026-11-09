@@ -1,13 +1,13 @@
 # ChMany release blockers
 
 **Status date:** 2026-11-09  
-**Release decision:** **Do not release this sprint to production.** Local changes improve language correctness and close unsupported flows, but the platform still lacks the persistence and external configuration needed for the requested end-to-end workflows. A staging Supabase project exists; Preview deployment is blocked by Vercel authentication. Production remains unchanged.
+**Release decision:** **Production code is updated; full learning-platform readiness remains blocked.** The Preview and production code deployments are Ready, and selected production routes passed a post-deploy smoke check. Authentication, durable learning data, and the requested student workflows remain unavailable or unverified.
 
 ## Blocking items
 
 | Priority | Blocker | Required before release |
 |---|---|---|
-| P0 | Preview is not deployed against staging | Re-authenticate Vercel and deploy a Preview build with staging public env values. Confirm the app's readiness checks against the intended project. Current Preview variables are encrypted; the dashboard is logged out and CLI token is invalid. |
+| P0 | Production Supabase/Auth is not configured | Configure a dedicated production project, environment variables, redirect URLs, migrations, and email delivery. The production `/api/auth/status` returns `available:false`; do not copy staging credentials into production. Preview is deployed, but its `available:true` response alone did not verify project identity, migrations, email delivery, or writes. |
 | P0 | Learning repository remains in memory | Implement and connect persisted content, enrollments, lesson progress, SRS reviews, exam attempts/results, game sessions/results/XP, analytics, support reports, and user data export/deletion. Confirm write/read-after-restart behavior. |
 | P0 | RLS is not tested against a database | Apply policies, then test student self-access, cross-student denial, teacher assignment scope, and admin role boundaries with real authenticated identities. Review privileged role provisioning. |
 | P0 | Registration through session recovery is unverified | Configure email verification and redirect URLs; complete registration, verification, login, onboarding, language/enrollment, logout, and recovery E2E with disposable staging accounts. |
@@ -24,7 +24,7 @@
 
 - `npm run typecheck` — passed after latest candidate edits.
 - `npm run lint` — exit 0; warnings remain.
-- `npm test -- --run` — 25 files / 193 passed.
+- `npm test -- --run` — 25 files / 186 passed / 7 skipped.
 - `npm run build` — passed after commercial-copy updates.
 - Local browser inspection of Chinese vocabulary, listening, reading, HSK 1 course/lesson, GameZone availability, resource hold, exam gate, and dashboard readiness messages
 - Local API readiness probes returned expected fail-closed results
@@ -41,4 +41,4 @@ These official Vietnamese texts were identified during the audit; counsel should
 
 ## Deployment boundary
 
-No staging deployment was made because Vercel CLI authentication is invalid and dashboard login is required. The staging Supabase project exists; email SMTP is still absent and staged content/learner records are empty. No production change was deployed. Do not treat this local report as release approval.
+Preview `dpl_2i9VGhredavNF42uvYcjUBCtjXs8` and production `dpl_bv64RRXvZcnVo1Uav2vdyUbthcna` are Ready. Production alias `chmany.vercel.app` points to the latter; prior deployment `dpl_JCVH5PLM1TfgHRKqbpLPCFxdxkqW` remains Ready for rollback. Production has no environment variables. Staging email delivery is not configured and no authenticated student workflow or database write was tested. No production database row, learner account, or payment was changed. This report is not release approval.

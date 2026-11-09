@@ -2,11 +2,11 @@
 
 **Target:** [https://chmany.vercel.app](https://chmany.vercel.app)  
 **Run:** 2026-11-09 (Asia/Ho_Chi_Minh)  
-**Method:** Live browser interaction plus read-only GET requests to public production APIs. No account was authenticated. No production records were created or changed. No payment was submitted.
+**Method:** Live browser interaction plus read-only GET requests to public production APIs. No ChMany learner account was authenticated. No production records were created or changed. No payment was submitted.
 
-**Production deployment:** `dpl_JCVH5PLM1TfgHRKqbpLPCFxdxkqW`, reported READY and created 2026-11-08 UTC. The production project has no Supabase environment variables, so it does not include the local remediation commits. Findings below remain the live production result until a new release is deployed.
+**Current production deployment:** `dpl_bv64RRXvZcnVo1Uav2vdyUbthcna`, target `production`, reported **READY** on 2026-11-09. Vercel confirms `chmany.vercel.app` aliases to this deployment. The previous deployment was `dpl_JCVH5PLM1TfgHRKqbpLPCFxdxkqW`.
 
-The current live Chinese path identifies itself as **HSK 3.0**, while this local remediation branch explicitly ships only HSK traditional 2.0 and TOCFL. The production path labels HSK 3/4 and TOCFL Band B as available despite only two lessons each. This material branch/deployment mismatch is an additional release risk; do not assume the local source describes the deployed content.
+The full audit table below records the state observed on the previous production deployment before the update. The earlier version identified the Chinese pathway as HSK 3.0 and had a TOCFL direct-link hydration mismatch. Post-deploy checks follow the table.
 
 ## Results
 
@@ -59,13 +59,26 @@ Read-only requests made without a session:
 ## Scope limits
 
 - A separate Supabase project `chmany-staging` (`irdetobgivbrjjxpbejn`) now exists. Migrations 001–008 were applied in the prior staging audit; the curriculum and learner tables had no rows. Vercel Preview has encrypted `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` entries.
-- A Vercel Preview deployment was created after re-authenticating the CLI: [Preview](https://chmany-3391abig7-wearefarmers.vercel.app), deployment `dpl_2i9VGhredavNF42uvYcjUBCtjXs8`, target `preview`, status **Ready**. The production alias remains untouched.
+- A Vercel Preview deployment was created after re-authenticating the CLI: [Preview](https://chmany-3391abig7-wearefarmers.vercel.app), deployment `dpl_2i9VGhredavNF42uvYcjUBCtjXs8`, target `preview`, status **Ready**.
 - Preview browser smoke checks: homepage rendered; `/learn/chinese?track=tocfl` stayed on TOCFL Band A after load; `/exams?lang=zh&track=hsk_legacy&level=HSK%201` showed the HSK 1 title and correctly disabled starting because durable exam storage is unavailable; `/courses/course_zh_hsk1_basics` showed the Chinese course and four lessons; `/pricing` clearly marked paid plans and payments unavailable; `/login` rendered a sign-in form.
 - Preview `GET /api/auth/status` returned `{"available":true,"message":"Thông số Supabase đã có; cần xác minh dự án, migration và gửi email trước khi mở đăng ký."}`. This confirms the app sees Supabase configuration, but not which project it reaches, whether migrations are usable at runtime, email verification delivery, or database persistence. No registration or write workflow was performed.
 - Vercel's logged-out browser prompt protected the Preview URL; the Preview smoke check was performed in the already authenticated Chrome Vercel session. Do not treat this as authentication to ChMany or proof of student-session workflows.
 - No registration, verification email, ChMany login/logout, progress write, game session, exam submission, or payment was completed on Preview.
 - The report distinguishes visible seeded/catalog content from database persistence. A rendered word count is not proof of a live Supabase record.
-- No production code or data was modified. Candidate changes are local and committed on `codex/chmany-8-quality-upgrade`; there is no configured Git remote.
+- The production code deployment changed the public alias, but no database rows, learner records, or payment data were changed. Candidate changes are committed on `codex/chmany-8-quality-upgrade`; there is no configured Git remote.
+
+## Post-deployment smoke test
+
+| Test | Result | Evidence |
+|---|---|---|
+| Public homepage | **Passed** | `https://chmany.vercel.app/` rendered the new learning summaries and visibly disclosed unavailable persistence and paid services. |
+| TOCFL direct route | **Passed** | `/learn/chinese?track=tocfl` preserved the TOCFL selection after hydration, showed Chinese language state, and rendered Band A with four lessons. |
+| HSK 1 exam route | **Passed with limitation** | `/exams?lang=zh&track=hsk_legacy&level=HSK%201` showed “Đề Thi Thử Tiếng Trung HSK 1”; the start button was disabled because durable exam storage is not configured. |
+| HSK 1 course | **Passed** | `/courses/course_zh_hsk1_basics` loaded the Chinese course title and four lessons. Progress saving is explicitly unavailable. |
+| Pricing | **Passed** | `/pricing` states paid plans and all online payments are unavailable; feature availability is split into available, in development, and unavailable. |
+| Authentication readiness | **Failed / blocked** | `GET /api/auth/status` returned `{"available":false,"message":"Đăng nhập và đăng ký hiện chưa khả dụng vì dịch vụ xác thực chưa được cấu hình."}`. Vercel reports no Production environment variables. |
+
+The previous deployment remains available in Vercel for rollback. No authenticated learner workflow was tested after deployment because production authentication is not configured.
 
 ## Local candidate verification (not production)
 
@@ -78,7 +91,7 @@ After the production run, the current local candidate was checked in a real brow
 | Exact HSK exam filter | **Passed locally** | `/exams?lang=zh&track=hsk_legacy&level=HSK%201` rendered the HSK 1 heading and only the matching short HSK 1 practice card. Attempt start remained unavailable because persistence is not connected. |
 | HSK 1 course detail | **Passed locally** | `/courses/course_zh_hsk1_basics` rendered the matching Chinese title and four lesson links. An unrelated/nonexistent ID showed a terminal not-found page rather than loading indefinitely. |
 | Fake analytics | **Fixed locally; unit tested** | Skill percentages and weak areas now derive from graded exam section scores; pending-review results are excluded. No real account data was available for a persistence check. |
-| Automated checks | **Passed locally** | `npm test -- --run`: 25 files, 193 passed; `npm run typecheck`: passed; `npm run lint`: exit 0 with existing warnings; `npm run build`: passed. |
+| Automated checks | **Passed locally** | `npm test -- --run`: 25 files, 186 passed, 7 skipped; `npm run typecheck`: passed; `npm run lint`: exit 0 with existing warnings; `npm run build`: passed. |
 
 These local results do not clear the production failures above and do not constitute a staging release.
 

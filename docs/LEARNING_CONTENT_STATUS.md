@@ -2,6 +2,8 @@
 
 **Production inspected:** 2026-11-09 at [chmany.vercel.app](https://chmany.vercel.app). Counts below are what the live UI/API exposed during the run, not audited database totals.
 
+The inventory below records the full pre-deployment content audit. The post-deployment route checks are called out separately; they did not repeat the full content inventory or verify Supabase provenance.
+
 ## Language separation and routes
 
 | Check | Result | Evidence |
@@ -12,7 +14,7 @@
 | Direct Chinese grammar route | **Passed** | `/grammar?lang=zh` displayed `是`, Pinyin, Chinese example sentences, and Chinese-specific explanations. |
 | In-page language switch | **Passed** | Switching from Chinese to German on the vocabulary page changed the URL to `?lang=de`, the heading, card, level, and word count. |
 | Chinese route document title | **Passed with limitation** | Browser title was the generic “ChMany - Học tiếng Đức và tiếng Trung”; the page heading and content were Chinese. It did not retain a German-only page title, but metadata is not language-specific. |
-| TOCFL route selection | **Failed** | Direct `?track=tocfl` opened the Chinese learning path with HSK selected. Clicking the visible TOCFL button then showed TOCFL Band A–C. |
+| TOCFL route selection | **Passed post-deploy smoke** | Direct `?track=tocfl` retained TOCFL after hydration and showed Chinese state with Band A and four lessons. This verifies route state/rendering only, not content completeness or database provenance. |
 
 ## Visible content inventory
 
@@ -73,7 +75,7 @@ These are local candidate observations from a real browser, not production resul
 | Switch TOCFL page to German | **Passed locally** | Language control routes to `/learn/german?lang=de`; German CEFR path renders and incompatible Chinese framework/level filters are removed. |
 | `/exams?lang=zh&track=hsk_legacy&level=HSK%201` | **Passed locally** | Heading and visible practice card match HSK 1 only. Session creation is still disabled due to missing durable persistence. |
 | `/courses/course_zh_hsk1_basics` | **Passed locally** | Matching HSK 1 title and four lessons render. A nonexistent ID returns a terminal not-found view. This verifies local bundled seed data only. |
-| Production route behavior | **Still failed until release** | The previously deployed production URL still has the recorded TOCFL deep-link and exam-filter failures; no Preview deployment was possible. |
+| Production route behavior | **Selected fixes passed post-deploy** | `chmany.vercel.app/learn/chinese?track=tocfl` retained TOCFL; the HSK 1 exam title and HSK 1 course also rendered correctly. Other route variants and a full German/Chinese switch matrix were not re-tested on production. |
 
 ## Actual database and curriculum boundary
 

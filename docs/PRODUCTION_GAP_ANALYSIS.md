@@ -2,20 +2,20 @@
 
 ## Production and candidate are separate
 
-Production is the Vercel deployment `dpl_JCVH5PLM1TfgHRKqbpLPCFxdxkqW`, created 2026-11-08 and marked READY. It has no production Supabase environment variables. Production browser/API findings in [LATEST_PRODUCTION_TEST.md](LATEST_PRODUCTION_TEST.md) remain current; local commits have not been deployed.
+Production alias `chmany.vercel.app` now maps to Ready deployment `dpl_bv64RRXvZcnVo1Uav2vdyUbthcna`; the previous deployment `dpl_JCVH5PLM1TfgHRKqbpLPCFxdxkqW` remains Ready for rollback. Production has no Supabase environment variables. Post-deploy smoke passed for selected route/pricing checks; authentication, durable data, and student workflows remain blocked. See [LATEST_PRODUCTION_TEST.md](LATEST_PRODUCTION_TEST.md).
 
 ## Blocker map
 
 | Gap | Production evidence | Candidate change | Staging evidence | Release state |
 |---|---|---|---|---|
-| Auth | readiness false; registration/login disabled | auth routes fail closed until provider configured | Supabase staging project exists; SMTP absent; no Preview deployment | Blocked |
+| Auth | readiness false; registration/login disabled | auth routes fail closed until provider configured | Preview is Ready and detects config; SMTP and project identity unverified | Blocked |
 | Database | no production connection | existing repository still memory-backed | schema/migrations applied; curriculum/student tables empty | Blocked |
-| Language routing | TOCFL/query level issues in live browser | URL context, exact filters, language-specific learning routes | local browser passed deep links | Not deployed |
+| Language routing | TOCFL deep-link hydration mismatch before update | URL context, exact filters, language-specific learning routes | local browser and post-deploy TOCFL smoke passed | Selected fix deployed; broader routes not re-tested |
 | Learning content | UI renders modest seed inventory | labels LIMITED; sample answer explanations/lesson structure | no content rows or editorial approval | Incomplete |
 | Progress/exams | disabled or unavailable | subjective answers now pending review; persistence gates remain | no user result records | Blocked |
 | GameZone | catalog exists; session APIs unavailable | tests cover engine only; session start remains unavailable | no game records | Blocked |
-| Pricing | Pro/payment not sold, older copy overstates exams | local copy/upsell corrections | not deployed | Candidate-only |
+| Pricing | Older copy overstated exam/Pro availability | unavailable-state copy and disabled/removed upsells | production `/pricing` now separates availability; payments remain off | Correction deployed; complete CTA sweep unverified |
 
 ## Staging deployment
 
-Supabase project and encrypted Preview public-key environment entries exist. Vercel CLI deployment is blocked by invalid authentication; dashboard is at login. No code was promoted and production remains unchanged. To continue, re-authenticate Vercel through its supported login flow, deploy Preview, configure/test SMTP, seed only approved material, and rerun browser/API/DB tests there.
+Preview deployment `dpl_2i9VGhredavNF42uvYcjUBCtjXs8` and production deployment `dpl_bv64RRXvZcnVo1Uav2vdyUbthcna` are Ready. Preview auth status detects configuration but does not prove the project target, migrations, SMTP, or successful writes. Production has no environment variables. Configure a dedicated production Supabase project separately, test SMTP and real student workflows in staging, then verify persistence/RLS and rerun browser/API/DB checks before enabling auth or payments.

@@ -11,7 +11,7 @@
 | Email verification | **Unverified / blocked** | Requires configured Supabase Auth and email delivery. |
 | Login | **Unverified / blocked** | No Auth project or real test account is configured. |
 | Onboarding | **Unverified / blocked** | Requires an authenticated test account and persisted enrollment. |
-| Language selection | **Pass locally** | Direct TOCFL query selects TOCFL, German language switch routes to `/learn/german?lang=de`, and HSK 1 exam filters only HSK 1. Production remains on the older deployment. |
+| Language selection | **Pass for tested routes** | Local German/Chinese switch and HSK 1 filter passed. Post-deploy production `/learn/chinese?track=tocfl` retained TOCFL after hydration. German/Chinese switching was not re-run on production. |
 | Course enrollment | **Blocked** | No connected persisted enrollment workflow was available for a real user. |
 | Course detail / lesson opening | **Pass locally** | `/courses/course_zh_hsk1_basics` rendered its title and four lesson links; `/lessons/lesson_zh_pinyin` rendered objectives and practice instead of remaining in loading state. |
 | Progress saving | **Blocked intentionally** | No durable learning repository is configured. Lesson completion is disabled; course progress is not reported as `0%`; SRS state is labeled non-durable. |
@@ -37,7 +37,7 @@
 |---|---|
 | TypeScript (`npm run typecheck`) | Pass after latest candidate edits. |
 | Lint (`npm run lint`, also run in build) | Exit 0; existing repository warnings remain. |
-| Unit + integration suite (`npm test -- --run`) | 25 files; 193 passed. Route health tests are not real-account E2E. |
+| Unit + integration suite (`npm test -- --run`) | 25 files; 186 passed, 7 skipped. Route health tests are not real-account E2E. |
 | Production build (`npm run build`) | Pass after commercial-copy updates. |
 | Local readiness API probes | Expected `200 available:false`, `503`, `401`, `503`, `503` for Auth status, register, anonymous SRS, exam start, and resources respectively. |
 | Real RLS tests | Not available; no Supabase project credentials or database test target. |
@@ -46,4 +46,4 @@
 
 ## Production and staging boundary
 
-Public production pages and APIs were inspected read-only. At inspection time the Chinese SRS queue returned 8 entries and the learning-resource API returned 2 results; their database origin and provenance could not be verified. A separate Supabase staging project exists, migrations 001–008 are applied, and curriculum/student tables were empty in the prior audit. Vercel Preview deployment is blocked by an invalid token; SMTP is not configured. No authenticated workflow, database write, or Preview browser test was completed. Production remains unchanged.
+The Preview deployment and production code update are Ready. Post-deploy production browser checks covered homepage, TOCFL direct route, HSK 1 exam/course, and pricing; `/api/auth/status` returned `available:false`. A separate Supabase staging project exists and Preview auth readiness returned `available:true`, but the project target, email delivery, real account workflows, and database writes remain unverified. Migrations 001–008 and empty curriculum/student tables were observed in the prior staging audit, not revalidated in this run. No authenticated workflow or database write was performed; existing seed/API content cannot be assumed to originate in Supabase.
