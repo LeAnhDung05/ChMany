@@ -3,6 +3,117 @@ import { GameQuestion, GameDifficulty } from "@/types/gamezone";
 import { LanguageCode, VocabularyItem, GrammarTopic, QuestionBankItem } from "@/types";
 
 export class GameQuestionService {
+  private async getDialogueSentenceQuestions(
+    language: LanguageCode,
+    level: string,
+    frameworkId: string,
+    count: number
+  ): Promise<GameQuestion[]> {
+    const courses = (await repository.getCourses(language, undefined, frameworkId)).filter((course) => course.levelCode === level);
+    const vocabulary = await repository.getVocabulary({ language, frameworkId });
+    const lexicon = Array.from(new Set(vocabulary.flatMap((item) => [item.word, item.zhSimplified, item.zhTraditional].filter((value): value is string => Boolean(value)))))
+      .sort((a, b) => b.length - a.length);
+    const prompts: { sentence: string; translationVi: string; topic: string; id: string }[] = [];
+
+    for (const course of courses) {
+      const detail = await repository.getCourseById(course.id);
+      for (const unit of detail?.units || []) {
+        for (const lesson of unit.lessons || []) {
+          const dialogue = lesson.blocks?.find((block) => block.blockType === "dialogue")?.content;
+          if (!Array.isArray(dialogue?.lines)) continue;
+          for (const [lineIndex, line] of dialogue.lines.entries()) {
+            if (typeof line.text !== "string" || line.text.length < 5 || line.text.length > 100) continue;
+            prompts.push({
+              sentence: line.text,
+              translationVi: typeof line.translationVi === "string" ? line.translationVi : "",
+              topic: lesson.titleVi,
+              id: `${lesson.id}_${lineIndex}`,
+            });
+          }
+        }
+      }
+    }
+
+    return prompts.slice(0, count).map((item, orderIndex) => {
+      const tokens = language === "de"
+        ? (item.sentence.match(/[\p{L}\p{M}\d]+(?:[-'][\p{L}\p{M}\d]+)*[.,!?;:]?/gu) || [])
+        : this.tokenizeChineseSentence(item.sentence, lexicon);
+      const shuffledWords = [...tokens].sort(() => Math.random() - 0.5);
+      return {
+        id: `q_sb_content_${item.id}`,
+        questionId: item.id,
+        orderIndex,
+        questionType: "sentence_order",
+        prompt: "Sắp xếp các từ/cụm từ thành câu hội thoại hoàn chỉnh:",
+        promptVi: `Nghĩa câu: “${item.translationVi}”`,
+        scrambledWords: shuffledWords,
+        expectedAnswer: item.sentence,
+        acceptableAnswers: [item.sentence],
+        topic: item.topic,
+        level,
+        language,
+        hintVi: "Dựa vào bản dịch tiếng Việt và vị trí động từ/từ chỉ thời gian.",
+        grammarExplanationVi: "Câu được lấy từ hội thoại gốc của bài học đang chọn. Hãy giữ nguyên dấu câu và trật tự từ tự nhiên.",
+        points: 15,
+      };
+    });
+  }
+
+  private tokenizeChineseSentence(sentence: string, lexicon: string[]): string[] {
+    const tokens: string[] = [];
+    const punctuation = /^[，。！？；：、,.!?;:]$/u;
+    let remaining = sentence;
+    while (remaining.length > 0) {
+      const match = lexicon.find((word) => remaining.startsWith(word));
+      if (match) {
+        tokens.push(match);
+        remaining = remaining.slice(match.length);
+        continue;
+      }
+      const char = remaining[0];
+      remaining = remaining.slice(1);
+      if (punctuation.test(char) && tokens.length > 0) tokens[tokens.length - 1] += char;
+      else tokens.push(char);
+    }
+    return tokens.filter(Boolean);
+  }
+
+  private async getCatalogListeningQuestions(
+    language: LanguageCode,
+    level: string,
+    frameworkId: string,
+    count: number
+  ): Promise<GameQuestion[]> {
+    const questions = await repository.getQuestions({ language, frameworkId, level, skill: "listening" });
+    return Promise.all(questions.slice(0, count).map(async (question, orderIndex) => {
+      const lesson = question.lessonId ? await repository.getLessonById(question.lessonId) : null;
+      const dialogue = lesson?.blocks?.find((block) => block.blockType === "dialogue")?.content;
+      const lines = Array.isArray(dialogue?.lines) ? dialogue.lines : [];
+      return {
+        id: `q_ld_content_${question.id}`,
+        questionId: question.id,
+        orderIndex,
+        questionType: "listening_detect",
+        prompt: question.promptVi,
+        promptVi: "Nghe đoạn hội thoại gốc của bài học rồi trả lời.",
+        options: Array.isArray(question.options) ? question.options : [],
+        expectedAnswer: typeof question.correctAnswer === "string" ? question.correctAnswer : String(question.correctAnswer),
+        speakerName: "Giọng đọc trình duyệt",
+        speakerRole: "Hội thoại bài học",
+        transcriptOriginal: question.passageText || "",
+        transcriptVi: lines.map((line: { translationVi?: string }) => line.translationVi || "").filter(Boolean).join(" "),
+        allowReplay: true,
+        maxReplayCount: 3,
+        topic: lesson?.titleVi || question.tags?.[2] || "Nghe hiểu",
+        level,
+        language,
+        hintVi: "Nghe lại tối đa ba lần và chú ý từ khóa trong câu trả lời.",
+        grammarExplanationVi: question.explanationVi || "Đối chiếu từ khóa trong hội thoại với các phương án.",
+        points: 20,
+      };
+    }));
+  }
+
   /**
    * Generates a tailored queue of GameQuestions for a given game session.
    */
@@ -13,22 +124,26 @@ export class GameQuestionService {
     difficulty?: GameDifficulty;
     count?: number;
     modeId?: string;
+    frameworkId?: string;
+    topic?: string;
+    officialOnly?: boolean;
   }): Promise<GameQuestion[]> {
-    const { gameId, language, level, count = 10, modeId } = params;
+    const { gameId, language, level, count = 10, modeId, difficulty, topic, officialOnly } = params;
+    const frameworkId = params.frameworkId || (language === "de" ? "cefr" : "hsk_legacy");
 
     switch (gameId) {
       case "word-master":
-        return this.generateWordMasterQuestions(language, level, count, modeId);
+        return this.generateWordMasterQuestions(language, level, count, modeId, frameworkId, topic, officialOnly, difficulty);
       case "sentence-builder":
-        return this.generateSentenceBuilderQuestions(language, level, count, modeId);
+        return this.generateSentenceBuilderQuestions(language, level, count, modeId, frameworkId);
       case "listening-detective":
-        return this.generateListeningDetectiveQuestions(language, level, count, modeId);
+        return this.generateListeningDetectiveQuestions(language, level, count, modeId, frameworkId);
       case "grammar-boss":
         return this.generateGrammarBossQuestions(language, level, count, modeId);
       case "hanzi-tone-master":
         return this.generateHanziToneQuestions(level, count, modeId);
       default:
-        return this.generateWordMasterQuestions(language, level, count, modeId);
+        return this.generateWordMasterQuestions(language, level, count, modeId, frameworkId, topic, officialOnly, difficulty);
     }
   }
 
@@ -39,14 +154,21 @@ export class GameQuestionService {
     language: LanguageCode,
     level: string,
     count: number,
-    modeId?: string
+    modeId?: string,
+    frameworkId?: string,
+    topic?: string,
+    officialOnly?: boolean,
+    difficulty?: GameDifficulty
   ): Promise<GameQuestion[]> {
-    const allVocab = await repository.getVocabulary({ language });
+    const allVocab = await repository.getVocabulary({ language, frameworkId });
     // Keep practice within the requested level; never mix another level to fill a count.
     const normalizeLevel = (value: string) => value.toLowerCase().replace(/\s+/g, "");
-    const filtered = allVocab.filter((v) =>
-      level === "all" || normalizeLevel(v.levelCode).includes(normalizeLevel(level))
-    );
+    const filtered = allVocab.filter((v) => {
+      if (level !== "all" && normalizeLevel(v.levelCode) !== normalizeLevel(level)) return false;
+      if (topic && topic !== "all" && v.topic !== topic) return false;
+      if (officialOnly && v.editorialStatus !== "approved" && v.editorialStatus !== "published" && v.isPublished === false) return false;
+      return true;
+    });
 
     // Shuffle and pick
     const shuffled = [...filtered].sort(() => 0.5 - Math.random()).slice(0, count);
@@ -78,7 +200,7 @@ export class GameQuestionService {
         }
 
         // Standard Meaning Match
-        const distractorPool = allVocab.filter((item) => item.id !== v.id).map((item) => item.translationVi);
+        const distractorPool = filtered.filter((item) => item.id !== v.id).map((item) => item.translationVi);
         const distractors = [...distractorPool].sort(() => 0.5 - Math.random()).slice(0, 3);
         const options = [...distractors, v.translationVi].sort(() => 0.5 - Math.random());
 
@@ -100,7 +222,7 @@ export class GameQuestionService {
         };
       } else {
         // Chinese Mode: Pinyin & Meaning match
-        const distractorPool = allVocab.filter((item) => item.id !== v.id).map((item) => `${item.translationVi} (${item.zhPinyin})`);
+        const distractorPool = filtered.filter((item) => item.id !== v.id).map((item) => `${item.translationVi} (${item.zhPinyin})`);
         const distractors = [...distractorPool].sort(() => 0.5 - Math.random()).slice(0, 3);
         const correctOpt = `${v.translationVi} (${v.zhPinyin})`;
         const options = [...distractors, correctOpt].sort(() => 0.5 - Math.random());
@@ -132,8 +254,11 @@ export class GameQuestionService {
     language: LanguageCode,
     level: string,
     count: number,
-    modeId?: string
+    modeId?: string,
+    frameworkId?: string
   ): Promise<GameQuestion[]> {
+    const contentQuestions = await this.getDialogueSentenceQuestions(language, level, frameworkId || (language === "de" ? "cefr" : "hsk_legacy"), count);
+    if (contentQuestions.length > 0) return contentQuestions;
     if (language === "de") {
       const germanTemplates = [
         {
@@ -415,8 +540,13 @@ export class GameQuestionService {
     language: LanguageCode,
     level: string,
     count: number,
-    modeId?: string
+    modeId?: string,
+    frameworkId?: string
   ): Promise<GameQuestion[]> {
+    const contentQuestions = await this.getCatalogListeningQuestions(language, level, frameworkId || (language === "de" ? "cefr" : "hsk_legacy"), count);
+    // Keep lesson-linked questions whenever they can satisfy the game's three-question minimum.
+    // Older tracks with fewer authored listening items use their established, level-specific set.
+    if (contentQuestions.length >= Math.min(count, 3)) return contentQuestions;
     if (language === "de") {
       const germanCases = [
         {

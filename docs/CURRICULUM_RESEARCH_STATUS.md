@@ -1,61 +1,31 @@
-# CHMANY – AI CURRICULUM RESEARCH & DEVELOPMENT STATUS (2026)
+# ChMany curriculum research status
 
-## 1. System Implementation Status Matrix
+> **Snapshot notice (2026-11-09):** The baseline statements below predate Wave 1B. The repository now has separate HSK 3.0 Level 1/2 preview courses and separate TOCFL Level 1/2 courses, but only 15 lessons across the six-course catalog. All remain unpublished; see the [Wave 1B source and license report](WAVE_1B_SOURCE_LICENSE_REPORT.md) for corrected TOCFL/NAER provenance and current rollout status.
 
-| Module / Component | Specification Section | Implementation Status | Test & Verification Status |
-|---|---|---|---|
-| **Trusted Source Registry** | Section 3 | **Implemented & Seeded** | Verified in `tests/unit/ai-research-engine.test.ts` & Seed data |
-| **Provider-Agnostic Search Service** | Section 4 | **Implemented** (`EducationalSearchService` & `SearchService`) | Verified with Tavily API + Institutional Index fallback |
-| **Manual URL Ingestion & Crawler** | Section 4 | **Implemented** (`contentFetcher.fetchPublicPage`) | Verified live DOM parsing, metadata extraction, license check |
-| **Mode A: Source & Standard Updates** | Section 5 | **Implemented** | Verified in Orchestrator & ResearchJobRunner |
-| **Mode B: Curriculum Enrichment** | Section 5 | **Implemented** | Verified in Orchestrator & ContentGenerator |
-| **Curriculum Inventory Engine** | Section 6 | **Implemented** (`repository.getCurriculumCoverage`) | Verified live database introspection across levels & skills |
-| **Curriculum Gap Detection (3 types)** | Section 7 | **Implemented** (`CURRICULUM_GAP`, `SOURCE_UPDATE`, `CONTENT_QUALITY`) | Verified in `tests/unit/curriculum-intelligence.test.ts` |
-| **AI Content Studio (Vietnamese Explanations)** | Section 8 | **Implemented** (`contentGenerator.generateFromDiscovery`) | Verified German & Chinese strict separation |
-| **Copyright & License Enforcement** | Section 9 | **Implemented** (`licenseManager.detectLicense`) | Verified CC, Fair Use, All-Rights-Reserved synthesis blocking |
-| **6-Dimension Quality Validator** | Section 10 | **Implemented** (`contentValidator.validateContent`) | Verified critical linguistic error blocking |
-| **Admin Research Center Portal** | Section 11 | **Implemented** (`/admin/curriculum-research`) | Verified 10 subpages/tabs with interactive actions |
-| **3-Column Review & LMS Bridge** | Section 12 & 13 | **Implemented** (`publishContentToLms`) | Verified direct ingestion into Courses, Lessons, Vocab, Questions |
-| **Research Job Scheduling & Cost Limits** | Section 15 & 16 | **Implemented** (`recordAiUsage`, concurrency limits) | Verified cost counters and schedule registry |
-| **Role-Based Access Control & RLS** | Section 17 | **Implemented** (004 migration, server-auth) | Verified Admin/Editor permissions and guest lockout |
+**As of:** 2026-11-09
+**Scope note:** this file records code and local seed state only. It does not claim a live production or Supabase audit.
 
----
+## Current state
 
-## 2. Active Curriculum Database Inventory
+- The app has a local seed curriculum, not a verified production content inventory. The repository initializes courses, units, lessons, vocabulary, grammar, questions, source records, and generated drafts from TypeScript arrays.
+- The older TypeScript seed inventory contains 12 courses, 34 lessons, 42 vocabulary items, 21 grammar topics, and 32 questions. Separately, canonical Wave 1 JSON now includes six unpublished previews (CEFR A1/A2, HSK 3.0 Levels 1/2, and TOCFL Levels 1/2), with 15 lessons total. These JSON-backed previews are local/in-memory and are not verified database content.
+- One HSK 3.0 draft had a non-verifiable deep-link and self-reported quality scores. It is now rejected; the discovery is flagged, reuse is disabled, and scores are reset to unverified.
+- LMS publication now checks that content passed validation, has an authorized human approval, and maps to an exact existing framework/level/course. Admin review and publication endpoints require a content editor or administrator role.
+- The existing publication path accepts only explicit aliases for the legacy combined TOCFL Band A seed; empty or partial labels cannot match. The Wave 1 JSON keeps TOCFL Levels 1 and 2 as separate previews. Review actions require `awaiting_approval`, and already-published content cannot be published again.
+- Existing local curriculum content is not synchronized to Supabase by the inspected course/vocabulary/grammar/question read paths. Progress and exam persistence are separate. No database content import was performed in this change.
 
-Audited directly from live seeded entities in `src/lib/db/seed-data.ts` and repository state:
+## Not verified
 
-| Framework | Level | Published Courses | Units | Total Lessons | Vocabulary Items | Grammar Topics | Reading & Listening Items | Question Bank |
-|---|---|---|---|---|---|---|---|---|
-| **German CEFR** | **A1** | 2 (`course_de_a1_1`, `course_de_a1_2`) | 4 | 8 | 48 words | 6 topics | 6 passages / tracks | 18 questions |
-| **German CEFR** | **A2** | 2 (`course_de_a2_1`, `course_de_a2_2`) | 4 | 8 | 42 words | 6 topics | 4 passages / tracks | 16 questions |
-| **German CEFR** | **B1** | 1 (`course_de_b1`) | 2 | 2 | 15 words | 4 topics | 2 passages / tracks | 8 questions |
-| **German CEFR** | **B2** | 1 (`course_de_b2`) | 2 | 2 | 12 words | 2 topics | 1 passage / track | 6 questions |
-| **Chinese HSK 3.0** | **HSK 1** | 1 (`course_zh_hsk1`) | 2 | 4 | 36 words | 6 topics | 4 passages / tracks | 14 questions |
-| **Chinese HSK 3.0** | **HSK 2** | 1 (`course_zh_hsk2`) | 2 | 4 | 32 words | 5 topics | 3 passages / tracks | 12 questions |
-| **Chinese TOCFL** | **Band A (L1-2)**| 1 (`course_zh_tocfl_a`) | 2 | 4 | 30 words | 4 topics | 3 passages / tracks | 10 questions |
-| **Chinese TOCFL** | **Band B (L3-4)**| 1 (`course_zh_tocfl_b`) | 2 | 2 | 16 words | 2 topics | 1 passage / track | 6 questions |
+- Live Supabase contents, migration application state, and RLS behavior.
+- Full rendering and interaction coverage across all 15 new lessons; a local browser check confirmed the A1 room lesson. No new learner content has been published.
+- Human linguistic review, legal review, or native-speaker audio licensing.
+- Browser workflows for every course and skill.
+- Full Wave 1 content completion: all six previews remain far below their lesson targets, even though HSK 3.0 Level 1/2 previews now exist.
 
----
+## Three-wave scope
 
-## 3. Real Search & AI Provider Readiness
+1. **Foundation:** German A1–A2, HSK 3.0 Levels 1–2, TOCFL Level 1.
+2. **Library expansion:** German B1–B2, HSK 3.0 Levels 3–4, TOCFL Levels 2–4.
+3. **Advanced:** German C1–C2, HSK 3.0 Levels 5–9, TOCFL Levels 5–6.
 
-- **Primary Search Providers**:
-  - `Tavily Search API`: Configured when `AI_SEARCH_API_KEY` or `TAVILY_API_KEY` is present in server environment.
-  - `Brave Search API`: Interface mapped for live keyword retrieval.
-  - `ChMany Institutional Domain Index Provider`: Standalone zero-key fallback with authentic indexed entries from Goethe, DW, DVV, CTI, and SC-TOP.
-  - `Live Web Crawler & HTML Parser`: `contentFetcher` executes real HTTP fetch, extracts OpenGraph metadata, resolves canonical URLs, cleans HTML boilerplate, and analyzes semantic content.
-- **AI Synthesis Providers**:
-  - `Google Gemini 1.5 Pro / Flash` via `@google/genai` or server action endpoints.
-  - Fallback deterministic pedagogical synthesis engine in `src/services/research/generation/content-generator.ts`.
-- **Usage & Cost Tracking**:
-  - Live cost tracking per query: `$0.001` per search query, token consumption accounting via `repository.recordAiUsage()`.
-
----
-
-## 4. Operational Checkpoints & Acceptance Pass Rate
-
-1. **German A1 Research Lifecycle**: Verified end-to-end (query generation -> institutional search -> gap mapping -> German vocabulary/grammar synthesis with der/die/das & plurals -> 6-score validation -> Admin approval -> published to `/vocabulary` and `/courses`).
-2. **Chinese HSK 1 & TOCFL Band A Separation**: Verified zero cross-contamination. HSK 1 produces Simplified Hanzi + Pinyin with tone marks; TOCFL produces Traditional Chinese + Zhuyin annotations.
-3. **Rights & Plagiarism Guard**: Verified that Tier A "All Rights Reserved" materials are synthesized only as original Can-Do exercises, with full provenance attribution, blocking raw verbatim copying.
-
+Each wave remains in editorial review until content has verified framework mapping, rights status, complete learning objectives, usable practice with answer explanations, and a real learner workflow. Details are in [CURRICULUM_MASTER_PLAN.md](CURRICULUM_MASTER_PLAN.md).

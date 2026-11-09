@@ -9,6 +9,7 @@
     "lint": "next lint",
     "test": "vitest run",
     "test:watch": "vitest",
+    "content:seed:wave1": "node scripts/build-wave1-seed.mjs",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

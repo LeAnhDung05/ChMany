@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useAuthStore } from "@/stores/auth-store";
 import { useRouteLanguage } from "@/hooks/use-route-language";
 import { repository } from "@/lib/db/repository";
@@ -14,6 +15,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { playSpeech } from "@/lib/speech";
 import { AudioPronounceButton } from "@/components/ui/audio-pronounce-button";
 import { isUserPro } from "@/lib/subscription";
+import { getChineseScriptForFramework, resolveVocabularyRouteSelection } from "@/lib/vocabulary-routing";
 import {
   BrainCircuit,
   Search,
@@ -31,6 +33,7 @@ import {
 export default function VocabularyPage() {
   const { user } = useAuthStore();
   const { activeLanguage, setActiveLanguage } = useRouteLanguage();
+  const searchParams = useSearchParams();
   const [items, setItems] = useState<VocabularyItem[]>([]);
   const [srsQueue, setSrsQueue] = useState<VocabularyReview[]>([]);
   const [isLoading, setIsLoading] = useState(true);
@@ -40,8 +43,24 @@ export default function VocabularyPage() {
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedTopic, setSelectedTopic] = useState("all");
   const [chineseScript, setChineseScript] = useState<"simplified" | "traditional">("simplified");
+  const [selectedFramework, setSelectedFramework] = useState("hsk_3_0");
+  const [selectedLevelCode, setSelectedLevelCode] = useState("");
+  const [flashcardMode, setFlashcardMode] = useState<"word_to_meaning" | "meaning_to_word" | "fill_in_blank" | "audio_to_word">("word_to_meaning");
 
   const hasPro = isUserPro(user);
+
+  useEffect(() => {
+    const selection = resolveVocabularyRouteSelection(
+      activeLanguage,
+      searchParams.get("track"),
+      searchParams.get("level"),
+    );
+    setSelectedFramework(selection.frameworkId);
+    setSelectedLevelCode(selection.levelCode);
+    if (activeLanguage === "zh") {
+      setChineseScript(getChineseScriptForFramework(selection.frameworkId as "hsk_3_0" | "hsk_legacy" | "tocfl"));
+    }
+  }, [activeLanguage, searchParams]);
 
   useEffect(() => {
     let isCurrent = true;
@@ -53,11 +72,17 @@ export default function VocabularyPage() {
       setSrsQueue([]);
       try {
         // Load vocabulary regardless of whether user is logged in or a guest
-        const allVocab = await repository.getVocabulary({ language: activeLanguage, search: searchTerm });
+        const frameworkId = activeLanguage === "de" ? "cefr" : selectedFramework;
+        const allVocab = await repository.getVocabulary({
+          language: activeLanguage,
+          frameworkId,
+          levelCode: selectedLevelCode || undefined,
+          search: searchTerm,
+        });
 
         let queue: VocabularyReview[] = [];
         if (user) {
-          queue = await repository.getSrsQueue(user.id, activeLanguage);
+          queue = await repository.getSrsQueue(user.id, activeLanguage, frameworkId, selectedLevelCode || undefined);
         } else {
           // Guest mode: generate demo flashcards from vocabulary list so visitors can practice immediately
           queue = allVocab.slice(0, 8).map((v) => ({
@@ -93,7 +118,7 @@ export default function VocabularyPage() {
     return () => {
       isCurrent = false;
     };
-  }, [user, activeLanguage, searchTerm]);
+  }, [user, activeLanguage, searchTerm, selectedFramework, selectedLevelCode]);
 
   const currentReview = srsQueue[currentIndex];
 
@@ -130,6 +155,36 @@ export default function VocabularyPage() {
 
         {/* Language switch */}
         <div className="flex items-center gap-2">
+          {activeLanguage === "zh" && (
+            <>
+              <select
+                aria-label="Chương trình tiếng Trung"
+                value={selectedFramework}
+                onChange={(event) => {
+                  const framework = event.target.value as "hsk_3_0" | "hsk_legacy" | "tocfl";
+                  setSelectedFramework(framework);
+                  setSelectedLevelCode("");
+                  setChineseScript(getChineseScriptForFramework(framework));
+                }}
+                className="h-8 rounded-lg border border-slate-200 bg-white px-2 text-xs"
+              >
+                <option value="hsk_3_0">HSK 3.0</option>
+                <option value="hsk_legacy">HSK Legacy 2.0</option>
+                <option value="tocfl">TOCFL</option>
+              </select>
+              <select
+                aria-label="Cấp độ từ vựng"
+                value={selectedLevelCode}
+                onChange={(event) => setSelectedLevelCode(event.target.value)}
+                className="h-8 rounded-lg border border-slate-200 bg-white px-2 text-xs"
+              >
+                <option value="">Tất cả cấp độ</option>
+                {(selectedFramework === "hsk_3_0" ? ["1", "2"] : selectedFramework === "hsk_legacy" ? ["HSK 1", "HSK 2", "HSK 3", "HSK 4", "HSK 5", "HSK 6"] : ["1", "2", "Band A (Level 1-2)", "Band B (Level 3-4)", "Band C (Level 5-6)"]).map((level) => (
+                  <option key={level} value={level}>{level}</option>
+                ))}
+              </select>
+            </>
+          )}
           {activeLanguage === "zh" && (
             <div className="flex items-center rounded-lg border border-slate-200 bg-white p-1 text-xs">
               <button
@@ -224,68 +279,200 @@ export default function VocabularyPage() {
                 </Badge>
               </div>
 
+              {/* 4 Flashcard Modes Selector */}
+              <div className="flex items-center justify-center gap-1.5 p-1 bg-slate-100 rounded-xl text-xs flex-wrap">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFlashcardMode("word_to_meaning");
+                    setIsFlipped(false);
+                  }}
+                  className={`px-3 py-1 rounded-lg font-medium transition-all ${
+                    flashcardMode === "word_to_meaning" ? "bg-white text-primary shadow-xs font-bold" : "text-slate-600 hover:text-slate-900"
+                  }`}
+                >
+                  Từ vựng → Nghĩa
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFlashcardMode("meaning_to_word");
+                    setIsFlipped(false);
+                  }}
+                  className={`px-3 py-1 rounded-lg font-medium transition-all ${
+                    flashcardMode === "meaning_to_word" ? "bg-white text-primary shadow-xs font-bold" : "text-slate-600 hover:text-slate-900"
+                  }`}
+                >
+                  Nghĩa → Từ vựng
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFlashcardMode("fill_in_blank");
+                    setIsFlipped(false);
+                  }}
+                  className={`px-3 py-1 rounded-lg font-medium transition-all ${
+                    flashcardMode === "fill_in_blank" ? "bg-white text-primary shadow-xs font-bold" : "text-slate-600 hover:text-slate-900"
+                  }`}
+                >
+                  Điền vào chỗ trống
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFlashcardMode("audio_to_word");
+                    setIsFlipped(false);
+                  }}
+                  className={`px-3 py-1 rounded-lg font-medium transition-all ${
+                    flashcardMode === "audio_to_word" ? "bg-white text-primary shadow-xs font-bold" : "text-slate-600 hover:text-slate-900"
+                  }`}
+                >
+                  Nghe âm → Từ
+                </button>
+              </div>
+
               {/* 3D Flip Flashcard */}
               <div
                 onClick={() => setIsFlipped(!isFlipped)}
                 className="cursor-pointer min-h-[320px] rounded-3xl border-2 border-slate-200 bg-white p-8 shadow-md hover:shadow-lg transition-all flex flex-col items-center justify-center text-center relative select-none"
               >
                 {!isFlipped ? (
-                  // FRONT OF CARD
-                  <div className="space-y-4">
-                    {/* German Article Badge */}
-                    {activeLanguage === "de" && currentReview.vocabulary?.deArticle && (
-                      <Badge
-                        className={`text-xs px-3 py-1 uppercase font-extrabold ${
-                          currentReview.vocabulary.deArticle === "der"
-                            ? "bg-blue-100 text-blue-800 border-blue-300"
-                            : currentReview.vocabulary.deArticle === "die"
-                            ? "bg-rose-100 text-rose-800 border-rose-300"
-                            : "bg-emerald-100 text-emerald-800 border-emerald-300"
-                        }`}
-                      >
-                        {currentReview.vocabulary.deArticle} (Giống {currentReview.vocabulary.deArticle === "der" ? "Đực" : currentReview.vocabulary.deArticle === "die" ? "Cái" : "Trung"})
-                      </Badge>
-                    )}
-
-                    <h2 className={`text-4xl font-extrabold text-slate-900 tracking-tight ${activeLanguage === "zh" ? "font-chinese" : ""}`}>
-                      {activeLanguage === "zh"
-                        ? chineseScript === "traditional"
-                          ? currentReview.vocabulary?.zhTraditional || currentReview.vocabulary?.word
-                          : currentReview.vocabulary?.zhSimplified || currentReview.vocabulary?.word
-                        : currentReview.vocabulary?.word}
-                    </h2>
-
-                    {currentReview.vocabulary?.pronunciation && (
-                      <p className="text-base text-slate-600 font-medium tracking-wide">
-                        {currentReview.vocabulary.pronunciation}
-                      </p>
-                    )}
-
-                    <div className="pt-2 flex items-center justify-center gap-2">
-                      <AudioPronounceButton
-                        text={
-                          activeLanguage === "zh"
+                  // FRONT OF CARD BY MODE
+                  <div className="space-y-4 w-full">
+                    {flashcardMode === "word_to_meaning" && (
+                      <>
+                        {activeLanguage === "de" && currentReview.vocabulary?.deArticle && (
+                          <Badge
+                            className={`text-xs px-3 py-1 uppercase font-extrabold ${
+                              currentReview.vocabulary.deArticle === "der"
+                                ? "bg-blue-100 text-blue-800 border-blue-300"
+                                : currentReview.vocabulary.deArticle === "die"
+                                ? "bg-rose-100 text-rose-800 border-rose-300"
+                                : "bg-emerald-100 text-emerald-800 border-emerald-300"
+                            }`}
+                          >
+                            {currentReview.vocabulary.deArticle} (Giống {currentReview.vocabulary.deArticle === "der" ? "Đực" : currentReview.vocabulary.deArticle === "die" ? "Cái" : "Trung"})
+                          </Badge>
+                        )}
+                        <h2 className={`text-4xl font-extrabold text-slate-900 tracking-tight ${activeLanguage === "zh" ? "font-chinese" : ""}`}>
+                          {activeLanguage === "zh"
                             ? chineseScript === "traditional"
-                              ? currentReview.vocabulary?.zhTraditional || currentReview.vocabulary?.word || ""
-                              : currentReview.vocabulary?.zhSimplified || currentReview.vocabulary?.word || ""
-                            : currentReview.vocabulary?.word || ""
-                        }
-                        language={activeLanguage}
-                        variant={chineseScript === "traditional" ? "taiwan" : "standard"}
-                        showSlowToggle={true}
-                        size="md"
-                        label="Phát âm"
-                      />
-                    </div>
+                              ? currentReview.vocabulary?.zhTraditional || currentReview.vocabulary?.word
+                              : currentReview.vocabulary?.zhSimplified || currentReview.vocabulary?.word
+                            : currentReview.vocabulary?.word}
+                        </h2>
+                        {currentReview.vocabulary?.pronunciation && (
+                          <p className="text-base text-slate-600 font-medium tracking-wide">
+                            {currentReview.vocabulary.pronunciation}
+                          </p>
+                        )}
+                        <div className="pt-2 flex items-center justify-center gap-2">
+                          <AudioPronounceButton
+                            text={
+                              activeLanguage === "zh"
+                                ? chineseScript === "traditional"
+                                  ? currentReview.vocabulary?.zhTraditional || currentReview.vocabulary?.word || ""
+                                  : currentReview.vocabulary?.zhSimplified || currentReview.vocabulary?.word || ""
+                                : currentReview.vocabulary?.word || ""
+                            }
+                            language={activeLanguage}
+                            variant={chineseScript === "traditional" ? "taiwan" : "standard"}
+                            showSlowToggle={true}
+                            size="md"
+                            label="Phát âm"
+                          />
+                        </div>
+                      </>
+                    )}
+
+                    {flashcardMode === "meaning_to_word" && (
+                      <>
+                        <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
+                          Đoán từ vựng {activeLanguage === "de" ? "tiếng Đức" : "tiếng Trung"} từ nghĩa:
+                        </span>
+                        <h2 className="text-3xl font-extrabold text-primary tracking-tight">
+                          {currentReview.vocabulary?.translationVi}
+                        </h2>
+                        {currentReview.vocabulary?.topic && (
+                          <p className="text-xs text-slate-500">Chủ đề: {currentReview.vocabulary.topic}</p>
+                        )}
+                      </>
+                    )}
+
+                    {flashcardMode === "fill_in_blank" && (
+                      <>
+                        <span className="text-[11px] font-bold text-amber-700 uppercase tracking-wider bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">
+                          Điền từ còn thiếu vào câu
+                        </span>
+                        <h3 className="text-xl font-bold text-slate-900 leading-relaxed px-4">
+                          {currentReview.vocabulary?.exampleSentence
+                            ? currentReview.vocabulary.exampleSentence.replace(
+                                new RegExp(currentReview.vocabulary.word, "gi"),
+                                "[ _______ ]"
+                              )
+                            : `[ _______ ] (${currentReview.vocabulary?.translationVi})`}
+                        </h3>
+                        {currentReview.vocabulary?.exampleTranslationVi && (
+                          <p className="text-xs text-slate-500 italic mt-2">
+                            "{currentReview.vocabulary.exampleTranslationVi}"
+                          </p>
+                        )}
+                      </>
+                    )}
+
+                    {flashcardMode === "audio_to_word" && (
+                      <div className="space-y-3">
+                        <span className="text-[11px] font-bold text-indigo-700 uppercase tracking-wider bg-indigo-50 px-2 py-0.5 rounded-full border border-indigo-200">
+                          Nghe phát âm và đoán từ
+                        </span>
+                        <div className="py-4 flex justify-center">
+                          <AudioPronounceButton
+                            text={
+                              activeLanguage === "zh"
+                                ? chineseScript === "traditional"
+                                  ? currentReview.vocabulary?.zhTraditional || currentReview.vocabulary?.word || ""
+                                  : currentReview.vocabulary?.zhSimplified || currentReview.vocabulary?.word || ""
+                                : currentReview.vocabulary?.word || ""
+                            }
+                            language={activeLanguage}
+                            variant={chineseScript === "traditional" ? "taiwan" : "standard"}
+                            showSlowToggle={true}
+                            size="md"
+                            label="Nghe phát âm"
+                          />
+                        </div>
+                        <p className="text-xs text-slate-400">Nhấp vào loa để nghe lại trước khi lật thẻ</p>
+                      </div>
+                    )}
 
                     <p className="text-xs text-slate-400 mt-4 flex items-center justify-center gap-1">
                       <RotateCcw className="h-3 w-3" />
-                      <span>Nhấp để lật xem nghĩa & ví dụ</span>
+                      <span>Nhấp để lật xem đáp án</span>
                     </p>
                   </div>
                 ) : (
                   // BACK OF CARD
-                  <div className="space-y-4 animate-in fade-in zoom-in-95 duration-200">
+                  <div className="space-y-4 animate-in fade-in zoom-in-95 duration-200 w-full">
+                    <div className="border-b border-slate-100 pb-3">
+                      {activeLanguage === "de" && currentReview.vocabulary?.deArticle && (
+                        <Badge className="text-xs px-2 py-0.5 uppercase mb-1" variant="outline">
+                          {currentReview.vocabulary.deArticle}
+                        </Badge>
+                      )}
+                      <h2 className={`text-3xl font-extrabold text-slate-900 ${activeLanguage === "zh" ? "font-chinese" : ""}`}>
+                        {activeLanguage === "zh"
+                          ? chineseScript === "traditional"
+                            ? currentReview.vocabulary?.zhTraditional || currentReview.vocabulary?.word
+                            : currentReview.vocabulary?.zhSimplified || currentReview.vocabulary?.word
+                          : currentReview.vocabulary?.word}
+                      </h2>
+                      {currentReview.vocabulary?.pronunciation && (
+                        <p className="text-sm text-slate-500 font-mono mt-0.5">
+                          {currentReview.vocabulary.pronunciation}
+                        </p>
+                      )}
+                    </div>
+
                     <h3 className="text-2xl font-bold text-primary">
                       {currentReview.vocabulary?.translationVi}
                     </h3>

@@ -34,3 +34,4 @@ Test Files  27 passed (27)
 ```
 
 Bảo đảm 100% không phát sinh lỗi hồi quy (regression-free) trên toàn bộ ứng dụng ChMany.
+

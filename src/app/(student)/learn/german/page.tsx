@@ -4,11 +4,17 @@ import { useEffect } from "react";
 import Link from "next/link";
 import { useAuthStore } from "@/stores/auth-store";
 import { SEED_LEVELS, SEED_COURSES, SEED_LESSONS, SEED_UNITS, SEED_EXAMINATIONS } from "@/lib/db/seed-data";
+import { getWave1Catalog } from "@/lib/curriculum/wave1-curriculum";
 import { getLevelAvailability } from "@/lib/curriculum/availability";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ArrowRight, BookOpen, Clock, Award, CheckCircle2 } from "lucide-react";
+
+const WAVE1 = getWave1Catalog();
+const LEARNER_COURSES = [...SEED_COURSES, ...WAVE1.courses];
+const LEARNER_UNITS = [...SEED_UNITS, ...WAVE1.units];
+const LEARNER_LESSONS = [...SEED_LESSONS, ...WAVE1.lessons];
 
 export default function GermanLearnPathPage() {
   const { setActiveLanguage } = useAuthStore();
@@ -37,11 +43,11 @@ export default function GermanLearnPathPage() {
       {/* Levels Grid */}
       <div className="space-y-6">
         {germanLevels.map((lvl, index) => {
-          const courses = SEED_COURSES.filter((c) => c.levelId === lvl.id);
+          const courses = LEARNER_COURSES.filter((c) => c.levelId === lvl.id);
           const levelExams = SEED_EXAMINATIONS.filter(
             (exam) => exam.languageCode === "de" && exam.levelCode === lvl.levelCode && exam.isPublished
           );
-          const availability = getLevelAvailability(lvl.id, SEED_COURSES, SEED_UNITS, SEED_LESSONS);
+          const availability = getLevelAvailability(lvl.id, LEARNER_COURSES, LEARNER_UNITS, LEARNER_LESSONS);
           const availabilityLabel = availability === "AVAILABLE"
             ? "Đã thẩm định"
             : availability === "LIMITED"
@@ -107,6 +113,7 @@ export default function GermanLearnPathPage() {
                         >
                           <div>
                             <h5 className="font-bold text-xs text-slate-900">{course.titleVi}</h5>
+                            {!course.isPublished && <Badge variant="warning" className="mt-2 text-[10px]">Bản xem trước · cần biên tập</Badge>}
                             <p className="mt-1 text-[11px] text-slate-500 leading-relaxed">
                               {course.descriptionVi}
                             </p>

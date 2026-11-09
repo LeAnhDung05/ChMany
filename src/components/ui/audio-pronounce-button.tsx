@@ -139,7 +139,7 @@ export function AudioPronounceButton({
         title={
           isPlaying
             ? "Dừng phát âm"
-            : `Nghe phát âm chuẩn (${prefs.voiceEngine === "studio_hd" ? "Studio Bản Xứ" : prefs.gender === "female" ? "Giọng Nữ" : "Giọng Nam"} • ${rate ?? prefs.speed}x)`
+            : `Nghe phát âm bằng giọng tổng hợp${prefs.gender === "female" ? " nữ" : prefs.gender === "male" ? " nam" : ""} trên thiết bị (${rate ?? prefs.speed}x)`
         }
         aria-label={`Nghe phát âm ${text}`}
       >
@@ -178,7 +178,7 @@ export function AudioPronounceButton({
           className={`p-1 rounded-full text-slate-400 hover:text-purple-600 hover:bg-slate-100 transition-colors ${
             showMenu ? "bg-purple-50 text-purple-600" : ""
           }`}
-          title="Tùy chỉnh giọng đọc bản xứ & tốc độ"
+          title="Tùy chỉnh giọng tổng hợp và tốc độ"
           aria-label="Cài đặt giọng đọc"
         >
           <SlidersHorizontal className="h-3 w-3" />
@@ -191,7 +191,7 @@ export function AudioPronounceButton({
           <div className="flex items-center justify-between pb-2 mb-2 border-b border-slate-100">
             <span className="font-bold text-[11px] text-slate-900 flex items-center gap-1.5">
               <Sparkles className="h-3.5 w-3.5 text-purple-600" />
-              Tùy Chọn Giọng Phát Âm
+              Tùy chọn giọng tổng hợp
             </span>
             <span className="text-[10px] text-slate-400 font-mono">ChMany Audio</span>
           </div>
@@ -202,43 +202,15 @@ export function AudioPronounceButton({
               Chọn chất giọng:
             </span>
 
-            {/* Option 1: Studio HD */}
+            {/* Available voices are synthesized by the learner's browser/device. */}
             <button
               type="button"
               onClick={(e) => {
-                handleSelectEngine("studio_hd");
-                handlePlay(e, undefined, "studio_hd");
+                handleSelectEngine("browser_speech", "female");
+                handlePlay(e, undefined, "browser_speech", "female");
               }}
               className={`w-full flex items-center justify-between p-2 rounded-xl text-left transition-all ${
-                prefs.voiceEngine === "studio_hd"
-                  ? "bg-purple-50 border border-purple-200 text-purple-900 font-bold shadow-2xs"
-                  : "hover:bg-slate-50 text-slate-700 border border-transparent"
-              }`}
-            >
-              <div>
-                <div className="flex items-center gap-1.5">
-                  <span>🎙️</span>
-                  <span>Giọng Studio Bản Xứ</span>
-                  <span className="px-1 py-0.2 rounded text-[9px] font-black bg-purple-200 text-purple-800">
-                    VIP
-                  </span>
-                </div>
-                <div className="text-[10px] text-slate-500 font-normal mt-0.5">
-                  Phát thanh viên tự nhiên, không bị giật rè
-                </div>
-              </div>
-              {prefs.voiceEngine === "studio_hd" && <Check className="h-3.5 w-3.5 text-purple-600" />}
-            </button>
-
-            {/* Option 2: Female Neural */}
-            <button
-              type="button"
-              onClick={(e) => {
-                handleSelectEngine("browser_neural", "female");
-                handlePlay(e, undefined, "browser_neural", "female");
-              }}
-              className={`w-full flex items-center justify-between p-2 rounded-xl text-left transition-all ${
-                prefs.voiceEngine === "browser_neural" && prefs.gender === "female"
+                prefs.gender === "female"
                   ? "bg-indigo-50 border border-indigo-200 text-indigo-900 font-bold shadow-2xs"
                   : "hover:bg-slate-50 text-slate-700 border border-transparent"
               }`}
@@ -246,26 +218,25 @@ export function AudioPronounceButton({
               <div>
                 <div className="flex items-center gap-1.5">
                   <span>👩</span>
-                  <span>Giọng Nữ truyền cảm</span>
+                  <span>Giọng tổng hợp nữ</span>
                 </div>
                 <div className="text-[10px] text-slate-500 font-normal mt-0.5">
-                  {language === "de" ? "Anna / Katja (Đức)" : "Ting-Ting / Xiaoxiao (Trung)"}
+                  Giọng sẵn có tùy trình duyệt và thiết bị.
                 </div>
               </div>
-              {prefs.voiceEngine === "browser_neural" && prefs.gender === "female" && (
+              {prefs.gender === "female" && (
                 <Check className="h-3.5 w-3.5 text-indigo-600" />
               )}
             </button>
 
-            {/* Option 3: Male Neural */}
             <button
               type="button"
               onClick={(e) => {
-                handleSelectEngine("browser_neural", "male");
-                handlePlay(e, undefined, "browser_neural", "male");
+                handleSelectEngine("browser_speech", "male");
+                handlePlay(e, undefined, "browser_speech", "male");
               }}
               className={`w-full flex items-center justify-between p-2 rounded-xl text-left transition-all ${
-                prefs.voiceEngine === "browser_neural" && prefs.gender === "male"
+                prefs.gender === "male"
                   ? "bg-blue-50 border border-blue-200 text-blue-900 font-bold shadow-2xs"
                   : "hover:bg-slate-50 text-slate-700 border border-transparent"
               }`}
@@ -273,13 +244,13 @@ export function AudioPronounceButton({
               <div>
                 <div className="flex items-center gap-1.5">
                   <span>👨</span>
-                  <span>Giọng Nam trầm ấm</span>
+                  <span>Giọng tổng hợp nam</span>
                 </div>
                 <div className="text-[10px] text-slate-500 font-normal mt-0.5">
-                  {language === "de" ? "Yannick / Conrad (Đức)" : "Yunxi / Kangkang (Trung)"}
+                  Giọng sẵn có tùy trình duyệt và thiết bị.
                 </div>
               </div>
-              {prefs.voiceEngine === "browser_neural" && prefs.gender === "male" && (
+              {prefs.gender === "male" && (
                 <Check className="h-3.5 w-3.5 text-blue-600" />
               )}
             </button>

@@ -85,3 +85,4 @@ sequenceDiagram
     Supa-->>API: Trả về kết quả User
     API-->>User: HTTP 202 (Yêu cầu xác nhận email)
 ```
+

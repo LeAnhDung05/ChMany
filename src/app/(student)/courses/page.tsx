@@ -83,6 +83,9 @@ export default function CoursesPage() {
                         <span>Nội dung nâng cao</span>
                       </Badge>
                     )}
+                    {!course.isPublished && (
+                      <Badge variant="warning" className="text-[10px]">Bản xem trước · cần biên tập</Badge>
+                    )}
                   </div>
                   <span className="text-xs font-semibold text-slate-500">
                     {course.totalLessons} bài học
@@ -104,9 +107,9 @@ export default function CoursesPage() {
                       <span>Nội dung hiện chưa khả dụng</span>
                     </span>
                   ) : (
-                    <span className="text-xs font-semibold text-emerald-700 flex items-center gap-1">
+                    <span className={`text-xs font-semibold flex items-center gap-1 ${course.isPublished ? "text-emerald-700" : "text-amber-700"}`}>
                       <CheckCircle2 className="h-3.5 w-3.5" />
-                      <span>Sẵn sàng vào học</span>
+                      <span>{course.isPublished ? "Đã phát hành" : "Có thể xem bản thử nghiệm"}</span>
                     </span>
                   )}
 
@@ -124,7 +127,7 @@ export default function CoursesPage() {
                   ) : (
                     <Link href={`/courses/${course.id}`}>
                       <Button size="sm" className="gap-1.5 text-xs font-semibold">
-                        <span>Xem nội dung bài học</span>
+                        <span>{course.isPublished ? "Xem nội dung bài học" : "Mở bản xem trước"}</span>
                         <ArrowRight className="h-3.5 w-3.5" />
                       </Button>
                     </Link>

@@ -1,5 +1,6 @@
 import {
   BillingCycle,
+  ContentEditorialStatus,
   Course,
   CourseUnit,
   ExamAttempt,
@@ -87,6 +88,16 @@ import { StudentPerformanceIntelligenceService } from "@/services/curriculum/stu
 import { calculateSM2 } from "@/services/srs/sm2";
 import { gradeExaminationAttempt } from "@/services/scoring/scoring-engine";
 import { syncToSupabase } from "@/lib/supabase/db-client";
+import { getWave1Catalog } from "@/lib/curriculum/wave1-curriculum";
+
+const WAVE1_CATALOG = getWave1Catalog();
+
+function inferSeedFramework(languageCode: LanguageCode, levelCode: string): string | undefined {
+  if (languageCode === "de") return "cefr";
+  if (/^hsk\s*/i.test(levelCode)) return "hsk_legacy";
+  if (/tocfl|band/i.test(levelCode)) return "tocfl";
+  return undefined;
+}
 
 /**
  * In-memory / Persisted Mock Database State
@@ -94,12 +105,29 @@ import { syncToSupabase } from "@/lib/supabase/db-client";
 class ChManyRepository {
   private profiles: Map<string, Profile> = new Map();
   private enrollments: Map<string, UserLanguageEnrollment[]> = new Map();
-  private courses: Course[] = [...SEED_COURSES];
-  private units: CourseUnit[] = [...SEED_UNITS];
-  private lessons: Lesson[] = [...SEED_LESSONS];
-  private vocabulary: VocabularyItem[] = [...SEED_VOCABULARY];
-  private grammar: GrammarTopic[] = [...SEED_GRAMMAR];
-  private questions: QuestionBankItem[] = [...SEED_QUESTIONS];
+  private levels: ProficiencyLevel[] = [...SEED_LEVELS, ...WAVE1_CATALOG.levels];
+  private courses: Course[] = [...SEED_COURSES, ...WAVE1_CATALOG.courses].map((course) => {
+    const level = this.levels.find((item) => item.id === course.levelId);
+    return {
+      ...course,
+      frameworkId: course.frameworkId || level?.frameworkId,
+      levelCode: course.levelCode || level?.levelCode,
+    };
+  });
+  private units: CourseUnit[] = [...SEED_UNITS, ...WAVE1_CATALOG.units];
+  private lessons: Lesson[] = [...SEED_LESSONS, ...WAVE1_CATALOG.lessons];
+  private vocabulary: VocabularyItem[] = [...SEED_VOCABULARY, ...WAVE1_CATALOG.vocabulary].map((item) => ({
+    ...item,
+    frameworkId: item.frameworkId || inferSeedFramework(item.languageCode, item.levelCode),
+  }));
+  private grammar: GrammarTopic[] = [...SEED_GRAMMAR, ...WAVE1_CATALOG.grammar].map((item) => ({
+    ...item,
+    frameworkId: item.frameworkId || inferSeedFramework(item.languageCode, item.levelCode),
+  }));
+  private questions: QuestionBankItem[] = [...SEED_QUESTIONS, ...WAVE1_CATALOG.questions].map((item) => ({
+    ...item,
+    frameworkId: item.frameworkId || inferSeedFramework(item.languageCode, item.levelCode),
+  }));
   private examinations: Examination[] = [...SEED_EXAMINATIONS];
   private attempts: Map<string, ExamAttempt> = new Map();
   private results: Map<string, ExamResult> = new Map();
@@ -379,15 +407,16 @@ class ChManyRepository {
 
   // Levels & Frameworks
   async getLevels(frameworkId?: string): Promise<ProficiencyLevel[]> {
-    if (!frameworkId) return SEED_LEVELS;
-    return SEED_LEVELS.filter((l) => l.frameworkId === frameworkId);
+    if (!frameworkId) return this.levels;
+    return this.levels.filter((l) => l.frameworkId === frameworkId);
   }
 
   // Courses, Units & Lessons
-  async getCourses(language?: LanguageCode, levelId?: string): Promise<Course[]> {
+  async getCourses(language?: LanguageCode, levelId?: string, frameworkId?: string): Promise<Course[]> {
     return this.courses.filter((c) => {
       if (language && c.languageCode !== language) return false;
       if (levelId && c.levelId !== levelId) return false;
+      if (frameworkId && c.frameworkId !== frameworkId) return false;
       return true;
     });
   }
@@ -436,7 +465,175 @@ class ChManyRepository {
 
   async createLesson(lesson: Lesson): Promise<Lesson> {
     this.lessons.push(lesson);
+    const unit = this.units.find((u) => u.id === lesson.unitId);
+    if (unit) {
+      const course = this.courses.find((c) => c.id === unit.courseId);
+      if (course) {
+        course.totalLessons = (course.totalLessons || 0) + 1;
+      }
+    }
     return lesson;
+  }
+
+  async updateLesson(lessonId: string, updates: Partial<Lesson>): Promise<Lesson | null> {
+    const idx = this.lessons.findIndex((l) => l.id === lessonId);
+    if (idx === -1) return null;
+    this.lessons[idx] = { ...this.lessons[idx], ...updates };
+    return this.lessons[idx];
+  }
+
+  async deleteLesson(lessonId: string): Promise<boolean> {
+    const initialLen = this.lessons.length;
+    const lesson = this.lessons.find((l) => l.id === lessonId);
+    if (lesson) {
+      const unit = this.units.find((u) => u.id === lesson.unitId);
+      if (unit) {
+        const course = this.courses.find((c) => c.id === unit.courseId);
+        if (course && (course.totalLessons || 0) > 0) {
+          course.totalLessons = (course.totalLessons || 1) - 1;
+        }
+      }
+    }
+    this.lessons = this.lessons.filter((l) => l.id !== lessonId);
+    return this.lessons.length < initialLen;
+  }
+
+  async reorderLessons(unitId: string, lessonIdsInOrder: string[]): Promise<boolean> {
+    lessonIdsInOrder.forEach((id, index) => {
+      const lesson = this.lessons.find((l) => l.id === id && l.unitId === unitId);
+      if (lesson) {
+        lesson.orderIndex = index + 1;
+      }
+    });
+    return true;
+  }
+
+  async createUnit(unit: CourseUnit): Promise<CourseUnit> {
+    this.units.push(unit);
+    return unit;
+  }
+
+  async updateUnit(unitId: string, updates: Partial<CourseUnit>): Promise<CourseUnit | null> {
+    const idx = this.units.findIndex((u) => u.id === unitId);
+    if (idx === -1) return null;
+    this.units[idx] = { ...this.units[idx], ...updates };
+    return this.units[idx];
+  }
+
+  async deleteUnit(unitId: string): Promise<boolean> {
+    const initialLen = this.units.length;
+    this.units = this.units.filter((u) => u.id !== unitId);
+    this.lessons = this.lessons.filter((l) => l.unitId !== unitId);
+    return this.units.length < initialLen;
+  }
+
+  async reorderUnits(courseId: string, unitIdsInOrder: string[]): Promise<boolean> {
+    unitIdsInOrder.forEach((id, index) => {
+      const unit = this.units.find((u) => u.id === id && u.courseId === courseId);
+      if (unit) {
+        unit.orderIndex = index + 1;
+      }
+    });
+    return true;
+  }
+
+  async updateContentEditorialStatus(
+    entityType: "course" | "unit" | "lesson" | "vocabulary" | "grammar" | "question",
+    entityId: string,
+    targetStatus: ContentEditorialStatus,
+    reviewerRole?: UserRole
+  ): Promise<{ success: boolean; messageVi: string }> {
+    const authorizedRoles: UserRole[] = ["content_editor", "admin", "super_admin"];
+    if (!reviewerRole || !authorizedRoles.includes(reviewerRole)) {
+      throw new Error("Chỉ người có thẩm quyền (content_editor, admin, super_admin) mới được duyệt và xuất bản học liệu.");
+    }
+
+    if (entityType === "course") {
+      const course = this.courses.find((c) => c.id === entityId);
+      if (!course) throw new Error("Không tìm thấy khóa học");
+      if (targetStatus === "published" && course.editorialStatus !== "approved" && course.editorialStatus !== "published") {
+        throw new Error("Khóa học phải được duyệt (approved) trước khi xuất bản.");
+      }
+      course.editorialStatus = targetStatus;
+      course.isPublished = targetStatus === "published";
+    } else if (entityType === "lesson") {
+      const lesson = this.lessons.find((l) => l.id === entityId);
+      if (!lesson) throw new Error("Không tìm thấy bài học");
+      if (targetStatus === "published" && lesson.editorialStatus !== "approved" && lesson.editorialStatus !== "published") {
+        throw new Error("Bài học phải được duyệt (approved) trước khi xuất bản.");
+      }
+      lesson.editorialStatus = targetStatus;
+      lesson.isPublished = targetStatus === "published";
+    } else if (entityType === "vocabulary") {
+      const vocab = this.vocabulary.find((v) => v.id === entityId);
+      if (!vocab) throw new Error("Không tìm thấy từ vựng");
+      vocab.editorialStatus = targetStatus;
+    } else if (entityType === "grammar") {
+      const gram = this.grammar.find((g) => g.id === entityId);
+      if (!gram) throw new Error("Không tìm thấy chủ điểm ngữ pháp");
+      gram.editorialStatus = targetStatus;
+    } else if (entityType === "question") {
+      const q = this.questions.find((item) => item.id === entityId);
+      if (!q) throw new Error("Không tìm thấy câu hỏi");
+      q.editorialStatus = targetStatus;
+      q.isPublished = targetStatus === "published";
+    }
+
+    return { success: true, messageVi: `Đã cập nhật trạng thái biên tập thành '${targetStatus}'.` };
+  }
+
+  async getContentInventoryStats() {
+    const totalCourses = this.courses.length;
+    const totalModules = this.units.length;
+    const totalLessons = this.lessons.length;
+    const totalVocabulary = this.vocabulary.length;
+    const totalGrammar = this.grammar.length;
+
+    // Readings: lessons with reading block or reading content
+    const totalReadings = this.lessons.filter((l) =>
+      l.blocks?.some((b) => b.blockType === "rich_text" && (b.content?.title?.toLowerCase().includes("đọc") || b.content?.body?.length > 100))
+    ).length;
+
+    // Listening: lessons with dialogue or audio blocks
+    const totalListening = this.lessons.filter((l) =>
+      l.blocks?.some((b) => b.blockType === "dialogue" || b.blockType === "audio")
+    ).length;
+
+    // Exercises: questions bank items + embedded exercises
+    const totalExercises = this.questions.length;
+
+    const pendingReview = [
+      ...this.courses.filter((c) => c.editorialStatus === "pending_review" || c.editorialStatus === "needs_human_review" || c.editorialStatus === "draft"),
+      ...this.lessons.filter((l) => l.editorialStatus === "pending_review" || l.editorialStatus === "needs_human_review" || l.editorialStatus === "draft"),
+      ...this.vocabulary.filter((v) => v.editorialStatus === "pending_review" || v.editorialStatus === "needs_human_review" || v.editorialStatus === "draft"),
+      ...this.grammar.filter((g) => g.editorialStatus === "pending_review" || g.editorialStatus === "needs_human_review" || g.editorialStatus === "draft"),
+      ...this.questions.filter((q) => q.editorialStatus === "pending_review" || q.editorialStatus === "needs_human_review" || q.editorialStatus === "draft"),
+    ].length;
+
+    const publishedContent = [
+      ...this.courses.filter((c) => c.isPublished),
+      ...this.lessons.filter((l) => l.isPublished),
+      ...this.questions.filter((q) => q.isPublished),
+    ].length;
+
+    const licenseReviewRequired = [
+      ...this.vocabulary.filter((v) => v.rightsStatus?.includes("review_required") || v.rightsStatus?.includes("syllabus_mapping")),
+      ...this.courses.filter((c) => c.rightsStatus?.includes("review_required")),
+    ].length;
+
+    return {
+      totalCourses,
+      totalModules,
+      totalLessons,
+      totalVocabulary,
+      totalGrammar,
+      totalReadings,
+      totalListening,
+      totalExercises,
+      pendingReview,
+      publishedContent,
+      licenseReviewRequired,
+    };
   }
 
   public getAllLessons(): Lesson[] {
@@ -447,15 +644,21 @@ class ChManyRepository {
     return this.questions;
   }
 
+  public getAllUnits(): CourseUnit[] {
+    return this.units;
+  }
+
   // Vocabulary
   async getVocabulary(filter?: {
     language?: LanguageCode;
     levelCode?: string;
+    frameworkId?: string;
     search?: string;
   }): Promise<VocabularyItem[]> {
     return this.vocabulary.filter((item) => {
       if (filter?.language && item.languageCode !== filter.language) return false;
       if (filter?.levelCode && item.levelCode !== filter.levelCode) return false;
+      if (filter?.frameworkId && item.frameworkId !== filter.frameworkId) return false;
       if (filter?.search) {
         const q = filter.search.toLowerCase().trim();
         const matchesWord = item.word.toLowerCase().includes(q);
@@ -488,13 +691,18 @@ class ChManyRepository {
   }
 
   // Spaced Repetition (SM-2)
-  async getSrsQueue(userId: string, language: LanguageCode): Promise<VocabularyReview[]> {
+  async getSrsQueue(userId: string, language: LanguageCode, frameworkId?: string, levelCode?: string): Promise<VocabularyReview[]> {
     const now = new Date();
     const reviews: VocabularyReview[] = [];
 
     // Check existing reviews
     for (const rev of this.srsReviews.values()) {
-      if (rev.userId === userId && rev.vocabulary?.languageCode === language) {
+      if (
+        rev.userId === userId &&
+        rev.vocabulary?.languageCode === language &&
+        (!frameworkId || rev.vocabulary.frameworkId === frameworkId) &&
+        (!levelCode || rev.vocabulary.levelCode === levelCode)
+      ) {
         if (new Date(rev.nextReviewAt) <= now) {
           reviews.push(rev);
         }
@@ -503,7 +711,11 @@ class ChManyRepository {
 
     // If queue has few items, add some unreviewed words for practice
     if (reviews.length < 5) {
-      const langVocab = this.vocabulary.filter((v) => v.languageCode === language);
+      const langVocab = this.vocabulary.filter((v) =>
+        v.languageCode === language &&
+        (!frameworkId || v.frameworkId === frameworkId) &&
+        (!levelCode || v.levelCode === levelCode)
+      );
       for (const v of langVocab) {
         if (!this.srsReviews.has(`${userId}_${v.id}`)) {
           const newRev: VocabularyReview = {
@@ -581,10 +793,11 @@ class ChManyRepository {
   }
 
   // Grammar
-  async getGrammarTopics(language?: LanguageCode, levelCode?: string): Promise<GrammarTopic[]> {
+  async getGrammarTopics(language?: LanguageCode, levelCode?: string, frameworkId?: string): Promise<GrammarTopic[]> {
     return this.grammar.filter((g) => {
       if (language && g.languageCode !== language) return false;
       if (levelCode && g.levelCode !== levelCode) return false;
+      if (frameworkId && g.frameworkId !== frameworkId) return false;
       return true;
     });
   }
@@ -617,11 +830,13 @@ class ChManyRepository {
     language?: LanguageCode;
     skill?: string;
     level?: string;
+    frameworkId?: string;
   }): Promise<QuestionBankItem[]> {
     return this.questions.filter((q) => {
       if (filter?.language && q.languageCode !== filter.language) return false;
       if (filter?.skill && q.skill !== filter.skill) return false;
       if (filter?.level && q.levelCode !== filter.level) return false;
+      if (filter?.frameworkId && q.frameworkId !== filter.frameworkId) return false;
       return true;
     });
   }
@@ -1443,6 +1658,73 @@ class ChManyRepository {
   }> {
     const content = await this.getGeneratedLearningContentById(contentId);
     if (!content) throw new Error("Generated content not found");
+    if (content.generationStatus === "published") {
+      throw new Error("Content has already been published");
+    }
+    if (
+      content.generationStatus !== "approved" ||
+      !content.reviewerId ||
+      !content.approvedAt ||
+      !content.qualityScores.passedChecks ||
+      content.qualityScores.flaggedIssues.length > 0
+    ) {
+      throw new Error("Content must pass validation and receive an authorized human review before publication");
+    }
+
+    const frameworkLanguages: Record<CurriculumFramework, LanguageCode> = {
+      cefr: "de",
+      hsk_legacy: "zh",
+      hsk_3_0: "zh",
+      tocfl: "zh",
+    };
+    if (frameworkLanguages[content.framework] !== content.language) {
+      throw new Error(`Language ${content.language} is incompatible with framework ${content.framework}`);
+    }
+
+    const normalizeLevel = (value: string) => value.trim().normalize("NFKC").toLowerCase().replace(/[^a-z0-9]/g, "");
+    const normalizedContentLevel = normalizeLevel(content.level);
+    const contentLevelNumber = content.level.match(/\d+/)?.[0];
+    const targetLevel = this.levels.find((level) => {
+      if (level.frameworkId !== content.framework) return false;
+      if (content.framework === "tocfl") {
+        // The only TOCFL seed level currently available is a combined Band A
+        // (Levels 1–2) course. Accept only explicit aliases for that level;
+        // substring matching lets empty or malformed values route incorrectly.
+        const tocflBandAAliases = new Set([
+          "banda",
+          "bandalevel12",
+          "level1",
+          "level2",
+        ]);
+        return normalizeLevel(level.levelCode) === "bandalevel12" &&
+          tocflBandAAliases.has(normalizedContentLevel);
+      }
+      if (normalizeLevel(level.levelCode) === normalizedContentLevel) return true;
+      if (content.framework === "hsk_3_0" && contentLevelNumber) {
+        return normalizeLevel(level.levelCode) === `hsk3level${contentLevelNumber}` ||
+          normalizeLevel(level.levelCode) === `hsk30level${contentLevelNumber}`;
+      }
+      return false;
+    });
+
+    if (!targetLevel) {
+      throw new Error(`No curriculum level exists for ${content.framework} / ${content.level}`);
+    }
+
+    const matchingCourse = (options?.targetCourseId
+      ? this.courses.find((course) => course.id === options.targetCourseId)
+      : this.courses.find((course) => course.levelId === targetLevel.id && course.languageCode === content.language));
+    if (!matchingCourse || matchingCourse.levelId !== targetLevel.id || matchingCourse.languageCode !== content.language) {
+      throw new Error(`No course exists for ${content.framework} / ${content.level}`);
+    }
+
+    const courseUnits = this.units.filter((unit) => unit.courseId === matchingCourse.id);
+    const targetUnit = options?.targetUnitId
+      ? courseUnits.find((unit) => unit.id === options.targetUnitId)
+      : courseUnits[0];
+    if (!targetUnit) {
+      throw new Error(`No unit exists for course ${matchingCourse.id}`);
+    }
 
     let publishedVocabCount = 0;
     let publishedQuestionCount = 0;
@@ -1521,49 +1803,39 @@ class ChManyRepository {
     }
 
     // 4. Create an integrated Lesson in the specified Course/Unit or default matching Course
-    const matchingCourse =
-      (options?.targetCourseId && this.courses.find((c) => c.id === options.targetCourseId)) ||
-      this.courses.find((c) => c.languageCode === content.language && c.levelId.toLowerCase().includes(content.level.toLowerCase().replace(" ", ""))) ||
-      this.courses.find((c) => c.languageCode === content.language);
-
-    if (matchingCourse) {
-      const units = this.units.filter((u) => u.courseId === matchingCourse.id);
-      const targetUnit = (options?.targetUnitId && units.find((u) => u.id === options.targetUnitId)) || units[0];
-
-      if (targetUnit) {
-        const newLesson: Lesson = {
-          id: `les_ai_${Date.now()}`,
-          unitId: targetUnit.id,
-          titleVi: content.title,
-          estimatedMinutes: 25,
-          orderIndex: 99,
-          isPublished: true,
-          blocks: [
-            {
-              id: `blk_${Date.now()}_1`,
-              lessonId: `les_ai_${Date.now()}`,
-              blockType: "rich_text",
-              content: {
-                html: `<div class="p-4 bg-indigo-50/60 rounded-xl border border-indigo-100 mb-4"><p class="text-sm font-semibold text-indigo-900">${content.structuredContent?.summaryVi || content.title}</p></div>`,
-              },
-              orderIndex: 1,
-            },
-            {
-              id: `blk_${Date.now()}_2`,
-              lessonId: `les_ai_${Date.now()}`,
-              blockType: "vocabulary_spotlight",
-              content: {
-                items: content.structuredContent?.vocabularyItems || [],
-              },
-              orderIndex: 2,
-            },
-          ],
-        };
-        this.lessons.push(newLesson);
-        publishedLessonId = newLesson.id;
-        matchingCourse.totalLessons = (matchingCourse.totalLessons || 0) + 1;
-      }
-    }
+    const lessonId = `les_ai_${Date.now()}`;
+    const newLesson: Lesson = {
+      id: lessonId,
+      unitId: targetUnit.id,
+      titleVi: content.title,
+      objectives: content.learningObjectives,
+      estimatedMinutes: 25,
+      orderIndex: 99,
+      isPublished: true,
+      blocks: [
+        {
+          id: `blk_${lessonId}_1`,
+          lessonId,
+          blockType: "rich_text",
+          content: {
+            html: `<div class="p-4 bg-indigo-50/60 rounded-xl border border-indigo-100 mb-4"><p class="text-sm font-semibold text-indigo-900">${content.structuredContent?.summaryVi || content.title}</p></div>`,
+          },
+          orderIndex: 1,
+        },
+        {
+          id: `blk_${lessonId}_2`,
+          lessonId,
+          blockType: "vocabulary_spotlight",
+          content: {
+            items: content.structuredContent?.vocabularyItems || [],
+          },
+          orderIndex: 2,
+        },
+      ],
+    };
+    this.lessons.push(newLesson);
+    publishedLessonId = newLesson.id;
+    matchingCourse.totalLessons = (matchingCourse.totalLessons || 0) + 1;
 
     // Mark as published
     content.generationStatus = "published";

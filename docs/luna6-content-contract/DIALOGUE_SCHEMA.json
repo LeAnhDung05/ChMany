@@ -1,0 +1,88 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ChMany Luna6 Dialogue Schema",
+  "description": "Defines interactive two-way or multi-party conversation scenarios.",
+  "type": "object",
+  "required": [
+    "id",
+    "titleVi",
+    "lines"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[0-9a-fA-F-]{36}$|^dia_[a-zA-Z0-9_-]+$",
+      "example": "dia_de_a1_u1_l1"
+    },
+    "lessonId": {
+      "type": "string",
+      "example": "les_de_a1_u1_l1"
+    },
+    "titleVi": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 150,
+      "description": "Vietnamese scenario title for the dialogue.",
+      "example": "Hội thoại: Làm quen ở quán cà phê"
+    },
+    "audioUrl": {
+      "type": "string",
+      "format": "uri-reference",
+      "description": "Full conversation audio track URL."
+    },
+    "lines": {
+      "type": "array",
+      "minItems": 2,
+      "description": "Ordered conversation lines exchanged between speakers.",
+      "items": {
+        "type": "object",
+        "required": ["speaker", "text", "translationVi"],
+        "properties": {
+          "speaker": {
+            "type": "string",
+            "description": "Speaker name or label (e.g. 'Anna', 'Lukas', 'A', 'B').",
+            "example": "Anna"
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Target language utterance.",
+            "example": "Hallo! Wie heißt du?"
+          },
+          "pinyin": {
+            "type": "string",
+            "description": "Tone-marked Pinyin transcription (for Chinese dialogues)."
+          },
+          "translationVi": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Vietnamese translation of the dialogue line.",
+            "example": "Chào bạn! Bạn tên là gì?"
+          },
+          "audioUrl": {
+            "type": "string",
+            "format": "uri-reference",
+            "description": "Individual line audio clip URL."
+          }
+        }
+      }
+    },
+    "sourceOrigin": {
+      "type": "string",
+      "enum": [
+        "official_standard_metadata",
+        "original_chmany",
+        "open_licensed_external",
+        "permission_required",
+        "reference_only",
+        "official_syllabus_mapping"
+      ],
+      "default": "original_chmany"
+    },
+    "license": {
+      "type": "object"
+    }
+  },
+  "additionalProperties": false
+}
+

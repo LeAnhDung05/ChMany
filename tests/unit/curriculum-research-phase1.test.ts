@@ -235,7 +235,10 @@ describe("AI Curriculum Research & Development System - Phase 1 Acceptance Tests
           flaggedIssues: [],
         },
         generationModel: "deterministic_synthesizer",
-        generationStatus: "awaiting_approval",
+        generationStatus: "approved",
+        reviewerId: "test_editor",
+        reviewerName: "Test editor",
+        approvedAt: new Date().toISOString(),
         provenance: [
           {
             id: `prov_${Date.now()}`,

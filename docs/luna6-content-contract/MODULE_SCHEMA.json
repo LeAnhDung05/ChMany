@@ -1,0 +1,90 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ChMany Luna6 Module Schema",
+  "description": "Defines canonical module (unit/chapter) structures grouping lessons within a course.",
+  "type": "object",
+  "required": [
+    "id",
+    "courseId",
+    "titleVi",
+    "orderIndex",
+    "program",
+    "levelCode",
+    "editorialStatus",
+    "isPublished"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Stable unique identifier for the module.",
+      "pattern": "^[0-9a-fA-F-]{36}$|^mod_[a-zA-Z0-9_-]+$",
+      "example": "mod_de_a1_u1"
+    },
+    "courseId": {
+      "type": "string",
+      "description": "Reference ID of the parent course.",
+      "pattern": "^[0-9a-fA-F-]{36}$|^course_[a-zA-Z0-9_-]+$",
+      "example": "22000000-0000-4000-8000-000000000001"
+    },
+    "titleVi": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 150,
+      "description": "Vietnamese title of the module / chapter.",
+      "example": "Chủ đề 1: Chào hỏi và Làm quen"
+    },
+    "descriptionVi": {
+      "type": "string",
+      "maxLength": 500,
+      "description": "Optional pedagogical description of the module in Vietnamese.",
+      "example": "Học cách chào hỏi trong các tình huống xã giao và giới thiệu thông tin cá nhân cơ bản."
+    },
+    "orderIndex": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Zero-based or one-based sequence order within the course.",
+      "example": 0
+    },
+    "program": {
+      "type": "string",
+      "enum": ["cefr", "hsk_3_0", "hsk_legacy", "tocfl"],
+      "description": "Curriculum standard.",
+      "example": "cefr"
+    },
+    "levelCode": {
+      "type": "string",
+      "description": "Level code within program (e.g. A1, 1).",
+      "example": "A1"
+    },
+    "editorialStatus": {
+      "type": "string",
+      "enum": ["draft", "pending_review", "needs_human_review", "approved", "published", "rejected", "archived", "superseded"],
+      "default": "pending_review",
+      "description": "Editorial lifecycle state.",
+      "example": "pending_review"
+    },
+    "isPublished": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether this module is live for learners. Must default to false on import.",
+      "example": false
+    },
+    "contentVersion": {
+      "type": "string",
+      "default": "v1.0.0",
+      "example": "v1.0.0"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "example": "2026-03-31T00:00:00.000Z"
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time",
+      "example": "2026-03-31T00:00:00.000Z"
+    }
+  },
+  "additionalProperties": false
+}
+

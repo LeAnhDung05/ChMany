@@ -39,3 +39,4 @@ Trong Supabase, trước khi RLS có hiệu lực lọc từng dòng, role `anon
 Bản migration [supabase/migrations/009_grant_public_schema_permissions.sql](file:///Users/admin/Documents/CHmany/supabase/migrations/009_grant_public_schema_permissions.sql) đã được tạo để đảm bảo:
 - Quyền đọc bảng học liệu công khai (`languages`, `courses`, `lessons`, `vocabulary_items`, `examinations`) được cấp cho cả khách vãng lai (`anon`) và người dùng đã đăng nhập (`authenticated`).
 - Toàn bộ bảng người dùng (`profiles`, `user_roles`, `lesson_progress`, `vocabulary_reviews`, `examination_attempts`) chỉ cấp quyền cho `authenticated`, và bắt buộc kích hoạt `ROW LEVEL SECURITY`.
+

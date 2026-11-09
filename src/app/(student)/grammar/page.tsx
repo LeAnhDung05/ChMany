@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { useRouteLanguage } from "@/hooks/use-route-language";
 import { repository } from "@/lib/db/repository";
 import { GrammarTopic } from "@/types";
@@ -11,23 +12,39 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Layers, Search, BookOpen, AlertTriangle, CheckCircle2, ChevronDown, ChevronUp, Volume2 } from "lucide-react";
 import { playSpeech } from "@/lib/speech";
 import { AudioPronounceButton } from "@/components/ui/audio-pronounce-button";
+import { resolveVocabularyRouteSelection } from "@/lib/vocabulary-routing";
 
 export default function GrammarPage() {
   const { activeLanguage, setActiveLanguage } = useRouteLanguage();
+  const searchParams = useSearchParams();
   const [topics, setTopics] = useState<GrammarTopic[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [expandedId, setExpandedId] = useState<string | null>(null);
+  const [exerciseAnswers, setExerciseAnswers] = useState<Record<string, string>>({});
+  const [selectedFramework, setSelectedFramework] = useState("hsk_3_0");
+  const [selectedLevelCode, setSelectedLevelCode] = useState("");
+
+  useEffect(() => {
+    const selection = resolveVocabularyRouteSelection(
+      activeLanguage,
+      searchParams.get("track"),
+      searchParams.get("level"),
+    );
+    setSelectedFramework(selection.frameworkId);
+    setSelectedLevelCode(selection.levelCode);
+  }, [activeLanguage, searchParams]);
 
   useEffect(() => {
     async function load() {
-      const data = await repository.getGrammarTopics(activeLanguage);
+      const frameworkId = activeLanguage === "de" ? "cefr" : selectedFramework;
+      const data = await repository.getGrammarTopics(activeLanguage, selectedLevelCode || undefined, frameworkId);
       setTopics(data);
       if (data.length > 0) {
         setExpandedId(data[0].id); // Expand first topic by default
       }
     }
     load();
-  }, [activeLanguage]);
+  }, [activeLanguage, selectedFramework, selectedLevelCode]);
 
   const filteredTopics = topics.filter(
     (t) =>
@@ -51,6 +68,31 @@ export default function GrammarPage() {
 
         {/* Search & Language toggle */}
         <div className="flex items-center gap-3">
+          {activeLanguage === "zh" && (
+            <>
+              <select
+                aria-label="Chương trình ngữ pháp tiếng Trung"
+                value={selectedFramework}
+                onChange={(event) => { setSelectedFramework(event.target.value); setSelectedLevelCode(""); }}
+                className="h-8 rounded-lg border border-slate-200 bg-white px-2 text-xs"
+              >
+                <option value="hsk_3_0">HSK 3.0</option>
+                <option value="hsk_legacy">HSK Legacy 2.0</option>
+                <option value="tocfl">TOCFL</option>
+              </select>
+              <select
+                aria-label="Cấp độ ngữ pháp"
+                value={selectedLevelCode}
+                onChange={(event) => setSelectedLevelCode(event.target.value)}
+                className="h-8 rounded-lg border border-slate-200 bg-white px-2 text-xs"
+              >
+                <option value="">Tất cả cấp độ</option>
+                {(selectedFramework === "hsk_3_0" ? ["1", "2"] : selectedFramework === "hsk_legacy" ? ["HSK 1", "HSK 2", "HSK 3", "HSK 4", "HSK 5", "HSK 6"] : ["1", "2", "Band A (Level 1-2)", "Band B (Level 3-4)", "Band C (Level 5-6)"]).map((level) => (
+                  <option key={level} value={level}>{level}</option>
+                ))}
+              </select>
+            </>
+          )}
           <div className="relative w-64">
             <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
             <Input
@@ -127,6 +169,11 @@ export default function GrammarPage() {
                     <p className="bg-slate-50/80 p-4 rounded-xl border border-slate-100">
                       {topic.ruleExplanationVi}
                     </p>
+                    {topic.formula && (
+                      <p className="rounded-lg border border-indigo-100 bg-indigo-50/60 px-4 py-3 font-semibold text-indigo-900">
+                        Công thức: {topic.formula}
+                      </p>
+                    )}
                   </div>
 
                   {/* Examples */}
@@ -157,6 +204,46 @@ export default function GrammarPage() {
                       ))}
                     </div>
                   </div>
+
+                  {topic.commonErrorsVi && (
+                    <div className="rounded-xl border border-amber-200 bg-amber-50/60 p-4 text-xs text-amber-900">
+                      <p className="font-bold">Lỗi thường gặp</p>
+                      <p className="mt-1 leading-relaxed">{topic.commonErrorsVi}</p>
+                    </div>
+                  )}
+
+                  {topic.practiceItem && (
+                    <div className="rounded-xl border border-purple-200 bg-purple-50/40 p-4 space-y-3">
+                      <h4 className="text-xs font-bold uppercase tracking-wide text-purple-900">Luyện tập: {topic.practiceItem.title}</h4>
+                      <p className="text-sm font-semibold text-slate-900">{topic.practiceItem.prompt}</p>
+                      <div className="grid gap-2 sm:grid-cols-2">
+                        {topic.practiceItem.options.map((option) => {
+                          const selected = exerciseAnswers[topic.id];
+                          const isAnswer = selected === option && option === topic.practiceItem?.answer;
+                          const isWrong = selected === option && option !== topic.practiceItem?.answer;
+                          return (
+                            <button
+                              key={option}
+                              type="button"
+                              onClick={() => setExerciseAnswers((current) => ({ ...current, [topic.id]: option }))}
+                              className={`rounded-lg border p-3 text-left text-xs transition-colors ${
+                                isAnswer ? "border-emerald-500 bg-emerald-50 text-emerald-900" :
+                                isWrong ? "border-rose-400 bg-rose-50 text-rose-900" :
+                                "border-slate-200 bg-white text-slate-800 hover:border-purple-300"
+                              }`}
+                            >
+                              {option}
+                            </button>
+                          );
+                        })}
+                      </div>
+                      {exerciseAnswers[topic.id] && (
+                        <p role="status" className="rounded-lg bg-white/80 p-3 text-xs text-slate-700">
+                          Đáp án: <strong>{topic.practiceItem.answer}</strong>. {topic.practiceItem.explanation}
+                        </p>
+                      )}
+                    </div>
+                  )}
 
                   {/* Exceptions */}
                   {topic.exceptionsVi && (

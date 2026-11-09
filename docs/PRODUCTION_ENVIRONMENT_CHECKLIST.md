@@ -75,3 +75,4 @@ Nếu gặp mã lỗi `42501` khi truy vấn dữ liệu học tập qua REST AP
    Truy cập: `https://chmany.vercel.app/login`
    - Thông báo "Dịch vụ xác thực chưa sẵn sàng" màu vàng biến mất hoàn toàn.
    - Nút đăng nhập chuyển sang trạng thái sẵn sàng thao tác.
+

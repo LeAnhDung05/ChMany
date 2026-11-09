@@ -14,6 +14,10 @@ describe("Speech Synthesis Audio Engine", () => {
     expect(typeof isSpeechSupported()).toBe("boolean");
   });
 
+  it("defaults to browser speech synthesis and does not claim a recorded studio voice", () => {
+    expect(DEFAULT_AUDIO_PREFERENCES.voiceEngine).toBe("browser_speech");
+  });
+
   it("sanitizes German text by removing Vietnamese translations and IPA notations", () => {
     const rawGerman = "der Tisch (cái bàn) [tɪʃ]";
     const cleaned = cleanTextForSpeech(rawGerman);
@@ -82,12 +86,12 @@ describe("Speech Synthesis Audio Engine", () => {
     expect(prefs).toHaveProperty("speed");
 
     const updated = setAudioPreferences({
-      voiceEngine: "studio_hd",
+      voiceEngine: "browser_speech",
       gender: "female",
       speed: 0.85,
     });
 
-    expect(updated.voiceEngine).toBe("studio_hd");
+    expect(updated.voiceEngine).toBe("browser_speech");
     expect(updated.gender).toBe("female");
     expect(updated.speed).toBe(0.85);
   });

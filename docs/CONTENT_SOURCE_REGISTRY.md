@@ -1,0 +1,21 @@
+# Content source registry
+
+**Last checked:** 2026-11-09. A listed institution is a reference source, not a claim that ChMany has permission to copy its content.
+
+| Source | Use in ChMany | Current verification | Reuse decision |
+|---|---|---|---|
+| [Council of Europe CEFR descriptors](https://www.coe.int/en/web/common-european-framework-reference-languages/cefr-descriptors) | German Can-Do mapping and progression | Official page identifies the 2020 Companion Volume update | Paraphrase objectives; do not reproduce descriptor text or the protected PDF |
+| [Goethe-Institut exam preparation](https://www.goethe.de/en/spr/prf/ueb.html) | Goethe-specific format and preparation references | Institutional source; individual asset rights must be checked | Link and summarize format only; no exam/audio reproduction |
+| [COERLL Deutsch im Blick](https://coerll.utexas.edu/coerll/oer/deutsch-im-blick/) | Candidate OER for German examples and activities | Page identifies CC BY; verify attribution/license on each asset before adaptation | Adapt only with required attribution; preserve item-level provenance |
+| [Chinese Tests Service HSK 3.0 syllabus](https://www.chinesetest.cn/syllabus) | HSK 3.0 level/task/topic/vocabulary/character/grammar mapping | Official CTI portal lists syllabus and Levels 1–9; use current version and dates | Link/metadata and original ChMany synthesis only; do not copy syllabus tables or exam material |
+| [CTI HSK 3.0 launch notice](https://old.chinesetest.cn/gonewcontent.do?flag=kdnew&id=51336883) | Test rollout status | Notice gives first worldwide official test date as 2026-12-13 | Cite date; recheck before future releases |
+| [Chinese MOE GF0025-2021](https://hudong.moe.gov.cn/jyb_xwfb/gzdt_gzdt/s5987/202103/t20210329_523304.html) | Broad Chinese proficiency reference | Ministry publication is dated 2021-03-31 and effective 2021-07-01 | Normative summary/reference; keep distinct from the new HSK exam syllabus |
+| [TOCFL teaching resources and reference lists](https://tocfl.edu.tw/tocfl/index.php/teach/download) | Taiwan Mandarin level mapping and resource discovery | SC-TOP explains that the legacy 8000-word list stopped being distributed on 2021-06-30 and current standards use NAER materials | Metadata/link and original ChMany material only unless written permission/license is established; do not cite the old workbook as a current list |
+| [NAER COCT 2024](https://coct.naer.edu.tw/) | Current Taiwan Mandarin word, character and grammar references | Official NAER system provides graded word/character/grammar search and downloadable lists; its levels are not automatically identical to TOCFL exam levels | Reference and item-level mapping only; revalidate the current 10 TOCFL preview vocabulary items against a documented official mapping |
+| [SC-TOP 8000-word-list withdrawal notice](https://tocfl.edu.tw/assets/files/8000zhuyin_recall.pdf) | Historical provenance / transition note | SC-TOP notice says the old list was withdrawn from distribution from 2021-06-30 and points users to NAER | Do not redistribute the withdrawn list; use as a status notice only |
+| [TOCFL beginner recommended resource](https://tocfl.edu.tw/tocfl/index.php/teach/materials/page/1/1) | Beginner task/theme research | Official page describes a commercial book and its features | Do not reproduce the book, examples, images, or audio |
+| [CC-CEDICT](https://cc-cedict.org/editor/editor.php?handler=Download) | Candidate dictionary metadata | License/version must be verified at download time | CC BY-SA obligations apply to any adopted/adapted database; not imported in this change |
+| [Tatoeba downloads](https://tatoeba.org/ca/downloads) | Candidate sentence examples | Per-record license and translation quality require review | No bulk import; item-by-item review required |
+| [Mozilla Common Voice datasets](https://commonvoice.mozilla.org/vi/datasets) | Candidate speech data | Dataset version and license vary by release | Do not use audio until exact dataset version, license, and speaker/recording rights are checked |
+
+The seeded `disc_zh_001` URL ending in `/syllabus/hsk1-family-vocabulary.html` could not be verified and is now flagged. It is not an approved source. See [CONTENT_LICENSE_MATRIX.md](CONTENT_LICENSE_MATRIX.md) and [CONTENT_IMPORT_REPORT.md](CONTENT_IMPORT_REPORT.md).

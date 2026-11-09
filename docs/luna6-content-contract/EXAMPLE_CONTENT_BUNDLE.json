@@ -1,0 +1,523 @@
+{
+  "bundleId": "bundle_luna6_sample_release_v2",
+  "bundleVersion": "2.0.0",
+  "createdAt": "2026-03-31T10:00:00.000Z",
+  "author": "Luna6 Curriculum Authoring Pipeline",
+  "targetLanguage": "multilingual",
+  "notes": "Reference test bundle containing German A1, HSK 3.0 Level 1, and TOCFL Band A exemplars with verified canonical relations.",
+  "sources": [
+    {
+      "id": "src_cefr_companion_2020",
+      "title": "Common European Framework of Reference for Languages – Companion Volume",
+      "authority": "Council of Europe",
+      "versionString": "2020 Companion Volume",
+      "licenseCategory": "cc_by",
+      "attributionRequired": true,
+      "attributionText": "Based on CEFR 2020 descriptors © Council of Europe",
+      "rightsVerified": true
+    },
+    {
+      "id": "src_hsk_3_0_2021",
+      "title": "Chinese Proficiency Grading Standards for International Chinese Language Education (GF 0025-2021)",
+      "authority": "Ministry of Education PRC / CTI",
+      "versionString": "HSK 3.0 (2021/2025)",
+      "licenseCategory": "reference_only",
+      "attributionRequired": true,
+      "attributionText": "Aligned with HSK 3.0 vocabulary guidelines",
+      "rightsVerified": true
+    },
+    {
+      "id": "src_tocfl_band_a_2024",
+      "title": "TOCFL Standard Vocabulary and Grammar Syllabus - Band A",
+      "authority": "Steering Committee for the Test of Proficiency-Huayu (SC-TOP)",
+      "versionString": "2024 Band A",
+      "licenseCategory": "reference_only",
+      "attributionRequired": true,
+      "attributionText": "Aligned with SC-TOP Band A vocabulary benchmarks",
+      "rightsVerified": true
+    }
+  ],
+  "courses": [
+    {
+      "id": "22000000-0000-4000-8000-000000000001",
+      "languageCode": "de",
+      "program": "cefr",
+      "levelCode": "A1",
+      "standardVersionId": "cefr_2020_companion",
+      "titleVi": "Tiếng Đức A1 · Giao tiếp đầu tiên",
+      "descriptionVi": "Khóa học nền tảng toàn diện giúp người mới bắt đầu làm quen với phát âm, giao tiếp xã giao và ngữ pháp cốt lõi tiếng Đức.",
+      "learningObjectivesVi": [
+        "Chào hỏi, giới thiệu bản thân và hỏi thăm đối phương.",
+        "Nắm vững trật tự từ vị trí thứ hai của động từ trong câu trần thuật.",
+        "Sử dụng mạo từ xác định der, die, das và mạo từ bất định ein, eine."
+      ],
+      "sourceIds": ["src_cefr_companion_2020"],
+      "sourceOrigin": "original_chmany",
+      "editorialStatus": "pending_review",
+      "isPublished": false,
+      "orderIndex": 0
+    },
+    {
+      "id": "22000000-0000-4000-8000-000000000003",
+      "languageCode": "zh",
+      "program": "hsk_3_0",
+      "levelCode": "1",
+      "standardVersionId": "hsk_3_0_2025",
+      "titleVi": "Tiếng Trung HSK 3.0 Cấp 1 · Làm quen & Giao tiếp cơ bản",
+      "descriptionVi": "Khóa học theo chuẩn mới HSK 3.0 chú trọng cả âm tiết, Pinyin, nhận diện chữ Hán và kỹ năng nghe nói phản xạ.",
+      "learningObjectivesVi": [
+        "Nắm vững 4 thanh điệu tiếng phổ thông và nguyên tắc biến điệu.",
+        "Sử dụng 500 từ vựng cốt lõi HSK 3.0 Cấp 1 trong sinh hoạt hằng ngày."
+      ],
+      "sourceIds": ["src_hsk_3_0_2021"],
+      "sourceOrigin": "official_syllabus_mapping",
+      "editorialStatus": "pending_review",
+      "isPublished": false,
+      "orderIndex": 2
+    },
+    {
+      "id": "22000000-0000-4000-8000-000000000005",
+      "languageCode": "zh",
+      "program": "tocfl",
+      "levelCode": "1",
+      "standardVersionId": "tocfl_coct_naer",
+      "titleVi": "Tiếng Hoa TOCFL Cấp 1 · Nhập môn Phồn thể",
+      "descriptionVi": "Giáo trình tiếng Hoa chuẩn Đài Loan sử dụng chữ Phồn thể, chuẩn ngữ âm và tình huống giao tiếp bản xứ.",
+      "learningObjectivesVi": [
+        "Đọc và viết chữ Hán phồn thể thông dụng.",
+        "Sử dụng ngữ pháp và cấu trúc hội thoại chuẩn Band A."
+      ],
+      "sourceIds": ["src_tocfl_band_a_2024"],
+      "sourceOrigin": "official_syllabus_mapping",
+      "editorialStatus": "pending_review",
+      "isPublished": false,
+      "orderIndex": 4
+    }
+  ],
+  "modules": [
+    {
+      "id": "mod_de_a1_u1",
+      "courseId": "22000000-0000-4000-8000-000000000001",
+      "titleVi": "Chương 1: Chào hỏi, Làm quen và Bản thân",
+      "descriptionVi": "Tập trung vào các câu chào cơ bản, cách giới thiệu tên, quê quán, nghề nghiệp và câu hỏi nghi vấn cơ bản.",
+      "orderIndex": 0,
+      "program": "cefr",
+      "levelCode": "A1",
+      "editorialStatus": "pending_review",
+      "isPublished": false
+    },
+    {
+      "id": "mod_zh_hsk1_u1",
+      "courseId": "22000000-0000-4000-8000-000000000003",
+      "titleVi": "Bài 1: Lời chào và Xưng hô",
+      "descriptionVi": "Lời chào Nǐ hǎo, cảm ơn Xièxie, tạm biệt Zàijiàn.",
+      "orderIndex": 0,
+      "program": "hsk_3_0",
+      "levelCode": "1",
+      "editorialStatus": "pending_review",
+      "isPublished": false
+    },
+    {
+      "id": "mod_zh_tocfl1_u1",
+      "courseId": "22000000-0000-4000-8000-000000000005",
+      "titleVi": "Đơn vị 1: Xin chào bạn (Phồn thể)",
+      "descriptionVi": "Nhận biết chữ Phồn thể cơ bản và xưng hô lịch thiệp.",
+      "orderIndex": 0,
+      "program": "tocfl",
+      "levelCode": "1",
+      "editorialStatus": "pending_review",
+      "isPublished": false
+    }
+  ],
+  "lessons": [
+    {
+      "id": "les_de_a1_u1_l1",
+      "moduleId": "mod_de_a1_u1",
+      "courseId": "22000000-0000-4000-8000-000000000001",
+      "languageCode": "de",
+      "program": "cefr",
+      "levelCode": "A1",
+      "titleVi": "Bài 1: Lời chào và Giới thiệu bản thân",
+      "estimatedMinutes": 25,
+      "objectives": [
+        "Biết cách sử dụng các lời chào theo buổi: Guten Morgen, Guten Tag, Guten Abend.",
+        "Tự giới thiệu tên bằng cấu trúc 'Ich heiße...' và 'Mein Name ist...'.",
+        "Hỏi tên người khác một cách thân mật và lịch sự."
+      ],
+      "introVi": "Chào mừng bạn đến với bài học đầu tiên! Chúng ta sẽ bắt đầu bằng cách nói xin chào và giới thiệu bản thân.",
+      "summaryVi": "Tổng kết: Bạn đã học được các dạng lời chào cơ bản, động từ heißen chia cho ngôi Ich/Du/Sie, và đại từ nhân xưng.",
+      "writingPromptVi": "Hãy viết 3 câu bằng tiếng Đức giới thiệu: Tên bạn, quê quán và một lời chào bạn bè.",
+      "speakingPromptVi": "Ghi âm đọc to đoạn hội thoại chào hỏi giữa Lukas và Anna.",
+      "reviewVocabularyIds": [
+        "voc_de_hallo",
+        "voc_de_guten_tag",
+        "voc_de_heissen",
+        "voc_de_name",
+        "voc_de_land"
+      ],
+      "orderIndex": 0,
+      "sourceOrigin": "original_chmany",
+      "editorialStatus": "pending_review",
+      "isPublished": false
+    }
+  ],
+  "vocabulary": [
+    {
+      "id": "voc_de_hallo",
+      "languageCode": "de",
+      "program": "cefr",
+      "levelCode": "A1",
+      "word": "Hallo",
+      "translationVi": "xin chào (thân mật)",
+      "partOfSpeech": "interjection",
+      "topic": "Chào hỏi",
+      "pronunciation": "[haˈloː]",
+      "exampleSentence": "Hallo, wie geht es dir?",
+      "exampleTranslationVi": "Xin chào, bạn khỏe không?",
+      "sourceOrigin": "original_chmany",
+      "editorialStatus": "pending_review",
+      "isPublished": false
+    },
+    {
+      "id": "voc_de_guten_tag",
+      "languageCode": "de",
+      "program": "cefr",
+      "levelCode": "A1",
+      "word": "Guten Tag",
+      "translationVi": "chào ban ngày, xin chào (lịch sự)",
+      "partOfSpeech": "phrase",
+      "topic": "Chào hỏi",
+      "pronunciation": "[ˌɡuːtn̩ ˈtaːk]",
+      "exampleSentence": "Guten Tag, Herr Müller!",
+      "exampleTranslationVi": "Xin chào ngài Müller!",
+      "sourceOrigin": "original_chmany",
+      "editorialStatus": "pending_review",
+      "isPublished": false
+    },
+    {
+      "id": "voc_de_heissen",
+      "languageCode": "de",
+      "program": "cefr",
+      "levelCode": "A1",
+      "word": "heißen",
+      "translationVi": "tên là, gọi là",
+      "partOfSpeech": "verb",
+      "topic": "Bản thân",
+      "pronunciation": "[ˈhaɪ̯sn̩]",
+      "deVerbPast": "hieß",
+      "deVerbPerfect": "hat geheißen",
+      "exampleSentence": "Ich heiße Lukas.",
+      "exampleTranslationVi": "Tôi tên là Lukas.",
+      "sourceOrigin": "original_chmany",
+      "editorialStatus": "pending_review",
+      "isPublished": false
+    },
+    {
+      "id": "voc_de_name",
+      "languageCode": "de",
+      "program": "cefr",
+      "levelCode": "A1",
+      "word": "Name",
+      "translationVi": "tên, họ tên",
+      "partOfSpeech": "noun",
+      "topic": "Bản thân",
+      "deArticle": "der",
+      "dePlural": "Namen",
+      "pronunciation": "[ˈnaːmə]",
+      "exampleSentence": "Mein Name ist Anna.",
+      "exampleTranslationVi": "Tên của tôi là Anna.",
+      "sourceOrigin": "original_chmany",
+      "editorialStatus": "pending_review",
+      "isPublished": false
+    },
+    {
+      "id": "voc_de_land",
+      "languageCode": "de",
+      "program": "cefr",
+      "levelCode": "A1",
+      "word": "Land",
+      "translationVi": "quốc gia, đất nước",
+      "partOfSpeech": "noun",
+      "topic": "Địa lý",
+      "deArticle": "das",
+      "dePlural": "Länder",
+      "pronunciation": "[lant]",
+      "exampleSentence": "Deutschland ist ein schönes Land.",
+      "exampleTranslationVi": "Nước Đức là một quốc gia xinh đẹp.",
+      "sourceOrigin": "original_chmany",
+      "editorialStatus": "pending_review",
+      "isPublished": false
+    },
+    {
+      "id": "voc_zh_nihao",
+      "languageCode": "zh",
+      "program": "hsk_3_0",
+      "levelCode": "1",
+      "word": "你好",
+      "translationVi": "xin chào",
+      "partOfSpeech": "phrase",
+      "topic": "Chào hỏi",
+      "simplified": "你好",
+      "traditional": "你好",
+      "pinyin": "nǐ hǎo",
+      "pinyinNumber": "ni3 hao3",
+      "zhuyin": "ㄋㄧˇ ㄏㄠˇ",
+      "exampleSentence": "你好！很高兴认识你。",
+      "exampleTranslationVi": "Xin chào! Rất vui được quen biết bạn.",
+      "programMappings": [
+        { "program": "hsk_3_0", "levelCode": "1", "isCore": true },
+        { "program": "tocfl", "levelCode": "1", "isCore": true }
+      ],
+      "sourceOrigin": "official_syllabus_mapping",
+      "editorialStatus": "pending_review",
+      "isPublished": false
+    },
+    {
+      "id": "voc_zh_xiexie_simp",
+      "languageCode": "zh",
+      "program": "hsk_3_0",
+      "levelCode": "1",
+      "word": "谢谢",
+      "translationVi": "cảm ơn",
+      "partOfSpeech": "verb",
+      "topic": "Giao tiếp",
+      "simplified": "谢谢",
+      "traditional": "謝謝",
+      "pinyin": "xièxie",
+      "pinyinNumber": "xie4xie0",
+      "zhuyin": "ㄒㄧㄝˋ ˙ㄒㄧㄝ",
+      "exampleSentence": "谢谢你的帮助。",
+      "exampleTranslationVi": "Cảm ơn sự giúp đỡ của bạn.",
+      "sourceOrigin": "official_syllabus_mapping",
+      "editorialStatus": "pending_review",
+      "isPublished": false
+    },
+    {
+      "id": "voc_zh_xiexie_trad",
+      "languageCode": "zh",
+      "program": "tocfl",
+      "levelCode": "1",
+      "word": "謝謝",
+      "translationVi": "cảm ơn (Phồn thể)",
+      "partOfSpeech": "verb",
+      "topic": "Giao tiếp",
+      "simplified": "谢谢",
+      "traditional": "謝謝",
+      "pinyin": "xièxie",
+      "pinyinNumber": "xie4xie0",
+      "zhuyin": "ㄒㄧㄝˋ ˙ㄒㄧㄝ",
+      "exampleSentence": "謝謝你的幫忙。",
+      "exampleTranslationVi": "Cảm ơn sự giúp đỡ của bạn.",
+      "programMappings": [
+        { "program": "tocfl", "levelCode": "1", "isCore": true }
+      ],
+      "sourceOrigin": "official_syllabus_mapping",
+      "editorialStatus": "pending_review",
+      "isPublished": false
+    }
+  ],
+  "grammar": [
+    {
+      "id": "grm_de_a1_verb_pos2",
+      "languageCode": "de",
+      "program": "cefr",
+      "levelCode": "A1",
+      "titleVi": "Vị trí thứ hai của động từ trong câu trần thuật (Verbzweitstellung)",
+      "summaryVi": "Trong câu trần thuật chuẩn tiếng Đức, động từ chia luôn chiếm vị trí thứ hai trong câu.",
+      "ruleExplanationVi": "Trật tự câu cơ bản: Thành phần thứ nhất có thể là Chủ ngữ (Subjekt) hoặc Trạng từ (Adverb). Động từ đã chia bắt buộc phải ở vị trí số 2.",
+      "formula": "[Vị trí 1: Chủ ngữ / Trạng từ] + [Vị trí 2: Động từ chia] + [Các thành phần còn lại]",
+      "commonErrorsVi": "Lỗi thường gặp: Khi đưa trạng từ lên đầu câu, người học quên đảo chủ ngữ ra sau động từ (Sai: 'Heute ich lerne' -> Đúng: 'Heute lerne ich').",
+      "examples": [
+        {
+          "source": "Ich lerne Deutsch in der Schule.",
+          "translationVi": "Tôi học tiếng Đức ở trường.",
+          "note": "Vị trí 1: Ich (Chủ ngữ), Vị trí 2: lerne (Động từ)."
+        },
+        {
+          "source": "Heute lerne ich Deutsch.",
+          "translationVi": "Hôm nay tôi học tiếng Đức.",
+          "note": "Đảo ngữ: Heute ở vị trí 1, lerne giữ vị trí 2, ich ở vị trí 3."
+        }
+      ],
+      "sourceOrigin": "original_chmany",
+      "editorialStatus": "pending_review",
+      "isPublished": false
+    },
+    {
+      "id": "grm_de_a1_pronouns_nominative",
+      "languageCode": "de",
+      "program": "cefr",
+      "levelCode": "A1",
+      "titleVi": "Đại từ nhân xưng ở cách Chủ cách (Personalpronomen im Nominativ)",
+      "summaryVi": "Các đại từ nhân xưng giữ vai trò chủ ngữ trong câu: ich, du, er, sie, es, wir, ihr, sie, Sie.",
+      "ruleExplanationVi": "Đại từ nhân xưng thay thế cho danh từ làm chủ ngữ. Lưu ý phân biệt: 'du' (thân mật số ít), 'ihr' (thân mật số nhiều) và 'Sie' (lịch sự trang trọng viết hoa).",
+      "formula": "ich (tôi), du (bạn), er/sie/es (anh ấy/cô ấy/nó), wir (chúng tôi), ihr (các bạn), sie (họ), Sie (Ngài/các Ngài)",
+      "commonErrorsVi": "Nhầm lẫn giữa 'sie' (cô ấy), 'sie' (họ) và 'Sie' (Ngài - viết hoa).",
+      "examples": [
+        {
+          "source": "Kommen Sie aus Deutschland?",
+          "translationVi": "Ngài có đến từ nước Đức không?",
+          "note": "Sie viết hoa biểu thị sự trang trọng."
+        },
+        {
+          "source": "Du kommst aus Vietnam.",
+          "translationVi": "Bạn đến từ Việt Nam.",
+          "note": "Du dùng trong quan hệ thân mật."
+        }
+      ],
+      "sourceOrigin": "original_chmany",
+      "editorialStatus": "pending_review",
+      "isPublished": false
+    }
+  ],
+  "readings": [
+    {
+      "id": "read_de_a1_u1_l1",
+      "lessonId": "les_de_a1_u1_l1",
+      "titleVi": "Bài đọc: Hai người bạn mới ở Berlin",
+      "passageText": "Hallo! Mein Name ist Lukas Meyer. Ich bin zwanzig Jahre alt und wohne in Berlin. Ich lerne gern Fremdsprachen. Das ist Anna. Anna kommt aus Wien und spricht Deutsch und Englisch. Wir lernen zusammen.",
+      "wordCount": 35,
+      "topic": "Làm quen",
+      "vocabularyHighlights": ["Name", "wohne", "Fremdsprachen", "zusammen"],
+      "sourceOrigin": "original_chmany"
+    }
+  ],
+  "dialogues": [
+    {
+      "id": "dia_de_a1_u1_l1",
+      "lessonId": "les_de_a1_u1_l1",
+      "titleVi": "Hội thoại: Làm quen ở quán cà phê",
+      "lines": [
+        {
+          "speaker": "Lukas",
+          "text": "Guten Tag! Ist hier noch frei?",
+          "translationVi": "Xin chào! Chỗ này còn trống không ạ?"
+        },
+        {
+          "speaker": "Anna",
+          "text": "Ja, bitte! Nimm Platz.",
+          "translationVi": "Vâng, xin mời! Bạn cứ ngồi đi."
+        },
+        {
+          "speaker": "Lukas",
+          "text": "Ich heiße Lukas. Wie heißt du?",
+          "translationVi": "Tôi tên là Lukas. Bạn tên là gì?"
+        },
+        {
+          "speaker": "Anna",
+          "text": "Ich heiße Anna. Freut mich!",
+          "translationVi": "Tôi tên là Anna. Rất vui được gặp bạn!"
+        }
+      ],
+      "sourceOrigin": "original_chmany"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "que_de_a1_u1_01",
+      "lessonId": "les_de_a1_u1_l1",
+      "courseId": "22000000-0000-4000-8000-000000000001",
+      "languageCode": "de",
+      "program": "cefr",
+      "levelCode": "A1",
+      "skill": "grammar",
+      "questionType": "single_choice",
+      "difficulty": "easy",
+      "promptVi": "Chọn đuôi động từ thích hợp cho chủ ngữ 'Ich': 'Ich heiß____ Lukas.'",
+      "options": ["-e", "-st", "-t", "-en"],
+      "correctAnswer": "-e",
+      "explanationVi": "Chủ ngữ 'Ich' chia với đuôi '-e' trong thì hiện tại (Ich heiße).",
+      "defaultPoints": 1.0,
+      "tags": ["conjugation", "präsens"],
+      "sourceOrigin": "original_chmany",
+      "editorialStatus": "pending_review",
+      "isPublished": false
+    },
+    {
+      "id": "que_de_a1_u1_02",
+      "lessonId": "les_de_a1_u1_l1",
+      "courseId": "22000000-0000-4000-8000-000000000001",
+      "languageCode": "de",
+      "program": "cefr",
+      "levelCode": "A1",
+      "skill": "vocabulary",
+      "questionType": "single_choice",
+      "difficulty": "easy",
+      "promptVi": "Mạo từ xác định nào đi cùng với danh từ 'Name'?",
+      "options": ["der", "die", "das", "den"],
+      "correctAnswer": "der",
+      "explanationVi": "Từ 'Name' là danh từ giống đực: der Name.",
+      "defaultPoints": 1.0,
+      "tags": ["gender", "articles"],
+      "sourceOrigin": "original_chmany",
+      "editorialStatus": "pending_review",
+      "isPublished": false
+    },
+    {
+      "id": "que_de_a1_u1_03",
+      "lessonId": "les_de_a1_u1_l1",
+      "courseId": "22000000-0000-4000-8000-000000000001",
+      "languageCode": "de",
+      "program": "cefr",
+      "levelCode": "A1",
+      "skill": "grammar",
+      "questionType": "single_choice",
+      "difficulty": "medium",
+      "promptVi": "Câu nào sau đây có trật tự từ đúng theo quy tắc động từ đứng ở vị trí thứ hai?",
+      "options": [
+        "Heute lerne ich Deutsch.",
+        "Heute ich lerne Deutsch.",
+        "Ich Deutsch heute lerne.",
+        "Lerne heute ich Deutsch."
+      ],
+      "correctAnswer": "Heute lerne ich Deutsch.",
+      "explanationVi": "Trong câu trần thuật, nếu trạng từ 'Heute' ở vị trí 1, động từ chia 'lerne' phải ở vị trí 2, chủ ngữ 'ich' đảo ra vị trí 3.",
+      "defaultPoints": 2.0,
+      "tags": ["word-order", "syntax"],
+      "sourceOrigin": "original_chmany",
+      "editorialStatus": "pending_review",
+      "isPublished": false
+    },
+    {
+      "id": "que_de_a1_u1_04",
+      "lessonId": "les_de_a1_u1_l1",
+      "courseId": "22000000-0000-4000-8000-000000000001",
+      "languageCode": "de",
+      "program": "cefr",
+      "levelCode": "A1",
+      "skill": "reading",
+      "questionType": "true_false",
+      "difficulty": "easy",
+      "promptVi": "Theo bài đọc, Anna đến từ Berlin. Đúng hay Sai?",
+      "options": ["Đúng", "Sai"],
+      "correctAnswer": "Sai",
+      "explanationVi": "Bài đọc nêu rõ: 'Lukas wohne in Berlin... Anna kommt aus Wien.' Vậy Anna đến từ Vienna (Áo), không phải Berlin.",
+      "defaultPoints": 1.0,
+      "tags": ["reading-comprehension"],
+      "sourceOrigin": "original_chmany",
+      "editorialStatus": "pending_review",
+      "isPublished": false
+    },
+    {
+      "id": "que_de_a1_u1_05",
+      "lessonId": "les_de_a1_u1_l1",
+      "courseId": "22000000-0000-4000-8000-000000000001",
+      "languageCode": "de",
+      "program": "cefr",
+      "levelCode": "A1",
+      "skill": "vocabulary",
+      "questionType": "fill_in_blank",
+      "difficulty": "medium",
+      "promptVi": "Điền dạng số nhiều của 'das Land' vào chỗ trống: 'In Europa gibt es viele _______.'",
+      "options": ["Länder", "Lande", "Ländern", "Landen"],
+      "correctAnswer": "Länder",
+      "explanationVi": "Số nhiều của danh từ 'das Land' là 'die Länder' (có biến âm Umlaut ä).",
+      "defaultPoints": 1.5,
+      "tags": ["plural", "noun-forms"],
+      "sourceOrigin": "original_chmany",
+      "editorialStatus": "pending_review",
+      "isPublished": false
+    }
+  ]
+}
+

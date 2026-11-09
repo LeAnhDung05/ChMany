@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useRouteLanguage } from "@/hooks/use-route-language";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
@@ -21,6 +22,7 @@ import { GameDefinition } from "@/types/gamezone";
 
 export default function GameZoneLobbyPage() {
   const { activeLanguage, setActiveLanguage } = useRouteLanguage();
+  const searchParams = useSearchParams();
   const [games, setGames] = useState<GameDefinition[]>([]);
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [loading, setLoading] = useState(true);
@@ -57,6 +59,21 @@ export default function GameZoneLobbyPage() {
     if (selectedCategory === "all") return true;
     return g.category === selectedCategory;
   });
+
+  const gameSetupHref = (gameId: string) => {
+    const params = new URLSearchParams({ lang: activeLanguage });
+    if (activeLanguage === "zh") {
+      const track = searchParams.get("track");
+      const framework = track === "tocfl" || track === "hsk_legacy" || track === "hsk_3_0" ? track : "hsk_3_0";
+      params.set("track", framework);
+      const level = searchParams.get("level");
+      if (level) params.set("level", level);
+    } else {
+      const level = searchParams.get("level");
+      if (level === "A1" || level === "A2") params.set("level", level);
+    }
+    return `/gamezone/games/${gameId}?${params.toString()}`;
+  };
 
   const getGameIcon = (iconName: string) => {
     switch (iconName) {
@@ -234,7 +251,7 @@ export default function GameZoneLobbyPage() {
                 <span>~{game.estimatedDurationMinutes} phút</span>
               </div>
 
-              <Link href={`/gamezone/games/${game.id}`}>
+              <Link href={gameSetupHref(game.id)}>
                 <Button size="sm" className="gap-1.5 font-bold text-xs bg-indigo-700 hover:bg-indigo-800 text-white cursor-pointer shadow-2xs">
                   <span>Bắt Đầu</span>
                   <ArrowRight className="h-3.5 w-3.5" />

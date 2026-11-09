@@ -71,9 +71,10 @@ export interface CurriculumRequirement {
   requirementType: RequirementOrigin;
   officialSource: string; // e.g. "Goethe-Institut e.V. & telc GmbH", "Ministry of Education PRC / CTI", "SC-TOP Taiwan"
   sourceUrl?: string;
-  totalTargetVocabulary: number;
-  totalTargetGrammar: number;
-  minStudyHours: number;
+  /** Optional because frameworks such as CEFR do not prescribe universal word or grammar counts. */
+  totalTargetVocabulary?: number;
+  totalTargetGrammar?: number;
+  minStudyHours?: number;
   descriptionVi: string;
   createdAt: string;
   updatedAt: string;

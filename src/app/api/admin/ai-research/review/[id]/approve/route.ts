@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { repository } from "@/lib/db/repository";
-import { getAuthenticatedUser } from "@/lib/auth/server-auth";
+import { requireRole } from "@/lib/auth/server-auth";
 import { ContentReview } from "@/types/research";
 
 export async function POST(
@@ -9,8 +9,7 @@ export async function POST(
 ) {
   try {
     const { id } = await params;
-    const user = await getAuthenticatedUser(request);
-    if (!user) return NextResponse.json({ success: false, error: "Yêu cầu đăng nhập." }, { status: 401 });
+    const user = await requireRole(request, ["content_editor", "admin", "super_admin"]);
     const reviewerId = user.id;
     const reviewerName = user.fullName;
 
@@ -20,6 +19,18 @@ export async function POST(
     const content = await repository.getGeneratedLearningContentById(id);
     if (!content) {
       return NextResponse.json({ success: false, error: "Nội dung không tồn tại" }, { status: 404 });
+    }
+    if (content.generationStatus !== "awaiting_approval") {
+      return NextResponse.json(
+        { success: false, error: "Chỉ bản thảo đang chờ duyệt mới được phê duyệt." },
+        { status: 409 }
+      );
+    }
+    if (!content.qualityScores.passedChecks || content.qualityScores.flaggedIssues.length > 0) {
+      return NextResponse.json(
+        { success: false, error: "Bản thảo còn lỗi kiểm định hoặc vấn đề cần xử lý; chưa thể phê duyệt." },
+        { status: 422 }
+      );
     }
 
     const review: ContentReview = {
@@ -49,7 +60,10 @@ export async function POST(
       review,
       message: "Đã phê duyệt nội dung thành công",
     });
-  } catch (error: any) {
-    return NextResponse.json({ success: false, error: error.message }, { status: 500 });
+  } catch (error: unknown) {
+    const status = typeof error === "object" && error !== null && "status" in error && typeof error.status === "number"
+      ? error.status
+      : 500;
+    return NextResponse.json({ success: false, error: error instanceof Error ? error.message : "Không thể phê duyệt nội dung." }, { status });
   }
 }

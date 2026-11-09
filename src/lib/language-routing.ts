@@ -1,6 +1,6 @@
 import type { LanguageCode } from "@/types";
 
-export type ChineseFramework = "hsk_legacy" | "tocfl";
+export type ChineseFramework = "hsk_legacy" | "hsk_3_0" | "tocfl";
 
 export function resolveRouteLanguage(
   queryLanguage: string | null,
@@ -13,6 +13,7 @@ export function resolveRouteLanguage(
 
 export function resolveChineseFramework(track: string | null): ChineseFramework | null {
   if (track === null || track === "hsk" || track === "hsk_legacy") return "hsk_legacy";
+  if (track === "hsk_3_0") return "hsk_3_0";
   if (track === "tocfl") return "tocfl";
   return null;
 }

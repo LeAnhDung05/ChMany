@@ -1,0 +1,197 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ChMany Luna6 Lesson Schema",
+  "description": "Defines canonical lesson units delivered to the learner via the ChMany Lesson Player.",
+  "type": "object",
+  "required": [
+    "id",
+    "moduleId",
+    "courseId",
+    "languageCode",
+    "program",
+    "levelCode",
+    "titleVi",
+    "estimatedMinutes",
+    "objectives",
+    "introVi",
+    "summaryVi",
+    "orderIndex",
+    "sourceOrigin",
+    "editorialStatus",
+    "isPublished"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Stable unique identifier for the lesson.",
+      "pattern": "^[0-9a-fA-F-]{36}$|^les_[a-zA-Z0-9_-]+$",
+      "example": "les_de_a1_u1_l1"
+    },
+    "moduleId": {
+      "type": "string",
+      "description": "Parent module ID.",
+      "example": "mod_de_a1_u1"
+    },
+    "unitId": {
+      "type": "string",
+      "description": "Alias for moduleId for legacy compatibility.",
+      "example": "mod_de_a1_u1"
+    },
+    "courseId": {
+      "type": "string",
+      "description": "Parent course ID.",
+      "example": "22000000-0000-4000-8000-000000000001"
+    },
+    "languageCode": {
+      "type": "string",
+      "enum": ["de", "zh"],
+      "description": "Language track: 'de' for German, 'zh' for Chinese.",
+      "example": "de"
+    },
+    "program": {
+      "type": "string",
+      "enum": ["cefr", "hsk_3_0", "hsk_legacy", "tocfl"],
+      "example": "cefr"
+    },
+    "levelCode": {
+      "type": "string",
+      "example": "A1"
+    },
+    "titleVi": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 150,
+      "description": "Vietnamese title of the lesson.",
+      "example": "Bài 1: Lời chào và Tự giới thiệu"
+    },
+    "estimatedMinutes": {
+      "type": "integer",
+      "minimum": 3,
+      "maximum": 120,
+      "description": "Recommended completion time in minutes.",
+      "example": 20
+    },
+    "objectives": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "type": "string", "minLength": 5 },
+      "description": "Specific learning objectives in Vietnamese.",
+      "example": ["Biết cách chào Guten Tag, Hallo", "Giới thiệu tên với cấu hiệu Ich heiße..."]
+    },
+    "introVi": {
+      "type": "string",
+      "minLength": 10,
+      "description": "Introduction to the lesson context in Vietnamese.",
+      "example": "Trong bài học này, bạn sẽ làm quen với những câu chào hỏi căn bản nhất trong tiếng Đức hằng ngày."
+    },
+    "summaryVi": {
+      "type": "string",
+      "minLength": 10,
+      "description": "Pedagogical wrap-up and key takeaways.",
+      "example": "Bạn đã nắm được các lời chào theo buổi và cách tự giới thiệu bản thân một cách tự tin."
+    },
+    "writingPromptVi": {
+      "type": "string",
+      "description": "Optional subjective writing assignment prompt."
+    },
+    "speakingPromptVi": {
+      "type": "string",
+      "description": "Optional subjective speaking recording assignment prompt."
+    },
+    "reviewVocabularyIds": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Vocabulary IDs taught or reviewed in this lesson.",
+      "example": ["voc_de_hallo", "voc_de_guten_tag"]
+    },
+    "dialogue": {
+      "type": "object",
+      "description": "Embedded dialogue for situational conversation practice.",
+      "properties": {
+        "id": { "type": "string" },
+        "titleVi": { "type": "string" },
+        "lines": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["speaker", "text", "translationVi"],
+            "properties": {
+              "speaker": { "type": "string" },
+              "text": { "type": "string" },
+              "pinyin": { "type": "string" },
+              "translationVi": { "type": "string" },
+              "audioUrl": { "type": "string" }
+            }
+          }
+        }
+      }
+    },
+    "reading": {
+      "type": "object",
+      "description": "Embedded reading passage for comprehension.",
+      "properties": {
+        "id": { "type": "string" },
+        "titleVi": { "type": "string" },
+        "passageText": { "type": "string" },
+        "wordCount": { "type": "integer" }
+      }
+    },
+    "listening": {
+      "type": "object",
+      "description": "Embedded listening material.",
+      "properties": {
+        "id": { "type": "string" },
+        "titleVi": { "type": "string" },
+        "audioUrl": { "type": "string" },
+        "transcript": { "type": "string" },
+        "durationSeconds": { "type": "integer" }
+      }
+    },
+    "blocks": {
+      "type": "array",
+      "description": "Modular structured learning blocks (vocabulary, dialogue, reading, grammar, exercise, culture note).",
+      "items": { "type": "object" }
+    },
+    "orderIndex": {
+      "type": "integer",
+      "minimum": 0,
+      "example": 0
+    },
+    "sourceOrigin": {
+      "type": "string",
+      "enum": [
+        "official_standard_metadata",
+        "original_chmany",
+        "open_licensed_external",
+        "permission_required",
+        "reference_only",
+        "official_syllabus_mapping"
+      ],
+      "example": "original_chmany"
+    },
+    "license": {
+      "type": "object",
+      "description": "License metadata reference."
+    },
+    "editorialStatus": {
+      "type": "string",
+      "enum": ["draft", "pending_review", "needs_human_review", "approved", "published", "rejected", "archived", "superseded"],
+      "default": "pending_review",
+      "example": "pending_review"
+    },
+    "isPublished": {
+      "type": "boolean",
+      "default": false,
+      "example": false
+    },
+    "contentVersion": {
+      "type": "string",
+      "default": "v1.0.0",
+      "example": "v1.0.0"
+    },
+    "createdAt": { "type": "string", "format": "date-time" },
+    "updatedAt": { "type": "string", "format": "date-time" }
+  },
+  "additionalProperties": false
+}
+

@@ -1,0 +1,158 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ChMany Luna6 Exercise & Question Schema",
+  "description": "Defines interactive practice questions, exercises, and examination assessment items across 6 skills.",
+  "type": "object",
+  "required": [
+    "id",
+    "languageCode",
+    "program",
+    "levelCode",
+    "skill",
+    "questionType",
+    "promptVi",
+    "options",
+    "correctAnswer",
+    "explanationVi",
+    "defaultPoints",
+    "sourceOrigin",
+    "editorialStatus",
+    "isPublished"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Stable unique identifier for the question.",
+      "pattern": "^[0-9a-fA-F-]{36}$|^que_[a-zA-Z0-9_-]+$",
+      "example": "que_de_a1_u1_01"
+    },
+    "lessonId": {
+      "type": "string",
+      "description": "Parent lesson ID if part of a lesson quiz.",
+      "example": "les_de_a1_u1_l1"
+    },
+    "moduleId": {
+      "type": "string",
+      "description": "Parent module ID if modular assessment."
+    },
+    "courseId": {
+      "type": "string",
+      "description": "Parent course ID."
+    },
+    "languageCode": {
+      "type": "string",
+      "enum": ["de", "zh"],
+      "example": "de"
+    },
+    "program": {
+      "type": "string",
+      "enum": ["cefr", "hsk_3_0", "hsk_legacy", "tocfl"],
+      "example": "cefr"
+    },
+    "levelCode": {
+      "type": "string",
+      "example": "A1"
+    },
+    "skill": {
+      "type": "string",
+      "enum": ["listening", "reading", "writing", "speaking", "grammar", "vocabulary"],
+      "description": "Target skill evaluated.",
+      "example": "grammar"
+    },
+    "questionType": {
+      "type": "string",
+      "enum": [
+        "single_choice",
+        "multiple_choice",
+        "true_false",
+        "fill_in_blank",
+        "sentence_order",
+        "word_order",
+        "reading_comprehension",
+        "listening_detect",
+        "short_response"
+      ],
+      "description": "Interaction pattern.",
+      "example": "single_choice"
+    },
+    "difficulty": {
+      "type": "string",
+      "enum": ["easy", "medium", "hard"],
+      "default": "medium",
+      "example": "easy"
+    },
+    "promptVi": {
+      "type": "string",
+      "minLength": 5,
+      "description": "Vietnamese instruction or question prompt shown to learner.",
+      "example": "Chọn động từ thích hợp điền vào chỗ trống: 'Ich _____ aus Vietnam.'"
+    },
+    "passageText": {
+      "type": "string",
+      "description": "Optional reading passage or conversation snippet providing context."
+    },
+    "audioUrl": {
+      "type": "string",
+      "format": "uri-reference",
+      "description": "Listening prompt audio file URL."
+    },
+    "options": {
+      "type": "array",
+      "minItems": 2,
+      "items": { "type": "string", "minLength": 1 },
+      "description": "List of answer choices.",
+      "example": ["komme", "kommst", "kommt", "kommen"]
+    },
+    "correctAnswer": {
+      "description": "Exact matching string or array of strings corresponding to valid options.",
+      "oneOf": [
+        { "type": "string" },
+        { "type": "array", "items": { "type": "string" } }
+      ],
+      "example": "komme"
+    },
+    "explanationVi": {
+      "type": "string",
+      "minLength": 5,
+      "description": "Detailed pedagogical explanation displayed after submission or in review mode.",
+      "example": "Chủ ngữ 'Ich' đi với đuôi động từ '-e' (Ich komme)."
+    },
+    "defaultPoints": {
+      "type": "number",
+      "minimum": 0.5,
+      "maximum": 50,
+      "default": 1.0,
+      "example": 1.0
+    },
+    "tags": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Search and diagnostic tags (e.g. ['verb-conjugation', 'present-tense']).",
+      "example": ["conjugation", "präsens"]
+    },
+    "sourceOrigin": {
+      "type": "string",
+      "enum": [
+        "official_standard_metadata",
+        "original_chmany",
+        "open_licensed_external",
+        "permission_required",
+        "reference_only",
+        "official_syllabus_mapping"
+      ],
+      "example": "original_chmany"
+    },
+    "license": { "type": "object" },
+    "editorialStatus": {
+      "type": "string",
+      "enum": ["draft", "pending_review", "needs_human_review", "approved", "published", "rejected", "archived", "superseded"],
+      "default": "pending_review"
+    },
+    "isPublished": { "type": "boolean", "default": false },
+    "contentVersion": { "type": "string", "default": "v1.0.0" },
+    "createdAt": { "type": "string", "format": "date-time" },
+    "updatedAt": { "type": "string", "format": "date-time" }
+  },
+  "additionalProperties": false
+}
+

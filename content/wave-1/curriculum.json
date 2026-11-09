@@ -1,0 +1,3752 @@
+{
+  "version": "wave1b-german-a1-batch2-2026-11-09",
+  "sources": [
+    {
+      "id": "cefr-2020",
+      "frameworkId": "cefr",
+      "title": "CEFR Companion Volume",
+      "url": "https://www.coe.int/en/web/common-european-framework-reference-languages/cefr-descriptors",
+      "version": "2020",
+      "use": "Paraphrased learning objectives only; original ChMany examples and tasks."
+    },
+    {
+      "id": "hsk-2025",
+      "frameworkId": "hsk_3_0",
+      "title": "HSK 3.0 (1–9) Examination Syllabus",
+      "url": "https://www.chinesetest.cn/syllabus",
+      "documentUrl": "https://hsk.cn-bj.ufileos.com/3.0/%E6%96%B0%E7%89%88HSK%E8%80%83%E8%AF%95%E5%A4%A7%E7%BA%B21219.pdf",
+      "version": "Official syllabus portal; checked 2026-11-09",
+      "use": "Official HSK 3.0 syllabus reference. The first worldwide official test is announced for 2026-12-13, so as of 2026-11-09 rollout is not complete. Original ChMany explanations, dialogue and assessment; recheck list/version at editorial review."
+    },
+    {
+      "id": "tocfl-coct-naer",
+      "frameworkId": "tocfl",
+      "title": "TOCFL / NAER COCT reference standards",
+      "url": "https://coct.naer.edu.tw/",
+      "version": "Current COCT system; accessed 2026-11-09",
+      "use": "TOCFL states its current standards use NAER word, character and grammar standards; the legacy 8000-word list was withdrawn from TOCFL distribution in 2021. Revalidate all prior Level 1/2 mappings against current COCT/TOCFL references. Original ChMany examples and tasks."
+    }
+  ],
+  "courses": [
+    {
+      "id": "22000000-0000-4000-8000-000000000001",
+      "levelId": "de_a1",
+      "levelCode": "A1",
+      "languageCode": "de",
+      "frameworkId": "cefr",
+      "titleVi": "Tiếng Đức A1 · Giao tiếp đầu tiên",
+      "descriptionVi": "Khóa nền tảng qua làm quen, thông tin cá nhân và các tình huống giao tiếp đầu tiên. Lô nội dung hiện có là bản thử nghiệm biên tập, chưa thay thế toàn bộ lộ trình A1.",
+      "learningObjectivesVi": [
+        "Chào hỏi và giới thiệu tên, quê quán, ngôn ngữ bằng câu đơn giản.",
+        "Hỏi và trả lời thông tin cá nhân trong một hội thoại ngắn.",
+        "Nhận biết trật tự động từ ở câu trần thuật và câu hỏi W."
+      ],
+      "sourceIds": [
+        "cefr-2020"
+      ],
+      "units": [
+        {
+          "id": "33000000-0000-4000-8000-000000000001",
+          "titleVi": "Làm quen và trao đổi thông tin cá nhân",
+          "lessons": [
+            {
+              "id": "44000000-0000-4000-8000-000000000001",
+              "titleVi": "Tên, quê quán và ngôn ngữ",
+              "estimatedMinutes": 25,
+              "objectives": [
+                "Giới thiệu tên và quê quán bằng 3 câu hoàn chỉnh.",
+                "Hỏi lại tên và quốc tịch với câu hỏi lịch sự.",
+                "Chia động từ sein ở ngôi ich, du, Sie."
+              ],
+              "introVi": "Trong buổi gặp đầu tiên, người học cần trao đổi ngắn gọn và hiểu câu hỏi cơ bản. Đọc hội thoại trước, sau đó thử nói lại thông tin của chính mình.",
+              "vocabulary": [
+                {
+                  "id": "55000000-0000-4000-8000-000000000001",
+                  "word": "der Name",
+                  "translationVi": "tên",
+                  "partOfSpeech": "danh từ",
+                  "deArticle": "der",
+                  "dePlural": "die Namen",
+                  "pronunciation": "/ˈnaːmə/",
+                  "topic": "thông tin cá nhân",
+                  "collocation": "Wie ist Ihr Name?",
+                  "exampleSentence": "Mein Name ist Linh.",
+                  "exampleTranslationVi": "Tên tôi là Linh."
+                },
+                {
+                  "id": "55000000-0000-4000-8000-000000000002",
+                  "word": "heißen",
+                  "translationVi": "mang tên; tên là",
+                  "partOfSpeech": "động từ",
+                  "pronunciation": "/ˈhaɪ̯sn̩/",
+                  "topic": "thông tin cá nhân",
+                  "collocation": "Wie heißen Sie?",
+                  "exampleSentence": "Ich heiße An.",
+                  "exampleTranslationVi": "Tôi tên là An."
+                },
+                {
+                  "id": "55000000-0000-4000-8000-000000000003",
+                  "word": "kommen",
+                  "translationVi": "đến; có quê quán",
+                  "partOfSpeech": "động từ",
+                  "pronunciation": "/ˈkɔmən/",
+                  "topic": "quê quán",
+                  "collocation": "aus Vietnam kommen",
+                  "exampleSentence": "Ich komme aus Vietnam.",
+                  "exampleTranslationVi": "Tôi đến từ Việt Nam."
+                },
+                {
+                  "id": "55000000-0000-4000-8000-000000000004",
+                  "word": "die Sprache",
+                  "translationVi": "ngôn ngữ",
+                  "partOfSpeech": "danh từ",
+                  "deArticle": "die",
+                  "dePlural": "die Sprachen",
+                  "pronunciation": "/ˈʃpʁaːxə/",
+                  "topic": "ngôn ngữ",
+                  "collocation": "eine Sprache sprechen",
+                  "exampleSentence": "Ich spreche Vietnamesisch.",
+                  "exampleTranslationVi": "Tôi nói tiếng Việt."
+                },
+                {
+                  "id": "55000000-0000-4000-8000-000000000005",
+                  "word": "sein",
+                  "translationVi": "là; ở",
+                  "partOfSpeech": "động từ bất quy tắc",
+                  "pronunciation": "/zaɪ̯n/",
+                  "topic": "giới thiệu",
+                  "collocation": "Ich bin ...",
+                  "exampleSentence": "Ich bin Student.",
+                  "exampleTranslationVi": "Tôi là sinh viên."
+                },
+                {
+                  "id": "55000000-0000-4000-8000-000000000082",
+                  "word": "der Wohnort",
+                  "translationVi": "nơi ở",
+                  "deArticle": "der",
+                  "dePlural": "die Wohnorte",
+                  "pronunciation": "/ˈvoːnɔʁt/",
+                  "partOfSpeech": "danh từ",
+                  "topic": "hẹn giờ và thời gian",
+                  "collocation": "Mein Wohnort ist Hanoi.",
+                  "exampleSentence": "Mein Wohnort ist Hanoi.",
+                  "exampleTranslationVi": "Nơi tôi sống là Hà Nội.",
+                  "sourceOrigin": "original_chmany",
+                  "rightsStatus": "original_chmany_content"
+                },
+                {
+                  "id": "55000000-0000-4000-8000-000000000083",
+                  "word": "das Land",
+                  "translationVi": "đất nước",
+                  "deArticle": "das",
+                  "dePlural": "die Länder",
+                  "pronunciation": "/lant/",
+                  "partOfSpeech": "danh từ",
+                  "topic": "hẹn giờ và thời gian",
+                  "collocation": "aus einem Land kommen",
+                  "exampleSentence": "Vietnam ist ein schönes Land.",
+                  "exampleTranslationVi": "Việt Nam là một đất nước đẹp.",
+                  "sourceOrigin": "original_chmany",
+                  "rightsStatus": "original_chmany_content"
+                },
+                {
+                  "id": "55000000-0000-4000-8000-000000000084",
+                  "word": "die Nationalität",
+                  "translationVi": "quốc tịch",
+                  "deArticle": "die",
+                  "dePlural": "die Nationalitäten",
+                  "pronunciation": "/natsjonaːliˈtɛːt/",
+                  "partOfSpeech": "danh từ",
+                  "topic": "hẹn giờ và thời gian",
+                  "collocation": "Welche Nationalität haben Sie?",
+                  "exampleSentence": "Welche Nationalität haben Sie?",
+                  "exampleTranslationVi": "Quý vị mang quốc tịch nào?",
+                  "sourceOrigin": "original_chmany",
+                  "rightsStatus": "original_chmany_content"
+                },
+                {
+                  "id": "55000000-0000-4000-8000-000000000085",
+                  "word": "der Beruf",
+                  "translationVi": "nghề nghiệp",
+                  "deArticle": "der",
+                  "dePlural": "die Berufe",
+                  "pronunciation": "/bəˈʁuːf/",
+                  "partOfSpeech": "danh từ",
+                  "topic": "hẹn giờ và thời gian",
+                  "collocation": "Was ist Ihr Beruf?",
+                  "exampleSentence": "Mein Beruf ist Lehrerin.",
+                  "exampleTranslationVi": "Nghề của tôi là giáo viên.",
+                  "sourceOrigin": "original_chmany",
+                  "rightsStatus": "original_chmany_content"
+                },
+                {
+                  "id": "55000000-0000-4000-8000-000000000086",
+                  "word": "arbeiten",
+                  "translationVi": "làm việc",
+                  "pronunciation": "/ˈaʁbaɪ̯tn̩/",
+                  "partOfSpeech": "động từ",
+                  "topic": "hẹn giờ và thời gian",
+                  "collocation": "in einem Büro arbeiten",
+                  "exampleSentence": "Ich arbeite in Hanoi.",
+                  "exampleTranslationVi": "Tôi làm việc ở Hà Nội.",
+                  "sourceOrigin": "original_chmany",
+                  "rightsStatus": "original_chmany_content"
+                }
+              ],
+              "grammar": {
+                "id": "66000000-0000-4000-8000-000000000001",
+                "titleVi": "Động từ sein ở hiện tại",
+                "summaryVi": "Dùng sein để nói tên, quê quán, nghề nghiệp hoặc trạng thái.",
+                "ruleExplanationVi": "Ở câu trần thuật tiếng Đức, động từ chia đứng ở vị trí thứ hai. Sein là động từ bất quy tắc: ich bin, du bist, Sie sind. Trong câu hỏi có/không, động từ đứng đầu câu.",
+                "formula": "Chủ ngữ + sein đã chia + phần bổ nghĩa",
+                "examples": [
+                  {
+                    "source": "Ich bin Linh.",
+                    "translationVi": "Tôi là Linh.",
+                    "note": "ich → bin"
+                  },
+                  {
+                    "source": "Woher sind Sie?",
+                    "translationVi": "Quý vị đến từ đâu?",
+                    "note": "Câu hỏi W giữ động từ ngay sau từ hỏi."
+                  }
+                ],
+                "commonErrorsVi": "Không dùng *ich sein. Với Sie trang trọng, động từ là sind.",
+                "exercise": {
+                  "title": "Chia sein",
+                  "prompt": "Hoàn thành: Du ___ aus Hanoi.",
+                  "options": [
+                    "bin",
+                    "bist",
+                    "ist",
+                    "sind"
+                  ],
+                  "answer": "bist",
+                  "explanation": "Ngôi du đi với bist: Du bist aus Hanoi."
+                }
+              },
+              "dialogue": {
+                "title": "Gặp nhau trong lớp tiếng Đức",
+                "lines": [
+                  {
+                    "speaker": "Linh",
+                    "text": "Guten Tag! Ich heiße Linh. Wie heißen Sie?",
+                    "translationVi": "Chào anh/chị! Tôi tên Linh. Anh/chị tên là gì?"
+                  },
+                  {
+                    "speaker": "Jonas",
+                    "text": "Ich heiße Jonas. Woher kommen Sie?",
+                    "translationVi": "Tôi tên Jonas. Anh/chị đến từ đâu?"
+                  },
+                  {
+                    "speaker": "Linh",
+                    "text": "Ich komme aus Vietnam und spreche Vietnamesisch.",
+                    "translationVi": "Tôi đến từ Việt Nam và nói tiếng Việt."
+                  }
+                ],
+                "audioStatus": "audio_pending",
+                "audioNoteVi": "Chưa có tệp thu âm. Nút phát hiện tại dùng giọng tổng hợp của trình duyệt.",
+                "transcript": "Linh: Guten Tag! Ich heiße Linh. Wie heißen Sie?\nJonas: Ich heiße Jonas. Woher kommen Sie?\nLinh: Ich komme aus Vietnam und spreche Vietnamesisch."
+              },
+              "reading": {
+                "title": "Hồ sơ của Mai",
+                "body": "Das ist Mai. Sie kommt aus Vietnam. Sie lernt Deutsch und spricht Vietnamesisch. Im Kurs heißt ihr Partner Jonas.",
+                "translationVi": "Đây là Mai. Cô ấy đến từ Việt Nam. Cô học tiếng Đức và nói tiếng Việt. Trong lớp, bạn học của cô tên Jonas.",
+                "grammarNotes": [
+                  "Động từ sein ở hiện tại"
+                ],
+                "vocabularyIds": [
+                  "55000000-0000-4000-8000-000000000001",
+                  "55000000-0000-4000-8000-000000000002",
+                  "55000000-0000-4000-8000-000000000003",
+                  "55000000-0000-4000-8000-000000000004",
+                  "55000000-0000-4000-8000-000000000005",
+                  "55000000-0000-4000-8000-000000000082",
+                  "55000000-0000-4000-8000-000000000083",
+                  "55000000-0000-4000-8000-000000000084",
+                  "55000000-0000-4000-8000-000000000085",
+                  "55000000-0000-4000-8000-000000000086"
+                ],
+                "questionIds": [
+                  "77000000-0000-4000-8000-000000000001"
+                ]
+              },
+              "exercises": [
+                {
+                  "id": "77000000-0000-4000-8000-000000000001",
+                  "skill": "reading",
+                  "title": "Đọc hiểu hồ sơ",
+                  "prompt": "Mai học ngôn ngữ nào? Dựa vào bài đọc, chọn câu đúng.",
+                  "options": [
+                    "Sie lernt Deutsch.",
+                    "Sie kommt aus Deutschland.",
+                    "Jonas spricht Vietnamesisch."
+                  ],
+                  "answer": "Sie lernt Deutsch.",
+                  "explanation": "Bài đọc ghi rõ: Sie lernt Deutsch (Mai học tiếng Đức)."
+                },
+                {
+                  "id": "77000000-0000-4000-8000-000000000002",
+                  "skill": "listening",
+                  "title": "Nghe hội thoại",
+                  "prompt": "Phát lại câu thoại của Linh bằng nút đọc, rồi chọn quê quán của cô ấy.",
+                  "options": [
+                    "Vietnam",
+                    "Deutschland",
+                    "Österreich"
+                  ],
+                  "answer": "Vietnam",
+                  "explanation": "Linh nói: Ich komme aus Vietnam."
+                },
+                {
+                  "id": "77000000-0000-4000-8000-000000000043",
+                  "skill": "vocabulary",
+                  "title": "Hỏi về nghề nghiệp",
+                  "prompt": "Câu nào hỏi nghề nghiệp lịch sự?",
+                  "options": [
+                    "Was ist Ihr Beruf?",
+                    "Woher kommen Sie?",
+                    "Wie heißen Sie?"
+                  ],
+                  "answer": "Was ist Ihr Beruf?",
+                  "explanation": "Was ist Ihr Beruf? hỏi nghề nghiệp; hai câu kia hỏi quê quán và tên.",
+                  "sourceOrigin": "original_chmany",
+                  "rightsStatus": "original_chmany_content"
+                },
+                {
+                  "id": "77000000-0000-4000-8000-000000000044",
+                  "skill": "reading",
+                  "title": "Đọc hồ sơ",
+                  "prompt": "Mai học ngôn ngữ nào?",
+                  "options": [
+                    "Deutsch",
+                    "Englisch",
+                    "Französisch"
+                  ],
+                  "answer": "Deutsch",
+                  "explanation": "Bài đọc viết “Sie lernt Deutsch”.",
+                  "sourceOrigin": "original_chmany",
+                  "rightsStatus": "original_chmany_content"
+                },
+                {
+                  "id": "77000000-0000-4000-8000-000000000045",
+                  "skill": "listening",
+                  "title": "Nghe quê quán",
+                  "prompt": "Linh đến từ đâu theo hội thoại?",
+                  "options": [
+                    "Vietnam",
+                    "Deutschland",
+                    "Österreich"
+                  ],
+                  "answer": "Vietnam",
+                  "explanation": "Linh nói “Ich komme aus Vietnam”; hiện chưa có bản thu âm gốc.",
+                  "sourceOrigin": "original_chmany",
+                  "rightsStatus": "original_chmany_content"
+                }
+              ],
+              "writingPromptVi": "Viết 3 câu giới thiệu tên, quê quán và ngôn ngữ bạn nói. Dùng Ich heiße…, Ich komme aus… và Ich spreche…",
+              "speakingPromptVi": "Tự giới thiệu trong 20–30 giây rồi hỏi người đối thoại Wie heißen Sie? và Woher kommen Sie?",
+              "summaryVi": "Ich heiße…; Ich komme aus…; Ich spreche…; ich bin, du bist, Sie sind.",
+              "reviewVocabularyIds": [
+                "55000000-0000-4000-8000-000000000001",
+                "55000000-0000-4000-8000-000000000002",
+                "55000000-0000-4000-8000-000000000003",
+                "55000000-0000-4000-8000-000000000004",
+                "55000000-0000-4000-8000-000000000005",
+                "55000000-0000-4000-8000-000000000082",
+                "55000000-0000-4000-8000-000000000083",
+                "55000000-0000-4000-8000-000000000084",
+                "55000000-0000-4000-8000-000000000085",
+                "55000000-0000-4000-8000-000000000086"
+              ],
+              "writingAssessment": {
+                "criteriaVi": [
+                  "Đủ thông tin theo yêu cầu",
+                  "Dùng câu hoàn chỉnh và từ mới chính xác"
+                ],
+                "sampleResponseVi": "Ich heiße Mai. Ich komme aus Vietnam. Ich spreche Vietnamesisch."
+              },
+              "speakingAssessment": {
+                "criteriaVi": [
+                  "Hoàn thành mục tiêu hội thoại",
+                  "Nói rõ thông tin cá nhân",
+                  "Dùng lời chào phù hợp"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "33000000-0000-4000-8000-000000000007",
+          "titleVi": "Hỏi lại thông tin và đánh vần",
+          "lessons": [
+            {
+              "id": "44000000-0000-4000-8000-000000000002",
+              "titleVi": "Hỏi thông tin và đánh vần",
+              "estimatedMinutes": 25,
+              "objectives": [
+                "Đặt câu hỏi với wer, wo và welche.",
+                "Đánh vần họ tên và ghi lại địa chỉ email đơn giản.",
+                "Đặt động từ đã chia ở vị trí thứ hai trong câu kể."
+              ],
+              "introVi": "Sau khi biết cách tự giới thiệu, ta cần hỏi lại và xác nhận thông tin. Chú ý ngữ điệu khi đánh vần tên riêng.",
+              "vocabulary": [
+                {
+                  "id": "55000000-0000-4000-8000-000000000006",
+                  "word": "buchstabieren",
+                  "translationVi": "đánh vần",
+                  "partOfSpeech": "động từ",
+                  "pronunciation": "/buˈχʃtaːbiːʁən/",
+                  "topic": "thông tin cá nhân",
+                  "collocation": "den Namen buchstabieren",
+                  "exampleSentence": "Können Sie den Namen buchstabieren?",
+                  "exampleTranslationVi": "Anh/chị có thể đánh vần tên không?"
+                },
+                {
+                  "id": "55000000-0000-4000-8000-000000000007",
+                  "word": "die Adresse",
+                  "translationVi": "địa chỉ",
+                  "partOfSpeech": "danh từ",
+                  "deArticle": "die",
+                  "dePlural": "die Adressen",
+                  "pronunciation": "/aˈdʁɛsə/",
+                  "topic": "thông tin cá nhân",
+                  "collocation": "die E-Mail-Adresse",
+                  "exampleSentence": "Meine E-Mail-Adresse ist mai@example.de.",
+                  "exampleTranslationVi": "Địa chỉ email của tôi là mai@example.de."
+                },
+                {
+                  "id": "55000000-0000-4000-8000-000000000008",
+                  "word": "wohnen",
+                  "translationVi": "sống; cư trú",
+                  "partOfSpeech": "động từ",
+                  "pronunciation": "/ˈvoːnən/",
+                  "topic": "nơi ở",
+                  "collocation": "in Hanoi wohnen",
+                  "exampleSentence": "Ich wohne in Hanoi.",
+                  "exampleTranslationVi": "Tôi sống ở Hà Nội."
+                },
+                {
+                  "id": "55000000-0000-4000-8000-000000000009",
+                  "word": "lernen",
+                  "translationVi": "học",
+                  "partOfSpeech": "động từ",
+                  "pronunciation": "/ˈlɛʁnən/",
+                  "topic": "học tập",
+                  "collocation": "Deutsch lernen",
+                  "exampleSentence": "Wir lernen Deutsch.",
+                  "exampleTranslationVi": "Chúng tôi học tiếng Đức."
+                },
+                {
+                  "id": "55000000-0000-4000-8000-000000000010",
+                  "word": "welche",
+                  "translationVi": "nào; cái nào",
+                  "partOfSpeech": "từ để hỏi",
+                  "pronunciation": "/ˈvɛlçə/",
+                  "topic": "câu hỏi",
+                  "collocation": "Welche Sprache?",
+                  "exampleSentence": "Welche Sprache lernen Sie?",
+                  "exampleTranslationVi": "Anh/chị học ngôn ngữ nào?"
+                },
+                {
+                  "id": "55000000-0000-4000-8000-000000000087",
+                  "word": "das Alphabet",
+                  "translationVi": "bảng chữ cái",
+                  "deArticle": "das",
+                  "dePlural": "die Alphabete",
+                  "pronunciation": "/alfaˈbeːt/",
+                  "partOfSpeech": "danh từ",
+                  "topic": "hẹn giờ và thời gian",
+                  "collocation": "das deutsche Alphabet",
+                  "exampleSentence": "Das deutsche Alphabet hat 26 Buchstaben.",
+                  "exampleTranslationVi": "Bảng chữ cái tiếng Đức có 26 chữ cái.",
+                  "sourceOrigin": "original_chmany",
+                  "rightsStatus": "original_chmany_content"
+                },
+                {
+                  "id": "55000000-0000-4000-8000-000000000088",
+                  "word": "der Buchstabe",
+                  "translationVi": "chữ cái",
+                  "deArticle": "der",
+                  "dePlural": "die Buchstaben",
+                  "pronunciation": "/ˈbuːxʃtaːbə/",
+                  "partOfSpeech": "danh từ",
+                  "topic": "hẹn giờ và thời gian",
+                  "collocation": "einen Buchstaben wiederholen",
+                  "exampleSentence": "Der erste Buchstabe ist A.",
+                  "exampleTranslationVi": "Chữ cái đầu tiên là A.",
+                  "sourceOrigin": "original_chmany",
+                  "rightsStatus": "original_chmany_content"
+                },
+                {
+                  "id": "55000000-0000-4000-8000-000000000089",
+                  "word": "der Vorname",
+                  "translationVi": "tên gọi",
+                  "deArticle": "der",
+                  "dePlural": "die Vornamen",
+                  "pronunciation": "/ˈfoːɐ̯naːmə/",
+                  "partOfSpeech": "danh từ",
+                  "topic": "hẹn giờ và thời gian",
+                  "collocation": "Wie ist Ihr Vorname?",
+                  "exampleSentence": "Mein Vorname ist Mai.",
+                  "exampleTranslationVi": "Tên gọi của tôi là Mai.",
+                  "sourceOrigin": "original_chmany",
+                  "rightsStatus": "original_chmany_content"
+                },
+                {
+                  "id": "55000000-0000-4000-8000-000000000090",
+                  "word": "der Nachname",
+                  "translationVi": "họ",
+                  "deArticle": "der",
+                  "dePlural": "die Nachnamen",
+                  "pronunciation": "/ˈnaːxnaːmə/",
+                  "partOfSpeech": "danh từ",
+                  "topic": "hẹn giờ và thời gian",
+                  "collocation": "den Nachnamen buchstabieren",
+                  "exampleSentence": "Mein Nachname ist Nguyen.",
+                  "exampleTranslationVi": "Họ của tôi là Nguyễn.",
+                  "sourceOrigin": "original_chmany",
+                  "rightsStatus": "original_chmany_content"
+                },
+                {
+                  "id": "55000000-0000-4000-8000-000000000091",
+                  "word": "die Telefonnummer",
+                  "translationVi": "số điện thoại",
+                  "deArticle": "die",
+                  "dePlural": "die Telefonnummern",
+                  "pronunciation": "/teˈleːfoːnˌnʊmɐ/",
+                  "partOfSpeech": "danh từ",
+                  "topic": "hẹn giờ và thời gian",
+                  "collocation": "Wie ist Ihre Telefonnummer?",
+                  "exampleSentence": "Meine Telefonnummer endet mit sieben.",
+                  "exampleTranslationVi": "Số điện thoại của tôi kết thúc bằng số bảy.",
+                  "sourceOrigin": "original_chmany",
+                  "rightsStatus": "original_chmany_content"
+                }
+              ],
+              "grammar": {
+                "id": "66000000-0000-4000-8000-000000000002",
+                "titleVi": "Câu hỏi W và vị trí động từ",
+                "summaryVi": "Từ để hỏi đứng đầu, động từ đã chia đứng ngay sau.",
+                "ruleExplanationVi": "Câu hỏi thông tin theo mẫu từ hỏi + động từ đã chia + chủ ngữ + phần còn lại. Trong câu kể, thành phần đầu câu có thể thay đổi nhưng động từ chia vẫn ở vị trí thứ hai.",
+                "formula": "W-Frage + động từ chia + chủ ngữ + … / Thành phần 1 + động từ chia + …",
+                "examples": [
+                  {
+                    "source": "Wo wohnen Sie?",
+                    "translationVi": "Anh/chị sống ở đâu?",
+                    "note": "wo + wohnen + Sie"
+                  },
+                  {
+                    "source": "In Hanoi wohne ich.",
+                    "translationVi": "Tôi sống ở Hà Nội.",
+                    "note": "Địa điểm đứng đầu, động từ vẫn ở vị trí hai."
+                  }
+                ],
+                "commonErrorsVi": "Không đặt động từ cuối câu hỏi W như tiếng Việt.",
+                "exercise": {
+                  "title": "Sắp xếp câu hỏi",
+                  "prompt": "Chọn câu đúng để hỏi nơi ở.",
+                  "options": [
+                    "Wo Sie wohnen?",
+                    "Wo wohnen Sie?",
+                    "Wohnen wo Sie?"
+                  ],
+                  "answer": "Wo wohnen Sie?",
+                  "explanation": "Từ hỏi wo đứng đầu, động từ wohnen ở vị trí thứ hai."
+                }
+              },
+              "dialogue": {
+                "title": "Xác nhận thông tin đăng ký",
+                "lines": [
+                  {
+                    "speaker": "Mitarbeiterin",
+                    "text": "Wie ist Ihre Adresse?",
+                    "translationVi": "Địa chỉ của anh/chị là gì?"
+                  },
+                  {
+                    "speaker": "Mai",
+                    "text": "Ich wohne in Hanoi. Meine E-Mail-Adresse ist mai@example.de.",
+                    "translationVi": "Tôi sống ở Hà Nội. Địa chỉ email của tôi là mai@example.de."
+                  },
+                  {
+                    "speaker": "Mitarbeiterin",
+                    "text": "Können Sie Ihren Namen buchstabieren?",
+                    "translationVi": "Anh/chị có thể đánh vần tên mình không?"
+                  }
+                ],
+                "audioStatus": "audio_pending",
+                "audioNoteVi": "Chưa có tệp thu âm. Nút phát hiện tại dùng giọng tổng hợp của trình duyệt.",
+                "transcript": "Mitarbeiterin: Wie ist Ihre Adresse?\nMai: Ich wohne in Hanoi. Meine E-Mail-Adresse ist mai@example.de.\nMitarbeiterin: Können Sie Ihren Namen buchstabieren?"
+              },
+              "reading": {
+                "title": "Phiếu đăng ký lớp",
+                "body": "Mai wohnt in Hanoi. Sie lernt Deutsch. Ihre E-Mail-Adresse ist mai@example.de. Im Kurs buchstabiert sie ihren Namen für die Lehrerin.",
+                "translationVi": "Mai sống ở Hà Nội. Cô học tiếng Đức. Địa chỉ email của cô là mai@example.de. Trong lớp, cô đánh vần tên mình cho cô giáo.",
+                "grammarNotes": [
+                  "Câu hỏi W và vị trí động từ"
+                ],
+                "vocabularyIds": [
+                  "55000000-0000-4000-8000-000000000006",
+                  "55000000-0000-4000-8000-000000000007",
+                  "55000000-0000-4000-8000-000000000008",
+                  "55000000-0000-4000-8000-000000000009",
+                  "55000000-0000-4000-8000-000000000010",
+                  "55000000-0000-4000-8000-000000000087",
+                  "55000000-0000-4000-8000-000000000088",
+                  "55000000-0000-4000-8000-000000000089",
+                  "55000000-0000-4000-8000-000000000090",
+                  "55000000-0000-4000-8000-000000000091"
+                ],
+                "questionIds": [
+                  "77000000-0000-4000-8000-000000000003"
+                ]
+              },
+              "exercises": [
+                {
+                  "id": "77000000-0000-4000-8000-000000000003",
+                  "skill": "reading",
+                  "title": "Đọc phiếu đăng ký",
+                  "prompt": "Mai sống ở đâu?",
+                  "options": [
+                    "In Hanoi",
+                    "In Berlin",
+                    "In Wien"
+                  ],
+                  "answer": "In Hanoi",
+                  "explanation": "Câu đầu bài đọc: Mai wohnt in Hanoi."
+                },
+                {
+                  "id": "77000000-0000-4000-8000-000000000004",
+                  "skill": "listening",
+                  "title": "Nghe câu hỏi W",
+                  "prompt": "Phát câu thoại của nhân viên rồi chọn từ hỏi về địa chỉ.",
+                  "options": [
+                    "Wie",
+                    "Wo",
+                    "Welche"
+                  ],
+                  "answer": "Wie",
+                  "explanation": "Wie ist Ihre Adresse? hỏi địa chỉ/thông tin là gì."
+                },
+                {
+                  "id": "77000000-0000-4000-8000-000000000025",
+                  "skill": "listening",
+                  "title": "Nghe nơi ở",
+                  "prompt": "Mai sống ở thành phố nào? Nghe hội thoại rồi chọn câu trả lời.",
+                  "options": [
+                    "Hanoi",
+                    "Berlin",
+                    "Wien",
+                    "Hamburg"
+                  ],
+                  "answer": "Hanoi",
+                  "explanation": "Mai nói: Ich wohne in Hanoi. (Tôi sống ở Hà Nội.)"
+                },
+                {
+                  "id": "77000000-0000-4000-8000-000000000046",
+                  "skill": "vocabulary",
+                  "title": "Chọn từ chỉ chữ cái",
+                  "prompt": "Buchstabe nghĩa là gì?",
+                  "options": [
+                    "chữ cái",
+                    "địa chỉ",
+                    "nghề nghiệp"
+                  ],
+                  "answer": "chữ cái",
+                  "explanation": "Buchstabe là chữ cái; Alphabet là toàn bộ bảng chữ cái.",
+                  "sourceOrigin": "original_chmany",
+                  "rightsStatus": "original_chmany_content"
+                },
+                {
+                  "id": "77000000-0000-4000-8000-000000000047",
+                  "skill": "reading",
+                  "title": "Đọc phiếu đăng ký",
+                  "prompt": "Mai sống ở đâu?",
+                  "options": [
+                    "Hanoi",
+                    "Berlin",
+                    "Köln"
+                  ],
+                  "answer": "Hanoi",
+                  "explanation": "Câu đầu bài đọc nói “Mai wohnt in Hanoi”.",
+                  "sourceOrigin": "original_chmany",
+                  "rightsStatus": "original_chmany_content"
+                }
+              ],
+              "writingPromptVi": "Điền một phiếu giới thiệu ngắn với tên, nơi sống và email của bạn.",
+              "speakingPromptVi": "Đánh vần tên mình và hỏi bạn học Wo wohnen Sie?",
+              "summaryVi": "Câu hỏi W: từ hỏi + động từ chia + chủ ngữ. Trong câu kể, động từ chia ở vị trí thứ hai.",
+              "reviewVocabularyIds": [
+                "55000000-0000-4000-8000-000000000006",
+                "55000000-0000-4000-8000-000000000007",
+                "55000000-0000-4000-8000-000000000008",
+                "55000000-0000-4000-8000-000000000009",
+                "55000000-0000-4000-8000-000000000010",
+                "55000000-0000-4000-8000-000000000087",
+                "55000000-0000-4000-8000-000000000088",
+                "55000000-0000-4000-8000-000000000089",
+                "55000000-0000-4000-8000-000000000090",
+                "55000000-0000-4000-8000-000000000091"
+              ],
+              "writingAssessment": {
+                "criteriaVi": [
+                  "Đủ thông tin theo yêu cầu",
+                  "Dùng câu hoàn chỉnh và từ mới chính xác"
+                ],
+                "sampleResponseVi": "Ich heiße Mai. Ich wohne in Hanoi. Meine E-Mail-Adresse ist mai@example.de."
+              },
+              "speakingAssessment": {
+                "criteriaVi": [
+                  "Hoàn thành mục tiêu hội thoại",
+                  "Nói rõ thông tin cá nhân",
+                  "Dùng lời chào phù hợp"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "id": "33000000-0000-4000-8000-000000000013",
+          "titleVi": "Lịch hẹn và thời gian",
+          "lessons": [
+            {
+              "id": "44000000-0000-4000-8000-000000000013",
+              "titleVi": "Hẹn giờ và nói thời gian",
+              "estimatedMinutes": 30,
+              "objectives": [
+                "Hỏi và trả lời giờ hẹn bằng Wann? và um + giờ.",
+                "Hiểu cách nói halb và Viertel trong giờ thông dụng.",
+                "Xác nhận thời gian gặp bằng hội thoại ngắn."
+              ],
+              "introVi": "Khi hẹn gặp, cần nghe đúng giờ và xác nhận lại thời điểm. Hãy đọc các cụm giờ trong câu thay vì học chúng như danh sách rời.",
+              "vocabulary": [
+                {
+                  "id": "55000000-0000-4000-8000-000000000092",
+                  "word": "die Uhr",
+                  "translationVi": "đồng hồ; giờ",
+                  "deArticle": "die",
+                  "dePlural": "die Uhren",
+                  "pronunciation": "/uːɐ̯/",
+                  "partOfSpeech": "danh từ",
+                  "topic": "hẹn giờ và thời gian",
+                  "collocation": "Wie spät ist es?",
+                  "exampleSentence": "Die Uhr zeigt neun Uhr.",
+                  "exampleTranslationVi": "Đồng hồ chỉ chín giờ.",
+                  "sourceOrigin": "original_chmany",
+                  "rightsStatus": "original_chmany_content"
+                },
+                {
+                  "id": "55000000-0000-4000-8000-000000000093",
+                  "word": "die Uhrzeit",
+                  "translationVi": "giờ giấc",
+                  "deArticle": "die",
+                  "dePlural": "die Uhrzeiten",
+                  "pronunciation": "/ˈuːɐ̯tsaɪ̯t/",
+                  "partOfSpeech": "danh từ",
+                  "topic": "hẹn giờ và thời gian",
+                  "collocation": "die Uhrzeit nennen",
+                  "exampleSentence": "Kannst du die Uhrzeit nennen?",
+                  "exampleTranslationVi": "Bạn có thể cho biết giờ không?",
+                  "sourceOrigin": "original_chmany",
+                  "rightsStatus": "original_chmany_content"
+                },
+                {
+                  "id": "55000000-0000-4000-8000-000000000094",
+                  "word": "der Termin",
+                  "translationVi": "cuộc hẹn",
+                  "deArticle": "der",
+                  "dePlural": "die Termine",
+                  "pronunciation": "/tɛʁˈmiːn/",
+                  "partOfSpeech": "danh từ",
+                  "topic": "hẹn giờ và thời gian",
+                  "collocation": "einen Termin haben",
+                  "exampleSentence": "Ich habe heute einen Termin.",
+                  "exampleTranslationVi": "Hôm nay tôi có một cuộc hẹn.",
+                  "sourceOrigin": "original_chmany",
+                  "rightsStatus": "original_chmany_content"
+                },
+                {
+                  "id": "55000000-0000-4000-8000-000000000095",
+                  "word": "heute",
+                  "translationVi": "hôm nay",
+                  "pronunciation": "/ˈhɔʏ̯tə/",
+                  "partOfSpeech": "trạng từ",
+                  "topic": "hẹn giờ và thời gian",
+                  "collocation": "heute um neun Uhr",
+                  "exampleSentence": "Heute lerne ich Deutsch.",
+                  "exampleTranslationVi": "Hôm nay tôi học tiếng Đức.",
+                  "sourceOrigin": "original_chmany",
+                  "rightsStatus": "original_chmany_content"
+                },
+                {
+                  "id": "55000000-0000-4000-8000-000000000096",
+                  "word": "morgen",
+                  "translationVi": "ngày mai",
+                  "pronunciation": "/ˈmɔʁɡn̩/",
+                  "partOfSpeech": "trạng từ",
+                  "topic": "hẹn giờ và thời gian",
+                  "collocation": "morgen früh",
+                  "exampleSentence": "Morgen beginnt der Kurs um acht.",
+                  "exampleTranslationVi": "Ngày mai khóa học bắt đầu lúc tám giờ.",
+                  "sourceOrigin": "original_chmany",
+                  "rightsStatus": "original_chmany_content"
+                },
+                {
+                  "id": "55000000-0000-4000-8000-000000000097",
+                  "word": "um",
+                  "translationVi": "lúc (giờ)",
+                  "pronunciation": "/ʊm/",
+                  "partOfSpeech": "giới từ thời gian",
+                  "topic": "hẹn giờ và thời gian",
+                  "collocation": "um halb zehn",
+                  "exampleSentence": "Der Termin ist um zehn Uhr.",
+                  "exampleTranslationVi": "Cuộc hẹn lúc mười giờ.",
+                  "sourceOrigin": "original_chmany",
+                  "rightsStatus": "original_chmany_content"
+                },
+                {
+                  "id": "55000000-0000-4000-8000-000000000098",
+                  "word": "halb",
+                  "translationVi": "rưỡi (trước giờ kế tiếp)",
+                  "pronunciation": "/halp/",
+                  "partOfSpeech": "trạng từ chỉ giờ",
+                  "topic": "hẹn giờ và thời gian",
+                  "collocation": "halb neun",
+                  "exampleSentence": "Der Bus kommt um halb neun.",
+                  "exampleTranslationVi": "Xe buýt đến lúc tám giờ ba mươi.",
+                  "sourceOrigin": "original_chmany",
+                  "rightsStatus": "original_chmany_content"
+                },
+                {
+                  "id": "55000000-0000-4000-8000-000000000099",
+                  "word": "das Viertel",
+                  "translationVi": "một phần tư",
+                  "deArticle": "das",
+                  "dePlural": "die Viertel",
+                  "pronunciation": "/ˈfɪʁtl̩/",
+                  "partOfSpeech": "danh từ",
+                  "topic": "hẹn giờ và thời gian",
+                  "collocation": "Viertel nach acht",
+                  "exampleSentence": "Es ist Viertel nach acht.",
+                  "exampleTranslationVi": "Bây giờ là tám giờ mười lăm.",
+                  "sourceOrigin": "original_chmany",
+                  "rightsStatus": "original_chmany_content"
+                },
+                {
+                  "id": "55000000-0000-4000-8000-000000000100",
+                  "word": "pünktlich",
+                  "translationVi": "đúng giờ",
+                  "pronunciation": "/ˈpʏŋktlɪç/",
+                  "partOfSpeech": "tính từ",
+                  "topic": "hẹn giờ và thời gian",
+                  "collocation": "pünktlich ankommen",
+                  "exampleSentence": "Mai ist immer pünktlich.",
+                  "exampleTranslationVi": "Mai luôn đến đúng giờ.",
+                  "sourceOrigin": "original_chmany",
+                  "rightsStatus": "original_chmany_content"
+                },
+                {
+                  "id": "55000000-0000-4000-8000-000000000101",
+                  "word": "beginnen",
+                  "translationVi": "bắt đầu",
+                  "pronunciation": "/bəˈɡɪnən/",
+                  "partOfSpeech": "động từ",
+                  "topic": "hẹn giờ và thời gian",
+                  "collocation": "um neun Uhr beginnen",
+                  "exampleSentence": "Der Film beginnt um neun.",
+                  "exampleTranslationVi": "Bộ phim bắt đầu lúc chín giờ.",
+                  "sourceOrigin": "original_chmany",
+                  "rightsStatus": "original_chmany_content"
+                }
+              ],
+              "grammar": {
+                "id": "66000000-0000-4000-8000-000000000013",
+                "titleVi": "Hỏi giờ hẹn với Wann? và um",
+                "summaryVi": "Dùng Wann? hỏi thời điểm; dùng um trước giờ cụ thể.",
+                "ruleExplanationVi": "Trong câu Wann beginnt der Kurs?, động từ chia đứng ở vị trí hai sau từ hỏi. Câu trả lời dùng um trước giờ: Der Kurs beginnt um acht Uhr. halb neun là 8:30 (nửa đường đến neun), không phải 9:30. Viertel nach neun là 9:15.",
+                "formula": "Wann + động từ chia + chủ ngữ? / S + động từ + um + giờ",
+                "commonErrorsVi": "Không hiểu halb neun là 9:30; không nói *um halb Uhr. Wann hỏi thời điểm, còn Wie spät? hỏi bây giờ mấy giờ.",
+                "examples": [
+                  {
+                    "source": "Wann ist der Termin?",
+                    "translationVi": "Cuộc hẹn lúc nào?",
+                    "note": "Wann đứng đầu; động từ ist ở vị trí hai."
+                  },
+                  {
+                    "source": "Der Termin ist um Viertel nach neun.",
+                    "translationVi": "Cuộc hẹn lúc chín giờ mười lăm.",
+                    "note": "um + thời điểm cụ thể."
+                  },
+                  {
+                    "source": "Der Bus kommt um halb acht.",
+                    "translationVi": "Xe buýt đến lúc bảy giờ ba mươi.",
+                    "note": "halb acht = 7:30."
+                  }
+                ],
+                "exercise": {
+                  "title": "Diễn đạt giờ hẹn",
+                  "prompt": "Chọn câu nói cuộc hẹn lúc 8:30.",
+                  "options": [
+                    "Der Termin ist um halb neun.",
+                    "Der Termin ist um halb acht.",
+                    "Der Termin ist halb um neun."
+                  ],
+                  "answer": "Der Termin ist um halb neun.",
+                  "explanation": "halb neun theo cách tính giờ tiếng Đức là 8:30; um đứng trước cụm giờ."
+                }
+              },
+              "dialogue": {
+                "title": "Hội thoại: hẹn giờ học",
+                "lines": [
+                  {
+                    "speaker": "Mai",
+                    "text": "Wann beginnt unser Deutschkurs?",
+                    "translationVi": "Khóa tiếng Đức của chúng ta bắt đầu lúc nào?"
+                  },
+                  {
+                    "speaker": "Anna",
+                    "text": "Der Kurs beginnt um Viertel nach neun.",
+                    "translationVi": "Khóa học bắt đầu lúc chín giờ mười lăm."
+                  },
+                  {
+                    "speaker": "Mai",
+                    "text": "Ist der Termin heute oder morgen?",
+                    "translationVi": "Cuộc hẹn là hôm nay hay ngày mai?"
+                  },
+                  {
+                    "speaker": "Anna",
+                    "text": "Heute. Bitte komm pünktlich.",
+                    "translationVi": "Hôm nay. Hãy đến đúng giờ nhé."
+                  }
+                ],
+                "audioStatus": "audio_pending",
+                "audioNoteVi": "Chưa có tệp thu âm. Nút phát hiện tại dùng giọng tổng hợp của trình duyệt.",
+                "transcript": "Mai: Wann beginnt unser Deutschkurs?\nAnna: Der Kurs beginnt um Viertel nach neun.\nMai: Ist der Termin heute oder morgen?\nAnna: Heute. Bitte komm pünktlich."
+              },
+              "reading": {
+                "title": "Lịch một ngày học",
+                "body": "Heute hat Mai einen Termin im Sprachkurs. Der Kurs beginnt um Viertel nach neun. Mai ist früh da und kommt pünktlich. Morgen hat sie keinen Termin.",
+                "translationVi": "Hôm nay Mai có một cuộc hẹn ở lớp ngôn ngữ. Lớp bắt đầu lúc chín giờ mười lăm. Mai đến sớm và đúng giờ. Ngày mai cô không có cuộc hẹn nào.",
+                "grammarNotes": [
+                  "Wann hỏi thời điểm; um + giờ.",
+                  "Viertel nach neun = 9:15."
+                ],
+                "vocabularyIds": [
+                  "55000000-0000-4000-8000-000000000092",
+                  "55000000-0000-4000-8000-000000000093",
+                  "55000000-0000-4000-8000-000000000094",
+                  "55000000-0000-4000-8000-000000000095",
+                  "55000000-0000-4000-8000-000000000096",
+                  "55000000-0000-4000-8000-000000000097",
+                  "55000000-0000-4000-8000-000000000098",
+                  "55000000-0000-4000-8000-000000000099",
+                  "55000000-0000-4000-8000-000000000100",
+                  "55000000-0000-4000-8000-000000000101"
+                ],
+                "questionIds": [
+                  "77000000-0000-4000-8000-000000000048",
+                  "77000000-0000-4000-8000-000000000052"
+                ]
+              },
+              "exercises": [
+                {
+                  "id": "77000000-0000-4000-8000-000000000048",
+                  "skill": "reading",
+                  "title": "Đọc lịch học",
+                  "prompt": "Lớp của Mai bắt đầu lúc nào?",
+                  "options": [
+                    "8:15",
+                    "9:15",
+                    "9:30"
+                  ],
+                  "answer": "9:15",
+                  "explanation": "Viertel nach neun là chín giờ mười lăm.",
+                  "sourceOrigin": "original_chmany",
+                  "rightsStatus": "original_chmany_content"
+                },
+                {
+                  "id": "77000000-0000-4000-8000-000000000049",
+                  "skill": "listening",
+                  "title": "Nghe giờ hẹn",
+                  "prompt": "Anna nói khóa học bắt đầu khi nào?",
+                  "options": [
+                    "Viertel nach neun",
+                    "halb neun",
+                    "um zehn"
+                  ],
+                  "answer": "Viertel nach neun",
+                  "explanation": "Transcript có câu “Der Kurs beginnt um Viertel nach neun”; audio thu âm chưa có.",
+                  "sourceOrigin": "original_chmany",
+                  "rightsStatus": "original_chmany_content"
+                },
+                {
+                  "id": "77000000-0000-4000-8000-000000000050",
+                  "skill": "vocabulary",
+                  "title": "Từ chỉ ngày",
+                  "prompt": "Từ nào nghĩa là ngày mai?",
+                  "options": [
+                    "heute",
+                    "morgen",
+                    "pünktlich"
+                  ],
+                  "answer": "morgen",
+                  "explanation": "morgen là ngày mai; heute là hôm nay.",
+                  "sourceOrigin": "original_chmany",
+                  "rightsStatus": "original_chmany_content"
+                },
+                {
+                  "id": "77000000-0000-4000-8000-000000000051",
+                  "skill": "grammar",
+                  "title": "Dùng um",
+                  "prompt": "Hoàn thành: Der Termin ist ___ zehn Uhr.",
+                  "options": [
+                    "um",
+                    "an",
+                    "in"
+                  ],
+                  "answer": "um",
+                  "explanation": "um đi trước mốc giờ cụ thể.",
+                  "sourceOrigin": "original_chmany",
+                  "rightsStatus": "original_chmany_content"
+                },
+                {
+                  "id": "77000000-0000-4000-8000-000000000052",
+                  "skill": "reading",
+                  "title": "Suy luận từ lịch",
+                  "prompt": "Mai có hẹn ngày mai không?",
+                  "options": [
+                    "Có.",
+                    "Không, cô không có hẹn ngày mai.",
+                    "Bài đọc không nói."
+                  ],
+                  "answer": "Không, cô không có hẹn ngày mai.",
+                  "explanation": "Câu cuối: Morgen hat sie keinen Termin.",
+                  "sourceOrigin": "original_chmany",
+                  "rightsStatus": "original_chmany_content"
+                }
+              ],
+              "writingPromptVi": "Viết tin nhắn ba câu hẹn bạn học: nêu ngày, giờ với um và xác nhận bạn sẽ đến đúng giờ.",
+              "writingAssessment": {
+                "criteriaVi": [
+                  "Nêu đúng ngày và giờ",
+                  "Dùng um trước mốc giờ",
+                  "Tin nhắn đủ ba câu"
+                ],
+                "sampleResponseVi": "Hallo Linh, unser Kurs beginnt morgen um halb neun. Ich komme pünktlich. Bis morgen!"
+              },
+              "speakingPromptVi": "Đóng vai gọi cho bạn học để hỏi giờ bắt đầu khóa học, nhắc lại thời gian và xác nhận ngày gặp.",
+              "speakingAssessment": {
+                "criteriaVi": [
+                  "Hỏi Wann? đúng trật tự",
+                  "Dùng um + giờ",
+                  "Nhắc lại giờ để xác nhận"
+                ]
+              },
+              "summaryVi": "Wann? hỏi thời điểm; um + giờ; halb neun = 8:30; Viertel nach neun = 9:15.",
+              "reviewVocabularyIds": [
+                "55000000-0000-4000-8000-000000000092",
+                "55000000-0000-4000-8000-000000000093",
+                "55000000-0000-4000-8000-000000000094",
+                "55000000-0000-4000-8000-000000000095",
+                "55000000-0000-4000-8000-000000000096",
+                "55000000-0000-4000-8000-000000000097",
+                "55000000-0000-4000-8000-000000000098",
+                "55000000-0000-4000-8000-000000000099",
+                "55000000-0000-4000-8000-000000000100",
+                "55000000-0000-4000-8000-000000000101"
+              ],
+              "editorialStatus": "needs_human_review"
+            }
+          ]
+        },
+        {
+          "id": "33000000-0000-4000-8000-000000000014",
+          "titleVi": "Gia đình và nhà ở",
+          "lessons": [
+            {
+              "id": "44000000-0000-4000-8000-000000000014",
+              "titleVi": "Gia đình và người thân",
+              "estimatedMinutes": 30,
+              "objectives": [
+                "Giới thiệu ba người thân và quan hệ của họ.",
+                "Dùng mein/dein trước danh từ giống đực, giống cái và giống trung ở Nominativ.",
+                "Hỏi và trả lời câu đơn giản về gia đình."
+              ],
+              "introVi": "Khi giới thiệu gia đình, đại từ sở hữu đứng trước danh từ và phải khớp giống/số của danh từ. Bài này tập trung vào chủ ngữ Nominativ.",
+              "vocabulary": [
+                {
+                  "id": "55000000-0000-4000-8000-000000000102",
+                  "word": "die Mutter",
+                  "translationVi": "mẹ",
+                  "deArticle": "die",
+                  "dePlural": "die Mütter",
+                  "pronunciation": "/ˈmʊtɐ/",
+                  "partOfSpeech": "danh từ",
+                  "topic": "German A1",
+                  "collocation": "meine Mutter",
+                  "exampleSentence": "Meine Mutter wohnt in Huế.",
+                  "exampleTranslationVi": "Mẹ tôi sống ở Huế.",
+                  "sourceOrigin": "original_chmany",
+                  "rightsStatus": "original_chmany_content"
+                },
+                {
+                  "id": "55000000-0000-4000-8000-000000000103",
+                  "word": "der Vater",
+                  "translationVi": "bố",
+                  "deArticle": "der",
+                  "dePlural": "die Väter",
+                  "pronunciation": "/ˈfaːtɐ/",
+                  "partOfSpeech": "danh từ",
+                  "topic": "German A1",
+                  "collocation": "mein Vater",
+                  "exampleSentence": "Mein Vater arbeitet heute.",
+                  "exampleTranslationVi": "Bố tôi hôm nay đi làm.",
+                  "sourceOrigin": "original_chmany",
+                  "rightsStatus": "original_chmany_content"
+                },
+                {
+                  "id": "55000000-0000-4000-8000-000000000104",
+                  "word": "die Schwester",
+                  "translationVi": "chị/em gái",
+                  "deArticle": "die",
+                  "dePlural": "die Schwestern",
+                  "pronunciation": "/ˈʃvɛstɐ/",
+                  "partOfSpeech": "danh từ",
+                  "topic": "German A1",
+                  "collocation": "eine Schwester haben",
+                  "exampleSentence": "Ich habe eine Schwester.",
+                  "exampleTranslationVi": "Tôi có một chị/em gái.",
+                  "sourceOrigin": "original_chmany",
+                  "rightsStatus": "original_chmany_content"
+                },
+                {
+                  "id": "55000000-0000-4000-8000-000000000105",
+                  "word": "der Bruder",
+                  "translationVi": "anh/em trai",
+                  "deArticle": "der",
+                  "dePlural": "die Brüder",
+                  "pronunciation": "/ˈbʁuːdɐ/",
+                  "partOfSpeech": "danh từ",
+                  "topic": "German A1",
+                  "collocation": "mein Bruder",
+                  "exampleSentence": "Mein Bruder lernt Deutsch.",
+                  "exampleTranslationVi": "Anh/em trai tôi học tiếng Đức.",
+                  "sourceOrigin": "original_chmany",
+                  "rightsStatus": "original_chmany_content"
+                },
+                {
+                  "id": "55000000-0000-4000-8000-000000000106",
+                  "word": "das Kind",
+                  "translationVi": "đứa trẻ; con",
+                  "deArticle": "das",
+                  "dePlural": "die Kinder",
+                  "pronunciation": "/kɪnt/",
+                  "partOfSpeech": "danh từ",
+                  "topic": "German A1",
+                  "collocation": "ein Kind haben",
+                  "exampleSentence": "Das Kind heißt Linh.",
+                  "exampleTranslationVi": "Đứa trẻ tên Linh.",
+                  "sourceOrigin": "original_chmany",
+                  "rightsStatus": "original_chmany_content"
+                },
+                {
+                  "id": "55000000-0000-4000-8000-000000000107",
+                  "word": "die Eltern",
+                  "translationVi": "bố mẹ",
+                  "deArticle": "die",
+                  "dePlural": "die Eltern",
+                  "pronunciation": "/ˈɛltɐn/",
+                  "partOfSpeech": "danh từ số nhiều",
+                  "topic": "German A1",
+                  "collocation": "meine Eltern",
+                  "exampleSentence": "Meine Eltern wohnen in Đà Nẵng.",
+                  "exampleTranslationVi": "Bố mẹ tôi sống ở Đà Nẵng.",
+                  "sourceOrigin": "original_chmany",
+                  "rightsStatus": "original_chmany_content"
+                },
+                {
+                  "id": "55000000-0000-4000-8000-000000000108",
+                  "word": "die Familie",
+                  "translationVi": "gia đình",
+                  "deArticle": "die",
+                  "dePlural": "die Familien",
+                  "pronunciation": "/faˈmiːli̯ə/",
+                  "partOfSpeech": "danh từ",
+                  "topic": "German A1",
+                  "collocation": "eine kleine Familie",
+                  "exampleSentence": "Meine Familie ist nicht groß.",
+                  "exampleTranslationVi": "Gia đình tôi không đông.",
+                  "sourceOrigin": "original_chmany",
+                  "rightsStatus": "original_chmany_content"
+                },
+                {
+                  "id": "55000000-0000-4000-8000-000000000109",
+                  "word": "verheiratet",
+                  "translationVi": "đã kết hôn",
+                  "pronunciation": "/fɛɐ̯ˈhaɪ̯ʁaːtət/",
+                  "partOfSpeech": "tính từ",
+                  "topic": "German A1",
+                  "collocation": "verheiratet sein",
+                  "exampleSentence": "Meine Schwester ist verheiratet.",
+                  "exampleTranslationVi": "Chị/em gái tôi đã kết hôn.",
+                  "sourceOrigin": "original_chmany",
+                  "rightsStatus": "original_chmany_content"
+                },
+                {
+                  "id": "55000000-0000-4000-8000-000000000110",
+                  "word": "ledig",
+                  "translationVi": "độc thân",
+                  "pronunciation": "/ˈleːdɪç/",
+                  "partOfSpeech": "tính từ",
+                  "topic": "German A1",
+                  "collocation": "ledig sein",
+                  "exampleSentence": "Mein Bruder ist ledig.",
+                  "exampleTranslationVi": "Anh/em trai tôi độc thân.",
+                  "sourceOrigin": "original_chmany",
+                  "rightsStatus": "original_chmany_content"
+                },
+                {
+                  "id": "55000000-0000-4000-8000-000000000111",
+                  "word": "die Großmutter",
+                  "translationVi": "bà",
+                  "deArticle": "die",
+                  "dePlural": "die Großmütter",
+                  "pronunciation": "/ˈɡʁoːsˌmʊtɐ/",
+                  "partOfSpeech": "danh từ",
+                  "topic": "German A1",
+                  "collocation": "meine Großmutter",
+                  "exampleSentence": "Meine Großmutter heißt Hoa.",
+                  "exampleTranslationVi": "Bà tôi tên Hoa.",
+                  "sourceOrigin": "original_chmany",
+                  "rightsStatus": "original_chmany_content"
+                }
+              ],
+              "grammar": {
+                "id": "66000000-0000-4000-8000-000000000014",
+                "titleVi": "Đại từ sở hữu mein và dein ở Nominativ",
+                "summaryVi": "Đuôi đại từ sở hữu theo giống/số của danh từ đi sau.",
+                "ruleExplanationVi": "Ở Nominativ, danh từ giống đực dùng mein/dein; giống cái dùng meine/deine; giống trung dùng mein/dein; số nhiều dùng meine/deine. Ví dụ: mein Vater, meine Mutter, mein Kind, meine Eltern. Giống danh từ không đổi theo người sở hữu.",
+                "formula": "der → mein; die → meine; das → mein; số nhiều → meine",
+                "commonErrorsVi": "Không nói *mein Mutter. Đuôi -e theo giống/số của danh từ, không theo giới tính người nói.",
+                "examples": [
+                  {
+                    "source": "Mein Vater heißt Nam.",
+                    "translationVi": "Bố tôi tên Nam.",
+                    "note": "Vater giống đực, Nominativ."
+                  },
+                  {
+                    "source": "Meine Schwester lernt Deutsch.",
+                    "translationVi": "Chị/em gái tôi học tiếng Đức.",
+                    "note": "Schwester giống cái nên thêm -e."
+                  },
+                  {
+                    "source": "Mein Kind ist sechs Jahre alt.",
+                    "translationVi": "Con tôi sáu tuổi.",
+                    "note": "Kind giống trung nên không thêm -e."
+                  }
+                ],
+                "exercise": {
+                  "title": "Chọn đại từ sở hữu",
+                  "prompt": "Hoàn thành: ___ Mutter heißt Lan. (mẹ tôi)",
+                  "options": [
+                    "Meine",
+                    "Mein",
+                    "Meinen"
+                  ],
+                  "answer": "Meine",
+                  "explanation": "Mutter giống cái và làm chủ ngữ Nominativ nên dùng meine."
+                }
+              },
+              "dialogue": {
+                "title": "Hội thoại: hỏi về gia đình",
+                "lines": [
+                  {
+                    "speaker": "Linh",
+                    "text": "Hast du Geschwister?",
+                    "translationVi": "Bạn có anh chị em không?"
+                  },
+                  {
+                    "speaker": "Paul",
+                    "text": "Ja. Meine Schwester heißt Anna und mein Bruder heißt Tom.",
+                    "translationVi": "Có. Chị/em gái tôi tên Anna và anh/em trai tôi tên Tom."
+                  },
+                  {
+                    "speaker": "Linh",
+                    "text": "Sind deine Eltern auch hier?",
+                    "translationVi": "Bố mẹ bạn cũng ở đây à?"
+                  },
+                  {
+                    "speaker": "Paul",
+                    "text": "Nein, meine Eltern wohnen in Köln.",
+                    "translationVi": "Không, bố mẹ tôi sống ở Köln."
+                  }
+                ],
+                "audioStatus": "audio_pending",
+                "audioNoteVi": "Chưa có tệp thu âm. Nút phát hiện tại dùng giọng tổng hợp của trình duyệt.",
+                "transcript": "Linh: Hast du Geschwister?\nPaul: Ja. Meine Schwester heißt Anna und mein Bruder heißt Tom.\nLinh: Sind deine Eltern auch hier?\nPaul: Nein, meine Eltern wohnen in Köln."
+              },
+              "reading": {
+                "title": "Gia đình của Mai",
+                "body": "Mai hat eine kleine Familie. Die Mutter heißt Hoa und der Vater heißt Nam. Ein Bruder ist zwölf Jahre alt und lernt Deutsch. Die Großmutter wohnt in Huế.",
+                "translationVi": "Mai có một gia đình nhỏ. Mẹ cô tên Hoa và bố cô tên Nam. Một người anh/em trai mười hai tuổi và học tiếng Đức. Bà sống ở Huế.",
+                "grammarNotes": [
+                  "mein Vater: giống đực Nominativ.",
+                  "meine Mutter: giống cái Nominativ."
+                ],
+                "vocabularyIds": [
+                  "55000000-0000-4000-8000-000000000102",
+                  "55000000-0000-4000-8000-000000000103",
+                  "55000000-0000-4000-8000-000000000104",
+                  "55000000-0000-4000-8000-000000000105",
+                  "55000000-0000-4000-8000-000000000106",
+                  "55000000-0000-4000-8000-000000000107",
+                  "55000000-0000-4000-8000-000000000108",
+                  "55000000-0000-4000-8000-000000000109",
+                  "55000000-0000-4000-8000-000000000110",
+                  "55000000-0000-4000-8000-000000000111"
+                ],
+                "questionIds": [
+                  "77000000-0000-4000-8000-000000000053"
+                ]
+              },
+              "exercises": [
+                {
+                  "id": "77000000-0000-4000-8000-000000000053",
+                  "skill": "reading",
+                  "title": "Đọc thông tin gia đình",
+                  "prompt": "Em trai Mai bao nhiêu tuổi?",
+                  "options": [
+                    "10 tuổi",
+                    "12 tuổi",
+                    "20 tuổi"
+                  ],
+                  "answer": "12 tuổi",
+                  "explanation": "Bài đọc ghi “Er ist zwölf Jahre alt”.",
+                  "sourceOrigin": "original_chmany",
+                  "rightsStatus": "original_chmany_content"
+                },
+                {
+                  "id": "77000000-0000-4000-8000-000000000054",
+                  "skill": "listening",
+                  "title": "Nghe người thân",
+                  "prompt": "Paul nói chị/em gái tên gì?",
+                  "options": [
+                    "Anna",
+                    "Tom",
+                    "Lan"
+                  ],
+                  "answer": "Anna",
+                  "explanation": "Nghe câu “Meine Schwester heißt Anna”; nút phát hiện dùng TTS vì chưa có bản thu âm.",
+                  "sourceOrigin": "original_chmany",
+                  "rightsStatus": "original_chmany_content"
+                },
+                {
+                  "id": "77000000-0000-4000-8000-000000000055",
+                  "skill": "grammar",
+                  "title": "Chọn đuôi đúng",
+                  "prompt": "Hoàn thành: ___ Bruder lernt Deutsch. (anh/em trai tôi)",
+                  "options": [
+                    "Mein",
+                    "Meine",
+                    "Meinen"
+                  ],
+                  "answer": "Mein",
+                  "explanation": "Bruder giống đực và làm chủ ngữ Nominativ: mein Bruder.",
+                  "sourceOrigin": "original_chmany",
+                  "rightsStatus": "original_chmany_content"
+                },
+                {
+                  "id": "77000000-0000-4000-8000-000000000056",
+                  "skill": "vocabulary",
+                  "title": "Từ chỉ bố mẹ",
+                  "prompt": "Từ nào nghĩa là bố mẹ?",
+                  "options": [
+                    "die Eltern",
+                    "die Kinder",
+                    "die Geschwister"
+                  ],
+                  "answer": "die Eltern",
+                  "explanation": "die Eltern là bố mẹ; Kinder là trẻ em.",
+                  "sourceOrigin": "original_chmany",
+                  "rightsStatus": "original_chmany_content"
+                },
+                {
+                  "id": "77000000-0000-4000-8000-000000000057",
+                  "skill": "grammar",
+                  "title": "Giống trung",
+                  "prompt": "Hoàn thành: ___ Kind heißt Linh. (con tôi)",
+                  "options": [
+                    "Mein",
+                    "Meine",
+                    "Meinen"
+                  ],
+                  "answer": "Mein",
+                  "explanation": "Kind giống trung nên dùng mein ở Nominativ.",
+                  "sourceOrigin": "original_chmany",
+                  "rightsStatus": "original_chmany_content"
+                }
+              ],
+              "writingPromptVi": "Viết bốn câu giới thiệu gia đình: nêu quan hệ, tên và nơi ở; dùng đại từ sở hữu cho ít nhất hai giống danh từ.",
+              "writingAssessment": {
+                "criteriaVi": [
+                  "Nêu quan hệ và thông tin đúng yêu cầu",
+                  "Dùng mein/meine theo giống danh từ",
+                  "Viết đủ bốn câu rõ nghĩa"
+                ],
+                "sampleResponseVi": "Meine Mutter heißt Hoa. Mein Vater heißt Nam. Mein Bruder lernt Deutsch. Meine Großmutter wohnt in Huế."
+              },
+              "speakingPromptVi": "Giới thiệu gia đình với bạn học rồi hỏi Hast du Geschwister?; có thể dùng thông tin hư cấu.",
+              "speakingAssessment": {
+                "criteriaVi": [
+                  "Dùng từ chỉ quan hệ gia đình đúng",
+                  "Ghép mein/meine theo danh từ",
+                  "Đặt một câu hỏi tiếp nối"
+                ]
+              },
+              "summaryVi": "mein Vater, meine Mutter, mein Kind, meine Eltern. Ở Nominativ, danh từ quyết định đuôi đại từ sở hữu.",
+              "reviewVocabularyIds": [
+                "55000000-0000-4000-8000-000000000102",
+                "55000000-0000-4000-8000-000000000103",
+                "55000000-0000-4000-8000-000000000104",
+                "55000000-0000-4000-8000-000000000105",
+                "55000000-0000-4000-8000-000000000106",
+                "55000000-0000-4000-8000-000000000107",
+                "55000000-0000-4000-8000-000000000108",
+                "55000000-0000-4000-8000-000000000109",
+                "55000000-0000-4000-8000-000000000110",
+                "55000000-0000-4000-8000-000000000111"
+              ],
+              "editorialStatus": "needs_human_review"
+            },
+            {
+              "id": "44000000-0000-4000-8000-000000000015",
+              "titleVi": "Các phòng trong nhà",
+              "estimatedMinutes": 32,
+              "objectives": [
+                "Gọi tên sáu đồ vật/phòng trong căn hộ.",
+                "Nói có đồ vật bằng es gibt + Akkusativ.",
+                "Hỏi và trả lời có/không về một vật trong phòng."
+              ],
+              "introVi": "Khi mô tả căn hộ, người học cần nói nhà có phòng nào và trong phòng có đồ vật gì. Bài này học es gibt; giới từ chỉ vị trí sẽ được học riêng.",
+              "vocabulary": [
+                {
+                  "id": "55000000-0000-4000-8000-000000000112",
+                  "word": "die Wohnung",
+                  "translationVi": "căn hộ",
+                  "deArticle": "die",
+                  "dePlural": "die Wohnungen",
+                  "pronunciation": "/ˈvoːnʊŋ/",
+                  "partOfSpeech": "danh từ",
+                  "topic": "German A1",
+                  "collocation": "eine kleine Wohnung",
+                  "exampleSentence": "Unsere Wohnung hat drei Zimmer.",
+                  "exampleTranslationVi": "Căn hộ chúng tôi có ba phòng.",
+                  "sourceOrigin": "original_chmany",
+                  "rightsStatus": "original_chmany_content"
+                },
+                {
+                  "id": "55000000-0000-4000-8000-000000000113",
+                  "word": "das Zimmer",
+                  "translationVi": "phòng",
+                  "deArticle": "das",
+                  "dePlural": "die Zimmer",
+                  "pronunciation": "/ˈtsɪmɐ/",
+                  "partOfSpeech": "danh từ",
+                  "topic": "German A1",
+                  "collocation": "ein helles Zimmer",
+                  "exampleSentence": "Mein Zimmer ist hell.",
+                  "exampleTranslationVi": "Phòng tôi sáng.",
+                  "sourceOrigin": "original_chmany",
+                  "rightsStatus": "original_chmany_content"
+                },
+                {
+                  "id": "55000000-0000-4000-8000-000000000114",
+                  "word": "die Küche",
+                  "translationVi": "nhà bếp",
+                  "deArticle": "die",
+                  "dePlural": "die Küchen",
+                  "pronunciation": "/ˈkʏçə/",
+                  "partOfSpeech": "danh từ",
+                  "topic": "German A1",
+                  "collocation": "in der Küche",
+                  "exampleSentence": "Die Küche ist klein.",
+                  "exampleTranslationVi": "Nhà bếp nhỏ.",
+                  "sourceOrigin": "original_chmany",
+                  "rightsStatus": "original_chmany_content"
+                },
+                {
+                  "id": "55000000-0000-4000-8000-000000000115",
+                  "word": "das Bad",
+                  "translationVi": "phòng tắm",
+                  "deArticle": "das",
+                  "dePlural": "die Bäder",
+                  "pronunciation": "/baːt/",
+                  "partOfSpeech": "danh từ",
+                  "topic": "German A1",
+                  "collocation": "ein Bad haben",
+                  "exampleSentence": "Die Wohnung hat ein Bad.",
+                  "exampleTranslationVi": "Căn hộ có một phòng tắm.",
+                  "sourceOrigin": "original_chmany",
+                  "rightsStatus": "original_chmany_content"
+                },
+                {
+                  "id": "55000000-0000-4000-8000-000000000116",
+                  "word": "der Tisch",
+                  "translationVi": "cái bàn",
+                  "deArticle": "der",
+                  "dePlural": "die Tische",
+                  "pronunciation": "/tɪʃ/",
+                  "partOfSpeech": "danh từ",
+                  "topic": "German A1",
+                  "collocation": "am Tisch sitzen",
+                  "exampleSentence": "Der Tisch ist neu.",
+                  "exampleTranslationVi": "Cái bàn mới.",
+                  "sourceOrigin": "original_chmany",
+                  "rightsStatus": "original_chmany_content"
+                },
+                {
+                  "id": "55000000-0000-4000-8000-000000000117",
+                  "word": "der Stuhl",
+                  "translationVi": "cái ghế",
+                  "deArticle": "der",
+                  "dePlural": "die Stühle",
+                  "pronunciation": "/ʃtuːl/",
+                  "partOfSpeech": "danh từ",
+                  "topic": "German A1",
+                  "collocation": "ein Stuhl am Tisch",
+                  "exampleSentence": "Hier steht ein Stuhl.",
+                  "exampleTranslationVi": "Ở đây có một cái ghế.",
+                  "sourceOrigin": "original_chmany",
+                  "rightsStatus": "original_chmany_content"
+                },
+                {
+                  "id": "55000000-0000-4000-8000-000000000118",
+                  "word": "das Bett",
+                  "translationVi": "giường",
+                  "deArticle": "das",
+                  "dePlural": "die Betten",
+                  "pronunciation": "/bɛt/",
+                  "partOfSpeech": "danh từ",
+                  "topic": "German A1",
+                  "collocation": "im Bett schlafen",
+                  "exampleSentence": "Das Bett ist neu.",
+                  "exampleTranslationVi": "Chiếc giường mới.",
+                  "sourceOrigin": "original_chmany",
+                  "rightsStatus": "original_chmany_content"
+                },
+                {
+                  "id": "55000000-0000-4000-8000-000000000119",
+                  "word": "die Lampe",
+                  "translationVi": "đèn",
+                  "deArticle": "die",
+                  "dePlural": "die Lampen",
+                  "pronunciation": "/ˈlampə/",
+                  "partOfSpeech": "danh từ",
+                  "topic": "German A1",
+                  "collocation": "eine Lampe kaufen",
+                  "exampleSentence": "Im Zimmer gibt es eine Lampe.",
+                  "exampleTranslationVi": "Trong phòng có một cái đèn.",
+                  "sourceOrigin": "original_chmany",
+                  "rightsStatus": "original_chmany_content"
+                },
+                {
+                  "id": "55000000-0000-4000-8000-000000000120",
+                  "word": "es gibt",
+                  "translationVi": "có (tồn tại)",
+                  "pronunciation": "/ɛs ɡɪpt/",
+                  "partOfSpeech": "cấu trúc",
+                  "topic": "German A1",
+                  "collocation": "In der Wohnung gibt es ...",
+                  "exampleSentence": "In der Küche gibt es einen Tisch.",
+                  "exampleTranslationVi": "Trong bếp có một cái bàn.",
+                  "sourceOrigin": "original_chmany",
+                  "rightsStatus": "original_chmany_content"
+                },
+                {
+                  "id": "55000000-0000-4000-8000-000000000121",
+                  "word": "hell",
+                  "translationVi": "sáng",
+                  "pronunciation": "/hɛl/",
+                  "partOfSpeech": "tính từ",
+                  "topic": "German A1",
+                  "collocation": "ein helles Zimmer",
+                  "exampleSentence": "Das Zimmer ist hell.",
+                  "exampleTranslationVi": "Căn phòng sáng.",
+                  "sourceOrigin": "original_chmany",
+                  "rightsStatus": "original_chmany_content"
+                }
+              ],
+              "grammar": {
+                "id": "66000000-0000-4000-8000-000000000015",
+                "titleVi": "Es gibt + Akkusativ để nói “có”",
+                "summaryVi": "Dùng es gibt để giới thiệu sự tồn tại; danh từ theo sau ở Akkusativ.",
+                "ruleExplanationVi": "es gibt không đổi theo danh từ. Mạo từ không xác định chuyển ở Akkusativ: einen Tisch (der Tisch), eine Lampe (die Lampe), ein Bett (das Bett); số nhiều không có mạo từ không xác định: zwei Stühle. Có thể đặt cụm phòng đầu câu: In der Küche gibt es einen Tisch. Bài này chỉ luyện mẫu es gibt.",
+                "formula": "Es gibt + Akkusativ / Trong phòng + gibt es + Akkusativ",
+                "commonErrorsVi": "Với danh từ giống đực phải dùng einen sau es gibt, không dùng *ein Tisch. Cấu trúc luôn là es gibt, không đổi thành *es geben.",
+                "examples": [
+                  {
+                    "source": "Es gibt einen Tisch.",
+                    "translationVi": "Có một cái bàn.",
+                    "note": "der Tisch → einen Tisch ở Akkusativ."
+                  },
+                  {
+                    "source": "Es gibt eine Lampe.",
+                    "translationVi": "Có một cái đèn.",
+                    "note": "Giống cái giữ mạo từ eine."
+                  },
+                  {
+                    "source": "In der Wohnung gibt es zwei Zimmer.",
+                    "translationVi": "Trong căn hộ có hai phòng.",
+                    "note": "Số nhiều không cần mạo từ không xác định."
+                  }
+                ],
+                "exercise": {
+                  "title": "Dùng Akkusativ",
+                  "prompt": "Hoàn thành: Im Zimmer gibt es ___ Stuhl.",
+                  "options": [
+                    "einen",
+                    "ein",
+                    "eine"
+                  ],
+                  "answer": "einen",
+                  "explanation": "Stuhl giống đực; sau es gibt cần Akkusativ einen."
+                }
+              },
+              "dialogue": {
+                "title": "Hội thoại: căn hộ mới",
+                "lines": [
+                  {
+                    "speaker": "Mai",
+                    "text": "Wie ist deine neue Wohnung?",
+                    "translationVi": "Căn hộ mới của bạn thế nào?"
+                  },
+                  {
+                    "speaker": "An",
+                    "text": "Sie ist klein, aber hell. Es gibt zwei Zimmer und eine Küche.",
+                    "translationVi": "Căn hộ nhỏ nhưng sáng. Có hai phòng và một nhà bếp."
+                  },
+                  {
+                    "speaker": "Mai",
+                    "text": "Gibt es auch ein Bad?",
+                    "translationVi": "Có cả phòng tắm không?"
+                  },
+                  {
+                    "speaker": "An",
+                    "text": "Ja. Es gibt einen Tisch und zwei Stühle.",
+                    "translationVi": "Có. Có một cái bàn và hai cái ghế."
+                  }
+                ],
+                "audioStatus": "audio_pending",
+                "audioNoteVi": "Chưa có tệp thu âm. Nút phát hiện tại dùng giọng tổng hợp của trình duyệt.",
+                "transcript": "Mai: Wie ist deine neue Wohnung?\nAn: Sie ist klein, aber sehr hell. Es gibt zwei Zimmer und eine Küche.\nMai: Gibt es auch ein Bad?\nAn: Ja, und im Zimmer gibt es einen großen Tisch."
+              },
+              "reading": {
+                "title": "Căn hộ mới của An",
+                "body": "An hat jetzt eine kleine Wohnung. Die Wohnung ist hell. Es gibt zwei Zimmer, eine Küche und ein Bad. Ein Zimmer hat einen Tisch und zwei Stühle. An lernt gern dort.",
+                "translationVi": "An hiện có một căn hộ nhỏ. Căn hộ sáng. Có hai phòng, một nhà bếp và một phòng tắm. Một phòng có một cái bàn và hai cái ghế. An thích học ở đó.",
+                "grammarNotes": [
+                  "es gibt + Akkusativ: einen Tisch, eine Lampe.",
+                  "Zimmer giữ nguyên ở số nhiều: ein Zimmer, zwei Zimmer."
+                ],
+                "vocabularyIds": [
+                  "55000000-0000-4000-8000-000000000112",
+                  "55000000-0000-4000-8000-000000000113",
+                  "55000000-0000-4000-8000-000000000114",
+                  "55000000-0000-4000-8000-000000000115",
+                  "55000000-0000-4000-8000-000000000116",
+                  "55000000-0000-4000-8000-000000000117",
+                  "55000000-0000-4000-8000-000000000118",
+                  "55000000-0000-4000-8000-000000000119",
+                  "55000000-0000-4000-8000-000000000120",
+                  "55000000-0000-4000-8000-000000000121"
+                ],
+                "questionIds": [
+                  "77000000-0000-4000-8000-000000000058"
+                ]
+              },
+              "exercises": [
+                {
+                  "id": "77000000-0000-4000-8000-000000000058",
+                  "skill": "reading",
+                  "title": "Đọc mô tả căn hộ",
+                  "prompt": "Trong phòng An có gì?",
+                  "options": [
+                    "Một cái bàn và hai cái ghế",
+                    "Ba cái giường",
+                    "Không có đồ vật nào"
+                  ],
+                  "answer": "Một cái bàn và hai cái ghế",
+                  "explanation": "Bài đọc nói “einen Tisch und zwei Stühle”.",
+                  "sourceOrigin": "original_chmany",
+                  "rightsStatus": "original_chmany_content"
+                },
+                {
+                  "id": "77000000-0000-4000-8000-000000000059",
+                  "skill": "listening",
+                  "title": "Nghe các phòng",
+                  "prompt": "An nói căn hộ có mấy phòng?",
+                  "options": [
+                    "Một",
+                    "Hai",
+                    "Ba"
+                  ],
+                  "answer": "Hai",
+                  "explanation": "Trong lời thoại có “Es gibt zwei Zimmer”; audio gốc chưa có.",
+                  "sourceOrigin": "original_chmany",
+                  "rightsStatus": "original_chmany_content"
+                },
+                {
+                  "id": "77000000-0000-4000-8000-000000000060",
+                  "skill": "grammar",
+                  "title": "Mạo từ Akkusativ",
+                  "prompt": "Chọn: Es gibt ___ Tisch.",
+                  "options": [
+                    "einen",
+                    "ein",
+                    "eine"
+                  ],
+                  "answer": "einen",
+                  "explanation": "Tisch giống đực; sau es gibt dùng Akkusativ einen.",
+                  "sourceOrigin": "original_chmany",
+                  "rightsStatus": "original_chmany_content"
+                },
+                {
+                  "id": "77000000-0000-4000-8000-000000000061",
+                  "skill": "vocabulary",
+                  "title": "Từ vựng nhà ở",
+                  "prompt": "die Küche là phòng nào?",
+                  "options": [
+                    "Nhà bếp",
+                    "Phòng tắm",
+                    "Phòng ngủ"
+                  ],
+                  "answer": "Nhà bếp",
+                  "explanation": "die Küche nghĩa là nhà bếp.",
+                  "sourceOrigin": "original_chmany",
+                  "rightsStatus": "original_chmany_content"
+                },
+                {
+                  "id": "77000000-0000-4000-8000-000000000062",
+                  "skill": "grammar",
+                  "title": "Dạng số nhiều",
+                  "prompt": "Chọn câu đúng để nói “Có hai phòng.”",
+                  "options": [
+                    "Es gibt zwei Zimmer.",
+                    "Es gibt zwei Zimmers.",
+                    "Es geben zwei Zimmer."
+                  ],
+                  "answer": "Es gibt zwei Zimmer.",
+                  "explanation": "Zimmer không đổi ở số nhiều; cấu trúc vẫn là es gibt.",
+                  "sourceOrigin": "original_chmany",
+                  "rightsStatus": "original_chmany_content"
+                }
+              ],
+              "writingPromptVi": "Mô tả một căn phòng bằng bốn câu; nêu ít nhất hai đồ vật với Es gibt và một tính từ.",
+              "writingAssessment": {
+                "criteriaVi": [
+                  "Mô tả có bốn câu",
+                  "Dùng es gibt với mạo từ đúng",
+                  "Có ít nhất hai đồ vật và một tính từ"
+                ],
+                "sampleResponseVi": "Mein Zimmer ist klein und hell. Es gibt einen Tisch und zwei Stühle. Es gibt auch eine Lampe."
+              },
+              "speakingPromptVi": "Hỏi bạn học Gibt es ...? về ba đồ vật trong căn hộ; trả lời ja/nein rồi đổi vai.",
+              "speakingAssessment": {
+                "criteriaVi": [
+                  "Đặt câu hỏi Gibt es...?",
+                  "Chọn đúng einen/eine/ein",
+                  "Hoàn thành ba lượt hỏi đáp"
+                ]
+              },
+              "summaryVi": "es gibt + Akkusativ: einen Tisch, eine Lampe, ein Bett, zwei Zimmer.",
+              "reviewVocabularyIds": [
+                "55000000-0000-4000-8000-000000000112",
+                "55000000-0000-4000-8000-000000000113",
+                "55000000-0000-4000-8000-000000000114",
+                "55000000-0000-4000-8000-000000000115",
+                "55000000-0000-4000-8000-000000000116",
+                "55000000-0000-4000-8000-000000000117",
+                "55000000-0000-4000-8000-000000000118",
+                "55000000-0000-4000-8000-000000000119",
+                "55000000-0000-4000-8000-000000000120",
+                "55000000-0000-4000-8000-000000000121"
+              ],
+              "editorialStatus": "needs_human_review"
+            }
+          ]
+        }
+      ],
+      "editorialStatus": "needs_human_review",
+      "contentVersion": "wave1b-german-a1-batch2-2026-11-09"
+    },
+    {
+      "id": "22000000-0000-4000-8000-000000000002",
+      "levelId": "de_a2",
+      "levelCode": "A2",
+      "languageCode": "de",
+      "frameworkId": "cefr",
+      "titleVi": "Tiếng Đức A2 · Việc thường ngày",
+      "descriptionVi": "Lô bài học thực hành về kể trải nghiệm cuối tuần và xử lý một yêu cầu trong nhà ở. Nội dung hiện có là bản thử nghiệm, chưa bao phủ toàn bộ A2.",
+      "learningObjectivesVi": [
+        "Kể lại một chuyến đi gần đây bằng Perfekt.",
+        "Phân biệt động từ quá khứ thường đi với haben hay sein trong các ví dụ đã học.",
+        "Nêu một vấn đề ở nhà và yêu cầu hỗ trợ lịch sự."
+      ],
+      "sourceIds": [
+        "cefr-2020"
+      ],
+      "units": [
+        {
+          "id": "33000000-0000-4000-8000-000000000002",
+          "titleVi": "Kể trải nghiệm cuối tuần",
+          "lessons": [
+            {
+              "id": "44000000-0000-4000-8000-000000000003",
+              "titleVi": "Kể chuyến đi cuối tuần bằng Perfekt",
+              "estimatedMinutes": 30,
+              "objectives": [
+                "Kể 3 việc đã làm trong chuyến đi.",
+                "Tạo câu Perfekt với haben hoặc sein.",
+                "Hỏi bạn học về hoạt động cuối tuần."
+              ],
+              "introVi": "Perfekt thường dùng trong hội thoại để kể sự việc đã xảy ra. Hãy chú ý động từ trợ giúp và Partizip II ở cuối câu.",
+              "vocabulary": [
+                {
+                  "id": "55000000-0000-4000-8000-000000000011",
+                  "word": "die Reise",
+                  "translationVi": "chuyến đi",
+                  "partOfSpeech": "danh từ",
+                  "deArticle": "die",
+                  "dePlural": "die Reisen",
+                  "pronunciation": "/ˈʁaɪ̯zə/",
+                  "topic": "du lịch",
+                  "collocation": "eine Reise machen",
+                  "exampleSentence": "Die Reise war kurz.",
+                  "exampleTranslationVi": "Chuyến đi ngắn."
+                },
+                {
+                  "id": "55000000-0000-4000-8000-000000000012",
+                  "word": "fahren",
+                  "translationVi": "đi; di chuyển bằng phương tiện",
+                  "partOfSpeech": "động từ bất quy tắc",
+                  "pronunciation": "/ˈfaːʁən/",
+                  "topic": "du lịch",
+                  "collocation": "mit dem Zug fahren",
+                  "exampleSentence": "Wir sind mit dem Zug gefahren.",
+                  "exampleTranslationVi": "Chúng tôi đã đi bằng tàu hỏa."
+                },
+                {
+                  "id": "55000000-0000-4000-8000-000000000013",
+                  "word": "besuchen",
+                  "translationVi": "thăm; ghé thăm",
+                  "partOfSpeech": "động từ",
+                  "pronunciation": "/bəˈzuːχən/",
+                  "topic": "hoạt động",
+                  "collocation": "Freunde besuchen",
+                  "exampleSentence": "Ich habe Freunde besucht.",
+                  "exampleTranslationVi": "Tôi đã thăm bạn bè."
+                },
+                {
+                  "id": "55000000-0000-4000-8000-000000000014",
+                  "word": "bleiben",
+                  "translationVi": "ở lại",
+                  "partOfSpeech": "động từ bất quy tắc",
+                  "pronunciation": "/ˈblaɪ̯bn̩/",
+                  "topic": "du lịch",
+                  "collocation": "zu Hause bleiben",
+                  "exampleSentence": "Sie ist zwei Tage geblieben.",
+                  "exampleTranslationVi": "Cô ấy đã ở lại hai ngày."
+                },
+                {
+                  "id": "55000000-0000-4000-8000-000000000015",
+                  "word": "das Wochenende",
+                  "translationVi": "cuối tuần",
+                  "partOfSpeech": "danh từ",
+                  "deArticle": "das",
+                  "dePlural": "die Wochenenden",
+                  "pronunciation": "/ˈvɔχn̩ˌʔɛndə/",
+                  "topic": "thời gian",
+                  "collocation": "am Wochenende",
+                  "exampleSentence": "Am Wochenende habe ich viel gelesen.",
+                  "exampleTranslationVi": "Cuối tuần tôi đã đọc nhiều."
+                }
+              ],
+              "grammar": {
+                "id": "66000000-0000-4000-8000-000000000003",
+                "titleVi": "Perfekt với haben và sein",
+                "summaryVi": "Perfekt gồm haben/sein đã chia và Partizip II ở cuối câu.",
+                "ruleExplanationVi": "Phần lớn động từ dùng haben. Động từ chỉ di chuyển có hướng hoặc thay đổi trạng thái thường dùng sein. Động từ có tiền tố không tách thường giữ ge ở giữa tiền tố và gốc: besuchen → besucht.",
+                "formula": "Chủ ngữ + haben/sein (chia) + … + Partizip II",
+                "examples": [
+                  {
+                    "source": "Wir sind nach Huế gefahren.",
+                    "translationVi": "Chúng tôi đã đi Huế.",
+                    "note": "fahren diễn tả di chuyển; Partizip II là gefahren."
+                  },
+                  {
+                    "source": "Ich habe Freunde besucht.",
+                    "translationVi": "Tôi đã thăm bạn bè.",
+                    "note": "besuchen dùng haben; tiền tố be- không nhận ge."
+                  }
+                ],
+                "commonErrorsVi": "Không đặt Partizip II ngay sau chủ ngữ; không dùng *ge-besucht.",
+                "exercise": {
+                  "title": "Chọn trợ động từ",
+                  "prompt": "Hoàn thành: Am Samstag ___ ich nach Hội An gefahren.",
+                  "options": [
+                    "bin",
+                    "habe",
+                    "ist",
+                    "hat"
+                  ],
+                  "answer": "bin",
+                  "explanation": "fahren chỉ sự di chuyển có đích; ở câu này dùng sein: ich bin gefahren."
+                }
+              },
+              "dialogue": {
+                "title": "Hỏi về cuối tuần",
+                "lines": [
+                  {
+                    "speaker": "Anna",
+                    "text": "Was hast du am Wochenende gemacht?",
+                    "translationVi": "Cuối tuần bạn đã làm gì?"
+                  },
+                  {
+                    "speaker": "Minh",
+                    "text": "Ich bin nach Hội An gefahren und habe Freunde besucht.",
+                    "translationVi": "Mình đã đi Hội An và thăm bạn bè."
+                  },
+                  {
+                    "speaker": "Anna",
+                    "text": "Wie lange bist du dort geblieben?",
+                    "translationVi": "Bạn đã ở đó bao lâu?"
+                  },
+                  {
+                    "speaker": "Minh",
+                    "text": "Ich bin zwei Tage geblieben.",
+                    "translationVi": "Mình đã ở lại hai ngày."
+                  }
+                ]
+              },
+              "reading": {
+                "title": "Một chuyến đi ngắn",
+                "body": "Minh ist am Samstag nach Hội An gefahren. Er hat dort Freunde besucht und in einem kleinen Hotel übernachtet. Am Sonntag ist er zurückgefahren. Die Reise hat nur zwei Tage gedauert."
+              },
+              "exercises": [
+                {
+                  "id": "77000000-0000-4000-8000-000000000005",
+                  "skill": "reading",
+                  "title": "Đọc lịch trình",
+                  "prompt": "Minh đã làm gì ở Hội An?",
+                  "options": [
+                    "Er hat Freunde besucht.",
+                    "Er hat Deutsch unterrichtet.",
+                    "Er ist drei Wochen geblieben."
+                  ],
+                  "answer": "Er hat Freunde besucht.",
+                  "explanation": "Bài đọc nêu rõ Minh đã thăm bạn bè."
+                },
+                {
+                  "id": "77000000-0000-4000-8000-000000000006",
+                  "skill": "listening",
+                  "title": "Nghe trải nghiệm",
+                  "prompt": "Phát lại lời Minh và chọn phương tiện/cách di chuyển được nói đến.",
+                  "options": [
+                    "Er ist nach Hội An gefahren.",
+                    "Er hat zu Hause gearbeitet.",
+                    "Er ist nach Berlin geflogen."
+                  ],
+                  "answer": "Er ist nach Hội An gefahren.",
+                  "explanation": "Minh nói Ich bin nach Hội An gefahren."
+                }
+              ],
+              "writingPromptVi": "Viết 4 câu về cuối tuần trước; dùng ít nhất một câu với sein và một câu với haben.",
+              "speakingPromptVi": "Phỏng vấn bạn học về cuối tuần rồi bằng Was hast du gemacht? và Wie lange bist du geblieben?",
+              "summaryVi": "Perfekt = haben/sein đã chia + Partizip II cuối câu. Di chuyển có đích thường đi với sein.",
+              "reviewVocabularyIds": [
+                "55000000-0000-4000-8000-000000000011",
+                "55000000-0000-4000-8000-000000000012",
+                "55000000-0000-4000-8000-000000000013",
+                "55000000-0000-4000-8000-000000000014",
+                "55000000-0000-4000-8000-000000000015"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "33000000-0000-4000-8000-000000000008",
+          "titleVi": "Nhà ở và yêu cầu sửa chữa",
+          "lessons": [
+            {
+              "id": "44000000-0000-4000-8000-000000000004",
+              "titleVi": "Báo sự cố trong căn hộ",
+              "estimatedMinutes": 30,
+              "objectives": [
+                "Mô tả thiết bị bị hỏng.",
+                "Dùng müssen để nêu việc cần làm.",
+                "Đưa ra yêu cầu sửa chữa lịch sự."
+              ],
+              "introVi": "Trong căn hộ thuê, người học cần mô tả sự cố và đề nghị hỗ trợ rõ ràng. Mẫu câu ngắn, cụ thể giúp trao đổi hiệu quả.",
+              "vocabulary": [
+                {
+                  "id": "55000000-0000-4000-8000-000000000016",
+                  "word": "die Heizung",
+                  "translationVi": "hệ thống sưởi",
+                  "partOfSpeech": "danh từ",
+                  "deArticle": "die",
+                  "dePlural": "die Heizungen",
+                  "pronunciation": "/ˈhaɪ̯tsʊŋ/",
+                  "topic": "nhà ở",
+                  "collocation": "Die Heizung ist kaputt.",
+                  "exampleSentence": "Die Heizung funktioniert nicht.",
+                  "exampleTranslationVi": "Hệ thống sưởi không hoạt động."
+                },
+                {
+                  "id": "55000000-0000-4000-8000-000000000017",
+                  "word": "kaputt",
+                  "translationVi": "bị hỏng",
+                  "partOfSpeech": "tính từ",
+                  "pronunciation": "/kaˈpʊt/",
+                  "topic": "sự cố",
+                  "collocation": "kaputt sein",
+                  "exampleSentence": "Der Wasserhahn ist kaputt.",
+                  "exampleTranslationVi": "Vòi nước bị hỏng."
+                },
+                {
+                  "id": "55000000-0000-4000-8000-000000000018",
+                  "word": "reparieren",
+                  "translationVi": "sửa chữa",
+                  "partOfSpeech": "động từ",
+                  "pronunciation": "/ʁepaˈʁiːʁən/",
+                  "topic": "nhà ở",
+                  "collocation": "die Heizung reparieren",
+                  "exampleSentence": "Der Hausmeister repariert die Heizung.",
+                  "exampleTranslationVi": "Người quản lý tòa nhà sửa hệ thống sưởi."
+                },
+                {
+                  "id": "55000000-0000-4000-8000-000000000019",
+                  "word": "müssen",
+                  "translationVi": "phải; cần phải",
+                  "partOfSpeech": "động từ khiếm khuyết",
+                  "pronunciation": "/ˈmʏsn̩/",
+                  "topic": "nhu cầu",
+                  "collocation": "etwas reparieren müssen",
+                  "exampleSentence": "Wir müssen heute anrufen.",
+                  "exampleTranslationVi": "Hôm nay chúng tôi phải gọi điện."
+                },
+                {
+                  "id": "55000000-0000-4000-8000-000000000020",
+                  "word": "der Hausmeister",
+                  "translationVi": "người quản lý/bảo trì tòa nhà",
+                  "partOfSpeech": "danh từ",
+                  "deArticle": "der",
+                  "dePlural": "die Hausmeister",
+                  "pronunciation": "/ˈhaʊ̯sˌmaɪ̯stɐ/",
+                  "topic": "nhà ở",
+                  "collocation": "den Hausmeister anrufen",
+                  "exampleSentence": "Ich rufe den Hausmeister an.",
+                  "exampleTranslationVi": "Tôi gọi cho người quản lý tòa nhà."
+                }
+              ],
+              "grammar": {
+                "id": "66000000-0000-4000-8000-000000000004",
+                "titleVi": "Động từ khiếm khuyết müssen",
+                "summaryVi": "Müssen diễn tả nghĩa vụ hoặc việc cần làm; động từ chính ở nguyên mẫu cuối câu.",
+                "ruleExplanationVi": "Müssen chia theo chủ ngữ; động từ chính không chia và đứng cuối mệnh đề. Phủ định nicht müssen có nghĩa là không cần, khác với dürfen nicht (không được phép).",
+                "formula": "Chủ ngữ + müssen đã chia + … + động từ nguyên mẫu",
+                "examples": [
+                  {
+                    "source": "Wir müssen die Heizung reparieren.",
+                    "translationVi": "Chúng tôi phải sửa hệ thống sưởi.",
+                    "note": "reparieren ở cuối câu."
+                  },
+                  {
+                    "source": "Du musst heute nicht arbeiten.",
+                    "translationVi": "Hôm nay bạn không cần làm việc.",
+                    "note": "nicht müssen = không cần phải."
+                  }
+                ],
+                "commonErrorsVi": "Không chia động từ chính sau müssen; phân biệt nicht müssen với dürfen nicht.",
+                "exercise": {
+                  "title": "Hoàn thành câu với müssen",
+                  "prompt": "Heute ___ der Hausmeister die Heizung reparieren.",
+                  "options": [
+                    "muss",
+                    "müssen",
+                    "musst",
+                    "müsst"
+                  ],
+                  "answer": "muss",
+                  "explanation": "Chủ ngữ der Hausmeister là ngôi er/sie/es nên dùng muss; động từ reparieren giữ nguyên mẫu ở cuối."
+                }
+              },
+              "dialogue": {
+                "title": "Gọi cho ban quản lý",
+                "lines": [
+                  {
+                    "speaker": "Mieterin",
+                    "text": "Guten Tag. Die Heizung ist kaputt.",
+                    "translationVi": "Xin chào. Hệ thống sưởi bị hỏng."
+                  },
+                  {
+                    "speaker": "Hausmeister",
+                    "text": "Seit wann funktioniert sie nicht?",
+                    "translationVi": "Nó không hoạt động từ khi nào?"
+                  },
+                  {
+                    "speaker": "Mieterin",
+                    "text": "Seit gestern. Können Sie sie bitte reparieren?",
+                    "translationVi": "Từ hôm qua. Ông có thể sửa giúp được không?"
+                  },
+                  {
+                    "speaker": "Hausmeister",
+                    "text": "Ja. Ich muss heute noch kommen.",
+                    "translationVi": "Được. Hôm nay tôi cần qua."
+                  }
+                ]
+              },
+              "reading": {
+                "title": "Tin nhắn cho chủ nhà",
+                "body": "Guten Tag, Frau Becker. Die Heizung in meiner Wohnung ist seit gestern kaputt. Der Hausmeister muss sie heute reparieren, weil es sehr kalt ist. Können Sie mir bitte antworten? Vielen Dank."
+              },
+              "exercises": [
+                {
+                  "id": "77000000-0000-4000-8000-000000000007",
+                  "skill": "reading",
+                  "title": "Đọc tin nhắn",
+                  "prompt": "Hệ thống sưởi bị hỏng từ khi nào?",
+                  "options": [
+                    "Seit gestern",
+                    "Seit einem Monat",
+                    "Seit heute Morgen"
+                  ],
+                  "answer": "Seit gestern",
+                  "explanation": "Người viết nói rõ: seit gestern (từ hôm qua)."
+                },
+                {
+                  "id": "77000000-0000-4000-8000-000000000008",
+                  "skill": "listening",
+                  "title": "Nghe đề nghị hỗ trợ",
+                  "prompt": "Phát lại lời người thuê và chọn việc cần làm.",
+                  "options": [
+                    "Die Heizung reparieren",
+                    "Ein Zimmer buchen",
+                    "Ein Ticket kaufen"
+                  ],
+                  "answer": "Die Heizung reparieren",
+                  "explanation": "Người thuê đề nghị sửa hệ thống sưởi."
+                },
+                {
+                  "id": "77000000-0000-4000-8000-000000000026",
+                  "skill": "listening",
+                  "title": "Nghe thời điểm sửa lò sưởi",
+                  "prompt": "Người quản lý tòa nhà sẽ đến khi nào?",
+                  "options": [
+                    "Heute",
+                    "Morgen",
+                    "Nächste Woche",
+                    "Gestern"
+                  ],
+                  "answer": "Heute",
+                  "explanation": "Ông ấy nói: Ich muss heute noch kommen. (Hôm nay tôi cần qua.)"
+                }
+              ],
+              "writingPromptVi": "Viết tin nhắn 3–4 câu báo một thiết bị trong nhà bị hỏng và đề nghị sửa.",
+              "speakingPromptVi": "Đóng vai người thuê và người bảo trì: nêu sự cố, hỏi thời điểm và xác nhận lịch sửa.",
+              "summaryVi": "müssen chia theo chủ ngữ; động từ chính ở nguyên mẫu cuối câu. nicht müssen = không cần phải.",
+              "reviewVocabularyIds": [
+                "55000000-0000-4000-8000-000000000016",
+                "55000000-0000-4000-8000-000000000017",
+                "55000000-0000-4000-8000-000000000018",
+                "55000000-0000-4000-8000-000000000019",
+                "55000000-0000-4000-8000-000000000020"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "22000000-0000-4000-8000-000000000003",
+      "levelId": "zh_hsk3_1",
+      "levelCode": "1",
+      "languageCode": "zh",
+      "frameworkId": "hsk_3_0",
+      "titleVi": "中文 HSK 3.0 · Level 1 · Gặp gỡ đầu tiên",
+      "descriptionVi": "Bài học nhập môn dùng các từ đã đối chiếu trong danh sách HSK 3.0 Level 1. Hội thoại, giải thích và câu hỏi là nội dung gốc ChMany.",
+      "learningObjectivesVi": [
+        "Chào hỏi và giới thiệu tên bằng câu đơn giản.",
+        "Nhận diện các từ nền tảng trong hội thoại ngắn.",
+        "Dùng 是 và 叫 để giới thiệu người."
+      ],
+      "sourceIds": [
+        "hsk-2025"
+      ],
+      "units": [
+        {
+          "id": "33000000-0000-4000-8000-000000000003",
+          "titleVi": "Chào hỏi và nói tên",
+          "lessons": [
+            {
+              "id": "44000000-0000-4000-8000-000000000005",
+              "titleVi": "你好！我叫…",
+              "estimatedMinutes": 25,
+              "objectives": [
+                "Chào hỏi và hỏi tên một người.",
+                "Nói tên mình bằng 我叫… và 我是… .",
+                "Nhận diện pinyin có dấu thanh trong năm từ mục tiêu."
+              ],
+              "introVi": "Các mục từ trong bài được kiểm tra thuộc danh sách HSK 3.0 Level 1. Hãy nghe từng câu bằng nút phát, nhìn chữ Hán rồi đọc lại theo nhịp.",
+              "vocabulary": [
+                {
+                  "id": "55000000-0000-4000-8000-000000000021",
+                  "word": "我",
+                  "traditional": "我",
+                  "pinyin": "wǒ",
+                  "pinyinNumber": "wo3",
+                  "translationVi": "tôi; mình",
+                  "partOfSpeech": "đại từ",
+                  "topic": "giới thiệu",
+                  "exampleSentence": "我是安。",
+                  "exampleTranslationVi": "Tôi là An."
+                },
+                {
+                  "id": "55000000-0000-4000-8000-000000000022",
+                  "word": "你",
+                  "traditional": "你",
+                  "pinyin": "nǐ",
+                  "pinyinNumber": "ni3",
+                  "translationVi": "bạn; anh/chị",
+                  "partOfSpeech": "đại từ",
+                  "topic": "giao tiếp",
+                  "exampleSentence": "你好！",
+                  "exampleTranslationVi": "Xin chào!"
+                },
+                {
+                  "id": "55000000-0000-4000-8000-000000000023",
+                  "word": "好",
+                  "traditional": "好",
+                  "pinyin": "hǎo",
+                  "pinyinNumber": "hao3",
+                  "translationVi": "tốt; khỏe; hay",
+                  "partOfSpeech": "tính từ",
+                  "topic": "chào hỏi",
+                  "exampleSentence": "你好！",
+                  "exampleTranslationVi": "Xin chào!"
+                },
+                {
+                  "id": "55000000-0000-4000-8000-000000000024",
+                  "word": "叫",
+                  "traditional": "叫",
+                  "pinyin": "jiào",
+                  "pinyinNumber": "jiao4",
+                  "translationVi": "tên là; gọi",
+                  "partOfSpeech": "động từ",
+                  "topic": "thông tin cá nhân",
+                  "exampleSentence": "我叫小安。",
+                  "exampleTranslationVi": "Tôi tên là Tiểu An."
+                },
+                {
+                  "id": "55000000-0000-4000-8000-000000000025",
+                  "word": "名字",
+                  "traditional": "名字",
+                  "pinyin": "míngzi",
+                  "pinyinNumber": "ming2zi5",
+                  "translationVi": "tên",
+                  "partOfSpeech": "danh từ",
+                  "topic": "thông tin cá nhân",
+                  "classifier": "个",
+                  "exampleSentence": "你的名字是什么？",
+                  "exampleTranslationVi": "Tên bạn là gì?"
+                },
+                {
+                  "id": "55000000-0000-4000-8000-000000000064",
+                  "word": "今天",
+                  "traditional": "今天",
+                  "pinyin": "jīntiān",
+                  "pinyinNumber": "jin1tian1",
+                  "translationVi": "hôm nay",
+                  "partOfSpeech": "danh từ chỉ thời gian",
+                  "topic": "thời gian",
+                  "exampleSentence": "今天我在教室。",
+                  "exampleTranslationVi": "Hôm nay tôi ở trong lớp học."
+                }
+              ],
+              "grammar": {
+                "id": "66000000-0000-4000-8000-000000000005",
+                "titleVi": "Giới thiệu với 是 và 叫",
+                "summaryVi": "是 nối chủ ngữ với danh từ; 叫 đứng trước tên người.",
+                "ruleExplanationVi": "Dùng 我是 + tên/danh từ để nói “tôi là…”. Dùng 我叫 + tên để nói “tôi tên là…”. Câu hỏi 你叫什么名字？ là cách hỏi tên tự nhiên; không cần thêm 是 trước 叫.",
+                "formula": "我 + 是 + danh từ/tên / 我 + 叫 + tên",
+                "examples": [
+                  {
+                    "source": "我是安。",
+                    "translationVi": "Tôi là An.",
+                    "note": "是 nối đại từ với tên."
+                  },
+                  {
+                    "source": "你叫什么名字？",
+                    "translationVi": "Bạn tên là gì?",
+                    "note": "什么 đặt trước danh từ 名字."
+                  }
+                ],
+                "commonErrorsVi": "Không nói *我叫是安. Phân biệt câu xác định với câu dùng 叫.",
+                "exercise": {
+                  "title": "Giới thiệu tên",
+                  "prompt": "Chọn câu có nghĩa “Tôi tên là Tiểu An.”",
+                  "options": [
+                    "我叫小安。",
+                    "你好小安。",
+                    "你是小安吗？"
+                  ],
+                  "answer": "我叫小安。",
+                  "explanation": "我叫 + tên = tôi tên là…"
+                }
+              },
+              "dialogue": {
+                "title": "Hai bạn gặp nhau trong lớp",
+                "lines": [
+                  {
+                    "speaker": "老师",
+                    "text": "你好！你叫什么名字？",
+                    "translationVi": "Xin chào! Bạn tên là gì?"
+                  },
+                  {
+                    "speaker": "安",
+                    "text": "你好！我叫小安。",
+                    "translationVi": "Xin chào! Mình tên là Tiểu An."
+                  },
+                  {
+                    "speaker": "老师",
+                    "text": "好，我是王老师。",
+                    "translationVi": "Tốt, tôi là thầy/cô Vương."
+                  }
+                ]
+              },
+              "reading": {
+                "title": "Lời giới thiệu ngắn",
+                "body": "你好！我叫小安。我是学生。王老师认识我。今天我和老师在教室见面。"
+              },
+              "exercises": [
+                {
+                  "id": "77000000-0000-4000-8000-000000000009",
+                  "skill": "reading",
+                  "title": "Nhận diện chữ Hán",
+                  "prompt": "Trong bài đọc, từ nào có nghĩa là “hôm nay”?",
+                  "options": [
+                    "今天",
+                    "名字",
+                    "老师"
+                  ],
+                  "answer": "今天",
+                  "explanation": "今天 (jīntiān) nghĩa là hôm nay; từ này thuộc danh sách HSK 3.0 Level 1."
+                },
+                {
+                  "id": "77000000-0000-4000-8000-000000000010",
+                  "skill": "listening",
+                  "title": "Nghe tên bạn học",
+                  "prompt": "Phát lại câu trả lời của An rồi chọn tên bạn ấy.",
+                  "options": [
+                    "小安",
+                    "王老师",
+                    "学生"
+                  ],
+                  "answer": "小安",
+                  "explanation": "An nói 我叫小安。"
+                }
+              ],
+              "writingPromptVi": "Viết 3 câu: chào một người, nêu tên mình và hỏi tên họ.",
+              "speakingPromptVi": "Đọc hội thoại theo hai vai; sau đó thay tên bằng tên của bạn.",
+              "summaryVi": "你好 chào hỏi; 我叫 + tên; 我是 + danh từ/tên.",
+              "reviewVocabularyIds": [
+                "55000000-0000-4000-8000-000000000021",
+                "55000000-0000-4000-8000-000000000022",
+                "55000000-0000-4000-8000-000000000023",
+                "55000000-0000-4000-8000-000000000024",
+                "55000000-0000-4000-8000-000000000025",
+                "55000000-0000-4000-8000-000000000064"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "33000000-0000-4000-8000-000000000009",
+          "titleVi": "Người trong lớp học",
+          "lessons": [
+            {
+              "id": "44000000-0000-4000-8000-000000000006",
+              "titleVi": "Lớp học và người quen",
+              "estimatedMinutes": 25,
+              "objectives": [
+                "Gọi tên giáo viên và học sinh trong lớp.",
+                "Nói phủ định với 不 trước động từ.",
+                "Nói một người có hay không có bạn trong lớp."
+              ],
+              "introVi": "Bài học dùng các mục từ HSK 3.0 Level 1 về người thân thuộc và hoạt động lớp học. Chữ phồn thể được hiển thị song song như một biến thể chữ, không phải bài TOCFL.",
+              "vocabulary": [
+                {
+                  "id": "55000000-0000-4000-8000-000000000026",
+                  "word": "老师",
+                  "traditional": "老師",
+                  "pinyin": "lǎoshī",
+                  "pinyinNumber": "lao3shi1",
+                  "translationVi": "giáo viên",
+                  "partOfSpeech": "danh từ",
+                  "topic": "lớp học",
+                  "classifier": "个",
+                  "exampleSentence": "她是老师。",
+                  "exampleTranslationVi": "Cô ấy là giáo viên."
+                },
+                {
+                  "id": "55000000-0000-4000-8000-000000000027",
+                  "word": "学生",
+                  "traditional": "學生",
+                  "pinyin": "xuésheng",
+                  "pinyinNumber": "xue2sheng5",
+                  "translationVi": "học sinh; sinh viên",
+                  "partOfSpeech": "danh từ",
+                  "topic": "lớp học",
+                  "classifier": "个",
+                  "exampleSentence": "我是学生。",
+                  "exampleTranslationVi": "Tôi là học sinh/sinh viên."
+                },
+                {
+                  "id": "55000000-0000-4000-8000-000000000028",
+                  "word": "朋友",
+                  "traditional": "朋友",
+                  "pinyin": "péngyou",
+                  "pinyinNumber": "peng2you5",
+                  "translationVi": "bạn bè",
+                  "partOfSpeech": "danh từ",
+                  "topic": "quan hệ",
+                  "classifier": "个",
+                  "exampleSentence": "他是我的朋友。",
+                  "exampleTranslationVi": "Anh ấy là bạn tôi."
+                },
+                {
+                  "id": "55000000-0000-4000-8000-000000000029",
+                  "word": "认识",
+                  "traditional": "認識",
+                  "pinyin": "rènshi",
+                  "pinyinNumber": "ren4shi5",
+                  "translationVi": "quen; biết (người) ",
+                  "partOfSpeech": "động từ",
+                  "topic": "quan hệ",
+                  "exampleSentence": "我认识王老师。",
+                  "exampleTranslationVi": "Tôi quen thầy/cô Vương."
+                },
+                {
+                  "id": "55000000-0000-4000-8000-000000000030",
+                  "word": "不",
+                  "traditional": "不",
+                  "pinyin": "bù",
+                  "pinyinNumber": "bu4",
+                  "translationVi": "không",
+                  "partOfSpeech": "phó từ phủ định",
+                  "topic": "phủ định",
+                  "exampleSentence": "我不认识他。",
+                  "exampleTranslationVi": "Tôi không quen anh ấy."
+                }
+              ],
+              "grammar": {
+                "id": "66000000-0000-4000-8000-000000000006",
+                "titleVi": "Phủ định cơ bản với 不",
+                "summaryVi": "不 đứng ngay trước động từ hoặc tính từ để phủ định.",
+                "ruleExplanationVi": "Mẫu cơ bản là chủ ngữ + 不 + động từ/tính từ. 不 thường đọc thành bú trước âm tiết thanh 4; trong câu phủ định 不认识, đọc gần như bú rènshi. Không dùng 不 trước 是 để phủ định một hành động đã hoàn tất trong quá khứ.",
+                "formula": "Chủ ngữ + 不 + động từ/tính từ",
+                "examples": [
+                  {
+                    "source": "我不认识他。",
+                    "translationVi": "Tôi không quen anh ấy.",
+                    "note": "不 đứng trước 认识."
+                  },
+                  {
+                    "source": "他不是老师。",
+                    "translationVi": "Anh ấy không phải giáo viên.",
+                    "note": "是 chuyển thành 不是."
+                  }
+                ],
+                "commonErrorsVi": "Không đặt 不 sau động từ trong câu phủ định cơ bản.",
+                "exercise": {
+                  "title": "Đặt 不 đúng vị trí",
+                  "prompt": "Chọn câu “Tôi không quen cô giáo.”",
+                  "options": [
+                    "我不认识老师。",
+                    "我认识不老师。",
+                    "不我认识老师。"
+                  ],
+                  "answer": "我不认识老师。",
+                  "explanation": "不 đứng ngay trước động từ 认识."
+                }
+              },
+              "dialogue": {
+                "title": "Làm quen trong lớp",
+                "lines": [
+                  {
+                    "speaker": "小安",
+                    "text": "你认识王老师吗？",
+                    "translationVi": "Bạn có quen thầy/cô Vương không?"
+                  },
+                  {
+                    "speaker": "同学",
+                    "text": "认识。她是老师，我是学生。",
+                    "translationVi": "Có. Cô ấy là giáo viên, mình là học sinh."
+                  },
+                  {
+                    "speaker": "小安",
+                    "text": "他是你的朋友吗？",
+                    "translationVi": "Anh ấy là bạn của bạn à?"
+                  }
+                ]
+              },
+              "reading": {
+                "title": "Trong lớp học",
+                "body": "今天王老师在教室。小安是学生，他认识老师，也认识一个朋友。那个朋友不是老师。"
+              },
+              "exercises": [
+                {
+                  "id": "77000000-0000-4000-8000-000000000011",
+                  "skill": "reading",
+                  "title": "Ai là giáo viên?",
+                  "prompt": "Theo bài đọc, ai là giáo viên?",
+                  "options": [
+                    "王老师",
+                    "小安",
+                    "小安的朋友"
+                  ],
+                  "answer": "王老师",
+                  "explanation": "Câu đầu nói 王老师在教室; đoạn sau xác nhận người bạn không phải giáo viên."
+                },
+                {
+                  "id": "77000000-0000-4000-8000-000000000012",
+                  "skill": "listening",
+                  "title": "Nghe phủ định",
+                  "prompt": "Phát lại câu thứ ba rồi chọn ý nghĩa.",
+                  "options": [
+                    "Anh ấy có phải bạn của bạn không?",
+                    "Anh ấy là giáo viên.",
+                    "Tôi không quen anh ấy."
+                  ],
+                  "answer": "Anh ấy có phải bạn của bạn không?",
+                  "explanation": "他是你的朋友吗？ là câu hỏi xác nhận “Anh ấy là bạn của bạn à?”"
+                },
+                {
+                  "id": "77000000-0000-4000-8000-000000000028",
+                  "skill": "listening",
+                  "title": "Nghe giờ bắt đầu kỳ thi",
+                  "prompt": "Kỳ thi bắt đầu lúc mấy giờ?",
+                  "options": [
+                    "九点",
+                    "八点",
+                    "十点"
+                  ],
+                  "answer": "九点",
+                  "explanation": "Câu “九点开始” nghĩa là “Bắt đầu lúc chín giờ”."
+                }
+              ],
+              "writingPromptVi": "Viết hai câu: một câu nói bạn là học sinh/sinh viên và một câu nói bạn không quen một người.",
+              "speakingPromptVi": "Hỏi bạn học 你认识…吗？ rồi trả lời bằng 认识 hoặc 不认识.",
+              "summaryVi": "不 đứng trước động từ/tính từ; 老师 là giáo viên, 学生 là người học, 认识 là quen/biết.",
+              "reviewVocabularyIds": [
+                "55000000-0000-4000-8000-000000000026",
+                "55000000-0000-4000-8000-000000000027",
+                "55000000-0000-4000-8000-000000000028",
+                "55000000-0000-4000-8000-000000000029",
+                "55000000-0000-4000-8000-000000000030"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "22000000-0000-4000-8000-000000000004",
+      "levelId": "zh_hsk3_2",
+      "levelCode": "2",
+      "languageCode": "zh",
+      "frameworkId": "hsk_3_0",
+      "titleVi": "中文 HSK 3.0 · Level 2 · Đi lại và học tập",
+      "descriptionVi": "Bài luyện giao tiếp về phương tiện và chuẩn bị kỳ thi. Từ vựng mục tiêu được kiểm tra trong danh sách HSK 3.0 Level 2; không dùng chung nhãn HSK truyền thống.",
+      "learningObjectivesVi": [
+        "Hỏi và nói cách di chuyển đến sân bay.",
+        "Nói về việc chuẩn bị cho một kỳ thi.",
+        "Dùng trạng từ 可能 và từ chỉ trình tự trong ngữ cảnh đơn giản."
+      ],
+      "sourceIds": [
+        "hsk-2025"
+      ],
+      "units": [
+        {
+          "id": "33000000-0000-4000-8000-000000000004",
+          "titleVi": "Đi lại và du lịch",
+          "lessons": [
+            {
+              "id": "44000000-0000-4000-8000-000000000007",
+              "titleVi": "Chọn phương tiện ra sân bay",
+              "estimatedMinutes": 25,
+              "objectives": [
+                "Nhận biết sáu từ mục tiêu thuộc HSK 3.0 Level 2.",
+                "Hỏi cách đi từ ga đến sân bay.",
+                "So sánh ngắn gọn quãng đường và tốc độ."
+              ],
+              "introVi": "Các từ 地铁, 机场, 机票, 旅游, 公交车 và 打车 được đối chiếu ở danh sách Level 2 của đề cương HSK 3.0. Bài luyện dưới đây là nội dung gốc, không phải đề thi chính thức.",
+              "vocabulary": [
+                {
+                  "id": "55000000-0000-4000-8000-000000000031",
+                  "word": "地铁",
+                  "traditional": "地鐵",
+                  "pinyin": "dìtiě",
+                  "pinyinNumber": "di4tie3",
+                  "translationVi": "tàu điện ngầm",
+                  "partOfSpeech": "danh từ",
+                  "topic": "đi lại",
+                  "exampleSentence": "我坐地铁去机场。",
+                  "exampleTranslationVi": "Tôi đi tàu điện ngầm đến sân bay."
+                },
+                {
+                  "id": "55000000-0000-4000-8000-000000000032",
+                  "word": "机场",
+                  "traditional": "機場",
+                  "pinyin": "jīchǎng",
+                  "pinyinNumber": "ji1chang3",
+                  "translationVi": "sân bay",
+                  "partOfSpeech": "danh từ",
+                  "topic": "du lịch",
+                  "classifier": "个",
+                  "exampleSentence": "机场很远。",
+                  "exampleTranslationVi": "Sân bay khá xa."
+                },
+                {
+                  "id": "55000000-0000-4000-8000-000000000033",
+                  "word": "机票",
+                  "traditional": "機票",
+                  "pinyin": "jīpiào",
+                  "pinyinNumber": "ji1piao4",
+                  "translationVi": "vé máy bay",
+                  "partOfSpeech": "danh từ",
+                  "topic": "du lịch",
+                  "classifier": "张",
+                  "exampleSentence": "我买了机票。",
+                  "exampleTranslationVi": "Tôi đã mua vé máy bay."
+                },
+                {
+                  "id": "55000000-0000-4000-8000-000000000034",
+                  "word": "公交车",
+                  "traditional": "公車",
+                  "pinyin": "gōngjiāochē",
+                  "pinyinNumber": "gong1jiao1che1",
+                  "translationVi": "xe buýt công cộng",
+                  "partOfSpeech": "danh từ",
+                  "topic": "đi lại",
+                  "classifier": "辆",
+                  "exampleSentence": "公交车来了。",
+                  "exampleTranslationVi": "Xe buýt đến rồi."
+                },
+                {
+                  "id": "55000000-0000-4000-8000-000000000035",
+                  "word": "打车",
+                  "traditional": "打車",
+                  "pinyin": "dǎchē",
+                  "pinyinNumber": "da3che1",
+                  "translationVi": "bắt taxi; đi taxi",
+                  "partOfSpeech": "động từ",
+                  "topic": "đi lại",
+                  "exampleSentence": "我们打车去机场吧。",
+                  "exampleTranslationVi": "Chúng ta đi taxi ra sân bay nhé."
+                }
+              ],
+              "grammar": {
+                "id": "66000000-0000-4000-8000-000000000007",
+                "titleVi": "So sánh và lựa chọn phương tiện",
+                "summaryVi": "Dùng 远/近 mô tả khoảng cách; 坐 + phương tiện hoặc 打车 diễn đạt cách đi.",
+                "ruleExplanationVi": "Mẫu 坐 + phương tiện + 去 + địa điểm mô tả cách di chuyển. Có thể thêm 很远/很近 để nói về khoảng cách. Đây là phần giải thích ngữ pháp sư phạm của ChMany; đề cương từ vựng là căn cứ level, không khẳng định đây là danh sách ngữ pháp chính thức.",
+                "formula": "Chủ ngữ + 坐 + phương tiện + 去 + địa điểm",
+                "examples": [
+                  {
+                    "source": "我坐地铁去机场。",
+                    "translationVi": "Tôi đi tàu điện ngầm ra sân bay.",
+                    "note": "坐 đứng trước tên phương tiện."
+                  },
+                  {
+                    "source": "机场很远，我们打车吧。",
+                    "translationVi": "Sân bay xa, chúng ta đi taxi nhé.",
+                    "note": "打车 là động từ “đi taxi”."
+                  }
+                ],
+                "commonErrorsVi": "Không đặt 去 trước phương tiện trong mẫu câu này: nói 坐地铁去机场.",
+                "exercise": {
+                  "title": "Chọn cách di chuyển",
+                  "prompt": "Hoàn thành: 我___去机场。 (Tôi đi tàu điện ngầm ra sân bay.)",
+                  "options": [
+                    "坐地铁",
+                    "机票",
+                    "机场",
+                    "旅游"
+                  ],
+                  "answer": "坐地铁",
+                  "explanation": "坐地铁 nghĩa là đi tàu điện ngầm; cụm này đứng trước 去机场."
+                }
+              },
+              "dialogue": {
+                "title": "Hỏi đường đến sân bay",
+                "lines": [
+                  {
+                    "speaker": "小林",
+                    "text": "去机场坐什么车？",
+                    "translationVi": "Đi sân bay thì đi xe gì?"
+                  },
+                  {
+                    "speaker": "朋友",
+                    "text": "可以坐地铁，也可以打车。",
+                    "translationVi": "Có thể đi tàu điện ngầm, cũng có thể đi taxi."
+                  },
+                  {
+                    "speaker": "小林",
+                    "text": "机场远吗？",
+                    "translationVi": "Sân bay có xa không?"
+                  },
+                  {
+                    "speaker": "朋友",
+                    "text": "不太远，地铁很快。",
+                    "translationVi": "Không xa lắm, tàu điện ngầm nhanh."
+                  }
+                ]
+              },
+              "reading": {
+                "title": "Kế hoạch du lịch",
+                "body": "小林要去旅游。他已经买了机票。今天他坐地铁去机场，因为地铁很快。机场不太远。"
+              },
+              "exercises": [
+                {
+                  "id": "77000000-0000-4000-8000-000000000013",
+                  "skill": "reading",
+                  "title": "Đọc kế hoạch",
+                  "prompt": "小林 đã mua gì?",
+                  "options": [
+                    "机票",
+                    "公交车",
+                    "地铁"
+                  ],
+                  "answer": "机票",
+                  "explanation": "Bài đọc có câu 他已经买了机票 (anh ấy đã mua vé máy bay)."
+                },
+                {
+                  "id": "77000000-0000-4000-8000-000000000014",
+                  "skill": "listening",
+                  "title": "Nghe lựa chọn phương tiện",
+                  "prompt": "Phát lời người bạn rồi chọn phương tiện được nói là nhanh.",
+                  "options": [
+                    "地铁",
+                    "公交车",
+                    "打车"
+                  ],
+                  "answer": "地铁",
+                  "explanation": "Người bạn nói 地铁很快 (tàu điện ngầm nhanh)."
+                }
+              ],
+              "writingPromptVi": "Viết hai câu về cách bạn thường đi đến sân bay hoặc nhà ga.",
+              "speakingPromptVi": "Đóng vai khách du lịch hỏi 去机场坐什么车？ và trả lời bằng hai phương án.",
+              "summaryVi": "坐 + phương tiện + 去 + nơi đến; 打车 = đi taxi; 远 = xa, 近 = gần.",
+              "reviewVocabularyIds": [
+                "55000000-0000-4000-8000-000000000031",
+                "55000000-0000-4000-8000-000000000032",
+                "55000000-0000-4000-8000-000000000033",
+                "55000000-0000-4000-8000-000000000034",
+                "55000000-0000-4000-8000-000000000035"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "33000000-0000-4000-8000-000000000010",
+          "titleVi": "Học tập và chuẩn bị thi",
+          "lessons": [
+            {
+              "id": "44000000-0000-4000-8000-000000000008",
+              "titleVi": "Chuẩn bị bài kiểm tra",
+              "estimatedMinutes": 25,
+              "objectives": [
+                "Nói về việc chuẩn bị và thời điểm bắt đầu bài kiểm tra.",
+                "Nhận diện các từ mục tiêu thuộc HSK 3.0 Level 2 trong đoạn đọc.",
+                "Dùng 可能 để nêu khả năng chưa chắc chắn."
+              ],
+              "introVi": "Một đoạn trao đổi trước giờ thi giúp ôn các từ 开始, 考试, 准备, 教室, 经常 và 可能. Hãy phân biệt điều chắc chắn với dự đoán.",
+              "vocabulary": [
+                {
+                  "id": "55000000-0000-4000-8000-000000000036",
+                  "word": "开始",
+                  "traditional": "開始",
+                  "pinyin": "kāishǐ",
+                  "pinyinNumber": "kai1shi3",
+                  "translationVi": "bắt đầu",
+                  "partOfSpeech": "động từ",
+                  "topic": "học tập",
+                  "exampleSentence": "考试九点开始。",
+                  "exampleTranslationVi": "Bài thi bắt đầu lúc chín giờ."
+                },
+                {
+                  "id": "55000000-0000-4000-8000-000000000037",
+                  "word": "考试",
+                  "traditional": "考試",
+                  "pinyin": "kǎoshì",
+                  "pinyinNumber": "kao3shi4",
+                  "translationVi": "bài thi; thi",
+                  "partOfSpeech": "danh từ/động từ",
+                  "topic": "học tập",
+                  "exampleSentence": "明天我们有考试。",
+                  "exampleTranslationVi": "Ngày mai chúng tôi có bài thi."
+                },
+                {
+                  "id": "55000000-0000-4000-8000-000000000038",
+                  "word": "准备",
+                  "traditional": "準備",
+                  "pinyin": "zhǔnbèi",
+                  "pinyinNumber": "zhun3bei4",
+                  "translationVi": "chuẩn bị",
+                  "partOfSpeech": "động từ",
+                  "topic": "học tập",
+                  "exampleSentence": "我准备考试。",
+                  "exampleTranslationVi": "Tôi chuẩn bị cho kỳ thi."
+                },
+                {
+                  "id": "55000000-0000-4000-8000-000000000039",
+                  "word": "教室",
+                  "traditional": "教室",
+                  "pinyin": "jiàoshì",
+                  "pinyinNumber": "jiao4shi4",
+                  "translationVi": "phòng học",
+                  "partOfSpeech": "danh từ",
+                  "topic": "học tập",
+                  "classifier": "间",
+                  "exampleSentence": "老师在教室。",
+                  "exampleTranslationVi": "Giáo viên ở trong phòng học."
+                },
+                {
+                  "id": "55000000-0000-4000-8000-000000000040",
+                  "word": "可能",
+                  "traditional": "可能",
+                  "pinyin": "kěnéng",
+                  "pinyinNumber": "ke3neng2",
+                  "translationVi": "có thể; có khả năng",
+                  "partOfSpeech": "phó từ/tính từ",
+                  "topic": "khả năng",
+                  "exampleSentence": "他可能在教室。",
+                  "exampleTranslationVi": "Có thể anh ấy ở trong phòng học."
+                }
+              ],
+              "grammar": {
+                "id": "66000000-0000-4000-8000-000000000008",
+                "titleVi": "可能 diễn đạt khả năng",
+                "summaryVi": "可能 đứng trước vị ngữ để thể hiện phỏng đoán chưa chắc chắn.",
+                "ruleExplanationVi": "Có thể dùng 可能 + động từ/cụm vị ngữ để nói “có thể”. Dùng câu hỏi về giờ bắt đầu với cụm thời gian + 开始; chủ ngữ hoặc thời gian có thể đứng trước động từ.",
+                "formula": "Chủ ngữ + 可能 + vị ngữ / Thời gian + sự kiện + 开始",
+                "examples": [
+                  {
+                    "source": "他可能在教室。",
+                    "translationVi": "Có thể anh ấy đang ở trong phòng học.",
+                    "note": "可能 đứng trước cụm vị trí."
+                  },
+                  {
+                    "source": "考试九点开始。",
+                    "translationVi": "Bài thi bắt đầu lúc chín giờ.",
+                    "note": "Thời gian đứng trước 开始."
+                  }
+                ],
+                "commonErrorsVi": "Không đặt 可能 cuối câu nếu nó bổ nghĩa cho vị ngữ.",
+                "exercise": {
+                  "title": "Nêu khả năng",
+                  "prompt": "Chọn câu nghĩa là “Có thể giáo viên đang ở trong lớp học.”",
+                  "options": [
+                    "老师可能在教室。",
+                    "老师在教室可能。",
+                    "可能老师教室在。"
+                  ],
+                  "answer": "老师可能在教室。",
+                  "explanation": "可能 đứng trước vị ngữ 在教室."
+                }
+              },
+              "dialogue": {
+                "title": "Trước giờ thi",
+                "lines": [
+                  {
+                    "speaker": "小王",
+                    "text": "考试几点开始？",
+                    "translationVi": "Bài thi bắt đầu lúc mấy giờ?"
+                  },
+                  {
+                    "speaker": "小李",
+                    "text": "九点开始。我已经准备好了。",
+                    "translationVi": "Bắt đầu lúc chín giờ. Mình đã chuẩn bị xong."
+                  },
+                  {
+                    "speaker": "小王",
+                    "text": "老师可能在教室吗？",
+                    "translationVi": "Có thể giáo viên đang ở trong phòng học không?"
+                  },
+                  {
+                    "speaker": "小李",
+                    "text": "可能在。",
+                    "translationVi": "Có thể đang ở đó."
+                  }
+                ]
+              },
+              "reading": {
+                "title": "Buổi sáng có bài thi",
+                "body": "今天有考试。考试九点开始。小李经常在教室学习，今天也准备好了。老师可能已经来了。"
+              },
+              "exercises": [
+                {
+                  "id": "77000000-0000-4000-8000-000000000015",
+                  "skill": "reading",
+                  "title": "Đọc thông tin kỳ thi",
+                  "prompt": "Bài thi bắt đầu lúc mấy giờ?",
+                  "options": [
+                    "九点",
+                    "八点",
+                    "十点"
+                  ],
+                  "answer": "九点",
+                  "explanation": "Câu thứ hai: 考试九点开始."
+                },
+                {
+                  "id": "77000000-0000-4000-8000-000000000016",
+                  "skill": "listening",
+                  "title": "Nghe dự đoán",
+                  "prompt": "Phát câu cuối rồi chọn điều có thể đã xảy ra.",
+                  "options": [
+                    "老师已经来了。",
+                    "考试取消了。",
+                    "小李不准备考试。"
+                  ],
+                  "answer": "老师已经来了。",
+                  "explanation": "Câu cuối dùng 可能, dự đoán giáo viên có thể đã đến."
+                },
+                {
+                  "id": "77000000-0000-4000-8000-000000000027",
+                  "skill": "listening",
+                  "title": "Nghe vai trò trong lớp",
+                  "prompt": "Người bạn học tự giới thiệu mình là ai?",
+                  "options": [
+                    "学生",
+                    "老师",
+                    "朋友"
+                  ],
+                  "answer": "学生",
+                  "explanation": "Câu thoại “我是学生” có nghĩa là “Tôi là học sinh”."
+                }
+              ],
+              "writingPromptVi": "Viết ba câu về giờ bắt đầu một buổi học và việc bạn đã chuẩn bị gì.",
+              "speakingPromptVi": "Hỏi bạn học bài thi bắt đầu lúc nào và đưa ra một phỏng đoán với 可能.",
+              "summaryVi": "可能 đứng trước vị ngữ để nêu khả năng; thời gian có thể đứng trước 开始.",
+              "reviewVocabularyIds": [
+                "55000000-0000-4000-8000-000000000036",
+                "55000000-0000-4000-8000-000000000037",
+                "55000000-0000-4000-8000-000000000038",
+                "55000000-0000-4000-8000-000000000039",
+                "55000000-0000-4000-8000-000000000040"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "22000000-0000-4000-8000-000000000005",
+      "levelId": "zh_tocfl_level1",
+      "levelCode": "1",
+      "languageCode": "zh",
+      "frameworkId": "tocfl",
+      "titleVi": "華語 TOCFL Level 1 · Thông tin cá nhân",
+      "descriptionVi": "Khóa TOCFL Level 1, thuộc Band A, dùng chữ Phồn thể và các từ đã kiểm tra trong sheet Level 1 của danh sách tham khảo TOCFL 2024-09. Ví dụ và bài tập do ChMany viết mới.",
+      "learningObjectivesVi": [
+        "Hỏi và nói thông tin gia đình cơ bản.",
+        "Ghi số điện thoại và địa chỉ ngắn.",
+        "Đọc hội thoại ngắn trong bối cảnh Đài Loan."
+      ],
+      "sourceIds": [
+        "tocfl-coct-naer"
+      ],
+      "units": [
+        {
+          "id": "33000000-0000-4000-8000-000000000005",
+          "titleVi": "Gia đình và dữ liệu cá nhân",
+          "lessons": [
+            {
+              "id": "44000000-0000-4000-8000-000000000009",
+              "titleVi": "Giới thiệu gia đình bằng Phồn thể",
+              "estimatedMinutes": 25,
+              "objectives": [
+                "Gọi tên ông bà và nói về gia đình.",
+                "Hỏi số điện thoại và địa chỉ.",
+                "Nhận biết chữ Phồn thể trong thông tin cá nhân."
+              ],
+              "introVi": "TOCFL Level 1 nằm trong Band A. Bài này dùng Phồn thể và các mục từ 爺爺, 奶奶, 家庭, 號碼, 地址 đã được kiểm tra trong danh sách Level 1 của TOCFL.",
+              "vocabulary": [
+                {
+                  "id": "55000000-0000-4000-8000-000000000041",
+                  "word": "爺爺",
+                  "simplified": "爷爷",
+                  "traditional": "爺爺",
+                  "pinyin": "yéye",
+                  "pinyinNumber": "ye2ye5",
+                  "translationVi": "ông nội",
+                  "partOfSpeech": "danh từ",
+                  "topic": "gia đình",
+                  "classifier": "位",
+                  "exampleSentence": "我爺爺住在臺北。",
+                  "exampleTranslationVi": "Ông nội tôi sống ở Đài Bắc."
+                },
+                {
+                  "id": "55000000-0000-4000-8000-000000000042",
+                  "word": "奶奶",
+                  "simplified": "奶奶",
+                  "traditional": "奶奶",
+                  "pinyin": "nǎinai",
+                  "pinyinNumber": "nai3nai5",
+                  "translationVi": "bà nội",
+                  "partOfSpeech": "danh từ",
+                  "topic": "gia đình",
+                  "classifier": "位",
+                  "exampleSentence": "奶奶喜歡喝茶。",
+                  "exampleTranslationVi": "Bà thích uống trà."
+                },
+                {
+                  "id": "55000000-0000-4000-8000-000000000043",
+                  "word": "家庭",
+                  "simplified": "家庭",
+                  "traditional": "家庭",
+                  "pinyin": "jiātíng",
+                  "pinyinNumber": "jia1ting2",
+                  "translationVi": "gia đình",
+                  "partOfSpeech": "danh từ",
+                  "topic": "gia đình",
+                  "classifier": "個",
+                  "exampleSentence": "我的家庭有四個人。",
+                  "exampleTranslationVi": "Gia đình tôi có bốn người."
+                },
+                {
+                  "id": "55000000-0000-4000-8000-000000000044",
+                  "word": "號碼",
+                  "simplified": "号码",
+                  "traditional": "號碼",
+                  "pinyin": "hàomǎ",
+                  "pinyinNumber": "hao4ma3",
+                  "translationVi": "số; số hiệu",
+                  "partOfSpeech": "danh từ",
+                  "topic": "thông tin cá nhân",
+                  "classifier": "個",
+                  "exampleSentence": "你的電話號碼是多少？",
+                  "exampleTranslationVi": "Số điện thoại của bạn là bao nhiêu?"
+                },
+                {
+                  "id": "55000000-0000-4000-8000-000000000045",
+                  "word": "地址",
+                  "simplified": "地址",
+                  "traditional": "地址",
+                  "pinyin": "dìzhǐ",
+                  "pinyinNumber": "di4zhi3",
+                  "translationVi": "địa chỉ",
+                  "partOfSpeech": "danh từ",
+                  "topic": "thông tin cá nhân",
+                  "exampleSentence": "請寫下地址。",
+                  "exampleTranslationVi": "Xin hãy ghi địa chỉ."
+                }
+              ],
+              "grammar": {
+                "id": "66000000-0000-4000-8000-000000000009",
+                "titleVi": "Dùng 有 để nói gia đình có bao nhiêu người",
+                "summaryVi": "有 đứng trước danh từ chỉ người/vật hiện có; số lượng thường đi với lượng từ.",
+                "ruleExplanationVi": "Mẫu cơ bản: danh từ/chủ ngữ + 有 + số lượng + lượng từ + danh từ. Với người, có thể dùng 個 trong câu trung tính hoặc 位 để thể hiện kính trọng. Đây là giải thích sư phạm của ChMany; không khẳng định là mục ngữ pháp trong đề cương TOCFL.",
+                "formula": "Chủ ngữ + 有 + số + lượng từ + danh từ",
+                "examples": [
+                  {
+                    "source": "我的家庭有四個人。",
+                    "translationVi": "Gia đình tôi có bốn người.",
+                    "note": "四個人: số + 個 + 人."
+                  },
+                  {
+                    "source": "我有兩位祖父母。",
+                    "translationVi": "Tôi có hai ông bà.",
+                    "note": "位 là lượng từ lịch sự cho người."
+                  }
+                ],
+                "commonErrorsVi": "Không bỏ lượng từ trước danh từ đếm được khi nói số lượng cụ thể.",
+                "exercise": {
+                  "title": "Chọn lượng từ",
+                  "prompt": "Hoàn thành: 我的家庭有四___人。",
+                  "options": [
+                    "個",
+                    "張",
+                    "本",
+                    "杯"
+                  ],
+                  "answer": "個",
+                  "explanation": "個 là lượng từ phổ thông cho người trong cách nói này."
+                }
+              },
+              "dialogue": {
+                "title": "Điền thông tin liên lạc",
+                "lines": [
+                  {
+                    "speaker": "櫃檯人員",
+                    "text": "請問，您的電話號碼是多少？",
+                    "translationVi": "Xin hỏi, số điện thoại của bạn là bao nhiêu?"
+                  },
+                  {
+                    "speaker": "小林",
+                    "text": "我的號碼是二五八零一二三四。",
+                    "translationVi": "Số của tôi là 25801234."
+                  },
+                  {
+                    "speaker": "櫃檯人員",
+                    "text": "地址呢？",
+                    "translationVi": "Còn địa chỉ thì sao?"
+                  },
+                  {
+                    "speaker": "小林",
+                    "text": "我住在臺北市。",
+                    "translationVi": "Tôi sống ở thành phố Đài Bắc."
+                  }
+                ]
+              },
+              "reading": {
+                "title": "Gia đình của Tiểu Lâm",
+                "body": "小林的家庭有四個人：爸爸、媽媽、爺爺和小林。奶奶住在臺中。小林的地址在臺北市。"
+              },
+              "exercises": [
+                {
+                  "id": "77000000-0000-4000-8000-000000000017",
+                  "skill": "reading",
+                  "title": "Đọc thông tin gia đình",
+                  "prompt": "Gia đình Tiểu Lâm có bao nhiêu người?",
+                  "options": [
+                    "四個人",
+                    "三個人",
+                    "五個人"
+                  ],
+                  "answer": "四個人",
+                  "explanation": "Bài đọc nói 家庭有四個人."
+                },
+                {
+                  "id": "77000000-0000-4000-8000-000000000018",
+                  "skill": "listening",
+                  "title": "Nghe địa điểm",
+                  "prompt": "Phát lời Tiểu Lâm rồi chọn thành phố nơi bạn ấy sống.",
+                  "options": [
+                    "臺北市",
+                    "臺中市",
+                    "高雄市"
+                  ],
+                  "answer": "臺北市",
+                  "explanation": "Tiểu Lâm nói 我住在臺北市."
+                }
+              ],
+              "writingPromptVi": "Viết một hồ sơ ngắn bằng chữ Phồn thể: số người trong gia đình, một người thân và thành phố bạn sống.",
+              "speakingPromptVi": "Hỏi bạn học số điện thoại và thành phố; không yêu cầu chia sẻ số thật nếu bạn ấy không muốn.",
+              "summaryVi": "家庭 = gia đình; 有 + số + lượng từ + danh từ; 號碼 là số, 地址 là địa chỉ.",
+              "reviewVocabularyIds": [
+                "55000000-0000-4000-8000-000000000041",
+                "55000000-0000-4000-8000-000000000042",
+                "55000000-0000-4000-8000-000000000043",
+                "55000000-0000-4000-8000-000000000044",
+                "55000000-0000-4000-8000-000000000045"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "33000000-0000-4000-8000-000000000011",
+          "titleVi": "Thành phố, lớp học và công việc",
+          "lessons": [
+            {
+              "id": "44000000-0000-4000-8000-000000000010",
+              "titleVi": "Hỏi địa chỉ công ty và lớp học",
+              "estimatedMinutes": 25,
+              "objectives": [
+                "Nhận diện địa chỉ thành phố trong một thông báo.",
+                "Dùng từ chỉ nơi chốn trong câu hỏi đơn giản.",
+                "Phân biệt từ vựng TOCFL Level 1 với mục từ ở cấp độ Novice."
+              ],
+              "introVi": "Các mục 市, 公司 và 班 được kiểm tra trong sheet TOCFL Level 1. Không thay thế bằng danh sách Novice 1/2; ví dụ được viết mới.",
+              "vocabulary": [
+                {
+                  "id": "55000000-0000-4000-8000-000000000046",
+                  "word": "市",
+                  "simplified": "市",
+                  "traditional": "市",
+                  "pinyin": "shì",
+                  "pinyinNumber": "shi4",
+                  "translationVi": "thành phố; thị",
+                  "partOfSpeech": "danh từ",
+                  "topic": "địa điểm",
+                  "classifier": "個",
+                  "exampleSentence": "我在臺北市工作。",
+                  "exampleTranslationVi": "Tôi làm việc ở thành phố Đài Bắc."
+                },
+                {
+                  "id": "55000000-0000-4000-8000-000000000047",
+                  "word": "公司",
+                  "simplified": "公司",
+                  "traditional": "公司",
+                  "pinyin": "gōngsī",
+                  "pinyinNumber": "gong1si1",
+                  "translationVi": "công ty",
+                  "partOfSpeech": "danh từ",
+                  "topic": "công việc",
+                  "classifier": "家",
+                  "exampleSentence": "她在一家公司工作。",
+                  "exampleTranslationVi": "Cô ấy làm việc ở một công ty."
+                },
+                {
+                  "id": "55000000-0000-4000-8000-000000000048",
+                  "word": "班",
+                  "simplified": "班",
+                  "traditional": "班",
+                  "pinyin": "bān",
+                  "pinyinNumber": "ban1",
+                  "translationVi": "lớp; ca làm",
+                  "partOfSpeech": "danh từ/lượng từ",
+                  "topic": "học tập",
+                  "classifier": "個",
+                  "exampleSentence": "我們班有十個學生。",
+                  "exampleTranslationVi": "Lớp chúng tôi có mười học sinh."
+                },
+                {
+                  "id": "55000000-0000-4000-8000-000000000049",
+                  "word": "歡迎",
+                  "simplified": "欢迎",
+                  "traditional": "歡迎",
+                  "pinyin": "huānyíng",
+                  "pinyinNumber": "huan1ying2",
+                  "translationVi": "chào mừng",
+                  "partOfSpeech": "động từ",
+                  "topic": "giao tiếp",
+                  "exampleSentence": "歡迎來我們公司。",
+                  "exampleTranslationVi": "Hoan nghênh bạn đến công ty chúng tôi."
+                },
+                {
+                  "id": "55000000-0000-4000-8000-000000000050",
+                  "word": "事情",
+                  "simplified": "事情",
+                  "traditional": "事情",
+                  "pinyin": "shìqing",
+                  "pinyinNumber": "shi4qing5",
+                  "translationVi": "việc; sự việc",
+                  "partOfSpeech": "danh từ",
+                  "topic": "đời sống",
+                  "classifier": "件",
+                  "exampleSentence": "我有一件事情想問。",
+                  "exampleTranslationVi": "Tôi có một việc muốn hỏi."
+                }
+              ],
+              "grammar": {
+                "id": "66000000-0000-4000-8000-000000000010",
+                "titleVi": "Câu hỏi nơi chốn với 在哪裡",
+                "summaryVi": "在 nêu nơi diễn ra hoạt động; 哪裡 dùng để hỏi địa điểm.",
+                "ruleExplanationVi": "Dạng hỏi phổ biến: chủ ngữ + 在哪裡 + động từ? Khi địa điểm đã biết, dùng 在 + địa điểm + động từ. Đây là giải thích ChMany, không phải tuyên bố về phạm vi ngữ pháp chính thức của đề thi.",
+                "formula": "Chủ ngữ + 在哪裡 + động từ？ / Chủ ngữ + 在 + nơi chốn + động từ",
+                "examples": [
+                  {
+                    "source": "你在哪裡工作？",
+                    "translationVi": "Bạn làm việc ở đâu?",
+                    "note": "哪裡 hỏi nơi chốn."
+                  },
+                  {
+                    "source": "我在臺北市工作。",
+                    "translationVi": "Tôi làm việc ở thành phố Đài Bắc.",
+                    "note": "在 + địa điểm + động từ."
+                  }
+                ],
+                "commonErrorsVi": "Không đặt 在 sau động từ khi muốn nói rõ địa điểm diễn ra hành động.",
+                "exercise": {
+                  "title": "Hỏi nơi làm việc",
+                  "prompt": "Chọn câu hỏi “Bạn làm việc ở đâu?”",
+                  "options": [
+                    "你在哪裡工作？",
+                    "你工作哪裡在？",
+                    "哪裡你工作在？"
+                  ],
+                  "answer": "你在哪裡工作？",
+                  "explanation": "在 + 哪裡 đặt trước động từ 工作 trong câu hỏi."
+                }
+              },
+              "dialogue": {
+                "title": "Đến thăm công ty",
+                "lines": [
+                  {
+                    "speaker": "林小姐",
+                    "text": "歡迎！你在哪裡工作？",
+                    "translationVi": "Hoan nghênh! Bạn làm việc ở đâu?"
+                  },
+                  {
+                    "speaker": "阿明",
+                    "text": "我在臺北市的一家公司工作。",
+                    "translationVi": "Tôi làm việc ở một công ty tại thành phố Đài Bắc."
+                  },
+                  {
+                    "speaker": "林小姐",
+                    "text": "你們班有幾個人？",
+                    "translationVi": "Lớp/nhóm của bạn có mấy người?"
+                  }
+                ]
+              },
+              "reading": {
+                "title": "Thông báo lớp học",
+                "body": "歡迎來上課！我們班在臺北市。老師在公司附近的教室等大家。請問有事情，先寫下地址再來。"
+              },
+              "exercises": [
+                {
+                  "id": "77000000-0000-4000-8000-000000000019",
+                  "skill": "reading",
+                  "title": "Đọc thông báo",
+                  "prompt": "Lớp học ở thành phố nào?",
+                  "options": [
+                    "臺北市",
+                    "臺中市",
+                    "新北市"
+                  ],
+                  "answer": "臺北市",
+                  "explanation": "Thông báo ghi 我們班在臺北市."
+                },
+                {
+                  "id": "77000000-0000-4000-8000-000000000020",
+                  "skill": "listening",
+                  "title": "Nghe địa điểm làm việc",
+                  "prompt": "Phát lời A-Ming rồi chọn nơi anh ấy làm việc.",
+                  "options": [
+                    "臺北市的一家公司",
+                    "臺中市的學校",
+                    "高雄市的車站"
+                  ],
+                  "answer": "臺北市的一家公司",
+                  "explanation": "Anh ấy nói 我在臺北市的一家公司工作."
+                },
+                {
+                  "id": "77000000-0000-4000-8000-000000000029",
+                  "skill": "listening",
+                  "title": "Nghe số điện thoại",
+                  "prompt": "Số điện thoại người nói đọc là số nào?",
+                  "options": [
+                    "25801234",
+                    "25801243",
+                    "25802134",
+                    "25810234"
+                  ],
+                  "answer": "25801234",
+                  "explanation": "二五八零一二三四 được đọc lần lượt là 2-5-8-0-1-2-3-4."
+                }
+              ],
+              "writingPromptVi": "Viết hai câu: nơi bạn làm/học và câu hỏi lịch sự về địa chỉ.",
+              "speakingPromptVi": "Đóng vai khách đến công ty; chào hỏi và hỏi đối tác 在哪裡工作?",
+              "summaryVi": "在 + nơi chốn + hoạt động; 哪裡 hỏi địa điểm; 市 và 公司 là mục từ TOCFL Level 1.",
+              "reviewVocabularyIds": [
+                "55000000-0000-4000-8000-000000000046",
+                "55000000-0000-4000-8000-000000000047",
+                "55000000-0000-4000-8000-000000000048",
+                "55000000-0000-4000-8000-000000000049",
+                "55000000-0000-4000-8000-000000000050"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "22000000-0000-4000-8000-000000000006",
+      "levelId": "zh_tocfl_level2",
+      "levelCode": "2",
+      "languageCode": "zh",
+      "frameworkId": "tocfl",
+      "titleVi": "華語 TOCFL Level 2 · Đi lại và sinh hoạt",
+      "descriptionVi": "Khóa TOCFL Level 2 thuộc Band A, tách biệt Level 1. Từ mục tiêu được kiểm tra trong sheet Level 2; hội thoại dùng chữ Phồn thể và ngữ cảnh Đài Loan.",
+      "learningObjectivesVi": [
+        "Hỏi và hiểu một phương tiện giao thông tại Đài Loan.",
+        "Nói về sở thích và một tình trạng sức khỏe thông thường.",
+        "Dùng 剛才 để nói về việc vừa xảy ra và 可能 để nêu khả năng."
+      ],
+      "sourceIds": [
+        "tocfl-coct-naer"
+      ],
+      "units": [
+        {
+          "id": "33000000-0000-4000-8000-000000000006",
+          "titleVi": "Giao thông công cộng ở Đài Loan",
+          "lessons": [
+            {
+              "id": "44000000-0000-4000-8000-000000000011",
+              "titleVi": "Đi捷運 ở Đài Bắc",
+              "estimatedMinutes": 25,
+              "objectives": [
+                "Nhận diện 捷運 là cách gọi hệ thống metro trong ngữ cảnh Đài Loan.",
+                "Hỏi nơi xuống và đổi tuyến.",
+                "Hiểu các mục từ Level 2 qua bản hướng dẫn ngắn."
+              ],
+              "introVi": "捷運 là mục từ được liệt kê ở TOCFL Level 2. Trong tiếng Việt có thể dịch là tàu điện ngầm/metro; cách gọi này đặc trưng trong ngữ cảnh Đài Loan. Bài không trộn sang nhãn HSK.",
+              "vocabulary": [
+                {
+                  "id": "55000000-0000-4000-8000-000000000051",
+                  "word": "捷運",
+                  "simplified": "捷运",
+                  "traditional": "捷運",
+                  "pinyin": "jiéyùn",
+                  "pinyinNumber": "jie2yun4",
+                  "translationVi": "tàu điện ngầm/metro (cách gọi tại Đài Loan)",
+                  "partOfSpeech": "danh từ",
+                  "topic": "đi lại Đài Loan",
+                  "classifier": "班",
+                  "exampleSentence": "我每天坐捷運上班。",
+                  "exampleTranslationVi": "Mỗi ngày tôi đi metro đến chỗ làm."
+                },
+                {
+                  "id": "55000000-0000-4000-8000-000000000052",
+                  "word": "換",
+                  "simplified": "换",
+                  "traditional": "換",
+                  "pinyin": "huàn",
+                  "pinyinNumber": "huan4",
+                  "translationVi": "đổi; chuyển",
+                  "partOfSpeech": "động từ",
+                  "topic": "đi lại",
+                  "exampleSentence": "在這一站換車。",
+                  "exampleTranslationVi": "Đổi tàu ở ga này."
+                },
+                {
+                  "id": "55000000-0000-4000-8000-000000000053",
+                  "word": "剛才",
+                  "simplified": "刚才",
+                  "traditional": "剛才",
+                  "pinyin": "gāngcái",
+                  "pinyinNumber": "gang1cai2",
+                  "translationVi": "vừa nãy",
+                  "partOfSpeech": "phó từ",
+                  "topic": "thời gian",
+                  "exampleSentence": "我剛才問過站務員。",
+                  "exampleTranslationVi": "Vừa nãy tôi đã hỏi nhân viên nhà ga."
+                },
+                {
+                  "id": "55000000-0000-4000-8000-000000000054",
+                  "word": "可能",
+                  "simplified": "可能",
+                  "traditional": "可能",
+                  "pinyin": "kěnéng",
+                  "pinyinNumber": "ke3neng2",
+                  "translationVi": "có thể; có khả năng",
+                  "partOfSpeech": "phó từ/tính từ",
+                  "topic": "khả năng",
+                  "exampleSentence": "這班車可能比較快。",
+                  "exampleTranslationVi": "Chuyến tàu này có thể nhanh hơn."
+                },
+                {
+                  "id": "55000000-0000-4000-8000-000000000055",
+                  "word": "興趣",
+                  "simplified": "兴趣",
+                  "traditional": "興趣",
+                  "pinyin": "xìngqù",
+                  "pinyinNumber": "xing4qu4",
+                  "translationVi": "sở thích; hứng thú",
+                  "partOfSpeech": "danh từ",
+                  "topic": "giải trí",
+                  "exampleSentence": "我對臺灣的交通有興趣。",
+                  "exampleTranslationVi": "Tôi hứng thú với giao thông ở Đài Loan."
+                }
+              ],
+              "grammar": {
+                "id": "66000000-0000-4000-8000-000000000011",
+                "titleVi": "Dùng 剛才 và 可能 trong hội thoại",
+                "summaryVi": "剛才 đặt trước hành động để nêu thời điểm vừa xảy ra; 可能 đứng trước vị ngữ để diễn đạt phỏng đoán.",
+                "ruleExplanationVi": "Mẫu thường gặp: chủ ngữ + 剛才 + động từ/cụm động từ; với 可能, đặt trước động từ hoặc tính từ làm vị ngữ. Có thể ghép 可能 với câu chỉ dẫn nhưng cần giữ thứ tự tự nhiên.",
+                "formula": "Chủ ngữ + 剛才 + hành động / Chủ ngữ + 可能 + vị ngữ",
+                "examples": [
+                  {
+                    "source": "我剛才問過站務員。",
+                    "translationVi": "Vừa nãy tôi đã hỏi nhân viên nhà ga.",
+                    "note": "剛才 đứng trước hành động."
+                  },
+                  {
+                    "source": "這班捷運可能比較快。",
+                    "translationVi": "Chuyến metro này có thể nhanh hơn.",
+                    "note": "可能 đứng trước cụm vị ngữ."
+                  }
+                ],
+                "commonErrorsVi": "Không đặt 剛才 ở cuối câu khi nó bổ nghĩa cho toàn bộ hành động.",
+                "exercise": {
+                  "title": "Xác định hành động vừa xảy ra",
+                  "prompt": "Chọn câu nghĩa là “Vừa nãy tôi hỏi nhân viên nhà ga.”",
+                  "options": [
+                    "我剛才問站務員。",
+                    "我問站務員剛才。",
+                    "剛才我站務員問。"
+                  ],
+                  "answer": "我剛才問站務員。",
+                  "explanation": "剛才 đứng trước động từ 問."
+                }
+              },
+              "dialogue": {
+                "title": "Hỏi tuyến metro",
+                "lines": [
+                  {
+                    "speaker": "旅客",
+                    "text": "請問，去車站要坐哪一班捷運？",
+                    "translationVi": "Xin hỏi, đi đến nhà ga thì nên đi chuyến metro nào?"
+                  },
+                  {
+                    "speaker": "站務員",
+                    "text": "坐紅線，在中山站換車。",
+                    "translationVi": "Đi tuyến đỏ, đổi tàu ở ga Trung Sơn."
+                  },
+                  {
+                    "speaker": "旅客",
+                    "text": "我剛才看到另一班車，可能比較快嗎？",
+                    "translationVi": "Vừa nãy tôi thấy một chuyến khác, có thể nhanh hơn không?"
+                  },
+                  {
+                    "speaker": "站務員",
+                    "text": "可能差不多，請看月台的標示。",
+                    "translationVi": "Có thể gần như nhau, xin xem bảng chỉ dẫn ở sân ga."
+                  }
+                ]
+              },
+              "reading": {
+                "title": "Bảng hướng dẫn đi metro",
+                "body": "旅客您好：前往車站請搭紅線，並於中山站換車。若不確定方向，請詢問站務員。剛才的班次可能已經離站，請查看下一班捷運時間。"
+              },
+              "exercises": [
+                {
+                  "id": "77000000-0000-4000-8000-000000000021",
+                  "skill": "reading",
+                  "title": "Đọc chỉ dẫn tuyến",
+                  "prompt": "Hành khách cần đổi tàu ở đâu?",
+                  "options": [
+                    "中山站",
+                    "臺北車站",
+                    "市政府站"
+                  ],
+                  "answer": "中山站",
+                  "explanation": "Bảng chỉ dẫn ghi 於中山站換車."
+                },
+                {
+                  "id": "77000000-0000-4000-8000-000000000022",
+                  "skill": "listening",
+                  "title": "Nghe tên phương tiện",
+                  "prompt": "Phát câu đầu của nhân viên rồi chọn phương tiện được nhắc đến.",
+                  "options": [
+                    "捷運",
+                    "汽車",
+                    "飛機"
+                  ],
+                  "answer": "捷運",
+                  "explanation": "Câu đầu dùng 捷運 để chỉ metro."
+                }
+              ],
+              "writingPromptVi": "Viết một chỉ dẫn 2 câu về tuyến metro và nơi đổi tàu.",
+              "speakingPromptVi": "Hỏi nhân viên nhà ga chuyến nào đi đến điểm cần đến và nhắc lại nơi đổi tuyến.",
+              "summaryVi": "捷運 là metro tại Đài Loan; 剛才 đứng trước hành động; 可能 diễn tả khả năng.",
+              "reviewVocabularyIds": [
+                "55000000-0000-4000-8000-000000000051",
+                "55000000-0000-4000-8000-000000000052",
+                "55000000-0000-4000-8000-000000000053",
+                "55000000-0000-4000-8000-000000000054",
+                "55000000-0000-4000-8000-000000000055"
+              ]
+            }
+          ]
+        },
+        {
+          "id": "33000000-0000-4000-8000-000000000012",
+          "titleVi": "Sinh hoạt cá nhân và sức khỏe",
+          "lessons": [
+            {
+              "id": "44000000-0000-4000-8000-000000000012",
+              "titleVi": "Sở thích và cảm giác đau đầu",
+              "estimatedMinutes": 25,
+              "objectives": [
+                "Nói về một sở thích cá nhân.",
+                "Mô tả triệu chứng đau đầu đơn giản.",
+                "Dùng 可能 để đưa ra một khả năng và không tự chẩn đoán."
+              ],
+              "introVi": "Các từ 頭痛, 發燒, 感覺, 散步, 興趣, 可能 và 剛才 được kiểm tra trong danh sách tham khảo TOCFL Level 2. Một số từ nối, từ chức năng và ngôn ngữ hỗ trợ trong hội thoại không phải mục từ mục tiêu mới.",
+              "vocabulary": [
+                {
+                  "id": "55000000-0000-4000-8000-000000000056",
+                  "word": "頭痛",
+                  "simplified": "头痛",
+                  "traditional": "頭痛",
+                  "pinyin": "tóutòng",
+                  "pinyinNumber": "tou2tong4",
+                  "translationVi": "đau đầu",
+                  "partOfSpeech": "tính từ/vị ngữ",
+                  "topic": "sức khỏe",
+                  "exampleSentence": "我今天頭痛。",
+                  "exampleTranslationVi": "Hôm nay tôi đau đầu."
+                },
+                {
+                  "id": "55000000-0000-4000-8000-000000000061",
+                  "word": "發燒",
+                  "simplified": "发烧",
+                  "traditional": "發燒",
+                  "pinyin": "fāshāo",
+                  "pinyinNumber": "fa1shao1",
+                  "translationVi": "bị sốt",
+                  "partOfSpeech": "động từ",
+                  "topic": "sức khỏe",
+                  "exampleSentence": "他今天發燒。",
+                  "exampleTranslationVi": "Hôm nay anh ấy bị sốt."
+                },
+                {
+                  "id": "55000000-0000-4000-8000-000000000062",
+                  "word": "感覺",
+                  "simplified": "感觉",
+                  "traditional": "感覺",
+                  "pinyin": "gǎnjué",
+                  "pinyinNumber": "gan3jue2",
+                  "translationVi": "cảm giác; cảm thấy",
+                  "partOfSpeech": "danh từ/động từ",
+                  "topic": "sức khỏe",
+                  "exampleSentence": "你感覺怎麼樣？",
+                  "exampleTranslationVi": "Bạn cảm thấy thế nào?"
+                },
+                {
+                  "id": "55000000-0000-4000-8000-000000000063",
+                  "word": "散步",
+                  "simplified": "散步",
+                  "traditional": "散步",
+                  "pinyin": "sànbù",
+                  "pinyinNumber": "san4bu4",
+                  "translationVi": "đi dạo",
+                  "partOfSpeech": "động từ ly hợp",
+                  "topic": "sở thích",
+                  "exampleSentence": "我喜歡散步。",
+                  "exampleTranslationVi": "Tôi thích đi dạo。"
+                },
+                {
+                  "id": "55000000-0000-4000-8000-000000000065",
+                  "word": "背",
+                  "simplified": "背",
+                  "traditional": "背",
+                  "pinyin": "bèi",
+                  "pinyinNumber": "bei4",
+                  "translationVi": "lưng",
+                  "partOfSpeech": "danh từ",
+                  "topic": "sức khỏe",
+                  "exampleSentence": "我的背有一點痛。",
+                  "exampleTranslationVi": "Lưng tôi hơi đau。"
+                }
+              ],
+              "grammar": {
+                "id": "66000000-0000-4000-8000-000000000012",
+                "titleVi": "Mô tả triệu chứng và đưa ra khả năng",
+                "summaryVi": "Có thể nêu triệu chứng trực tiếp, sau đó dùng 可能 để nói về một khả năng.",
+                "ruleExplanationVi": "Cấu trúc 我 + triệu chứng diễn đạt tình trạng hiện tại. Khi đưa ra phỏng đoán, dùng 可能 + mệnh đề. Trong giao tiếp sức khỏe, đây chỉ là cách nói ngôn ngữ; người học không nên dùng câu ví dụ để tự chẩn đoán.",
+                "formula": "我 + triệu chứng / 可能 + mệnh đề",
+                "examples": [
+                  {
+                    "source": "我今天頭痛。",
+                    "translationVi": "Hôm nay tôi đau đầu.",
+                    "note": "Cách mô tả triệu chứng ngắn gọn."
+                  },
+                  {
+                    "source": "可能是太累了。",
+                    "translationVi": "Có thể là do quá mệt.",
+                    "note": "可能 đánh dấu phỏng đoán, không khẳng định nguyên nhân."
+                  }
+                ],
+                "commonErrorsVi": "Không trình bày phỏng đoán như một chẩn đoán chắc chắn.",
+                "exercise": {
+                  "title": "Chọn câu mô tả triệu chứng",
+                  "prompt": "Chọn câu có nghĩa “Hôm nay tôi đau đầu.”",
+                  "options": [
+                    "我今天頭痛。",
+                    "我今天有興趣。",
+                    "我今天休息頭痛。"
+                  ],
+                  "answer": "我今天頭痛。",
+                  "explanation": "頭痛 diễn tả tình trạng đau đầu."
+                }
+              },
+              "dialogue": {
+                "title": "Sở thích cuối tuần và sức khỏe",
+                "lines": [
+                  {
+                    "speaker": "同事",
+                    "text": "你有什麼興趣？",
+                    "translationVi": "Bạn có sở thích gì?"
+                  },
+                  {
+                    "speaker": "小陳",
+                    "text": "我喜歡散步。你呢？",
+                    "translationVi": "Tôi thích đi dạo. Còn bạn?"
+                  },
+                  {
+                    "speaker": "同事",
+                    "text": "我今天頭痛。你感覺怎麼樣？",
+                    "translationVi": "Hôm nay tôi đau đầu. Bạn cảm thấy thế nào?"
+                  },
+                  {
+                    "speaker": "小陳",
+                    "text": "我的背有一點痛。",
+                    "translationVi": "Lưng tôi hơi đau。"
+                  }
+                ]
+              },
+              "reading": {
+                "title": "Tin nhắn hỏi thăm",
+                "body": "週末我喜歡散步，這是我的興趣。今天朋友頭痛，背也有一點痛。我剛才問他感覺怎麼樣，他說可能發燒了，要先去看醫生。"
+              },
+              "exercises": [
+                {
+                  "id": "77000000-0000-4000-8000-000000000023",
+                  "skill": "reading",
+                  "title": "Đọc tin nhắn sức khỏe",
+                  "prompt": "Người viết muốn làm gì trước?",
+                  "options": [
+                    "可能發燒了",
+                    "想坐捷運",
+                    "要去旅行"
+                  ],
+                  "answer": "可能發燒了",
+                  "explanation": "Bài đọc ghi rõ bạn của người nói có thể bị sốt và cần đi khám."
+                },
+                {
+                  "id": "77000000-0000-4000-8000-000000000024",
+                  "skill": "listening",
+                  "title": "Nghe sở thích",
+                  "prompt": "Phát câu của Tiểu Trần rồi chọn khả năng bạn ấy nêu ra.",
+                  "options": [
+                    "可能發燒了",
+                    "想坐捷運",
+                    "要去旅行"
+                  ],
+                  "answer": "可能發燒了",
+                  "explanation": "Tiểu Trần nói 你可能發燒了 (có thể bạn bị sốt)."
+                },
+                {
+                  "id": "77000000-0000-4000-8000-000000000030",
+                  "skill": "listening",
+                  "title": "Nghe ga đổi tuyến",
+                  "prompt": "Hành khách đổi tàu ở ga nào?",
+                  "options": [
+                    "中山站",
+                    "臺北車站",
+                    "市政府站"
+                  ],
+                  "answer": "中山站",
+                  "explanation": "Nhân viên nói: 在中山站換車 (đổi tàu ở ga Trung Sơn)."
+                }
+              ],
+              "writingPromptVi": "Viết một tin nhắn 2–3 câu mô tả cảm giác và xin nghỉ ngơi; không cần nêu thông tin sức khỏe riêng tư.",
+              "speakingPromptVi": "Luyện đóng vai đồng nghiệp hỏi thăm và gợi ý nghỉ ngơi; dùng 可能 cho phỏng đoán.",
+              "summaryVi": "頭痛 = đau đầu; 休息 = nghỉ ngơi; 可能 nêu khả năng; 剛才 nêu thời điểm vừa qua.",
+              "reviewVocabularyIds": [
+                "55000000-0000-4000-8000-000000000056",
+                "55000000-0000-4000-8000-000000000061",
+                "55000000-0000-4000-8000-000000000062",
+                "55000000-0000-4000-8000-000000000063",
+                "55000000-0000-4000-8000-000000000065"
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

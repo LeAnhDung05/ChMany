@@ -276,6 +276,11 @@ export default function GameSessionPage() {
               <Badge variant="outline" className="text-[10px] py-0 px-1.5 border-indigo-200 text-indigo-700">
                 {session.targetLevel}
               </Badge>
+              {session.frameworkId && (
+                <Badge variant="outline" className="text-[10px] py-0 px-1.5 border-slate-200 text-slate-600">
+                  {session.frameworkId === "hsk_3_0" ? "HSK 3.0" : session.frameworkId === "hsk_legacy" ? "HSK Legacy" : session.frameworkId === "tocfl" ? "TOCFL" : "CEFR"}
+                </Badge>
+              )}
             </div>
             <div className="text-[11px] text-slate-400">
               Câu {currentIdx + 1} trên {session.totalQuestions}

@@ -97,6 +97,9 @@ export default function CourseDetailPage() {
             </Badge>
             <span className="text-xs text-slate-400">•</span>
             <span className="text-xs font-semibold text-slate-500">{totalCount} bài học</span>
+            {!course.isPublished && (
+              <Badge variant="warning" className="text-[10px]">Bản xem trước · cần biên tập</Badge>
+            )}
           </div>
 
           <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
@@ -105,6 +108,21 @@ export default function CourseDetailPage() {
           <p className="mt-2 text-xs text-slate-600 max-w-3xl leading-relaxed">
             {course.descriptionVi}
           </p>
+
+          {!course.isPublished && (
+            <p className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900" role="status">
+              Nội dung đang ở bản xem trước và chưa được biên tập viên duyệt để phát hành.
+            </p>
+          )}
+
+          {course.learningObjectivesVi && course.learningObjectivesVi.length > 0 && (
+            <div className="mt-5 rounded-xl bg-slate-50 p-4">
+              <h2 className="text-xs font-bold uppercase tracking-wide text-slate-700">Mục tiêu học tập</h2>
+              <ul className="mt-2 list-disc space-y-1 pl-5 text-xs leading-relaxed text-slate-600">
+                {course.learningObjectivesVi.map((objective) => <li key={objective}>{objective}</li>)}
+              </ul>
+            </div>
+          )}
 
           <div className="mt-6 flex items-center justify-between border-t border-slate-100 pt-4">
             <div className="flex items-center gap-2 text-xs text-slate-500">

@@ -81,6 +81,7 @@ export interface GameSession {
   userId: string;
   gameId: string;
   languageCode: LanguageCode;
+  frameworkId?: string;
   targetLevel: string;
   difficulty: GameDifficulty;
   status: GameSessionStatus;

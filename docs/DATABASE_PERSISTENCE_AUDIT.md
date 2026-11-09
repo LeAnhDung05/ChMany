@@ -54,3 +54,4 @@ Toàn bộ các thực thể học tập đã được thiết kế sẵn trong 
 ### Đặc tính nổi bật:
 - **Tự động phục hồi:** Khi học viên tải lại trang thi thử, hệ thống gọi `getOrResumeExamAttempt` để khôi phục toàn bộ câu trả lời đã autosave và thời gian làm bài còn lại chính xác từng giây.
 - **Không ghi đè dữ liệu cũ:** Sử dụng cú pháp `ON CONFLICT DO UPDATE` với kiểm tra điều kiện logic, đảm bảo kết quả thi đã chấm không bị học viên sửa đổi trái phép.
+

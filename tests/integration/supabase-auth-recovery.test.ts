@@ -205,8 +205,8 @@ describe("Supabase Production Authentication & Learning Persistence Recovery", (
       expect(recovered.attempt.answers).toHaveProperty("q_de_a1_1");
 
       // 4. Submit and deterministically grade
-      const { result, attempt: submitted } = await repository.submitExamAttempt(attempt.id, testUserId, {
-        "q_de_a1_1": "a",
+      const { result, attempt: submitted } = await repository.submitExamAttempt(attempt.id, {
+        "q_de_a1_1": { studentAnswer: "a", isFlagged: false },
       });
 
       expect(submitted.status).toBe("graded");
@@ -270,7 +270,7 @@ describe("Supabase Production Authentication & Learning Persistence Recovery", (
 
       // Attempt submit requires server-calculated score, not trusting client score
       const attempt = await repository.createExamAttempt(testUserId, exam.id);
-      const { result } = await repository.submitExamAttempt(attempt.id, testUserId, {});
+      const { result } = await repository.submitExamAttempt(attempt.id, {});
 
       // Score must be server authoritative
       expect(result.totalScore).toBeDefined();

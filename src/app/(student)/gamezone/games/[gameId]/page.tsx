@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { useParams, useRouter } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { useRouteLanguage } from "@/hooks/use-route-language";
 import { Button } from "@/components/ui/button";
@@ -23,10 +23,12 @@ import {
 } from "lucide-react";
 import { GameDefinition, GameDifficulty } from "@/types/gamezone";
 import { gameZoneReadiness } from "@/config/gamezone-readiness";
+import { resolveGameRouteSelection } from "@/lib/vocabulary-routing";
 
 export default function GameDetailPage() {
   const params = useParams();
   const router = useRouter();
+  const searchParams = useSearchParams();
   const gameId = params.gameId as string;
   const { activeLanguage } = useRouteLanguage();
 
@@ -34,7 +36,9 @@ export default function GameDetailPage() {
   const [loading, setLoading] = useState(true);
   const [selectedDifficulty, setSelectedDifficulty] = useState<GameDifficulty>("adaptive");
   const [selectedMode, setSelectedMode] = useState<string>("");
-  const [selectedLevel, setSelectedLevel] = useState(activeLanguage === "de" ? "A1" : "HSK 1");
+  const routeSelection = resolveGameRouteSelection(activeLanguage, searchParams.get("track"), searchParams.get("level"));
+  const [selectedFramework, setSelectedFramework] = useState(routeSelection.frameworkId);
+  const [selectedLevel, setSelectedLevel] = useState(routeSelection.levelCode);
   const [questionCount, setQuestionCount] = useState<number>(5);
   const [availableQuestionCount, setAvailableQuestionCount] = useState<number | null>(null);
   const [availabilityError, setAvailabilityError] = useState("");
@@ -43,8 +47,27 @@ export default function GameDetailPage() {
   const [errorMsg, setErrorMsg] = useState("");
 
   useEffect(() => {
-    setSelectedLevel(activeLanguage === "de" ? "A1" : "HSK 1");
-  }, [activeLanguage]);
+    const selection = resolveGameRouteSelection(activeLanguage, searchParams.get("track"), searchParams.get("level"));
+    setSelectedFramework(selection.frameworkId);
+    setSelectedLevel(selection.levelCode);
+  }, [activeLanguage, searchParams]);
+
+  const levelOptions = activeLanguage === "de"
+    ? ["A1", "A2"]
+    : selectedFramework === "hsk_legacy"
+      ? ["HSK 1", "HSK 2"]
+      : ["1", "2"];
+
+  const selectedFrameworkLabel = activeLanguage === "de"
+    ? `Tiếng Đức CEFR ${selectedLevel}`
+    : selectedFramework === "tocfl"
+      ? `TOCFL Level ${selectedLevel} · Band A`
+      : selectedFramework === "hsk_legacy"
+        ? `HSK Legacy 2.0 ${selectedLevel}`
+        : `HSK 3.0 Level ${selectedLevel}`;
+  const frameworkQuery = new URLSearchParams({ lang: activeLanguage });
+  if (activeLanguage === "zh") frameworkQuery.set("track", selectedFramework);
+  frameworkQuery.set("level", selectedLevel);
 
   useEffect(() => {
     async function loadGame() {
@@ -77,7 +100,7 @@ export default function GameDetailPage() {
     setAvailableQuestionCount(null);
     setAvailabilityError("");
     setIsAvailabilityLoading(true);
-    const query = new URLSearchParams({ language: activeLanguage, level: selectedLevel });
+    const query = new URLSearchParams({ language: activeLanguage, level: selectedLevel, frameworkId: selectedFramework });
     fetch(`/api/gamezone/games/${game.id}/availability?${query.toString()}`)
       .then(async (response) => {
         const data = await response.json();
@@ -97,7 +120,7 @@ export default function GameDetailPage() {
         if (!cancelled) setIsAvailabilityLoading(false);
       });
     return () => { cancelled = true; };
-  }, [game, activeLanguage, selectedLevel]);
+  }, [game, activeLanguage, selectedFramework, selectedLevel]);
 
   const handleStartSession = async () => {
     if (!game) return;
@@ -111,6 +134,7 @@ export default function GameDetailPage() {
         body: JSON.stringify({
           gameId: game.id,
           language: activeLanguage,
+          frameworkId: selectedFramework,
           level: selectedLevel,
           difficulty: selectedDifficulty,
           questionCount,
@@ -158,7 +182,7 @@ export default function GameDetailPage() {
       {/* Back button */}
       <div>
         <Link
-          href="/gamezone"
+          href={`/gamezone?${frameworkQuery.toString()}`}
           className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-slate-900 transition-colors"
         >
           <ArrowLeft className="h-4 w-4" />
@@ -173,10 +197,10 @@ export default function GameDetailPage() {
             {game.category.toUpperCase()}
           </Badge>
           <Badge className="bg-white/20 text-white border-white/20 text-xs font-bold py-0.5 px-2.5">
-            {activeLanguage === "de" ? "Tiếng Đức A1–A2" : "Tiếng Trung HSK 1–2"}
+            {selectedFrameworkLabel}
           </Badge>
           <Badge className="bg-white/20 text-white border-white/20 text-xs font-bold py-0.5 px-2.5">
-            {activeLanguage === "de" ? "🇩🇪 Tiếng Đức CEFR" : "🇨🇳 Tiếng Trung HSK/TOCFL"}
+            {activeLanguage === "de" ? "🇩🇪 CEFR" : selectedFramework === "tocfl" ? "🇹🇼 TOCFL" : "🇨🇳 HSK"}
           </Badge>
         </div>
 
@@ -226,7 +250,28 @@ export default function GameDetailPage() {
           <div className="space-y-2">
             <label className="text-xs font-bold text-slate-700 block">Cấp độ luyện tập:</label>
             <div className="flex flex-wrap gap-2">
-              {(activeLanguage === "de" ? ["A1", "A2"] : ["HSK 1", "HSK 2"]).map((level) => (
+              {activeLanguage === "zh" && (
+                <div className="mb-3 flex flex-wrap gap-2" role="group" aria-label="Chọn khung tiếng Trung">
+                  {[
+                    { id: "hsk_3_0", label: "HSK 3.0" },
+                    { id: "hsk_legacy", label: "HSK Legacy 2.0" },
+                    { id: "tocfl", label: "TOCFL · Đài Loan" },
+                  ].map((framework) => (
+                    <button
+                      key={framework.id}
+                      type="button"
+                      onClick={() => {
+                        setSelectedFramework(framework.id as typeof selectedFramework);
+                        setSelectedLevel(framework.id === "hsk_legacy" ? "HSK 1" : "1");
+                      }}
+                      className={`rounded-lg border px-3 py-2 text-xs font-bold ${selectedFramework === framework.id ? "border-red-700 bg-red-700 text-white" : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"}`}
+                    >
+                      {framework.label}
+                    </button>
+                  ))}
+                </div>
+              )}
+              {levelOptions.map((level) => (
                 <button
                   key={level}
                   type="button"

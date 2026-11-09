@@ -1,5 +1,15 @@
 export type LanguageCode = "de" | "zh";
 export type ChineseScript = "simplified" | "traditional";
+export type ContentEditorialStatus =
+  | "draft"
+  | "pending_review"
+  | "needs_human_review"
+  | "approved"
+  | "published"
+  | "rejected"
+  | "archived"
+  | "superseded";
+export type ContentSourceOrigin = "original_chmany" | "official_syllabus_mapping" | "reference_mapping_pending_review" | "licensed" | "unknown";
 export type UserRole = "student" | "content_editor" | "teacher" | "admin" | "super_admin";
 
 export type SubscriptionTier = "free" | "pro" | "vip";
@@ -59,8 +69,16 @@ export interface Course {
   id: string;
   levelId: string;
   languageCode: LanguageCode;
+  frameworkId?: string;
+  levelCode?: string;
   titleVi: string;
   descriptionVi: string;
+  learningObjectivesVi?: string[];
+  sourceIds?: string[];
+  sourceOrigin?: ContentSourceOrigin;
+  rightsStatus?: string;
+  editorialStatus?: ContentEditorialStatus;
+  contentVersion?: string;
   thumbnailUrl?: string;
   orderIndex: number;
   isPublished: boolean;
@@ -74,6 +92,8 @@ export interface CourseUnit {
   courseId: string;
   titleVi: string;
   orderIndex: number;
+  frameworkId?: string;
+  editorialStatus?: ContentEditorialStatus;
   lessons?: Lesson[];
 }
 
@@ -100,11 +120,17 @@ export interface Lesson {
   id: string;
   unitId: string;
   languageCode?: LanguageCode;
+  frameworkId?: string;
+  levelCode?: string;
   titleVi: string;
   objectives?: string[];
   estimatedMinutes: number;
   orderIndex: number;
   isPublished: boolean;
+  editorialStatus?: ContentEditorialStatus;
+  sourceOrigin?: ContentSourceOrigin;
+  rightsStatus?: string;
+  contentVersion?: string;
   blocks?: LessonBlock[];
   isCompleted?: boolean;
 }
@@ -113,10 +139,15 @@ export interface VocabularyItem {
   id: string;
   languageCode: LanguageCode;
   levelCode: string;
+  frameworkId?: string;
   word: string;
   translationVi: string;
   translationEn?: string;
   pronunciation?: string; // IPA or Pinyin
+  pronunciationIpa?: string;
+  pinyinNumber?: string;
+  zhClassifier?: string;
+  deCollocation?: string;
   audioUrl?: string;
   partOfSpeech?: string;
   topic?: string;
@@ -131,6 +162,11 @@ export interface VocabularyItem {
   // Examples
   exampleSentence?: string;
   exampleTranslationVi?: string;
+  sourceOrigin?: ContentSourceOrigin;
+  rightsStatus?: string;
+  editorialStatus?: ContentEditorialStatus;
+  contentVersion?: string;
+  isPublished?: boolean;
 }
 
 export type ReviewRating = "again" | "hard" | "good" | "easy";
@@ -152,6 +188,7 @@ export interface GrammarTopic {
   id: string;
   languageCode: LanguageCode;
   levelCode: string;
+  frameworkId?: string;
   titleVi: string;
   summaryVi: string;
   ruleExplanationVi: string;
@@ -161,6 +198,19 @@ export interface GrammarTopic {
     note?: string;
   }[];
   exceptionsVi?: string;
+  formula?: string;
+  commonErrorsVi?: string;
+  practiceItem?: {
+    title: string;
+    prompt: string;
+    options: string[];
+    answer: string;
+    explanation: string;
+  };
+  editorialStatus?: ContentEditorialStatus;
+  sourceOrigin?: ContentSourceOrigin;
+  rightsStatus?: string;
+  contentVersion?: string;
   orderIndex: number;
 }
 
@@ -193,6 +243,8 @@ export interface QuestionBankItem {
   id: string;
   languageCode: LanguageCode;
   levelCode: string;
+  frameworkId?: string;
+  lessonId?: string;
   skill: QuestionSkill;
   questionType: QuestionType;
   difficulty: "easy" | "medium" | "hard";
@@ -207,6 +259,10 @@ export interface QuestionBankItem {
   defaultPoints: number;
   tags?: string[];
   isPublished: boolean;
+  editorialStatus?: ContentEditorialStatus;
+  sourceOrigin?: ContentSourceOrigin;
+  rightsStatus?: string;
+  contentVersion?: string;
   materialOrigin?: "official_specification" | "original_practice";
   disclaimerVi?: string;
 }

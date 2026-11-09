@@ -43,6 +43,9 @@ export default function LessonDetailPage() {
   const { user, activeLanguage } = useAuthStore();
 
   const [lesson, setLesson] = useState<Lesson | null>(null);
+  const [prevLessonId, setPrevLessonId] = useState<string | null>(null);
+  const [nextLessonId, setNextLessonId] = useState<string | null>(null);
+  const [parentCourseId, setParentCourseId] = useState<string | null>(null);
   const [isCompleted, setIsCompleted] = useState(false);
   const [loading, setLoading] = useState(true);
   const [showAITutor, setShowAITutor] = useState(false);
@@ -72,6 +75,28 @@ export default function LessonDetailPage() {
     async function load() {
       const data = await repository.getLessonById(lessonId);
       setLesson(data);
+      if (data) {
+        const units = repository.getAllUnits();
+        const parentUnit = units.find((u) => u.id === data.unitId);
+        if (parentUnit) {
+          setParentCourseId(parentUnit.courseId);
+          const courseDetails = await repository.getCourseById(parentUnit.courseId);
+          if (courseDetails) {
+            const allCourseLessons = courseDetails.units.flatMap((u) => u.lessons || []);
+            const currentIndex = allCourseLessons.findIndex((l) => l.id === lessonId);
+            if (currentIndex > 0) {
+              setPrevLessonId(allCourseLessons[currentIndex - 1].id);
+            } else {
+              setPrevLessonId(null);
+            }
+            if (currentIndex >= 0 && currentIndex < allCourseLessons.length - 1) {
+              setNextLessonId(allCourseLessons[currentIndex + 1].id);
+            } else {
+              setNextLessonId(null);
+            }
+          }
+        }
+      }
       if (user && studentDataReadiness.durablePersistence) {
         const completed = await repository.getLessonProgress(user.id, lessonId);
         setIsCompleted(completed);
@@ -261,6 +286,11 @@ export default function LessonDetailPage() {
 
       {/* Content Blocks */}
       <div className="space-y-6">
+        {!lesson.isPublished && (
+          <div className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-900" role="status">
+            Bài học đang ở bản xem trước và cần biên tập viên duyệt trước khi phát hành.
+          </div>
+        )}
         {(isLocked ? lesson.blocks?.slice(0, 1) : lesson.blocks)?.map((block, idx) => {
           return (
             <div key={block.id} className="transition-all">
@@ -274,6 +304,45 @@ export default function LessonDetailPage() {
                   </CardHeader>
                   <CardContent className="p-6 pt-2 text-xs sm:text-sm text-slate-700 leading-relaxed">
                     <p>{block.content.body}</p>
+                    {block.content.contentType === "reading" && (
+                      <div className="mt-4 space-y-3">
+                        {block.content.grammarNotes?.length > 0 && (
+                          <section aria-label="Ghi chú ngữ pháp trong bài đọc">
+                            <h3 className="font-semibold text-slate-900">Điểm ngữ pháp cần chú ý</h3>
+                            <ul className="mt-1 list-disc space-y-1 pl-5">
+                              {block.content.grammarNotes.map((note: string, noteIdx: number) => <li key={noteIdx}>{note}</li>)}
+                            </ul>
+                          </section>
+                        )}
+                        {block.content.translationVi && (
+                          <details className="rounded-lg border border-slate-200 bg-slate-50 p-3">
+                            <summary className="cursor-pointer font-semibold text-slate-800">Mở bản dịch tiếng Việt</summary>
+                            <p className="mt-2">{block.content.translationVi}</p>
+                          </details>
+                        )}
+                      </div>
+                    )}
+                    {(block.content.writingAssessment || block.content.speakingAssessment) && (
+                      <div className="mt-4 grid gap-4 sm:grid-cols-2">
+                        {block.content.writingAssessment && (
+                          <section aria-label="Tiêu chí tự kiểm tra bài viết">
+                            <h3 className="font-semibold text-slate-900">Tự kiểm tra bài viết</h3>
+                            <ul className="mt-1 list-disc space-y-1 pl-5">
+                              {block.content.writingAssessment.criteriaVi?.map((criterion: string, criterionIdx: number) => <li key={criterionIdx}>{criterion}</li>)}
+                            </ul>
+                            {block.content.writingAssessment.sampleResponseVi && <p className="mt-2"><span className="font-medium">Bài mẫu:</span> {block.content.writingAssessment.sampleResponseVi}</p>}
+                          </section>
+                        )}
+                        {block.content.speakingAssessment && (
+                          <section aria-label="Tiêu chí tự kiểm tra bài nói">
+                            <h3 className="font-semibold text-slate-900">Tự kiểm tra bài nói</h3>
+                            <ul className="mt-1 list-disc space-y-1 pl-5">
+                              {block.content.speakingAssessment.criteriaVi?.map((criterion: string, criterionIdx: number) => <li key={criterionIdx}>{criterion}</li>)}
+                            </ul>
+                          </section>
+                        )}
+                      </div>
+                    )}
                   </CardContent>
                 </Card>
               )}
@@ -288,6 +357,11 @@ export default function LessonDetailPage() {
                     </div>
                   </CardHeader>
                   <CardContent className="p-6 pt-0 space-y-3">
+                    {block.content.audioStatus === "audio_pending" && (
+                      <p className="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900" role="status">
+                        Có transcript; bản thu âm chưa có. Nút phát dùng giọng tổng hợp của trình duyệt.
+                      </p>
+                    )}
                     {block.content.lines.map((line: any, lIdx: number) => (
                       <div key={lIdx} className="rounded-xl border border-indigo-100/70 bg-white p-3.5 shadow-2xs">
                         <div className="flex items-center justify-between mb-1">
@@ -327,6 +401,14 @@ export default function LessonDetailPage() {
                               size="xs"
                             />
                           </div>
+                          {w.pronunciation && (
+                            <p className="mt-1 text-[11px] font-medium text-indigo-700">{w.pronunciation}</p>
+                          )}
+                          {(w.simplified || w.traditional) && w.simplified !== w.traditional && (
+                            <p className="mt-1 text-[11px] text-slate-500">
+                              简体 {w.simplified || "—"} · 繁體 {w.traditional || "—"}
+                            </p>
+                          )}
                           <p className="text-xs text-slate-700 font-medium mt-1">{w.translation}</p>
                           {w.example && (
                             <p className="text-[11px] text-slate-400 italic mt-1">Ví dụ: {w.example}</p>
@@ -481,7 +563,16 @@ export default function LessonDetailPage() {
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2 flex-wrap">
+          {prevLessonId && (
+            <Link href={`/lessons/${prevLessonId}`}>
+              <Button variant="outline" className="gap-1.5 text-xs font-semibold">
+                <ArrowLeft className="h-3.5 w-3.5" />
+                <span>Bài trước</span>
+              </Button>
+            </Link>
+          )}
+
           {!isCompleted && studentDataReadiness.durablePersistence ? (
             <Button onClick={handleMarkCompleted} variant="success" className="gap-2 text-xs font-semibold">
               <CheckCircle2 className="h-4 w-4" />
@@ -496,12 +587,21 @@ export default function LessonDetailPage() {
             <Button variant="outline" disabled className="text-xs">Hoàn thành chưa khả dụng</Button>
           )}
 
-          <Link href="/courses">
-            <Button variant="default" className="gap-1.5 text-xs font-semibold">
-              <span>Bài học kế tiếp</span>
-              <ArrowRight className="h-3.5 w-3.5" />
-            </Button>
-          </Link>
+          {nextLessonId ? (
+            <Link href={`/lessons/${nextLessonId}`}>
+              <Button variant="default" className="gap-1.5 text-xs font-semibold">
+                <span>Bài kế tiếp</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </Button>
+            </Link>
+          ) : (
+            <Link href={parentCourseId ? `/courses/${parentCourseId}` : "/courses"}>
+              <Button variant="default" className="gap-1.5 text-xs font-semibold bg-emerald-700 hover:bg-emerald-800 text-white">
+                <span>Về giáo trình khóa học</span>
+                <CheckCircle2 className="h-3.5 w-3.5" />
+              </Button>
+            </Link>
+          )}
         </div>
       </div>
 

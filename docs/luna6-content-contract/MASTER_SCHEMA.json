@@ -1,0 +1,96 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ChMany Luna6 Master Content Bundle Schema",
+  "description": "Root JSON Schema validating multi-entity curriculum bundles exported by Luna6 pipeline for ingestion into ChMany.",
+  "type": "object",
+  "required": [
+    "bundleId",
+    "bundleVersion",
+    "createdAt",
+    "targetLanguage",
+    "courses",
+    "modules",
+    "lessons",
+    "vocabulary",
+    "grammar"
+  ],
+  "properties": {
+    "bundleId": {
+      "type": "string",
+      "pattern": "^bundle_[a-zA-Z0-9_-]+$",
+      "description": "Unique pipeline release identifier.",
+      "example": "bundle_luna6_de_a1_wave2"
+    },
+    "bundleVersion": {
+      "type": "string",
+      "description": "SemVer string of the content release.",
+      "example": "2.0.0"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "example": "2026-03-31T12:00:00.000Z"
+    },
+    "author": {
+      "type": "string",
+      "description": "Authoring team or agent pipeline identifier.",
+      "example": "Luna6 Content Pipeline Automation"
+    },
+    "targetLanguage": {
+      "type": "string",
+      "enum": ["de", "zh", "multilingual"],
+      "description": "Language scope of the bundle.",
+      "example": "de"
+    },
+    "notes": {
+      "type": "string"
+    },
+    "sources": {
+      "type": "array",
+      "description": "Cited syllabus sources and copyright licenses.",
+      "items": { "$ref": "SOURCE_LICENSE_SCHEMA.json" }
+    },
+    "courses": {
+      "type": "array",
+      "description": "Top-level course definitions.",
+      "items": { "$ref": "COURSE_SCHEMA.json" }
+    },
+    "modules": {
+      "type": "array",
+      "description": "Pedagogical units / modules belonging to courses.",
+      "items": { "$ref": "MODULE_SCHEMA.json" }
+    },
+    "lessons": {
+      "type": "array",
+      "description": "Interactive lessons belonging to modules.",
+      "items": { "$ref": "LESSON_SCHEMA.json" }
+    },
+    "vocabulary": {
+      "type": "array",
+      "description": "Canonical lexical vocabulary items.",
+      "items": { "$ref": "VOCABULARY_SCHEMA.json" }
+    },
+    "grammar": {
+      "type": "array",
+      "description": "Curated grammar rule topics and illustrative examples.",
+      "items": { "$ref": "GRAMMAR_SCHEMA.json" }
+    },
+    "readings": {
+      "type": "array",
+      "description": "Comprehension passages.",
+      "items": { "$ref": "READING_SCHEMA.json" }
+    },
+    "dialogues": {
+      "type": "array",
+      "description": "Conversation exchanges.",
+      "items": { "$ref": "DIALOGUE_SCHEMA.json" }
+    },
+    "exercises": {
+      "type": "array",
+      "description": "Questions and assessment items.",
+      "items": { "$ref": "EXERCISE_SCHEMA.json" }
+    }
+  },
+  "additionalProperties": false
+}
+

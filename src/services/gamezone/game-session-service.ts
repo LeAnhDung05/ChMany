@@ -24,6 +24,7 @@ export class GameSessionService {
     userId: string;
     gameId: string;
     language: LanguageCode;
+    frameworkId?: string;
     level?: string;
     difficulty?: GameDifficulty;
     questionCount?: number;
@@ -33,6 +34,7 @@ export class GameSessionService {
       userId,
       gameId,
       language,
+      frameworkId = language === "de" ? "cefr" : "hsk_legacy",
       level = "A1",
       difficulty = "adaptive",
       questionCount = 10,
@@ -47,6 +49,7 @@ export class GameSessionService {
     const questions = await gameQuestionService.generateQuestionsForGame({
       gameId,
       language,
+      frameworkId,
       level,
       difficulty,
       count: questionCount,
@@ -64,6 +67,7 @@ export class GameSessionService {
       userId,
       gameId: gameDef.id,
       languageCode: language,
+      frameworkId,
       targetLevel: level,
       difficulty,
       status: "active",

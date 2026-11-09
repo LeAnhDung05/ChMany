@@ -1,0 +1,231 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ChMany Luna6 Vocabulary Schema",
+  "description": "Canonical schema for vocabulary items across German (CEFR) and Chinese (HSK 3.0 / Legacy HSK / TOCFL). Separates lexical identity from curriculum level mappings.",
+  "type": "object",
+  "required": [
+    "id",
+    "languageCode",
+    "program",
+    "levelCode",
+    "word",
+    "translationVi",
+    "sourceOrigin",
+    "editorialStatus",
+    "isPublished"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Unique stable identifier for the vocabulary entry.",
+      "pattern": "^[0-9a-fA-F-]{36}$|^voc_[a-zA-Z0-9_-]+$",
+      "example": "voc_de_haus"
+    },
+    "languageCode": {
+      "type": "string",
+      "enum": ["de", "zh"],
+      "description": "Language: 'de' for German, 'zh' for Chinese.",
+      "example": "de"
+    },
+    "program": {
+      "type": "string",
+      "enum": ["cefr", "hsk_3_0", "hsk_legacy", "tocfl"],
+      "description": "Primary learning program standard.",
+      "example": "cefr"
+    },
+    "levelCode": {
+      "type": "string",
+      "description": "Primary level code (e.g. A1, A2, 1, 2).",
+      "example": "A1"
+    },
+    "word": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100,
+      "description": "Lexical headword or phrase as spoken/written.",
+      "example": "Haus"
+    },
+    "translationVi": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 255,
+      "description": "Accurate, contextual Vietnamese meaning.",
+      "example": "ngôi nhà, căn nhà"
+    },
+    "translationEn": {
+      "type": "string",
+      "maxLength": 255,
+      "description": "Optional English reference translation.",
+      "example": "house"
+    },
+    "partOfSpeech": {
+      "type": "string",
+      "enum": [
+        "noun",
+        "verb",
+        "adjective",
+        "adverb",
+        "pronoun",
+        "preposition",
+        "conjunction",
+        "interjection",
+        "particle",
+        "measure_word",
+        "phrase",
+        "idiom"
+      ],
+      "description": "Grammatical category of the word.",
+      "example": "noun"
+    },
+    "topic": {
+      "type": "string",
+      "description": "Thematic classification (e.g. Chào hỏi, Gia đình, Đồ ăn, Nơi chốn).",
+      "example": "Nhà cửa & Nơi ở"
+    },
+    "pronunciation": {
+      "type": "string",
+      "description": "Phonetic or pinyin display string.",
+      "example": "[haʊ̯s]"
+    },
+    "pronunciationIpa": {
+      "type": "string",
+      "description": "Standard IPA transcription."
+    },
+    "deArticle": {
+      "type": "string",
+      "enum": ["der", "die", "das"],
+      "description": "Required for German nouns: definite grammatical gender article.",
+      "example": "das"
+    },
+    "dePlural": {
+      "type": "string",
+      "description": "Plural form for German nouns. Required unless non-countable.",
+      "example": "Häuser"
+    },
+    "deCollocation": {
+      "type": "string",
+      "description": "Common German verb/preposition phrase collocation (e.g. 'zu Hause', 'nach Hause').",
+      "example": "zu Hause sein"
+    },
+    "deVerbPast": {
+      "type": "string",
+      "description": "German Präteritum form for verbs (e.g. 'machte', 'ging')."
+    },
+    "deVerbPerfect": {
+      "type": "string",
+      "description": "German Perfekt auxiliary + participle (e.g. 'hat gemacht', 'ist gegangen')."
+    },
+    "simplified": {
+      "type": "string",
+      "description": "Simplified Chinese characters (for Chinese entries).",
+      "example": "朋友"
+    },
+    "traditional": {
+      "type": "string",
+      "description": "Traditional Chinese characters (for Chinese entries, required for TOCFL).",
+      "example": "朋友"
+    },
+    "pinyin": {
+      "type": "string",
+      "description": "Accented tone-marked Hanyu Pinyin (e.g. 'péngyou', 'nǐ hǎo').",
+      "example": "péngyou"
+    },
+    "pinyinNumber": {
+      "type": "string",
+      "description": "Numbered pinyin representation for robust search indexing (e.g. 'peng2you0').",
+      "example": "peng2you"
+    },
+    "zhuyin": {
+      "type": "string",
+      "description": "Zhuyin Fuhao (Bopomofo) phonetics (e.g. ㄆㄥˊ ㄧㄡ˙).",
+      "example": "ㄆㄥˊ ㄧㄡ˙"
+    },
+    "zhClassifier": {
+      "type": "string",
+      "description": "Default Chinese measure word / classifier (量词).",
+      "example": "个"
+    },
+    "exampleSentence": {
+      "type": "string",
+      "minLength": 3,
+      "description": "Illustrative usage example in the target language.",
+      "example": "Das ist ein schönes Haus."
+    },
+    "exampleTranslationVi": {
+      "type": "string",
+      "minLength": 3,
+      "description": "Vietnamese translation of the illustrative example sentence.",
+      "example": "Đó là một ngôi nhà đẹp."
+    },
+    "examples": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["sentence", "translationVi"],
+        "properties": {
+          "id": { "type": "string" },
+          "sentence": { "type": "string" },
+          "pinyin": { "type": "string" },
+          "translationVi": { "type": "string" },
+          "audioUrl": { "type": "string" },
+          "orderIndex": { "type": "integer" }
+        }
+      }
+    },
+    "programMappings": {
+      "type": "array",
+      "description": "Maps this single lexical entity to multiple syllabus frameworks without duplicating entries.",
+      "items": {
+        "type": "object",
+        "required": ["program", "levelCode"],
+        "properties": {
+          "program": { "type": "string", "enum": ["cefr", "hsk_3_0", "hsk_legacy", "tocfl"] },
+          "levelCode": { "type": "string" },
+          "isCore": { "type": "boolean", "default": true },
+          "syllabusRank": { "type": "integer" }
+        }
+      }
+    },
+    "sourceIds": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Referenced sources or standard syllabus codes.",
+      "example": ["goethe-a1-wordlist"]
+    },
+    "sourceOrigin": {
+      "type": "string",
+      "enum": [
+        "official_standard_metadata",
+        "original_chmany",
+        "open_licensed_external",
+        "permission_required",
+        "reference_only",
+        "official_syllabus_mapping"
+      ],
+      "example": "official_syllabus_mapping"
+    },
+    "license": {
+      "type": "object",
+      "description": "License category and terms."
+    },
+    "editorialStatus": {
+      "type": "string",
+      "enum": ["draft", "pending_review", "needs_human_review", "approved", "published", "rejected", "archived", "superseded"],
+      "default": "pending_review",
+      "example": "pending_review"
+    },
+    "isPublished": {
+      "type": "boolean",
+      "default": false,
+      "example": false
+    },
+    "contentVersion": {
+      "type": "string",
+      "default": "v1.0.0"
+    },
+    "createdAt": { "type": "string", "format": "date-time" },
+    "updatedAt": { "type": "string", "format": "date-time" }
+  },
+  "additionalProperties": false
+}
+

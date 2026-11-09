@@ -76,3 +76,4 @@ Qua việc kiểm tra cấu hình Vercel bằng công cụ dòng lệnh Vercel C
    - Đọc trạng thái từ `isSupabaseConfigured()`, tự động mở khóa tính năng lưu trữ tiến độ học tập khi cấu hình Supabase hợp lệ.
 4. **Bổ sung migration `009_grant_public_schema_permissions.sql`:**
    - Cấp quyền truy cập bảng cho role `anon` và `authenticated` trong PostgreSQL, kết hợp bộ chính sách Row Level Security (RLS) để chống lỗi PostgreSQL 42501 (insufficient privilege).
+

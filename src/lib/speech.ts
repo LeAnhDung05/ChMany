@@ -1,16 +1,9 @@
 /**
- * High-Fidelity Multi-Voice Speech Synthesis & Studio Audio Engine for ChMany
- * 
- * Supports:
- * - Studio HD Human Voices (Phát thanh viên chuẩn bản ngữ qua Cloud Audio Stream)
- * - Browser Neural & Natural Voices (Microsoft Natural, Google, Apple Siri, Premium)
- * - Voice Gender Selection: Nữ truyền cảm (Female) & Nam trầm ấm (Male)
- * - Flexible speed controls: 0.75x (Chậm), 0.85x (Dễ nghe), 1.0x (Chuẩn), 1.25x (Nhanh)
- * - Intelligent text sanitization (strips IPA brackets, Vietnamese annotations, markdown)
- * - Persistent User Preferences (Voice Engine, Speed, Gender)
+ * Browser speech synthesis for pronunciation support.
+ * No recorded or licensed studio voice is currently configured.
  */
 
-export type VoiceEngineType = "studio_hd" | "browser_neural";
+export type VoiceEngineType = "browser_speech";
 export type VoiceGenderPreference = "female" | "male" | "auto";
 
 export interface AudioPreferences {
@@ -44,12 +37,10 @@ export interface CategorizedVoice {
 const PREFERENCES_STORAGE_KEY = "chmany_audio_preferences";
 
 export const DEFAULT_AUDIO_PREFERENCES: AudioPreferences = {
-  voiceEngine: "studio_hd",
+  voiceEngine: "browser_speech",
   gender: "female",
   speed: 1.0,
 };
-
-let activeAudioElement: HTMLAudioElement | null = null;
 
 /**
  * Gets user audio preferences from localStorage or default
@@ -59,7 +50,8 @@ export function getAudioPreferences(): AudioPreferences {
   try {
     const raw = localStorage.getItem(PREFERENCES_STORAGE_KEY);
     if (raw) {
-      return { ...DEFAULT_AUDIO_PREFERENCES, ...JSON.parse(raw) };
+      const stored = JSON.parse(raw) as Partial<AudioPreferences>;
+      return { ...DEFAULT_AUDIO_PREFERENCES, ...stored, voiceEngine: "browser_speech" };
     }
   } catch (e) {
     // Ignore storage parse errors
@@ -85,23 +77,14 @@ export function setAudioPreferences(updates: Partial<AudioPreferences>): AudioPr
 }
 
 export function isSpeechSupported(): boolean {
-  return typeof window !== "undefined" && ("speechSynthesis" in window || typeof Audio !== "undefined");
+  return typeof window !== "undefined" && "speechSynthesis" in window;
 }
 
 /**
- * Stops both Web Speech API and Studio HTML5 Audio stream
+ * Stops browser speech synthesis.
  */
 export function stopSpeech(): void {
   if (typeof window !== "undefined") {
-    if (activeAudioElement) {
-      try {
-        activeAudioElement.pause();
-        activeAudioElement.currentTime = 0;
-        activeAudioElement = null;
-      } catch (e) {
-        // Ignore
-      }
-    }
     if ("speechSynthesis" in window) {
       try {
         window.speechSynthesis.cancel();
@@ -190,67 +173,7 @@ export function getAvailableVoices(
 }
 
 /**
- * Plays Studio HD human speech via server-streamed audio with caching
- */
-export function playStudioAudio(
-  text: string,
-  language: "de" | "zh" = "de",
-  rate = 1.0,
-  onEnd?: () => void,
-  options?: Partial<SpeechOptions>
-): boolean {
-  if (typeof window === "undefined" || typeof Audio === "undefined") return false;
-
-  stopSpeech();
-
-  const variant = options?.variant || "standard";
-  const langParam = language === "de" ? "de" : variant === "taiwan" ? "zh-TW" : "zh-CN";
-  const url = `/api/audio/tts?text=${encodeURIComponent(text)}&lang=${langParam}&speed=${rate}`;
-
-  try {
-    const audio = new Audio(url);
-    activeAudioElement = audio;
-
-    // Apply playback speed
-    if (rate !== 1.0) {
-      audio.playbackRate = Math.max(0.65, Math.min(1.5, rate));
-    }
-
-    if (options?.onStart) {
-      audio.onplay = options.onStart;
-    }
-
-    audio.onended = () => {
-      activeAudioElement = null;
-      if (onEnd) onEnd();
-      if (options?.onEnd) options.onEnd();
-    };
-
-    audio.onerror = (err) => {
-      console.warn("Studio audio stream fallback to Web Speech API:", err);
-      activeAudioElement = null;
-      // Fallback to Web Speech API
-      playBrowserSpeech(text, language, rate, onEnd, options);
-    };
-
-    const playPromise = audio.play();
-    if (playPromise !== undefined) {
-      playPromise.catch((err) => {
-        console.warn("Auto-play prevented or stream error, falling back to Web Speech:", err);
-        activeAudioElement = null;
-        playBrowserSpeech(text, language, rate, onEnd, options);
-      });
-    }
-
-    return true;
-  } catch (err) {
-    console.warn("Error playing studio audio, falling back to Web Speech:", err);
-    return playBrowserSpeech(text, language, rate, onEnd, options);
-  }
-}
-
-/**
- * Fallback / Alternative: Plays via Browser Web Speech API with gender and neural prioritization
+ * Plays synthesized speech using voices available on the learner's device.
  */
 export function playBrowserSpeech(
   text: string,
@@ -333,8 +256,7 @@ export function playBrowserSpeech(
 }
 
 /**
- * Main play entrypoint: Intelligently plays the clearest, most natural voice
- * according to user preferences (Studio HD or Neural Browser voice)
+ * Main entrypoint. Voice availability and quality depend on the learner's browser/device.
  */
 export function playSpeech(
   text: string,
@@ -350,12 +272,6 @@ export function playSpeech(
   }
 
   const prefs = getAudioPreferences();
-  const engine = options?.voiceEngine || prefs.voiceEngine;
   const effectiveRate = options?.rate ?? (rate !== 1.0 ? rate : prefs.speed);
-
-  if (engine === "studio_hd") {
-    return playStudioAudio(cleaned, language, effectiveRate, onEnd, options);
-  } else {
-    return playBrowserSpeech(cleaned, language, effectiveRate, onEnd, options);
-  }
+  return playBrowserSpeech(cleaned, language, effectiveRate, onEnd, options);
 }

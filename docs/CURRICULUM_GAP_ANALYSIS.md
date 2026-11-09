@@ -1,55 +1,72 @@
-# CHMANY – CURRICULUM GAP ANALYSIS & BENCHMARKING REPORT (2026)
+# ChMany — curriculum gap analysis
 
-## 1. Methodology & Baseline Benchmarks
+**Wave 1B update (2026-11-09):** The latest local source/seed contains six separate unpublished previews, 14 units, 15 lessons, 101 vocabulary items, 15 grammar topics, 65 keyed questions, and 170 generated lesson blocks. German A1 has five lessons; each other course has two. The historical baseline and tables below refer to earlier source snapshots. Current counts, quality gaps, source-license findings, and verification are in [WAVE_1B_CONTENT_EXPANSION_REPORT.md](WAVE_1B_CONTENT_EXPANSION_REPORT.md). Nothing was imported into Supabase or production.
 
-The ChMany Curriculum Inventory Engine inspects the live database and benchmarks educational offerings against three authoritative international frameworks:
-1. **German CEFR (Council of Europe / Goethe-Institut)**:
-   - A1 Benchmark: ~500–600 active words, basic sentence structures (Verb Position II, W-Fragen, Ja/Nein-Fragen, Modalverben im Präsens, Akkusativ, basic Dativ).
-   - A2 Benchmark: ~1,000–1,200 active words, Perfekt with haben/sein, Reflexive Verben, Wechselpräpositionen (Akk/Dat), Nebensätze mit weil/dass, Komparativ/Superlativ.
-   - B1 Benchmark: ~2,000–2,400 active words, Passiv, Konjunktiv II, Relativsätze, Infinitiv mit zu, Genitiv.
-2. **Chinese HSK 3.0 (CLEC / Ministry of Education China)**:
-   - Level 1: 500 words, 48 grammar points, 300 characters (Hanzi), basic Pinyin and tone mastery.
-   - Level 2: 772 words (1,272 cumulative), 82 grammar points, 600 characters, compound sentence structures.
-3. **Chinese TOCFL (SC-TOP Taiwan)**:
-   - Band A (Levels 1–2): 500–1,000 Traditional characters and words, daily living, school, market, polite Taiwanese phrasing, Zhuyin support.
+**Audit date:** 2026-11-09
+**Scope:** repository seed data and curriculum publication code. This is not a live Supabase inventory or production-browser verification.
 
----
+## Audited baseline
 
-## 2. Granular Gap Identification by Level & Framework
+The current learner curriculum is built from local arrays in `src/lib/db/seed-data.ts`. The repository's learner read methods use those arrays. I found no curriculum read path that loads courses, lessons, vocabulary, grammar, or questions from Supabase. Progress and exam methods have separate Supabase sync calls; they do not establish that curriculum content is persisted there.
 
-| Gap ID | Language | Framework & Level | Skill | Classification | Priority | Description & Evidence | Action / Recommendation |
-|---|---|---|---|---|---|---|---|
-| `GAP_DE_A1_01` | German | CEFR A1 | Listening & Speaking | `CURRICULUM_GAP` | **P0** | **Doctor's Appointment & Health Communication (Beim Arzt)**: Existing A1 covers greetings and shopping, but lacks situational medical dialogue (Termin beim Arzt vereinbaren, Beschwerden beschreiben: Kopfschmerzen, Fieber, Krankmeldung). | Synthesize authentic dialogue + 10 medical vocabulary items + 4 audio comprehension questions. |
-| `GAP_DE_A1_02` | German | CEFR A1 | Grammar | `CURRICULUM_GAP` | **P1** | **Separable Verbs in Daily Routine (Trennbare Verben)**: Aufstehen, einkaufen, anfangen, anrufen are present in vocab, but no dedicated structural grammar unit explains verb prefix detachment in Präsens. | Create dedicated grammar breakdown on prefix separation rules, sentence bracket (Satzklammer), and 10 interactive fill-in-the-blank questions. |
-| `GAP_DE_A2_01` | German | CEFR A2 | Grammar & Writing | `CURRICULUM_GAP` | **P0** | **Two-Way Prepositions (Wechselpräpositionen Akk vs Dat)**: An, auf, hinter, in, neben, über, unter, vor, zwischen require rigorous distinction between Wohin? (Akkusativ / motion) and Wo? (Dativ / static position). Current exercises only test static Dativ. | Ingest dual-case dynamic matrix, visual spatial examples, and 12 directional contrast exercises. |
-| `GAP_DE_A2_02` | German | CEFR A2 | Reading | `CURRICULUM_GAP` | **P1** | **Apartment Rental & Housing Classifieds (Wohnungsanzeigen)**: Missing reading comprehension for German real estate abbreviations (2 ZKB, Warmmiete, Kaltmiete, Kaution) standard in Goethe A2 reading modules. | Synthesize authentic apartment advertisement reading text with vocabulary aid and 4 multiple-choice questions. |
-| `GAP_DE_B1_01` | German | CEFR B1 | Curriculum Breadth | `CURRICULUM_GAP` | **P1** | **Subjunctive II for Polite Requests & Hypotheticals (Konjunktiv II)**: Höfliche Bitten with würde/hätte/wäre is required for workplace communication. Currently only Passive Voice is published. | Draft 2 new lesson units covering Konjunktiv II with everyday workplace scenarios. |
-| `GAP_ZH_HSK1_01`| Chinese | HSK 3.0 L1 | Vocabulary & Speaking | `CURRICULUM_GAP` | **P0** | **Time & Calendar Expressions (时间与日期)**: Days of the week (星期几), months (月), dates (号/日), and o'clock (点/分) are underrepresented in introductory dialogue exercises. | Create dedicated time-telling lesson, clock reading dialogues, and 8 time-parsing audio questions. |
-| `GAP_ZH_HSK1_02`| Chinese | HSK 3.0 L1 | Grammar | `CURRICULUM_GAP` | **P1** | **Nominal Measure Words (量词基础 - 个, 本, 张, 只)**: General measure word '个' is introduced, but specific noun pairing ('一本书', '两张桌子') lacks structured contrastive exercises. | Generate measure word categorization table, audio pronunciation examples, and 10 matching flashcards. |
-| `GAP_ZH_HSK2_01`| Chinese | HSK 3.0 L2 | Grammar | `CURRICULUM_GAP` | **P0** | **Directional & Resultative Complements (结果补语 & 趋向补语)**: '看懂', '听完', '走进去', '买到' are essential for HSK 2 listening passages; current question bank only tests single verb predicates. | Formulate grammar topic on complement construction, word order rules with object, and 12 single-choice questions. |
-| `GAP_ZH_TOCFL_01`| Chinese | TOCFL Band A | Script & Vocabulary | `CURRICULUM_GAP` | **P0** | **Traditional Taiwanese Market & Night Market Dialogues (夜市與點餐文化)**: TOCFL Level 1 explicitly emphasizes Taiwanese dining culture and traditional characters (雞排, 珍奶, 甜度冰塊, 外帶/內用). | Synthesize authentic Night Market ordering dialogue in Traditional Chinese with Zhuyin and 12 vocabulary terms. |
-| `SRC_UPD_HSK3_01`| Chinese | HSK 3.0 Framework | Framework Standards | `SOURCE_UPDATE` | **P1** | **CLEC HSK 3.0 New Character Thresholds**: HSK 3.0 published expanded character lists distinguishing required handwriting characters from passive recognition characters. | Ingest updated syllabus metadata and link HSK 1–2 vocabulary items to the official 300/600 character list. |
-| `CQI_DE_A1_01` | German | CEFR A1 | Content Quality | `CONTENT_QUALITY` | **P2** | **IPA Phonetic Transcription Completeness**: Several early vocabulary items lacked IPA transcriptions for Umlaut vowels. | Backfill verified IPA phonetics from Duden Online for all A1 nouns. |
+The local seed arrays contain 12 courses, 34 published lessons, 42 vocabulary items, 21 grammar topics, and 32 question-bank items. These are repository counts, not production database counts. Counts by priority level:
 
----
+| Track | Courses | Units | Published lessons | Vocabulary | Grammar |
+|---|---:|---:|---:|---:|---:|
+| German CEFR A1 | 2 | 4 | 8 | 10 | 3 |
+| German CEFR A2 | 2 | 4 | 8 | 6 | 4 |
+| HSK Legacy 1 | 1 | 2 | 4 | 8 | 3 |
+| HSK Legacy 2 | 1 | 2 | 4 | 5 | 3 |
+| TOCFL Band A (Levels 1–2 combined in current seed) | 1 | 2 | 4 | 5 | 2 |
+| HSK 3.0 Levels 1–2 | 0 | 0 | 0 | 0 | 0 |
 
-## 3. Prioritized Roadmap for Gap Remediation
+German A1/A2 and the existing Chinese seed levels are materially underfilled for a complete curriculum. Several course cards advertise four lessons, while those lessons remain short seed units and do not constitute full level coverage. The local seed has no standalone HSK 3.0 learner levels or courses. Its HSK 3.0 material exists only in research seed records.
 
-```mermaid
-flowchart TD
-    G1["GAP_DE_A1_01 (Health & Doctor)"] --> |AI Research Job| D1["Discover Goethe / DW Health Units"]
-    G2["GAP_DE_A2_01 (Wechselpräpositionen)"] --> |AI Research Job| D2["Discover Mein-Deutschbuch Cases"]
-    G3["GAP_ZH_HSK1_01 (Time & Calendar)"] --> |AI Research Job| D3["Discover CTI HSK 1 Time Syllabi"]
-    G4["GAP_ZH_TOCFL_01 (Night Market)"] --> |AI Research Job| D4["Discover SC-TOP Teaching Materials"]
+## Confirmed issues
 
-    D1 & D2 & D3 & D4 --> GEN["AI Content Generation Studio (Vietnamese Explanations)"]
-    GEN --> VAL["6-Dimension Automated Validation (Linguistic, Level, License)"]
-    VAL --> REV["Admin CMS 3-Column Review Queue"]
-    REV --> |Human Approval| LMS["Direct LMS Publication (Courses, Vocab, Questions)"]
-```
+1. **HSK 3.0 learner content was missing at baseline.** The Wave 1 pilot now adds separate Level 1 and Level 2 preview courses in the learner route while keeping current HSK 1–6 seed courses in `hsk_legacy`. The new previews still come from local JSON and are unpublished; no Supabase learner read path has been verified.
+2. **Legacy research content overstated its evidence.** `disc_zh_001` used a fabricated deep-link, asserted a level mapping and reuse permission, and the linked draft claimed unsupported quality scores. The record is now flagged and the draft rejected with zeroed, explicitly unverified scores.
+3. **Publication could cross framework boundaries.** The prior LMS publisher fell back to the first course for a language when no level matched. An HSK 3.0 draft could therefore be sent to a legacy HSK course. Publication now requires an approved, passing human-reviewed item and an exact language/framework/level course match.
+4. **Core content records have no explicit framework field.** Vocabulary, grammar, and question types distinguish language and level text only. That is insufficient to distinguish two Chinese frameworks that may share level labels. The migration/data model work is a release blocker before HSK 3.0 learner content is imported.
+5. **Several published-looking metrics are not authoritative.** CEFR does not prescribe universal word counts. Current target counts are being treated as internal planning estimates unless a source explicitly supports them; HSK 3.0 Level 1 and Level 2 no longer inherit the aggregate “Band 1 / 2245 words / 210 grammar points” entry.
+6. **TOCFL Band A was collapsed in the pre-existing seed.** The new Wave 1 catalog now has distinct Level 1 and Level 2 preview courses, IDs, vocabulary, and lessons. The legacy combined seed remains and must not be mistaken for the new separated catalog or a completed Band A curriculum.
 
-### 3.1 Immediate Execution Tasks (Phase 1 Priority)
-1. **German A1 Doctor & Daily Health**: Launch Research Job `job_de_a1_gesundheit` to enrich `unit_de_2` with 1 full lesson unit, 12 vocabulary items, and 6 practice questions.
-2. **Chinese HSK 1 Time & Calendar**: Launch Research Job `job_zh_hsk1_time` to expand HSK 1 course with clock-telling dialogues, Pinyin tone drills, and 6 exercises.
-3. **Taiwanese TOCFL Band A Market Culture**: Launch Research Job `job_zh_tocfl_market` to populate Traditional Chinese vocabulary and dialogues into `course_zh_tocfl_a`.
+## Priority order
 
+1. Add framework identifiers to vocabulary, grammar, question, lesson, and course import records; backfill only records whose framework can be established without guessing.
+2. Build HSK 3.0 Level 1 and Level 2 as separate student levels and courses. Keep all current HSK 1–6 seed data explicitly Legacy.
+3. Expand German A1–A2 and TOCFL Level 1 with reviewed, complete instructional units and practical assessments.
+4. Add durable content reads/writes and confirm RLS against the selected Supabase project before reporting database availability.
+5. Expand B1–B2 / HSK 3.0 Levels 3–4 / TOCFL Levels 2–4, then advanced levels in Wave 3.
+
+## Standard mapping cautions
+
+- CEFR is a Can-Do framework, not a fixed German vocabulary-count table. Use paraphrased descriptors and separate Goethe, telc, ÖSD, and TestDaF exam blueprints.
+- The official HSK 3.0 syllabus is separate from GF0025-2021. CTI lists the new syllabus and Levels 1–9; its official notice currently sets the first worldwide official HSK 3.0 test for 2026-12-13. Do not label that initial official test launch as already completed on this audit date.
+- TOCFL Band A contains Levels 1–2. The official TOCFL site labels its vocabulary list and teaching resources; do not reproduce its all-rights-reserved lists or paid book.
+
+## Evidence and sources
+
+- [Official HSK syllabus portal](https://www.chinesetest.cn/syllabus)
+- [CTI notice for the first worldwide HSK 3.0 official test](https://old.chinesetest.cn/gonewcontent.do?flag=kdnew&id=51336883)
+- [Council of Europe CEFR descriptors](https://www.coe.int/en/web/common-european-framework-reference-languages/cefr-descriptors)
+- [TOCFL reference vocabulary](https://tocfl.edu.tw/tocfl/index.php/teach/download)
+- [TOCFL teaching resources](https://tocfl.edu.tw/tocfl/index.php/teach/materials/page/1/1)
+
+See [CURRICULUM_MASTER_PLAN.md](CURRICULUM_MASTER_PLAN.md) for the three-wave execution plan and acceptance gates.
+
+## Wave 1B pilot gaps still open
+
+- German A1 has five lessons; German A2, HSK 3.0 Level 1/2, and TOCFL Level 1/2 each have two. Total coverage is 15 of 132 target lessons. This remains a partial pilot, not a complete level sequence.
+- The canonical source/seed has 6 courses, 14 units, 15 lessons, 101 vocabulary rows, 15 grammar topics, 65 keyed questions, and 170 lesson blocks. No course-level assessment is authored or published.
+- All 386 authored catalog/content rows remain unpublished and `needs_human_review`. The 181 association rows are counted separately and do not carry editorial states.
+- The 41 Chinese vocabulary rows include 21 HSK list mappings (`rights_review_required_official_syllabus_mapping`) and 20 TOCFL entries whose current-standard level mapping and rights status both need review (`rights_review_required_current_standard_mapping`). A1 drafts have not received native-speaker/SME review.
+- Supabase migration and seed files exist but have not been applied. Database counts, RLS behavior, admin editing, and persisted learner progress remain unverified.
+
+## Remaining priorities after the pilot
+
+1. Review migration `010` against the chosen staging schema; verify framework columns, backfills, grants, and RLS before applying it.
+2. Continue German A1 from five lessons and A2 from two toward their 24-lesson targets; then expand HSK 3.0 Level 1 and TOCFL Level 1 before proceeding to Level 2 and remaining targets.
+3. Complete editorial and rights review; resolve reuse status for 41 syllabus-mapped Chinese vocabulary rows.
+4. Implement database-backed content reads and verify RLS, progress persistence, SRS persistence, and game result storage in staging.
+5. Continue with B1–B2, HSK 3.0 Levels 3–4, and TOCFL Levels 2–4 only after the Wave 1 release gates pass.

@@ -35,9 +35,9 @@ describe("resolveChineseFramework", () => {
     expect(resolveChineseFramework("hsk_legacy")).toBe("hsk_legacy");
   });
 
-  it("does not silently fall back to HSK for an invalid framework", () => {
+  it("resolves HSK 3.0 explicitly and does not silently fall back for unknown frameworks", () => {
     expect(resolveChineseFramework("goethe")).toBeNull();
-    expect(resolveChineseFramework("hsk_3_0")).toBeNull();
+    expect(resolveChineseFramework("hsk_3_0")).toBe("hsk_3_0");
   });
 });
 
@@ -71,6 +71,13 @@ describe("buildChineseFrameworkQuery", () => {
 
     expect(params.get("track")).toBe("tocfl");
     expect(params.get("level")).toBe("Band A");
+  });
+
+  it("keeps HSK 3.0 as an explicit, independent route", () => {
+    const params = new URLSearchParams(buildChineseFrameworkQuery("track=tocfl&level=1", "hsk_3_0", "tocfl"));
+
+    expect(params.get("track")).toBe("hsk_3_0");
+    expect(params.has("level")).toBe(false);
   });
 });
 

@@ -69,3 +69,4 @@ Quản trị viên cần đảm bảo các URL sau được cấu hình trong m�
 | **Production** | `https://chmany.vercel.app/onboarding` | Trang khởi đầu cho học viên mới |
 | **Local Dev** | `http://localhost:3000/**` | Hỗ trợ phát triển và kiểm thử nội bộ |
 | **Local Dev** | `http://localhost:3000/auth/callback` | Callback môi trường phát triển |
+

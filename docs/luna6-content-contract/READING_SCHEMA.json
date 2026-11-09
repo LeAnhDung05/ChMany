@@ -1,0 +1,72 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ChMany Luna6 Reading Passage Schema",
+  "description": "Defines canonical reading comprehension passages embedded in lessons or stand-alone modules.",
+  "type": "object",
+  "required": [
+    "id",
+    "lessonId",
+    "titleVi",
+    "passageText",
+    "wordCount",
+    "sourceOrigin"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^[0-9a-fA-F-]{36}$|^read_[a-zA-Z0-9_-]+$",
+      "example": "read_de_a1_u1_l1"
+    },
+    "lessonId": {
+      "type": "string",
+      "example": "les_de_a1_u1_l1"
+    },
+    "titleVi": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 150,
+      "description": "Vietnamese title of the reading comprehension text.",
+      "example": "Gặp gỡ tại lớp học tiếng Đức"
+    },
+    "passageText": {
+      "type": "string",
+      "minLength": 20,
+      "description": "Full target language reading text.",
+      "example": "Hallo! Mein Name ist Lukas. Ich komme aus Berlin und wohne jetzt in Frankfurt. Ich lerne gern Sprachen und treffe neue Freunde."
+    },
+    "wordCount": {
+      "type": "integer",
+      "minimum": 5,
+      "description": "Total word or character count in the passage.",
+      "example": 24
+    },
+    "topic": {
+      "type": "string",
+      "example": "Làm quen"
+    },
+    "vocabularyHighlights": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "Key words highlighted for learners within this text.",
+      "example": ["Name", "wohne", "Freunde"]
+    },
+    "sourceOrigin": {
+      "type": "string",
+      "enum": [
+        "official_standard_metadata",
+        "original_chmany",
+        "open_licensed_external",
+        "permission_required",
+        "reference_only",
+        "official_syllabus_mapping"
+      ],
+      "example": "original_chmany"
+    },
+    "license": {
+      "type": "object",
+      "description": "License terms and attribution."
+    }
+  },
+  "additionalProperties": false
+}
+

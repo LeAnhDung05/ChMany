@@ -1,0 +1,124 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ChMany Luna6 Source & License Schema",
+  "description": "Defines canonical source tracking, standard authorities, copyright governance, and license verification terms.",
+  "type": "object",
+  "required": [
+    "id",
+    "title",
+    "authority",
+    "licenseCategory",
+    "attributionRequired",
+    "rightsVerified"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Stable unique identifier for the source or reference authority.",
+      "pattern": "^[0-9a-fA-F-]{36}$|^src_[a-zA-Z0-9_-]+$",
+      "example": "src_cefr_companion_2020"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 200,
+      "description": "Official title of the standard syllabus, book, or corpus.",
+      "example": "Common European Framework of Reference for Languages: Learning, teaching, assessment – Companion volume"
+    },
+    "authority": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 100,
+      "description": "Issuing institution or publisher (e.g. Council of Europe, MOE China / CTI, SC-TOP Taiwan).",
+      "example": "Council of Europe"
+    },
+    "versionString": {
+      "type": "string",
+      "description": "Standard version identifier (e.g. '2020 Companion Volume', 'HSK 3.0 GF 0025-2021').",
+      "example": "2020 Companion Volume"
+    },
+    "publicationDate": {
+      "type": "string",
+      "format": "date",
+      "example": "2020-04-01"
+    },
+    "effectiveDate": {
+      "type": "string",
+      "format": "date",
+      "example": "2020-04-01"
+    },
+    "syllabusUrl": {
+      "type": "string",
+      "format": "uri",
+      "example": "https://www.coe.int/en/web/common-european-framework-reference-languages"
+    },
+    "documentationUrl": {
+      "type": "string",
+      "format": "uri"
+    },
+    "licenseCategory": {
+      "type": "string",
+      "enum": [
+        "public_domain",
+        "cc0",
+        "cc_by",
+        "cc_by_sa",
+        "cc_by_nc",
+        "cc_by_nc_sa",
+        "permission_agreed",
+        "unverified",
+        "proprietary"
+      ],
+      "description": "Legal copyright licensing model.",
+      "example": "cc_by"
+    },
+    "licenseName": {
+      "type": "string",
+      "description": "Specific license label (e.g. 'Creative Commons Attribution 4.0 International').",
+      "example": "Creative Commons Attribution 4.0 International (CC BY 4.0)"
+    },
+    "attributionRequired": {
+      "type": "boolean",
+      "description": "Whether the author / publisher requires public credit display.",
+      "example": true
+    },
+    "attributionText": {
+      "type": "string",
+      "description": "Mandatory attribution notice text.",
+      "example": "Based on the CEFR Companion Volume © Council of Europe."
+    },
+    "commercialAllowed": {
+      "type": "boolean",
+      "default": true
+    },
+    "derivativeAllowed": {
+      "type": "boolean",
+      "default": true
+    },
+    "rightsVerified": {
+      "type": "boolean",
+      "description": "Whether legal counsel or content architect has formally cleared this source.",
+      "example": true
+    },
+    "verifiedBy": {
+      "type": "string",
+      "description": "Name or email of the auditor who verified rights.",
+      "example": "qa_architect@chmany.internal"
+    },
+    "verifiedAt": {
+      "type": "string",
+      "format": "date-time",
+      "example": "2026-03-31T00:00:00.000Z"
+    },
+    "allowedUseDescription": {
+      "type": "string",
+      "description": "Operational scope of allowed usage in ChMany (e.g. syllabus mapping allowed; direct text copying restricted).",
+      "example": "Allowed for framework referencing and syllabus alignment; direct copy of assessment items prohibited."
+    },
+    "notes": {
+      "type": "string"
+    }
+  },
+  "additionalProperties": false
+}
+

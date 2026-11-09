@@ -1,0 +1,131 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "ChMany Luna6 Course Schema",
+  "description": "Defines canonical course structures within ChMany German and Chinese tracks.",
+  "type": "object",
+  "required": [
+    "id",
+    "languageCode",
+    "program",
+    "levelCode",
+    "titleVi",
+    "descriptionVi",
+    "learningObjectivesVi",
+    "sourceOrigin",
+    "editorialStatus",
+    "isPublished",
+    "orderIndex"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "description": "Stable UUID or structured unique course identifier.",
+      "pattern": "^[0-9a-fA-F-]{36}$|^course_[a-zA-Z0-9_-]+$",
+      "example": "22000000-0000-4000-8000-000000000001"
+    },
+    "languageCode": {
+      "type": "string",
+      "enum": ["de", "zh"],
+      "description": "Primary ISO language code. 'de' for German, 'zh' for Chinese.",
+      "example": "de"
+    },
+    "program": {
+      "type": "string",
+      "enum": ["cefr", "hsk_3_0", "hsk_legacy", "tocfl"],
+      "description": "Educational framework standard. Must match language: 'cefr' for German, 'hsk_3_0'/'hsk_legacy'/'tocfl' for Chinese.",
+      "example": "cefr"
+    },
+    "levelCode": {
+      "type": "string",
+      "description": "Proficiency level code within the specified program (e.g. A1, A2 for CEFR; 1, 2 for HSK/TOCFL).",
+      "example": "A1"
+    },
+    "standardVersionId": {
+      "type": "string",
+      "description": "Foreign reference to canonical standard metadata version.",
+      "enum": ["cefr_2020_companion", "hsk_3_0_2025", "hsk_legacy_2007", "tocfl_coct_naer"],
+      "example": "cefr_2020_companion"
+    },
+    "titleVi": {
+      "type": "string",
+      "minLength": 5,
+      "maxLength": 150,
+      "description": "Official Vietnamese display title for the course.",
+      "example": "Tiếng Đức A1 · Giao tiếp đầu tiên"
+    },
+    "descriptionVi": {
+      "type": "string",
+      "minLength": 10,
+      "maxLength": 500,
+      "description": "Pedagogical scope and description of the course in Vietnamese.",
+      "example": "Khóa học nền tảng giúp người mới bắt đầu làm quen với phát âm, giao tiếp cá nhân và ngữ pháp cơ bản."
+    },
+    "learningObjectivesVi": {
+      "type": "array",
+      "minItems": 2,
+      "items": {
+        "type": "string",
+        "minLength": 5
+      },
+      "description": "Key educational competencies achieved upon course completion.",
+      "example": [
+        "Chào hỏi và giới thiệu tên, quê quán, ngôn ngữ bằng câu đơn giản.",
+        "Nhận biết trật tự động từ ở vị trí thứ hai trong câu trần thuật."
+      ]
+    },
+    "sourceIds": {
+      "type": "array",
+      "items": { "type": "string" },
+      "description": "List of source IDs cited as syllabus or reference foundations.",
+      "example": ["cefr-2020"]
+    },
+    "sourceOrigin": {
+      "type": "string",
+      "enum": [
+        "official_standard_metadata",
+        "original_chmany",
+        "open_licensed_external",
+        "permission_required",
+        "reference_only",
+        "official_syllabus_mapping"
+      ],
+      "description": "Legal provenance category.",
+      "example": "original_chmany"
+    },
+    "editorialStatus": {
+      "type": "string",
+      "enum": ["draft", "pending_review", "approved", "published", "rejected", "archived", "needs_human_review"],
+      "default": "pending_review",
+      "description": "Current editorial review state. Imported content must default to pending_review.",
+      "example": "pending_review"
+    },
+    "isPublished": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether the course is visible to students. Must be false until human SME review is complete.",
+      "example": false
+    },
+    "isPro": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether the course requires Pro subscription access."
+    },
+    "orderIndex": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Display order in the course catalog.",
+      "example": 1
+    },
+    "totalLessons": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Total number of child lessons in this course."
+    },
+    "contentVersion": {
+      "type": "string",
+      "description": "Release bundle tag or timestamp version string.",
+      "example": "luna6-pilot-2026-11"
+    }
+  }
+}
+
