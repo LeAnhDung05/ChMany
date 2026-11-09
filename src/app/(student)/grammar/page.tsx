@@ -67,7 +67,22 @@ export default function GrammarPage() {
         </div>
 
         {/* Search & Language toggle */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-3 flex-wrap">
+          {activeLanguage === "de" && (
+            <select
+              aria-label="Cấp độ ngữ pháp tiếng Đức"
+              value={selectedLevelCode}
+              onChange={(event) => setSelectedLevelCode(event.target.value)}
+              className="h-8 rounded-lg border border-slate-200 bg-white px-2 text-xs"
+            >
+              <option value="">Tất cả cấp độ (A1–B2)</option>
+              <option value="A1">A1 - Mới bắt đầu</option>
+              <option value="A2">A2 - Sơ cấp</option>
+              <option value="B1">B1 - Trung cấp</option>
+              <option value="B2">B2 - Trung cao cấp</option>
+            </select>
+          )}
+
           {activeLanguage === "zh" && (
             <>
               <select
@@ -87,8 +102,17 @@ export default function GrammarPage() {
                 className="h-8 rounded-lg border border-slate-200 bg-white px-2 text-xs"
               >
                 <option value="">Tất cả cấp độ</option>
-                {(selectedFramework === "hsk_3_0" ? ["1", "2"] : selectedFramework === "hsk_legacy" ? ["HSK 1", "HSK 2", "HSK 3", "HSK 4", "HSK 5", "HSK 6"] : ["1", "2", "Band A (Level 1-2)", "Band B (Level 3-4)", "Band C (Level 5-6)"]).map((level) => (
-                  <option key={level} value={level}>{level}</option>
+                {(selectedFramework === "hsk_3_0"
+                  ? ["1", "2"]
+                  : selectedFramework === "hsk_legacy"
+                  ? ["HSK 1", "HSK 2", "HSK 3", "HSK 4", "HSK 5", "HSK 6"]
+                  : ["1", "2", "Band A (Level 1-2)", "Band B (Level 3-4)"]
+                ).map((level) => (
+                  <option key={level} value={level}>
+                    {selectedFramework === "tocfl" && (level === "1" || level === "2")
+                      ? `TOCFL Level ${level}`
+                      : level}
+                  </option>
                 ))}
               </select>
             </>

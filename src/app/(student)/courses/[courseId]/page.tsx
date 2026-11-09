@@ -164,7 +164,18 @@ export default function CourseDetailPage() {
                         {lessonIdx + 1}
                       </div>
                       <div>
-                        <h4 className="font-semibold text-xs text-slate-900">{lesson.titleVi}</h4>
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <h4 className="font-semibold text-xs text-slate-900">{lesson.titleVi}</h4>
+                          {!lesson.isPublished ? (
+                            <Badge variant="warning" className="text-[10px] py-0 px-1.5">
+                              Bản xem trước · Thẩm định
+                            </Badge>
+                          ) : (
+                            <Badge variant="success" className="text-[10px] py-0 px-1.5">
+                              Chính thức
+                            </Badge>
+                          )}
+                        </div>
                         <div className="flex items-center gap-2 text-[11px] text-slate-400 mt-0.5">
                           <Clock className="h-3 w-3" />
                           <span>{lesson.estimatedMinutes} phút học</span>

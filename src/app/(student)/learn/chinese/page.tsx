@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { useEffect, useMemo } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { useAuthStore } from "@/stores/auth-store";
@@ -30,9 +30,25 @@ export default function ChineseLearnPathPage() {
   }, [setActiveLanguage]);
 
   const allLevels = [...SEED_LEVELS, ...WAVE1.levels];
-  const levels = activeTab ? allLevels.filter((l) =>
-    l.frameworkId === activeTab && !(activeTab === "tocfl" && l.id === "zh_tocfl1")
-  ) : [];
+  const levels = useMemo(() => {
+    if (!activeTab) return [];
+    const filtered = allLevels.filter((l) =>
+      l.frameworkId === activeTab && !(activeTab === "tocfl" && l.id === "zh_tocfl1")
+    );
+    if (activeTab === "tocfl") {
+      // Sort TOCFL levels logically: Level 1 -> Level 2 -> Band B -> Band C
+      const priorityOrder: Record<string, number> = {
+        zh_tocfl_level1: 1,
+        zh_tocfl_level2: 2,
+        zh_tocfl2: 3,
+        zh_tocfl3: 4,
+      };
+      return [...filtered].sort(
+        (a, b) => (priorityOrder[a.id] || 99) - (priorityOrder[b.id] || 99)
+      );
+    }
+    return filtered;
+  }, [activeTab, allLevels]);
   const selectFramework = (framework: "hsk_legacy" | "hsk_3_0" | "tocfl") => {
     const query = buildChineseFrameworkQuery(searchParams.toString(), framework, activeTab);
     router.push(query ? `${pathname}?${query}` : pathname, { scroll: false });
