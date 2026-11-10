@@ -24,6 +24,7 @@ import {
   BookOpen,
   Clock3,
   AlertTriangle,
+  RotateCcw,
 } from "lucide-react";
 
 export type RegisterRole = "student" | "teacher";
@@ -44,6 +45,9 @@ function RegisterForm() {
   const [successMessage, setSuccessMessage] = useState("");
   const [authAvailable, setAuthAvailable] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [registeredEmail, setRegisteredEmail] = useState<string | null>(null);
+  const [isResending, setIsResending] = useState(false);
+  const [resendMessage, setResendMessage] = useState("");
 
   useEffect(() => {
     fetch("/api/auth/status")
@@ -115,6 +119,7 @@ function RegisterForm() {
       });
 
       if (!registeredUser) {
+        setRegisteredEmail(email.trim());
         setSuccessMessage("Đã gửi hướng dẫn xác minh đến email của bạn. Hãy xác minh email trước khi đăng nhập.");
         return;
       }
@@ -124,6 +129,26 @@ function RegisterForm() {
       setError(err?.message || "Đăng ký tài khoản thất bại. Vui lòng thử lại.");
     } finally {
       setIsSubmitting(false);
+    }
+  };
+
+  const handleResendVerification = async () => {
+    if (!registeredEmail) return;
+    setIsResending(true);
+    setResendMessage("");
+    try {
+      const res = await fetch("/api/auth/resend-verification", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: registeredEmail }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Không thể gửi lại email xác nhận.");
+      setResendMessage("✓ Đã gửi lại email! Hãy kiểm tra cả mục Spam / Thư rác.");
+    } catch (err: any) {
+      setResendMessage(err.message || "Gửi lại thất bại. Vui lòng thử lại sau.");
+    } finally {
+      setIsResending(false);
     }
   };
 
@@ -214,6 +239,88 @@ function RegisterForm() {
                   Thông báo dữ liệu cá nhân
                 </Link>
                 .
+              </div>
+            </div>
+          </Card>
+        ) : registeredEmail ? (
+          <Card className="border-indigo-200 shadow-md bg-white overflow-hidden animate-in fade-in zoom-in-95">
+            <div className="p-6 sm:p-8 text-center space-y-6">
+              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-3xl bg-indigo-100 text-primary shadow-inner">
+                <Mail className="h-8 w-8" />
+              </div>
+
+              <div className="space-y-2">
+                <Badge variant="default" className="text-xs px-3 py-1 font-bold bg-primary text-white">
+                  Xác Thực Tài Khoản Email
+                </Badge>
+                <h2 className="text-xl font-extrabold text-slate-900 sm:text-2xl">
+                  Kiểm Tra Hộp Thư Email Của Bạn
+                </h2>
+                <p className="text-xs sm:text-sm text-slate-600 max-w-md mx-auto leading-relaxed">
+                  Chúng tôi đã gửi một liên kết xác thực kích hoạt tài khoản đến địa chỉ:
+                </p>
+                <div className="inline-block rounded-xl border border-indigo-200 bg-indigo-50/70 px-4 py-2 text-xs font-mono font-bold text-primary">
+                  {registeredEmail}
+                </div>
+              </div>
+
+              <div className="rounded-2xl border border-indigo-100 bg-gradient-to-br from-indigo-50/50 to-white p-5 text-xs text-left space-y-3 max-w-md mx-auto shadow-2xs">
+                <span className="font-bold text-slate-900 block text-[11px] uppercase tracking-wider">
+                  📌 Các bước kích hoạt tài khoản để vào học:
+                </span>
+                <div className="space-y-2 text-slate-700">
+                  <div className="flex items-start gap-2.5">
+                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary text-white text-[10px] font-bold">1</span>
+                    <p>Mở ứng dụng email hoặc hòm thư của bạn.</p>
+                  </div>
+                  <div className="flex items-start gap-2.5">
+                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-primary text-white text-[10px] font-bold">2</span>
+                    <p>Tìm email từ <strong>ChMany</strong> hoặc <strong>Supabase</strong> với tiêu đề <em>&quot;Confirm your signup&quot;</em>.</p>
+                  </div>
+                  <div className="flex items-start gap-2.5">
+                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-amber-500 text-white text-[10px] font-bold">3</span>
+                    <p><strong>Lưu ý quan trọng:</strong> Nếu không thấy ở Hộp thư đến, vui lòng kiểm tra kỹ cả thư mục <strong>Thư rác / Spam / Quảng cáo</strong>.</p>
+                  </div>
+                  <div className="flex items-start gap-2.5">
+                    <span className="flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-emerald-600 text-white text-[10px] font-bold">4</span>
+                    <p>Bấm vào liên kết xác nhận trong email để kích hoạt, sau đó đăng nhập và bắt đầu học tập.</p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="space-y-3 pt-2 max-w-md mx-auto">
+                <Link href="/login" className="block w-full">
+                  <Button className="w-full gap-2 text-xs font-bold py-5 shadow-sm">
+                    <span>Tôi đã xác nhận xong → Đi đến Đăng nhập</span>
+                    <ArrowRight className="h-4 w-4" />
+                  </Button>
+                </Link>
+
+                <div className="flex items-center justify-between text-xs pt-1">
+                  <button
+                    type="button"
+                    onClick={handleResendVerification}
+                    disabled={isResending}
+                    className="font-semibold text-primary hover:underline text-[11px] flex items-center gap-1"
+                  >
+                    <RotateCcw className="h-3 w-3" />
+                    <span>{isResending ? "Đang gửi lại..." : "Chưa nhận được? Gửi lại email"}</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setRegisteredEmail(null)}
+                    className="text-[11px] text-slate-500 hover:text-slate-800"
+                  >
+                    Đổi địa chỉ email khác
+                  </button>
+                </div>
+
+                {resendMessage && (
+                  <p className="text-xs text-emerald-700 font-semibold bg-emerald-50 p-2.5 rounded-xl border border-emerald-200">
+                    {resendMessage}
+                  </p>
+                )}
               </div>
             </div>
           </Card>

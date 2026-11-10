@@ -28,7 +28,69 @@ import {
   Filter,
   Zap,
   Crown,
+  ArrowRight,
+  CheckCircle2,
+  XCircle,
 } from "lucide-react";
+
+function normalizeVietnamese(str: string): string {
+  return str
+    .toLowerCase()
+    .normalize("NFC")
+    .trim()
+    .replace(/[.,/#!$%^&*;:{}=\-_`~()?"'…“”]/g, " ")
+    .replace(/\s+/g, " ");
+}
+
+function stripVietnameseClassifiers(str: string): string {
+  return str
+    .replace(/^(con|cái|chiếc|người|quyển|cuốn|căn|ngôi|bức|cây|củ|quả|trái|bạn)\s+/i, "")
+    .trim();
+}
+
+function checkVietnameseMeaningMatch(userInput: string, targetTranslation: string): boolean {
+  if (!userInput.trim() || !targetTranslation.trim()) return false;
+
+  const normInput = normalizeVietnamese(userInput);
+  const cleanInput = stripVietnameseClassifiers(normInput);
+
+  // Split targets by '/', ',', ';', ' hoặc ', ' hay '
+  const rawVariants = targetTranslation.split(/[/,;]|\s+hoặc\s+|\s+hay\s+/i);
+  const candidates: string[] = [];
+
+  for (const v of rawVariants) {
+    const norm = normalizeVietnamese(v);
+    if (norm) {
+      candidates.push(norm);
+      const stripped = stripVietnameseClassifiers(norm);
+      if (stripped && stripped !== norm) {
+        candidates.push(stripped);
+      }
+    }
+  }
+
+  // Also include the whole normalized target
+  const wholeNorm = normalizeVietnamese(targetTranslation);
+  candidates.push(wholeNorm);
+  const strippedWhole = stripVietnameseClassifiers(wholeNorm);
+  if (strippedWhole) candidates.push(strippedWhole);
+
+  for (const candidate of candidates) {
+    if (normInput === candidate || cleanInput === candidate) {
+      return true;
+    }
+    // Substring match for phrases
+    if (candidate.length >= 3 && (normInput.includes(candidate) || candidate.includes(normInput))) {
+      const minLen = Math.min(normInput.length, candidate.length);
+      const maxLen = Math.max(normInput.length, candidate.length);
+      if (minLen / maxLen >= 0.4) {
+        return true;
+      }
+    }
+  }
+
+  return false;
+}
 
 export default function VocabularyPage() {
   const { user } = useAuthStore();
@@ -46,6 +108,16 @@ export default function VocabularyPage() {
   const [selectedFramework, setSelectedFramework] = useState("hsk_3_0");
   const [selectedLevelCode, setSelectedLevelCode] = useState("");
   const [flashcardMode, setFlashcardMode] = useState<"word_to_meaning" | "meaning_to_word" | "fill_in_blank" | "audio_to_word">("word_to_meaning");
+
+  // Interactive Vietnamese meaning guessing states on Flashcard front
+  const [meaningInput, setMeaningInput] = useState("");
+  const [meaningHintStage, setMeaningHintStage] = useState(0);
+  const [meaningFeedback, setMeaningFeedback] = useState<{
+    isChecked: boolean;
+    isCorrect: boolean;
+    message: string;
+    guidance?: string;
+  } | null>(null);
 
   // Interactive Fill-in-the-blank & Active recall states
   const [fillInput, setFillInput] = useState("");
@@ -146,6 +218,9 @@ export default function VocabularyPage() {
     setFillInput("");
     setHintStage(0);
     setCheckFeedback(null);
+    setMeaningInput("");
+    setMeaningHintStage(0);
+    setMeaningFeedback(null);
 
     if (currentIndex + 1 < srsQueue.length) {
       setCurrentIndex(currentIndex + 1);
@@ -153,6 +228,51 @@ export default function VocabularyPage() {
       // Completed queue
       setCurrentIndex(srsQueue.length);
     }
+  };
+
+  const handleRequestMeaningHint = (e?: React.MouseEvent) => {
+    if (e) e.stopPropagation();
+    setMeaningHintStage((prev) => Math.min(prev + 1, 2));
+  };
+
+  const handleCheckMeaning = (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    if (!currentReview?.vocabulary) return;
+    const target = currentReview.vocabulary.translationVi || "";
+    if (!meaningInput.trim()) {
+      setMeaningFeedback({
+        isChecked: true,
+        isCorrect: false,
+        message: "Vui lòng nhập nghĩa tiếng Việt bạn đoán trước khi kiểm tra.",
+      });
+      return;
+    }
+
+    const isMatch = checkVietnameseMeaningMatch(meaningInput, target);
+    if (isMatch) {
+      setMeaningFeedback({
+        isChecked: true,
+        isCorrect: true,
+        message: `Chính xác! Nghĩa chuẩn là: "${target}".`,
+        guidance: currentReview.vocabulary.exampleTranslationVi
+          ? `Ngữ cảnh: "${currentReview.vocabulary.exampleSentence || ""}" (${currentReview.vocabulary.exampleTranslationVi})`
+          : "Tuyệt vời! Bạn đã ghi nhớ từ vựng này rất chuẩn xác.",
+      });
+    } else {
+      setMeaningFeedback({
+        isChecked: true,
+        isCorrect: false,
+        message: `Chưa chính xác (Bạn đã nhập: "${meaningInput}").`,
+        guidance: "Hãy xem thêm gợi ý bên dưới hoặc bấm 'Chọn lật thẻ hẳn' để học từ vựng này nhé!",
+      });
+      if (meaningHintStage === 0) {
+        setMeaningHintStage(1);
+      }
+    }
+  };
+
+  const handleNextCardAfterCorrect = () => {
+    void handleRate("good");
   };
 
   const handleRequestHint = (e?: React.MouseEvent) => {
@@ -433,7 +553,7 @@ export default function VocabularyPage() {
                   // FRONT OF CARD BY MODE
                   <div className="space-y-4 w-full">
                     {flashcardMode === "word_to_meaning" && (
-                      <>
+                      <div className="space-y-4 w-full">
                         {activeLanguage === "de" && currentReview.vocabulary?.deArticle && (
                           <Badge
                             className={`text-xs px-3 py-1 uppercase font-extrabold ${
@@ -459,7 +579,7 @@ export default function VocabularyPage() {
                             {currentReview.vocabulary.pronunciation}
                           </p>
                         )}
-                        <div className="pt-2 flex items-center justify-center gap-2">
+                        <div className="pt-1 flex items-center justify-center gap-2">
                           <AudioPronounceButton
                             text={
                               activeLanguage === "zh"
@@ -475,7 +595,175 @@ export default function VocabularyPage() {
                             label="Phát âm"
                           />
                         </div>
-                      </>
+
+                        {/* Interactive Meaning Recall & Progressive Hints */}
+                        <div
+                          className="mt-4 pt-4 border-t border-slate-100 text-left space-y-3 w-full max-w-md mx-auto"
+                          onClick={(e) => e.stopPropagation()}
+                        >
+                          <div className="flex items-center justify-between gap-2 flex-wrap text-xs">
+                            <span className="font-bold text-slate-700 flex items-center gap-1.5">
+                              <Sparkles className="h-3.5 w-3.5 text-primary" />
+                              <span>Nhập nghĩa tiếng Việt của từ:</span>
+                            </span>
+                            {currentReview.vocabulary?.topic && (
+                              <span className="text-[11px] text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md font-medium">
+                                Chủ đề: {currentReview.vocabulary.topic}
+                              </span>
+                            )}
+                          </div>
+
+                          {/* Progressive Hint Box */}
+                          <div className="rounded-xl border border-indigo-100 bg-indigo-50/60 p-3 text-xs text-indigo-950 space-y-1">
+                            <div className="flex items-center justify-between">
+                              <span className="font-bold text-primary flex items-center gap-1">
+                                💡 Gợi ý ({meaningHintStage === 0 ? "cơ bản" : `mức ${meaningHintStage}/2`}):
+                              </span>
+                              {meaningHintStage < 2 && (
+                                <button
+                                  type="button"
+                                  onClick={handleRequestMeaningHint}
+                                  className="text-[11px] font-bold text-primary hover:underline"
+                                >
+                                  + Gợi ý thêm
+                                </button>
+                              )}
+                            </div>
+                            <p className="text-slate-700 leading-relaxed">
+                              {(() => {
+                                const primary = (currentReview.vocabulary?.translationVi || "").split(/[/,;]/)[0].trim();
+                                const wordCount = primary.split(/\s+/).filter(Boolean).length;
+                                const firstChar = primary.charAt(0).toUpperCase();
+
+                                if (meaningHintStage === 0) {
+                                  return `Cụm gồm ${wordCount} từ tiếng Việt · Bắt đầu bằng chữ "${firstChar}..."`;
+                                } else if (meaningHintStage === 1) {
+                                  const masked = primary
+                                    .split(/\s+/)
+                                    .filter(Boolean)
+                                    .map((w) => (w[0] ? w[0].toUpperCase() + "_".repeat(Math.max(1, w.length - 1)) : ""))
+                                    .join(" ");
+                                  return `Cấu trúc: ${masked}${
+                                    currentReview.vocabulary?.exampleTranslationVi
+                                      ? ` (Ngữ cảnh: "${currentReview.vocabulary.exampleTranslationVi}")`
+                                      : ""
+                                  }`;
+                                } else {
+                                  return `Gợi ý chi tiết: Bắt đầu bằng "${primary.slice(0, 3)}..."${
+                                    currentReview.vocabulary?.exampleSentence
+                                      ? ` · Câu ví dụ: "${currentReview.vocabulary.exampleSentence}"`
+                                      : ""
+                                  }`;
+                                }
+                              })()}
+                            </p>
+                          </div>
+
+                          {/* Input row */}
+                          {!meaningFeedback?.isCorrect && (
+                            <div className="space-y-2">
+                              <div className="flex gap-2">
+                                <Input
+                                  placeholder="Gõ nghĩa tiếng Việt vào đây..."
+                                  value={meaningInput}
+                                  onChange={(e) => setMeaningInput(e.target.value)}
+                                  onKeyDown={(e) => {
+                                    if (e.key === "Enter") {
+                                      e.preventDefault();
+                                      handleCheckMeaning();
+                                    }
+                                  }}
+                                  className="h-10 text-xs font-medium bg-white"
+                                />
+                                <Button
+                                  type="button"
+                                  onClick={() => handleCheckMeaning()}
+                                  className="h-10 px-4 text-xs font-bold shrink-0 bg-primary hover:bg-primary/90 text-white shadow-xs"
+                                >
+                                  Kiểm tra
+                                </Button>
+                              </div>
+
+                              <div className="flex items-center justify-between text-xs pt-0.5">
+                                <button
+                                  type="button"
+                                  onClick={handleRequestMeaningHint}
+                                  disabled={meaningHintStage >= 2}
+                                  className="text-[11px] font-semibold text-slate-500 hover:text-primary disabled:opacity-40"
+                                >
+                                  {meaningHintStage < 2 ? "💡 Gợi ý tiếp" : "Đã hết gợi ý"}
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setIsFlipped(true)}
+                                  className="text-[11px] font-bold text-indigo-700 hover:underline"
+                                >
+                                  Chọn lật thẻ hẳn →
+                                </button>
+                              </div>
+                            </div>
+                          )}
+
+                          {/* Feedback Banner */}
+                          {meaningFeedback && (
+                            <div
+                              className={`p-3.5 rounded-xl border text-xs text-left space-y-2 animate-in fade-in ${
+                                meaningFeedback.isCorrect
+                                  ? "bg-emerald-50 border-emerald-200 text-emerald-950"
+                                  : "bg-rose-50 border-rose-200 text-rose-950"
+                              }`}
+                            >
+                              <div className="flex items-center gap-2 font-bold">
+                                {meaningFeedback.isCorrect ? (
+                                  <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
+                                ) : (
+                                  <XCircle className="h-4 w-4 text-rose-600 shrink-0" />
+                                )}
+                                <span>{meaningFeedback.message}</span>
+                              </div>
+                              {meaningFeedback.guidance && (
+                                <p className="text-slate-600 text-[11px] leading-relaxed">
+                                  {meaningFeedback.guidance}
+                                </p>
+                              )}
+
+                              {meaningFeedback.isCorrect ? (
+                                <div className="pt-1">
+                                  <Button
+                                    type="button"
+                                    onClick={handleNextCardAfterCorrect}
+                                    className="w-full h-9 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white gap-1.5 shadow-xs"
+                                  >
+                                    <span>Qua thẻ tiếp theo</span>
+                                    <ArrowRight className="h-3.5 w-3.5" />
+                                  </Button>
+                                </div>
+                              ) : (
+                                <div className="pt-1 flex items-center gap-2">
+                                  <Button
+                                    type="button"
+                                    variant="outline"
+                                    size="sm"
+                                    onClick={handleRequestMeaningHint}
+                                    className="h-8 text-[11px] font-bold border-rose-200 text-rose-800 hover:bg-rose-100"
+                                  >
+                                    💡 Gợi ý tiếp
+                                  </Button>
+                                  <Button
+                                    type="button"
+                                    variant="ghost"
+                                    size="sm"
+                                    onClick={() => setIsFlipped(true)}
+                                    className="h-8 text-[11px] font-bold text-slate-700 hover:text-primary"
+                                  >
+                                    Chọn lật thẻ hẳn →
+                                  </Button>
+                                </div>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      </div>
                     )}
 
                     {flashcardMode === "meaning_to_word" && (
@@ -766,6 +1054,14 @@ export default function VocabularyPage() {
                     <span className="text-[10px] text-emerald-600 mt-0.5">7+ ngày</span>
                   </button>
                 </div>
+              ) : meaningFeedback?.isCorrect ? (
+                <Button
+                  onClick={handleNextCardAfterCorrect}
+                  className="w-full text-xs font-bold py-5 bg-emerald-600 hover:bg-emerald-700 text-white gap-2 shadow-xs"
+                >
+                  <span>Qua thẻ tiếp theo</span>
+                  <ArrowRight className="h-4 w-4" />
+                </Button>
               ) : (
                 <Button
                   onClick={() => setIsFlipped(true)}

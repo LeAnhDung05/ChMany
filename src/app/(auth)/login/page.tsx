@@ -37,6 +37,9 @@ function LoginForm() {
   const [error, setError] = useState("");
   const [authAvailable, setAuthAvailable] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isEmailUnconfirmed, setIsEmailUnconfirmed] = useState(false);
+  const [resendMessage, setResendMessage] = useState("");
+  const [isResending, setIsResending] = useState(false);
 
   useEffect(() => {
     fetch("/api/auth/status")
@@ -101,15 +104,46 @@ function LoginForm() {
 
     setIsSubmitting(true);
     setError("");
+    setIsEmailUnconfirmed(false);
+    setResendMessage("");
 
     try {
       const loggedUser = await login(email.trim(), password);
       const isPrivileged = loggedUser.roles?.includes("admin") || loggedUser.roles?.includes("super_admin");
       router.push(isPrivileged ? "/admin/dashboard" : "/dashboard");
     } catch (err: any) {
+      const isUnconfirmed =
+        err?.code === "EMAIL_NOT_CONFIRMED" ||
+        (typeof err?.message === "string" &&
+          (err.message.toLowerCase().includes("chưa được kích hoạt") ||
+            err.message.toLowerCase().includes("email not confirmed")));
+
+      if (isUnconfirmed) {
+        setIsEmailUnconfirmed(true);
+      }
       setError(err.message || "Email hoặc mật khẩu không chính xác.");
     } finally {
       setIsSubmitting(false);
+    }
+  };
+
+  const handleResendVerification = async () => {
+    if (!email.trim()) return;
+    setIsResending(true);
+    setResendMessage("");
+    try {
+      const res = await fetch("/api/auth/resend-verification", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email: email.trim() }),
+      });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Không thể gửi lại email xác nhận.");
+      setResendMessage("✓ Đã gửi lại email! Hãy kiểm tra cả mục Spam / Thư rác.");
+    } catch (err: any) {
+      setResendMessage(err.message || "Gửi lại thất bại. Vui lòng thử lại sau.");
+    } finally {
+      setIsResending(false);
     }
   };
 
@@ -209,6 +243,31 @@ function LoginForm() {
             {!authAvailable && (
               <div role="status" className="mb-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-950">
                 Đăng nhập đang tạm dừng vì dịch vụ xác thực chưa được cấu hình. Không nhập mật khẩu ở trang này.
+              </div>
+            )}
+            {isEmailUnconfirmed && (
+              <div className="mb-4 rounded-xl border border-amber-300 bg-amber-50/90 p-4 text-xs text-amber-950 space-y-2 animate-in fade-in">
+                <div className="flex items-center gap-2 font-bold text-amber-900">
+                  <Mail className="h-4 w-4 text-amber-600 shrink-0" />
+                  <span>Tài khoản của bạn chưa được kích hoạt qua email</span>
+                </div>
+                <p className="leading-relaxed text-slate-700 text-[11px]">
+                  Hệ thống đã gửi một liên kết xác nhận đến địa chỉ <strong>{email}</strong> khi bạn đăng ký.
+                  Vui lòng mở hòm thư email của bạn (<strong>lưu ý kiểm tra kỹ cả thư mục Spam / Thư rác / Quảng cáo</strong>) và bấm vào liên kết để kích hoạt tài khoản.
+                </p>
+                <div className="pt-1 flex items-center gap-2 flex-wrap">
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="outline"
+                    onClick={handleResendVerification}
+                    disabled={isResending}
+                    className="h-8 text-[11px] font-bold border-amber-300 bg-white hover:bg-amber-100 text-amber-900"
+                  >
+                    {isResending ? "Đang gửi..." : "Gửi lại email xác nhận"}
+                  </Button>
+                  {resendMessage && <span className="text-[11px] text-emerald-700 font-semibold">{resendMessage}</span>}
+                </div>
               </div>
             )}
             {error && (
