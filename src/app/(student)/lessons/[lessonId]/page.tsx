@@ -212,6 +212,20 @@ export default function LessonDetailPage() {
           </div>
         </div>
 
+        {!lesson.isPublished && (
+          <div className="mt-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
+            <div>
+              <span className="font-bold">Trạng thái bài học:</span> Bản xem trước đang thẩm định biên tập.
+            </div>
+            <Link
+              href={`/admin/lessons/${lesson.id}`}
+              className="inline-flex items-center gap-1 font-bold text-amber-900 hover:text-amber-950 underline shrink-0"
+            >
+              <span>Thẩm định bài này trong Admin CMS →</span>
+            </Link>
+          </div>
+        )}
+
         {/* Measurable Objectives Checklist */}
         <div className="mt-5 rounded-xl border border-indigo-100 bg-indigo-50/40 p-4">
           <div className="flex items-center gap-2 text-xs font-bold text-primary mb-2">

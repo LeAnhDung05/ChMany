@@ -47,6 +47,20 @@ export default function VocabularyPage() {
   const [selectedLevelCode, setSelectedLevelCode] = useState("");
   const [flashcardMode, setFlashcardMode] = useState<"word_to_meaning" | "meaning_to_word" | "fill_in_blank" | "audio_to_word">("word_to_meaning");
 
+  // Interactive Fill-in-the-blank & Active recall states
+  const [fillInput, setFillInput] = useState("");
+  const [hintStage, setHintStage] = useState<number>(0);
+  const [checkFeedback, setCheckFeedback] = useState<{
+    isChecked: boolean;
+    isCorrect: boolean;
+    message: string;
+    guidance: string;
+  } | null>(null);
+
+  // Active recall toggle in dictionary
+  const [hideMeanings, setHideMeanings] = useState(false);
+  const [revealedIds, setRevealedIds] = useState<Set<string>>(new Set());
+
   const hasPro = isUserPro(user);
 
   useEffect(() => {
@@ -129,12 +143,67 @@ export default function VocabularyPage() {
     }
 
     setIsFlipped(false);
+    setFillInput("");
+    setHintStage(0);
+    setCheckFeedback(null);
+
     if (currentIndex + 1 < srsQueue.length) {
       setCurrentIndex(currentIndex + 1);
     } else {
       // Completed queue
       setCurrentIndex(srsQueue.length);
     }
+  };
+
+  const handleRequestHint = (e?: React.MouseEvent) => {
+    if (e) e.stopPropagation();
+    if (hintStage === 0) setHintStage(1);
+    else if (hintStage === 1) setHintStage(2);
+  };
+
+  const handleCheckFillIn = (e?: React.FormEvent) => {
+    if (e) e.preventDefault();
+    if (!currentReview?.vocabulary) return;
+    const targetWord = currentReview.vocabulary.word.trim();
+    // Normalize target & input (strip articles like der/die/das for comparison if student omitted them)
+    const cleanTarget = targetWord.toLowerCase().replace(/^(der|die|das)\s+/i, "").trim();
+    const cleanInput = fillInput.toLowerCase().replace(/^(der|die|das)\s+/i, "").trim();
+
+    const isMatch = cleanInput === cleanTarget || cleanInput === targetWord.toLowerCase();
+
+    if (isMatch) {
+      setCheckFeedback({
+        isChecked: true,
+        isCorrect: true,
+        message: `Chính xác! Từ chuẩn là: "${targetWord}".`,
+        guidance: currentReview.vocabulary.exampleSentence
+          ? `Ngữ cảnh: "${currentReview.vocabulary.exampleSentence}" (${currentReview.vocabulary.exampleTranslationVi || ""})`
+          : `Nghĩa: "${currentReview.vocabulary.translationVi}". Bạn đã ghi nhớ từ này rất vững!`,
+      });
+    } else {
+      let guidance = "";
+      if (activeLanguage === "de") {
+        const article = currentReview.vocabulary.deArticle ? `Mạo từ: "${currentReview.vocabulary.deArticle}". ` : "";
+        guidance = `${article}Lưu ý cấu trúc âm tiết, đuôi từ hoặc biến âm Umlaut. Hãy gõ lại một lần nữa để não bộ ghi nhớ sâu!`;
+      } else {
+        guidance = `Phiên âm: "${currentReview.vocabulary.pronunciation || ""}". Hãy chú ý thanh điệu và số nét chữ Hán.`;
+      }
+      setCheckFeedback({
+        isChecked: true,
+        isCorrect: false,
+        message: `Chưa chính xác (Bạn đã nhập: "${fillInput || "(trống)"}").`,
+        guidance,
+      });
+    }
+  };
+
+  const toggleRevealMeaning = (id: string) => {
+    setRevealedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
   };
 
   const topics = Array.from(new Set(items.map((i) => i.topic).filter(Boolean)));
@@ -424,24 +493,152 @@ export default function VocabularyPage() {
                     )}
 
                     {flashcardMode === "fill_in_blank" && (
-                      <>
-                        <span className="text-[11px] font-bold text-amber-700 uppercase tracking-wider bg-amber-50 px-2 py-0.5 rounded-full border border-amber-200">
-                          Điền từ còn thiếu vào câu
-                        </span>
-                        <h3 className="text-xl font-bold text-slate-900 leading-relaxed px-4">
-                          {currentReview.vocabulary?.exampleSentence
-                            ? currentReview.vocabulary.exampleSentence.replace(
-                                new RegExp(currentReview.vocabulary.word, "gi"),
-                                "[ _______ ]"
-                              )
-                            : `[ _______ ] (${currentReview.vocabulary?.translationVi})`}
-                        </h3>
-                        {currentReview.vocabulary?.exampleTranslationVi && (
-                          <p className="text-xs text-slate-500 italic mt-2">
-                            "{currentReview.vocabulary.exampleTranslationVi}"
-                          </p>
+                      <div className="space-y-4 text-left" onClick={(e) => e.stopPropagation()}>
+                        <div className="flex items-center justify-between gap-2 flex-wrap">
+                          <span className="text-[11px] font-bold text-amber-700 uppercase tracking-wider bg-amber-50 px-2.5 py-0.5 rounded-full border border-amber-200">
+                            Điền từ còn thiếu vào câu
+                          </span>
+                          <span className="text-[11px] text-slate-400">
+                            Gợi ý từng mức · Không hiện ngay kết quả
+                          </span>
+                        </div>
+
+                        {/* Sentence with blank */}
+                        <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100">
+                          <h3 className="text-base sm:text-lg font-bold text-slate-900 leading-relaxed">
+                            {currentReview.vocabulary?.exampleSentence
+                              ? currentReview.vocabulary.exampleSentence.replace(
+                                  new RegExp(currentReview.vocabulary.word, "gi"),
+                                  "_____"
+                                )
+                              : `[ _____ ] (${currentReview.vocabulary?.translationVi})`}
+                          </h3>
+                          {currentReview.vocabulary?.exampleTranslationVi && (
+                            <p className="text-xs text-slate-500 italic mt-1.5">
+                              "{currentReview.vocabulary.exampleTranslationVi}"
+                            </p>
+                          )}
+                        </div>
+
+                        {/* Hint box if requested */}
+                        {hintStage > 0 && (
+                          <div className="rounded-xl border border-amber-200 bg-amber-50/80 p-3 text-left text-xs text-amber-950 space-y-1 animate-in fade-in">
+                            <div className="flex items-center gap-1.5 font-bold text-amber-900">
+                              <Sparkles className="h-3.5 w-3.5 text-amber-600" />
+                              <span>Gợi ý mức {hintStage}/2:</span>
+                            </div>
+                            {hintStage === 1 && (
+                              <p>
+                                {activeLanguage === "de"
+                                  ? `Từ gồm ${(currentReview.vocabulary?.word || "").replace(/^(der|die|das)\s+/i, "").length} chữ cái, ${
+                                      currentReview.vocabulary?.deArticle ? `mạo từ "${currentReview.vocabulary.deArticle}", ` : ""
+                                    }bắt đầu bằng chữ "${(currentReview.vocabulary?.word || "").replace(/^(der|die|das)\s+/i, "")[0] || ""}".`
+                                  : `Từ gồm ${(currentReview.vocabulary?.word || "").length} chữ, phiên âm "${currentReview.vocabulary?.pronunciation || ""}".`}
+                              </p>
+                            )}
+                            {hintStage === 2 && (
+                              <p>
+                                Bắt đầu bằng:{" "}
+                                <span className="font-mono font-bold tracking-wider text-amber-900 bg-amber-100 px-1.5 py-0.5 rounded">
+                                  {(currentReview.vocabulary?.word || "").replace(/^(der|die|das)\s+/i, "").slice(0, 2)}
+                                  {"_".repeat(Math.max(1, ((currentReview.vocabulary?.word || "").replace(/^(der|die|das)\s+/i, "")).length - 2))}
+                                </span>
+                              </p>
+                            )}
+                          </div>
                         )}
-                      </>
+
+                        {/* Input form */}
+                        <div className="space-y-3">
+                          <div className="flex gap-2">
+                            <Input
+                              placeholder="Gõ từ cần điền vào đây..."
+                              value={fillInput}
+                              onChange={(e) => setFillInput(e.target.value)}
+                              onKeyDown={(e) => {
+                                if (e.key === "Enter") {
+                                  e.preventDefault();
+                                  handleCheckFillIn();
+                                }
+                              }}
+                              className="text-xs h-10 font-medium"
+                            />
+                            <Button
+                              type="button"
+                              onClick={() => handleCheckFillIn()}
+                              size="sm"
+                              className="h-10 px-4 text-xs font-bold shrink-0 shadow-xs"
+                            >
+                              Kiểm tra
+                            </Button>
+                          </div>
+
+                          <div className="flex items-center justify-between text-xs pt-1">
+                            <button
+                              type="button"
+                              onClick={handleRequestHint}
+                              disabled={hintStage >= 2}
+                              className="inline-flex items-center gap-1 text-[11px] font-semibold text-amber-700 hover:text-amber-800 disabled:opacity-50"
+                            >
+                              <Sparkles className="h-3.5 w-3.5" />
+                              <span>{hintStage === 0 ? "💡 Xin gợi ý (không hiện đáp án)" : hintStage === 1 ? "💡 Gợi ý thêm 1 chữ cái" : "Đã hết gợi ý"}</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setIsFlipped(true)}
+                              className="text-[11px] text-slate-500 hover:underline"
+                            >
+                              Xem đáp án đầy đủ →
+                            </button>
+                          </div>
+                        </div>
+
+                        {/* Feedback result */}
+                        {checkFeedback?.isChecked && (
+                          <div
+                            className={`p-3.5 rounded-xl border text-xs text-left space-y-1.5 animate-in fade-in ${
+                              checkFeedback.isCorrect
+                                ? "bg-emerald-50 border-emerald-200 text-emerald-950"
+                                : "bg-red-50 border-red-200 text-red-950"
+                            }`}
+                          >
+                            <div className="flex items-center gap-1.5 font-bold">
+                              {checkFeedback.isCorrect ? (
+                                <Check className="h-4 w-4 text-emerald-600 shrink-0" />
+                              ) : (
+                                <RotateCcw className="h-4 w-4 text-red-600 shrink-0" />
+                              )}
+                              <span>{checkFeedback.message}</span>
+                            </div>
+                            <p className="text-slate-600 leading-relaxed">{checkFeedback.guidance}</p>
+                            {!checkFeedback.isCorrect && (
+                              <div className="pt-1 flex gap-2">
+                                <Button
+                                  type="button"
+                                  variant="outline"
+                                  size="sm"
+                                  onClick={() => {
+                                    setFillInput("");
+                                    setCheckFeedback(null);
+                                  }}
+                                  className="h-7 text-[11px] font-semibold border-red-200 text-red-800 hover:bg-red-100"
+                                >
+                                  Thử lại một lần nữa
+                                </Button>
+                                <Button
+                                  type="button"
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={() => setIsFlipped(true)}
+                                  className="h-7 text-[11px] font-semibold text-slate-600"
+                                >
+                                  Lật thẻ xem toàn bộ
+                                </Button>
+                              </div>
+                            )}
+                          </div>
+                        )}
+                      </div>
                     )}
 
                     {flashcardMode === "audio_to_word" && (
@@ -607,7 +804,7 @@ export default function VocabularyPage() {
         {/* TAB 2: COMPREHENSIVE VOCABULARY DICTIONARY */}
         <TabsContent value="dictionary">
           <div className="space-y-4">
-            {/* Search & Topic Filters */}
+            {/* Search, Topic Filters & Active Recall Tools */}
             <div className="flex flex-col sm:flex-row gap-3">
               <div className="relative flex-1">
                 <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
@@ -635,6 +832,22 @@ export default function VocabularyPage() {
                   </option>
                 ))}
               </select>
+
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={() => setHideMeanings(!hideMeanings)}
+                className={`h-9 text-xs font-semibold gap-1.5 transition-all shrink-0 ${
+                  hideMeanings
+                    ? "bg-amber-100 border-amber-400 text-amber-900 shadow-xs"
+                    : "text-slate-700 hover:bg-slate-50"
+                }`}
+                title="Bật tính năng che nghĩa tiếng Việt để tự nhớ từ vựng"
+              >
+                <BrainCircuit className="h-3.5 w-3.5 text-amber-600" />
+                <span>{hideMeanings ? "Đang che nghĩa (Bấm xem)" : "Che nghĩa tự kiểm tra"}</span>
+              </Button>
             </div>
 
             {/* Vocabulary Table / Cards */}
@@ -693,9 +906,20 @@ export default function VocabularyPage() {
                       </div>
                     </div>
 
-                    <p className="text-xs font-semibold text-primary">
-                      {item.translationVi}
-                    </p>
+                    {hideMeanings && !revealedIds.has(item.id) ? (
+                      <button
+                        type="button"
+                        onClick={() => toggleRevealMeaning(item.id)}
+                        className="w-full text-left py-1 px-2 rounded-lg bg-amber-50/80 border border-amber-200 text-amber-900 font-semibold text-[11px] hover:bg-amber-100 transition-colors"
+                        title="Bấm để kiểm tra đáp án nghĩa tiếng Việt"
+                      >
+                        🔒 Bấm để xem nghĩa tiếng Việt
+                      </button>
+                    ) : (
+                      <p className="text-xs font-semibold text-primary">
+                        {item.translationVi}
+                      </p>
+                    )}
 
                     {item.pronunciation && (
                       <p className="text-[11px] text-slate-400 font-mono">

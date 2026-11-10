@@ -447,13 +447,7 @@ export default function CoursesPage() {
                     </CardDescription>
 
                     {/* Course Metrics Overview */}
-                    <div className="mt-4 grid grid-cols-3 gap-2 rounded-xl bg-slate-50/80 p-3 text-center border border-slate-100">
-                      <div>
-                        <span className="block text-[11px] text-slate-400">Số module</span>
-                        <span className="font-bold text-xs text-slate-800">
-                          {modulesCount} module
-                        </span>
-                      </div>
+                    <div className="mt-4 grid grid-cols-2 gap-3 rounded-xl bg-slate-50/80 p-3 text-center border border-slate-100">
                       <div>
                         <span className="block text-[11px] text-slate-400">Bài được phép học</span>
                         <span className="font-bold text-xs text-primary">

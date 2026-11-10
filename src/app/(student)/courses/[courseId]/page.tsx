@@ -110,9 +110,17 @@ export default function CourseDetailPage() {
           </p>
 
           {!course.isPublished && (
-            <p className="mt-3 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-xs text-amber-900" role="status">
-              Nội dung đang ở bản xem trước và chưa được biên tập viên duyệt để phát hành.
-            </p>
+            <div className="mt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-xs text-amber-900 shadow-2xs" role="status">
+              <div>
+                <span className="font-bold">Bản xem trước thẩm định:</span> Nội dung đang trong quy trình biên tập và thẩm định trước khi phát hành chính thức.
+              </div>
+              <Link
+                href="/admin/courses"
+                className="inline-flex items-center gap-1 font-bold text-amber-900 hover:text-amber-950 underline shrink-0"
+              >
+                <span>Mở Cổng CMS Thẩm Định →</span>
+              </Link>
+            </div>
           )}
 
           {course.learningObjectivesVi && course.learningObjectivesVi.length > 0 && (
