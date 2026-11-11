@@ -18,7 +18,7 @@ export function resolveVocabularyRouteSelection(
     ? ["HSK 1", "HSK 2", "HSK 3", "HSK 4", "HSK 5", "HSK 6"]
     : frameworkId === "tocfl"
       ? ["1", "2", "Band A (Level 1-2)", "Band B (Level 3-4)", "Band C (Level 5-6)"]
-      : ["1", "2"];
+      : ["1", "2", "3", "4", "5", "6", "7-9"];
   const normalizedLevel = frameworkId === "hsk_legacy" && level && /^\d$/.test(level) ? `HSK ${level}` : level;
 
   return {

@@ -1,0 +1,34 @@
+{
+  "generatedAt": "2026-11-11T14:59:28.282Z",
+  "germanPdf": {
+    "source": "[studocu.com] - TU' LUYÊN 5555+ TỪ VỰNG TIẾNG ĐỨC THÔNG DỤNG - CẤP A1-B1.pdf",
+    "totalPages": 61,
+    "scannedPages": 53,
+    "totalTopics": 70,
+    "totalExtracted": 1378,
+    "uniqueLemmas": 824,
+    "articleDistribution": {
+      "das": 206,
+      "der": 367,
+      "die": 394,
+      "none": 411
+    },
+    "stagedCount": 1378,
+    "publishedCount": 444
+  },
+  "chineseHsk": {
+    "source": "TU' VỰNG HSK1-9 - TIẾNG TRUNG CTIHSK",
+    "totalImages": 291,
+    "uniquePages": 288,
+    "duplicateImagesOmitted": 3,
+    "totalExtracted": 9115,
+    "stagedCount": 9115,
+    "publishedCount": 231,
+    "needsReviewCount": 8884
+  },
+  "totals": {
+    "totalStaged": 10493,
+    "totalPublished": 675,
+    "totalBatches": 2
+  }
+}

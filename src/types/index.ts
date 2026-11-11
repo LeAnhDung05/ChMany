@@ -135,22 +135,111 @@ export interface Lesson {
   isCompleted?: boolean;
 }
 
+export type VocabularyVerificationStatus =
+  | "extracted"
+  | "needs_review"
+  | "verified"
+  | "rejected"
+  | "published";
+
+export interface VocabularySourceDocument {
+  id: string;
+  title: string;
+  fileName: string;
+  fileHash?: string;
+  languageCode: LanguageCode;
+  program: string;
+  totalPages?: number;
+  extractedCount?: number;
+  verifiedCount?: number;
+  publishedCount?: number;
+  licenseCategory: string;
+  attributionText?: string;
+  notes?: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+export interface VocabularyImportBatch {
+  id: string;
+  sourceDocId?: string;
+  batchName: string;
+  importMode: "dry_run" | "staging" | "publish";
+  languageCode: LanguageCode;
+  frameworkId: string;
+  totalRecords: number;
+  validRecords: number;
+  duplicateRecords: number;
+  rejectedRecords: number;
+  publishedRecords: number;
+  metadata?: Record<string, unknown>;
+  importedBy?: string;
+  createdAt: string;
+}
+
+export interface VocabularyStagingItem {
+  id: string;
+  batchId?: string;
+  sourceDocId?: string;
+  sourcePage?: number;
+  sourceRowIndex?: number;
+  languageCode: LanguageCode;
+  frameworkId: string;
+  levelCode: string;
+  word: string;
+  lemma?: string;
+  rawOcrText?: string;
+  translationVi: string;
+  additionalMeanings?: string[];
+  partOfSpeech?: string;
+  topic?: string;
+  topicId?: string;
+  deArticle?: "der" | "die" | "das";
+  dePlural?: string;
+  deCollocation?: string;
+  pronunciationIpa?: string;
+  zhSimplified?: string;
+  zhTraditional?: string;
+  zhPinyin?: string;
+  zhClassifier?: string;
+  zhHskOrder?: number;
+  zhLevelTag?: string;
+  zhStage?: "elementary" | "intermediate" | "advanced";
+  exampleSentence?: string;
+  exampleSentenceVi?: string;
+  audioUrl?: string;
+  ocrConfidence?: number;
+  verificationStatus: VocabularyVerificationStatus;
+  reviewNotes?: string;
+  reviewedBy?: string;
+  reviewedAt?: string;
+  publishedVocabularyId?: string;
+  createdAt?: string;
+  updatedAt?: string;
+}
+
 export interface VocabularyItem {
   id: string;
   languageCode: LanguageCode;
   levelCode: string;
   frameworkId?: string;
   word: string;
+  lemma?: string;
   translationVi: string;
   translationEn?: string;
+  additionalMeanings?: string[];
   pronunciation?: string; // IPA or Pinyin
   pronunciationIpa?: string;
   pinyinNumber?: string;
   zhClassifier?: string;
+  zhHskOrder?: number;
+  zhLevelTag?: string;
+  zhStage?: "elementary" | "intermediate" | "advanced";
   deCollocation?: string;
   audioUrl?: string;
   partOfSpeech?: string;
   topic?: string;
+  topicId?: string;
   // German
   deArticle?: "der" | "die" | "das";
   dePlural?: string;
@@ -162,9 +251,15 @@ export interface VocabularyItem {
   // Examples
   exampleSentence?: string;
   exampleTranslationVi?: string;
+  // Provenance & Source
+  sourceDocId?: string;
+  sourcePage?: number;
+  sourceBatchId?: string;
   sourceOrigin?: ContentSourceOrigin;
   rightsStatus?: string;
   editorialStatus?: ContentEditorialStatus;
+  verificationStatus?: VocabularyVerificationStatus;
+  ocrConfidence?: number;
   contentVersion?: string;
   isPublished?: boolean;
 }

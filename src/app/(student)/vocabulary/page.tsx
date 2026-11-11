@@ -12,6 +12,13 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { playSpeech } from "@/lib/speech";
 import { AudioPronounceButton } from "@/components/ui/audio-pronounce-button";
 import { isUserPro } from "@/lib/subscription";
@@ -31,6 +38,10 @@ import {
   ArrowRight,
   CheckCircle2,
   XCircle,
+  Bookmark,
+  Star,
+  Info,
+  FileText,
 } from "lucide-react";
 
 function normalizeVietnamese(str: string): string {
@@ -132,6 +143,32 @@ export default function VocabularyPage() {
   // Active recall toggle in dictionary
   const [hideMeanings, setHideMeanings] = useState(false);
   const [revealedIds, setRevealedIds] = useState<Set<string>>(new Set());
+
+  // Central Vocabulary Engine: Detail Modal, Pagination & Bookmarks
+  const [selectedDetailItem, setSelectedDetailItem] = useState<VocabularyItem | null>(null);
+  const [visibleLimit, setVisibleLimit] = useState(36);
+  const [bookmarkedIds, setBookmarkedIds] = useState<Set<string>>(new Set());
+  const [masteredIds, setMasteredIds] = useState<Set<string>>(new Set());
+
+  const toggleBookmark = (id: string, e?: React.MouseEvent) => {
+    if (e) e.stopPropagation();
+    setBookmarkedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
+
+  const toggleMastered = (id: string, e?: React.MouseEvent) => {
+    if (e) e.stopPropagation();
+    setMasteredIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
+  };
 
   const hasPro = isUserPro(user);
 
@@ -348,11 +385,14 @@ export default function VocabularyPage() {
             <select
               aria-label="Cấp độ từ vựng tiếng Đức"
               value={selectedLevelCode}
-              onChange={(event) => setSelectedLevelCode(event.target.value)}
+              onChange={(event) => {
+                setSelectedLevelCode(event.target.value);
+                setVisibleLimit(36);
+              }}
               className="h-8 rounded-lg border border-slate-200 bg-white px-2 text-xs"
             >
               <option value="">Tất cả cấp độ (A1–B2)</option>
-              <option value="A1">A1 - Mới bắt đầu</option>
+              <option value="A1">A1 - Mới bắt đầu (70 chủ đề chuẩn)</option>
               <option value="A2">A2 - Sơ cấp</option>
               <option value="B1">B1 - Trung cấp</option>
               <option value="B2">B2 - Trung cao cấp</option>
@@ -368,31 +408,46 @@ export default function VocabularyPage() {
                   const framework = event.target.value as "hsk_3_0" | "hsk_legacy" | "tocfl";
                   setSelectedFramework(framework);
                   setSelectedLevelCode("");
+                  setVisibleLimit(36);
                   setChineseScript(getChineseScriptForFramework(framework));
                 }}
                 className="h-8 rounded-lg border border-slate-200 bg-white px-2 text-xs"
               >
-                <option value="hsk_3_0">HSK 3.0</option>
+                <option value="hsk_3_0">HSK 3.0 (Chuẩn CTI)</option>
                 <option value="hsk_legacy">HSK Legacy 2.0</option>
-                <option value="tocfl">TOCFL</option>
+                <option value="tocfl">TOCFL (Đài Loan)</option>
               </select>
               <select
                 aria-label="Cấp độ từ vựng"
                 value={selectedLevelCode}
-                onChange={(event) => setSelectedLevelCode(event.target.value)}
+                onChange={(event) => {
+                  setSelectedLevelCode(event.target.value);
+                  setVisibleLimit(36);
+                }}
                 className="h-8 rounded-lg border border-slate-200 bg-white px-2 text-xs"
               >
                 <option value="">Tất cả cấp độ</option>
                 {(selectedFramework === "hsk_3_0"
-                  ? ["1", "2"]
+                  ? [
+                      { val: "1", label: "HSK 1 (Sơ cấp - 500 từ)" },
+                      { val: "2", label: "HSK 2 (Sơ cấp - 772 từ)" },
+                      { val: "3", label: "HSK 3 (Sơ cấp - 973 từ)" },
+                      { val: "4", label: "HSK 4 (Trung cấp - 1000 từ)" },
+                      { val: "5", label: "HSK 5 (Trung cấp - 1071 từ)" },
+                      { val: "6", label: "HSK 6 (Trung cấp - 1140 từ)" },
+                      { val: "7-9", label: "HSK 7-9 (Cao cấp - 5636 từ)" },
+                    ]
                   : selectedFramework === "hsk_legacy"
-                  ? ["HSK 1", "HSK 2", "HSK 3", "HSK 4", "HSK 5", "HSK 6"]
-                  : ["1", "2", "Band A (Level 1-2)", "Band B (Level 3-4)"]
+                  ? ["HSK 1", "HSK 2", "HSK 3", "HSK 4", "HSK 5", "HSK 6"].map((l) => ({ val: l, label: l }))
+                  : [
+                      { val: "1", label: "TOCFL Cấp 1" },
+                      { val: "2", label: "TOCFL Cấp 2" },
+                      { val: "Band A (Level 1-2)", label: "Band A (Cấp 1-2)" },
+                      { val: "Band B (Level 3-4)", label: "Band B (Cấp 3-4)" },
+                    ]
                 ).map((level) => (
-                  <option key={level} value={level}>
-                    {selectedFramework === "tocfl" && (level === "1" || level === "2")
-                      ? `TOCFL Level ${level}`
-                      : level}
+                  <option key={level.val} value={level.val}>
+                    {level.label}
                   </option>
                 ))}
               </select>
@@ -1156,102 +1211,286 @@ export default function VocabularyPage() {
                 {searchTerm ? "Không tìm thấy từ phù hợp." : "Chưa có từ vựng cho ngôn ngữ này."}
               </div>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                {filteredItems.map((item) => (
-                <Card key={item.id} className="border-slate-200 shadow-2xs hover:border-primary/50 transition-all">
-                  <CardContent className="p-4 space-y-2">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-1.5">
-                        {activeLanguage === "de" && item.deArticle && (
-                          <Badge
-                            className={`text-[10px] py-0 px-1.5 uppercase font-bold ${
-                              item.deArticle === "der"
-                                ? "bg-blue-100 text-blue-800"
-                                : item.deArticle === "die"
-                                ? "bg-rose-100 text-rose-800"
-                                : "bg-emerald-100 text-emerald-800"
-                            }`}
-                          >
-                            {item.deArticle}
-                          </Badge>
-                        )}
-                        <h4 className="font-bold text-base text-slate-900">
-                          {activeLanguage === "zh"
-                            ? chineseScript === "traditional"
-                              ? item.zhTraditional || item.word
-                              : item.zhSimplified || item.word
-                            : item.word}
-                        </h4>
-                      </div>
-                      <div className="flex items-center gap-1.5">
-                        <AudioPronounceButton
-                          text={
-                            activeLanguage === "zh"
+              <div className="space-y-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                  {filteredItems.slice(0, visibleLimit).map((item) => (
+                  <Card
+                    key={item.id}
+                    onClick={() => setSelectedDetailItem(item)}
+                    className="border-slate-200 shadow-2xs hover:border-primary/50 hover:shadow-md transition-all cursor-pointer group"
+                  >
+                    <CardContent className="p-4 space-y-2">
+                      <div className="flex items-center justify-between">
+                        <div className="flex items-center gap-1.5">
+                          {activeLanguage === "de" && item.deArticle && (
+                            <Badge
+                              className={`text-[10px] py-0 px-1.5 uppercase font-bold ${
+                                item.deArticle === "der"
+                                  ? "bg-blue-100 text-blue-800"
+                                  : item.deArticle === "die"
+                                  ? "bg-rose-100 text-rose-800"
+                                  : "bg-emerald-100 text-emerald-800"
+                              }`}
+                            >
+                              {item.deArticle}
+                            </Badge>
+                          )}
+                          <h4 className="font-bold text-base text-slate-900 group-hover:text-primary transition-colors">
+                            {activeLanguage === "zh"
                               ? chineseScript === "traditional"
                                 ? item.zhTraditional || item.word
                                 : item.zhSimplified || item.word
-                              : item.word
-                          }
-                          language={activeLanguage}
-                          variant={chineseScript === "traditional" ? "taiwan" : "standard"}
-                          size="xs"
-                        />
-                        <Badge variant="outline" className="text-[10px]">
-                          {item.levelCode}
-                        </Badge>
-                      </div>
-                    </div>
-
-                    {hideMeanings && !revealedIds.has(item.id) ? (
-                      <button
-                        type="button"
-                        onClick={() => toggleRevealMeaning(item.id)}
-                        className="w-full text-left py-1 px-2 rounded-lg bg-amber-50/80 border border-amber-200 text-amber-900 font-semibold text-[11px] hover:bg-amber-100 transition-colors"
-                        title="Bấm để kiểm tra đáp án nghĩa tiếng Việt"
-                      >
-                        🔒 Bấm để xem nghĩa tiếng Việt
-                      </button>
-                    ) : (
-                      <p className="text-xs font-semibold text-primary">
-                        {item.translationVi}
-                      </p>
-                    )}
-
-                    {item.pronunciation && (
-                      <p className="text-[11px] text-slate-400 font-mono">
-                        {item.pronunciation}
-                      </p>
-                    )}
-
-                    {activeLanguage === "de" && item.dePlural && (
-                      <p className="text-[11px] text-slate-500">
-                        Số nhiều: <span className="font-semibold">{item.dePlural}</span>
-                      </p>
-                    )}
-
-                    {item.exampleSentence && (
-                      <div className="border-t border-slate-100 pt-2 text-[11px] text-slate-600">
-                        <div className="flex items-start justify-between gap-1.5">
-                          <p className="font-medium text-slate-800 leading-snug">{item.exampleSentence}</p>
+                              : item.word}
+                          </h4>
+                        </div>
+                        <div className="flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={(e) => toggleBookmark(item.id, e)}
+                            className={`p-1 rounded hover:bg-slate-100 transition-colors ${
+                              bookmarkedIds.has(item.id) ? "text-amber-500 fill-amber-500" : "text-slate-400"
+                            }`}
+                            title="Lưu từ yêu thích"
+                          >
+                            <Bookmark className="h-3.5 w-3.5" />
+                          </button>
                           <AudioPronounceButton
-                            text={item.exampleSentence}
+                            text={
+                              activeLanguage === "zh"
+                                ? chineseScript === "traditional"
+                                  ? item.zhTraditional || item.word
+                                  : item.zhSimplified || item.word
+                                : item.word
+                            }
                             language={activeLanguage}
                             variant={chineseScript === "traditional" ? "taiwan" : "standard"}
                             size="xs"
-                            className="shrink-0"
                           />
+                          <Badge variant="outline" className="text-[10px]">
+                            {item.levelCode}
+                          </Badge>
                         </div>
-                        <p className="text-slate-400 mt-0.5">{item.exampleTranslationVi}</p>
                       </div>
-                    )}
-                  </CardContent>
-                </Card>
-                ))}
+
+                      {hideMeanings && !revealedIds.has(item.id) ? (
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            toggleRevealMeaning(item.id);
+                          }}
+                          className="w-full text-left py-1 px-2 rounded-lg bg-amber-50/80 border border-amber-200 text-amber-900 font-semibold text-[11px] hover:bg-amber-100 transition-colors"
+                          title="Bấm để kiểm tra đáp án nghĩa tiếng Việt"
+                        >
+                          🔒 Bấm để xem nghĩa tiếng Việt
+                        </button>
+                      ) : (
+                        <p className="text-xs font-semibold text-primary">
+                          {item.translationVi}
+                        </p>
+                      )}
+
+                      {item.pronunciation && (
+                        <p className="text-[11px] text-slate-400 font-mono">
+                          {item.pronunciation}
+                        </p>
+                      )}
+
+                      {item.topic && (
+                        <p className="text-[10px] text-slate-400">
+                          Chủ đề: <span className="font-medium text-slate-600">{item.topic}</span>
+                        </p>
+                      )}
+
+                      {activeLanguage === "de" && item.dePlural && (
+                        <p className="text-[11px] text-slate-500">
+                          Số nhiều: <span className="font-semibold">{item.dePlural}</span>
+                        </p>
+                      )}
+
+                      {item.exampleSentence && (
+                        <div className="border-t border-slate-100 pt-2 text-[11px] text-slate-600">
+                          <div className="flex items-start justify-between gap-1.5">
+                            <p className="font-medium text-slate-800 leading-snug">{item.exampleSentence}</p>
+                            <AudioPronounceButton
+                              text={item.exampleSentence}
+                              language={activeLanguage}
+                              variant={chineseScript === "traditional" ? "taiwan" : "standard"}
+                              size="xs"
+                              className="shrink-0"
+                            />
+                          </div>
+                          <p className="text-slate-400 mt-0.5">{item.exampleTranslationVi}</p>
+                        </div>
+                      )}
+
+                      {item.sourcePage && (
+                        <div className="border-t border-slate-50 pt-1.5 flex items-center justify-between text-[10px] text-slate-400">
+                          <span>Nguồn: p.{item.sourcePage}</span>
+                          <span className="text-primary group-hover:underline">Chi tiết →</span>
+                        </div>
+                      )}
+                    </CardContent>
+                  </Card>
+                  ))}
+                </div>
+
+                {filteredItems.length > visibleLimit && (
+                  <div className="text-center pt-4">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      onClick={() => setVisibleLimit((prev) => prev + 36)}
+                      className="text-xs font-semibold px-6 border-slate-300 hover:bg-slate-50"
+                    >
+                      Xem thêm 36 từ vựng nữa (Đang hiển thị {Math.min(visibleLimit, filteredItems.length)} / {filteredItems.length} từ)
+                    </Button>
+                  </div>
+                )}
               </div>
             )}
           </div>
         </TabsContent>
       </Tabs>
+
+      {/* RICH WORD DETAIL MODAL / DRAWER */}
+      <Dialog open={Boolean(selectedDetailItem)} onOpenChange={(open) => !open && setSelectedDetailItem(null)}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                {selectedDetailItem?.deArticle && (
+                  <Badge
+                    className={`text-xs px-2 py-0.5 uppercase font-extrabold ${
+                      selectedDetailItem.deArticle === "der"
+                        ? "bg-blue-100 text-blue-800 border-blue-300"
+                        : selectedDetailItem.deArticle === "die"
+                        ? "bg-rose-100 text-rose-800 border-rose-300"
+                        : "bg-emerald-100 text-emerald-800 border-emerald-300"
+                    }`}
+                  >
+                    {selectedDetailItem.deArticle} (Giống {selectedDetailItem.deArticle === "der" ? "Đực" : selectedDetailItem.deArticle === "die" ? "Cái" : "Trung"})
+                  </Badge>
+                )}
+                <DialogTitle className="text-2xl font-bold text-slate-900">
+                  {activeLanguage === "zh"
+                    ? (chineseScript === "traditional"
+                        ? selectedDetailItem?.zhTraditional || selectedDetailItem?.word
+                        : selectedDetailItem?.zhSimplified || selectedDetailItem?.word)
+                    : selectedDetailItem?.word}
+                </DialogTitle>
+                <AudioPronounceButton
+                  text={selectedDetailItem?.word || ""}
+                  language={activeLanguage}
+                  size="sm"
+                />
+              </div>
+              <Badge variant="outline" className="text-xs">
+                {selectedDetailItem?.levelCode}
+              </Badge>
+            </div>
+            {selectedDetailItem?.pronunciation && (
+              <p className="text-sm font-mono text-slate-500">{selectedDetailItem.pronunciation}</p>
+            )}
+            {selectedDetailItem?.pronunciationIpa && (
+              <p className="text-xs font-mono text-slate-400">IPA: {selectedDetailItem.pronunciationIpa}</p>
+            )}
+          </DialogHeader>
+
+          <div className="space-y-4 py-2 text-xs">
+            <div className="p-3 bg-primary/5 rounded-xl border border-primary/20">
+              <span className="text-[10px] uppercase font-bold text-slate-400 block mb-0.5">Nghĩa tiếng Việt</span>
+              <p className="text-base font-bold text-primary">{selectedDetailItem?.translationVi}</p>
+            </div>
+
+            {selectedDetailItem?.dePlural && (
+              <div className="flex items-center justify-between p-2.5 bg-slate-50 rounded-lg">
+                <span className="text-slate-500 font-medium">Dạng số nhiều:</span>
+                <span className="font-bold text-slate-800">{selectedDetailItem.dePlural}</span>
+              </div>
+            )}
+
+            {selectedDetailItem?.deCollocation && (
+              <div className="p-2.5 bg-slate-50 rounded-lg space-y-1">
+                <span className="text-slate-500 font-medium block">Cụm từ thông dụng (Collocation):</span>
+                <span className="font-semibold text-slate-800">{selectedDetailItem.deCollocation}</span>
+              </div>
+            )}
+
+            {selectedDetailItem?.exampleSentence && (
+              <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-1.5">
+                <span className="text-[10px] uppercase font-bold text-slate-400 block">Ví dụ minh họa ngữ cảnh</span>
+                <div className="flex items-start justify-between gap-2">
+                  <p className="text-xs font-semibold text-slate-900">{selectedDetailItem.exampleSentence}</p>
+                  <AudioPronounceButton
+                    text={selectedDetailItem.exampleSentence}
+                    language={activeLanguage}
+                    size="xs"
+                  />
+                </div>
+                {selectedDetailItem.exampleTranslationVi && (
+                  <p className="text-xs text-slate-600">{selectedDetailItem.exampleTranslationVi}</p>
+                )}
+              </div>
+            )}
+
+            {/* Source Document & Provenance */}
+            <div className="p-3 bg-slate-100/70 rounded-xl text-[11px] space-y-1 text-slate-600 border border-slate-200">
+              <div className="flex items-center gap-1.5 font-bold text-slate-700">
+                <FileText className="h-3.5 w-3.5 text-primary" />
+                <span>Hồ sơ xuất xứ & Nguồn học liệu</span>
+              </div>
+              <p>
+                <span className="text-slate-400">Tài liệu: </span>
+                <span className="font-medium text-slate-800">
+                  {selectedDetailItem?.sourceDocId === "src_doc_german_5555_a1_b1"
+                    ? "Tự Luyện 5555+ Từ Vựng Tiếng Đức Thông Dụng (A1-B1)"
+                    : selectedDetailItem?.sourceDocId === "src_doc_chinese_ctihsk_1_9"
+                    ? "Từ Vựng HSK 1-9 - Tiếng Trung CTI HSK (3.0)"
+                    : "Ngân Hàng Học Liệu Chuẩn ChMany"}
+                </span>
+              </p>
+              {selectedDetailItem?.sourcePage && (
+                <p>
+                  <span className="text-slate-400">Trang tài liệu gốc: </span>
+                  <span className="font-semibold text-slate-800">Trang {selectedDetailItem.sourcePage}</span>
+                  {selectedDetailItem.zhHskOrder && (
+                    <span> · Thứ tự chuẩn HSK #{selectedDetailItem.zhHskOrder}</span>
+                  )}
+                </p>
+              )}
+              {selectedDetailItem?.topic && (
+                <p>
+                  <span className="text-slate-400">Chủ đề phân loại: </span>
+                  <span className="font-medium text-slate-800">{selectedDetailItem.topic}</span>
+                </p>
+              )}
+            </div>
+
+            <div className="flex items-center justify-between gap-2 pt-2">
+              <Button
+                variant={selectedDetailItem && bookmarkedIds.has(selectedDetailItem.id) ? "default" : "outline"}
+                size="sm"
+                onClick={() => selectedDetailItem && toggleBookmark(selectedDetailItem.id)}
+                className="gap-1.5 text-xs font-semibold flex-1"
+              >
+                <Bookmark className="h-3.5 w-3.5" />
+                <span>{selectedDetailItem && bookmarkedIds.has(selectedDetailItem.id) ? "Đã lưu sổ tay" : "Lưu vào sổ tay"}</span>
+              </Button>
+
+              <Button
+                variant={selectedDetailItem && masteredIds.has(selectedDetailItem.id) ? "default" : "outline"}
+                size="sm"
+                onClick={() => selectedDetailItem && toggleMastered(selectedDetailItem.id)}
+                className="gap-1.5 text-xs font-semibold flex-1"
+              >
+                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
+                <span>{selectedDetailItem && masteredIds.has(selectedDetailItem.id) ? "Đã thuộc" : "Đánh dấu đã thuộc"}</span>
+              </Button>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
 
     </div>
   );

@@ -1,0 +1,43 @@
+[
+  {
+    "id": "batch_de_a1_pdf_001",
+    "sourceDocId": "src_doc_german_5555_a1_b1",
+    "batchName": "Đợt nhập dữ liệu Tiếng Đức A1 (5555 Từ Thông Dụng)",
+    "importMode": "publish",
+    "languageCode": "de",
+    "frameworkId": "cefr",
+    "totalRecords": 1378,
+    "validRecords": 1378,
+    "duplicateRecords": 0,
+    "rejectedRecords": 0,
+    "publishedRecords": 444,
+    "metadata": {
+      "topicsCount": 70,
+      "sourcePages": "9-61",
+      "extractedAt": "2026-11-11T14:59:28.244Z"
+    },
+    "importedBy": "Antigravity Data Engine",
+    "createdAt": "2026-11-11T14:59:28.244Z"
+  },
+  {
+    "id": "batch_zh_hsk_book_001",
+    "sourceDocId": "src_doc_chinese_ctihsk_1_9",
+    "batchName": "Đợt nhập từ vựng CTI HSK 1-9 Chuẩn Mới (3.0)",
+    "importMode": "staging",
+    "languageCode": "zh",
+    "frameworkId": "hsk_3",
+    "totalRecords": 9115,
+    "validRecords": 9115,
+    "duplicateRecords": 0,
+    "rejectedRecords": 0,
+    "publishedRecords": 231,
+    "metadata": {
+      "totalImages": 291,
+      "uniquePages": 288,
+      "sourceRange": "Page 18 - 305",
+      "extractedAt": "2026-11-11T14:59:28.244Z"
+    },
+    "importedBy": "Antigravity Data Engine",
+    "createdAt": "2026-11-11T14:59:28.244Z"
+  }
+]

@@ -21,6 +21,9 @@ import {
   UserStreak,
   VocabularyItem,
   VocabularyReview,
+  VocabularySourceDocument,
+  VocabularyImportBatch,
+  VocabularyStagingItem,
   WritingSubmission,
   XpTransaction,
   ContentSource,
@@ -89,6 +92,12 @@ import { calculateSM2 } from "@/services/srs/sm2";
 import { gradeExaminationAttempt } from "@/services/scoring/scoring-engine";
 import { syncToSupabase } from "@/lib/supabase/db-client";
 import { getWave1Catalog } from "@/lib/curriculum/wave1-curriculum";
+import {
+  CENTRAL_PUBLISHED_VOCABULARY,
+  CENTRAL_SOURCE_DOCUMENTS,
+  CENTRAL_IMPORT_BATCHES,
+  CENTRAL_VOCABULARY_AUDIT_SUMMARY,
+} from "./central-vocabulary-data";
 
 const WAVE1_CATALOG = getWave1Catalog();
 
@@ -116,10 +125,20 @@ class ChManyRepository {
   });
   private units: CourseUnit[] = [...SEED_UNITS, ...WAVE1_CATALOG.units];
   private lessons: Lesson[] = [...SEED_LESSONS, ...WAVE1_CATALOG.lessons];
-  private vocabulary: VocabularyItem[] = [...SEED_VOCABULARY, ...WAVE1_CATALOG.vocabulary].map((item) => ({
-    ...item,
-    frameworkId: item.frameworkId || inferSeedFramework(item.languageCode, item.levelCode),
-  }));
+  private vocabularySourceDocuments: VocabularySourceDocument[] = [...CENTRAL_SOURCE_DOCUMENTS];
+  private vocabularyImportBatches: VocabularyImportBatch[] = [...CENTRAL_IMPORT_BATCHES];
+  private vocabulary: VocabularyItem[] = (() => {
+    const map = new Map<string, VocabularyItem>();
+    for (const item of [
+      ...CENTRAL_PUBLISHED_VOCABULARY,
+      ...SEED_VOCABULARY,
+      ...WAVE1_CATALOG.vocabulary,
+    ]) {
+      const frameworkId = item.frameworkId || inferSeedFramework(item.languageCode, item.levelCode);
+      map.set(item.id, { ...item, frameworkId });
+    }
+    return Array.from(map.values());
+  })();
   private grammar: GrammarTopic[] = [...SEED_GRAMMAR, ...WAVE1_CATALOG.grammar].map((item) => ({
     ...item,
     frameworkId: item.frameworkId || inferSeedFramework(item.languageCode, item.levelCode),
@@ -653,22 +672,67 @@ class ChManyRepository {
     language?: LanguageCode;
     levelCode?: string;
     frameworkId?: string;
+    topic?: string;
+    topicId?: string;
     search?: string;
+    limit?: number;
+    offset?: number;
   }): Promise<VocabularyItem[]> {
-    return this.vocabulary.filter((item) => {
+    let result = this.vocabulary.filter((item) => {
       if (filter?.language && item.languageCode !== filter.language) return false;
       if (filter?.levelCode && item.levelCode !== filter.levelCode) return false;
       if (filter?.frameworkId && item.frameworkId !== filter.frameworkId) return false;
+      if (filter?.topic && item.topic !== filter.topic) return false;
+      if (filter?.topicId && item.topicId !== filter.topicId) return false;
       if (filter?.search) {
         const q = filter.search.toLowerCase().trim();
         const matchesWord = item.word.toLowerCase().includes(q);
+        const matchesLemma = item.lemma?.toLowerCase().includes(q) || false;
         const matchesVi = item.translationVi.toLowerCase().includes(q);
         const matchesPinyin = item.zhPinyin?.toLowerCase().includes(q) || false;
         const matchesTrad = item.zhTraditional?.includes(q) || false;
-        if (!matchesWord && !matchesVi && !matchesPinyin && !matchesTrad) return false;
+        if (!matchesWord && !matchesLemma && !matchesVi && !matchesPinyin && !matchesTrad) return false;
       }
       return true;
     });
+
+    if (filter?.offset && filter.offset > 0) {
+      result = result.slice(filter.offset);
+    }
+    if (filter?.limit && filter.limit > 0) {
+      result = result.slice(0, filter.limit);
+    }
+    return result;
+  }
+
+  async getVocabularyTopics(language?: LanguageCode): Promise<{ id: string; name: string; count: number }[]> {
+    const counts = new Map<string, { id: string; name: string; count: number }>();
+    for (const item of this.vocabulary) {
+      if (language && item.languageCode !== language) continue;
+      if (!item.topic) continue;
+      const key = item.topicId || item.topic;
+      const existing = counts.get(key) || { id: item.topicId || item.topic, name: item.topic, count: 0 };
+      existing.count += 1;
+      counts.set(key, existing);
+    }
+    return Array.from(counts.values()).sort((a, b) => {
+      const numA = parseInt(a.id, 10);
+      const numB = parseInt(b.id, 10);
+      if (!isNaN(numA) && !isNaN(numB)) return numA - numB;
+      return a.name.localeCompare(b.name);
+    });
+  }
+
+  async getVocabularySourceDocuments(): Promise<VocabularySourceDocument[]> {
+    return this.vocabularySourceDocuments;
+  }
+
+  async getVocabularyImportBatches(): Promise<VocabularyImportBatch[]> {
+    return this.vocabularyImportBatches;
+  }
+
+  getVocabularyAuditSummary(): typeof CENTRAL_VOCABULARY_AUDIT_SUMMARY {
+    return CENTRAL_VOCABULARY_AUDIT_SUMMARY;
   }
 
 

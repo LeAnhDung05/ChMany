@@ -2,7 +2,15 @@
 
 import { useEffect, useState, useRef } from "react";
 import { repository } from "@/lib/db/repository";
-import { VocabularyItem, LanguageCode, ContentEditorialStatus } from "@/types";
+import {
+  VocabularyItem,
+  LanguageCode,
+  ContentEditorialStatus,
+  VocabularySourceDocument,
+  VocabularyImportBatch,
+  VocabularyStagingItem,
+  VocabularyVerificationStatus,
+} from "@/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -22,17 +30,43 @@ import {
   ShieldAlert,
   Copy,
   Filter,
+  Database,
+  FileText,
+  Clock,
+  Eye,
+  ChevronLeft,
+  ChevronRight,
+  Sparkles,
+  BookOpen,
 } from "lucide-react";
 import { ContentImportEngine, ImportReport } from "@/services/content/content-import-engine";
 import { ContentQualityValidator } from "@/services/content/content-quality-validator";
 
 export default function AdminVocabularyPage() {
+  const [activeTab, setActiveTab] = useState<"published" | "staging" | "sources">("published");
   const [items, setItems] = useState<VocabularyItem[]>([]);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedLang, setSelectedLang] = useState<"all" | "de" | "zh">("all");
   const [selectedFramework, setSelectedFramework] = useState<string>("all");
   const [selectedLevel, setSelectedLevel] = useState<string>("all");
   const [selectedTopic, setSelectedTopic] = useState<string>("all");
+
+  // Provenance & Audit data
+  const [sourceDocs, setSourceDocs] = useState<VocabularySourceDocument[]>([]);
+  const [batches, setBatches] = useState<VocabularyImportBatch[]>([]);
+  const auditSummary = repository.getVocabularyAuditSummary();
+
+  // Staging browser state
+  const [stagingItems, setStagingItems] = useState<VocabularyStagingItem[]>([]);
+  const [stagingLoading, setStagingLoading] = useState(false);
+  const [stagingPage, setStagingPage] = useState(1);
+  const [stagingTotal, setStagingTotal] = useState(0);
+  const [stagingTotalPages, setStagingTotalPages] = useState(1);
+  const [stagingLang, setStagingLang] = useState<"all" | "de" | "zh">("all");
+  const [stagingStatus, setStagingStatus] = useState<string>("all");
+  const [stagingLevel, setStagingLevel] = useState<string>("all");
+  const [stagingSearch, setStagingSearch] = useState("");
+  const [selectedStagingItem, setSelectedStagingItem] = useState<VocabularyStagingItem | null>(null);
 
   // Modals & Panels
   const [showAddModal, setShowAddModal] = useState(false);
@@ -64,11 +98,46 @@ export default function AdminVocabularyPage() {
   const loadData = async () => {
     const data = await repository.getVocabulary();
     setItems(data);
+    const docs = await repository.getVocabularySourceDocuments();
+    setSourceDocs(docs);
+    const b = await repository.getVocabularyImportBatches();
+    setBatches(b);
+  };
+
+  const fetchStagingData = async () => {
+    setStagingLoading(true);
+    try {
+      const params = new URLSearchParams({
+        page: stagingPage.toString(),
+        pageSize: "25",
+        lang: stagingLang,
+        status: stagingStatus,
+        level: stagingLevel,
+        search: stagingSearch,
+      });
+      const res = await fetch(`/api/admin/vocabulary/staging?${params.toString()}`);
+      if (res.ok) {
+        const data = await res.json();
+        setStagingItems(data.items || []);
+        setStagingTotal(data.total || 0);
+        setStagingTotalPages(data.totalPages || 1);
+      }
+    } catch (err) {
+      console.error("Failed to load staging vocabulary:", err);
+    } finally {
+      setStagingLoading(false);
+    }
   };
 
   useEffect(() => {
     loadData();
   }, []);
+
+  useEffect(() => {
+    if (activeTab === "staging") {
+      fetchStagingData();
+    }
+  }, [activeTab, stagingPage, stagingLang, stagingStatus, stagingLevel, stagingSearch]);
 
   // Duplicate detection across current items
   const handleDetectDuplicates = () => {
@@ -366,171 +435,619 @@ export default function AdminVocabularyPage() {
         </div>
       )}
 
-      {/* FILTER CONTROLS */}
-      <div className="p-4 bg-white border border-slate-200 rounded-xl shadow-2xs space-y-3">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-xs font-bold text-slate-700 flex items-center gap-1 mr-1">
-              <Filter className="h-3 w-3" /> Lọc:
-            </span>
+      {/* CENTRAL VOCABULARY ENGINE METRICS */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <Card className="border-slate-200 bg-white shadow-2xs">
+          <CardContent className="p-4 space-y-1">
+            <div className="flex items-center justify-between text-slate-500">
+              <span className="text-[11px] font-semibold uppercase tracking-wider">Tổng Trích Xuất (OCR)</span>
+              <Database className="h-4 w-4 text-primary" />
+            </div>
+            <div className="text-2xl font-black text-slate-900">
+              {(auditSummary.germanPdf.totalExtracted + auditSummary.chineseHsk.totalExtracted).toLocaleString()}
+            </div>
+            <p className="text-[10px] text-slate-500">
+              Đức: 1.378 (A1 70 chủ đề) · Trung: 9.115 (HSK 1-9)
+            </p>
+          </CardContent>
+        </Card>
 
-            {/* Language filter */}
-            <select
-              value={selectedLang}
-              onChange={(e) => {
-                setSelectedLang(e.target.value as any);
-                setSelectedFramework("all");
-                setSelectedLevel("all");
-              }}
-              className="h-8 rounded-lg border border-slate-200 bg-white px-2.5 text-xs"
-            >
-              <option value="all">Tất cả ngôn ngữ</option>
-              <option value="de">🇩🇪 Tiếng Đức</option>
-              <option value="zh">🇨🇳 Tiếng Trung</option>
-            </select>
+        <Card className="border-slate-200 bg-white shadow-2xs">
+          <CardContent className="p-4 space-y-1">
+            <div className="flex items-center justify-between text-slate-500">
+              <span className="text-[11px] font-semibold uppercase tracking-wider">Đã Chuẩn Hóa & Xuất Bản</span>
+              <Sparkles className="h-4 w-4 text-emerald-600" />
+            </div>
+            <div className="text-2xl font-black text-emerald-700">
+              {items.length.toLocaleString()}
+            </div>
+            <p className="text-[10px] text-slate-500">
+              Đức: 444 (A1 chuẩn) · Trung: 231 (HSK 1-2 cốt lõi)
+            </p>
+          </CardContent>
+        </Card>
 
-            {/* Framework filter */}
-            <select
-              value={selectedFramework}
-              onChange={(e) => setSelectedFramework(e.target.value)}
-              className="h-8 rounded-lg border border-slate-200 bg-white px-2.5 text-xs"
-            >
-              <option value="all">Tất cả khung chuẩn</option>
-              {selectedLang !== "zh" && <option value="cefr">CEFR</option>}
-              {selectedLang !== "de" && (
-                <>
-                  <option value="hsk_3_0">HSK 3.0</option>
-                  <option value="hsk_legacy">HSK Legacy</option>
-                  <option value="tocfl">TOCFL</option>
-                </>
-              )}
-            </select>
+        <Card className="border-slate-200 bg-white shadow-2xs">
+          <CardContent className="p-4 space-y-1">
+            <div className="flex items-center justify-between text-slate-500">
+              <span className="text-[11px] font-semibold uppercase tracking-wider">Chờ Duyệt Nghĩa (Staging)</span>
+              <Clock className="h-4 w-4 text-amber-600" />
+            </div>
+            <div className="text-2xl font-black text-amber-600">
+              {(auditSummary.totals.totalStaged - auditSummary.totals.totalPublished).toLocaleString()}
+            </div>
+            <p className="text-[10px] text-slate-500">
+              Trung HSK 3-9: 8.884 · Đức mở rộng: 934
+            </p>
+          </CardContent>
+        </Card>
 
-            {/* Topic filter */}
-            <select
-              value={selectedTopic}
-              onChange={(e) => setSelectedTopic(e.target.value)}
-              className="h-8 rounded-lg border border-slate-200 bg-white px-2.5 text-xs"
-            >
-              <option value="all">Tất cả chủ đề ({topics.length})</option>
-              {topics.map((t) => (
-                <option key={t} value={t}>
-                  {t}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="relative w-full sm:w-64">
-            <Search className="absolute left-3 top-2.5 h-3.5 w-3.5 text-slate-400" />
-            <Input
-              placeholder="Tìm theo từ, Pinyin hoặc nghĩa..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="pl-8 text-xs h-8"
-            />
-          </div>
-        </div>
+        <Card className="border-slate-200 bg-white shadow-2xs">
+          <CardContent className="p-4 space-y-1">
+            <div className="flex items-center justify-between text-slate-500">
+              <span className="text-[11px] font-semibold uppercase tracking-wider">Hồ Sơ Nguồn Học Liệu</span>
+              <FileText className="h-4 w-4 text-indigo-600" />
+            </div>
+            <div className="text-2xl font-black text-indigo-900">
+              {sourceDocs.length || 2} Nguồn
+            </div>
+            <p className="text-[10px] text-slate-500">
+              349 trang gốc · 2 đợt nhập chuẩn hóa
+            </p>
+          </CardContent>
+        </Card>
       </div>
 
-      {/* VOCABULARY TABLE */}
-      <Card className="border-slate-200 shadow-2xs">
-        <CardHeader className="p-4 px-6 border-b border-slate-100 flex flex-row items-center justify-between">
-          <CardTitle className="text-sm font-bold text-slate-900">
-            Danh sách từ vựng ({filtered.length} / {items.length})
-          </CardTitle>
-          <span className="text-[11px] text-slate-500">Dữ liệu dùng chung cho Flashcards & GameZone</span>
-        </CardHeader>
+      {/* TAB NAVIGATION */}
+      <div className="flex items-center gap-2 border-b border-slate-200 pb-2">
+        <button
+          onClick={() => setActiveTab("published")}
+          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+            activeTab === "published"
+              ? "bg-primary text-white"
+              : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
+          }`}
+        >
+          <BookOpen className="h-3.5 w-3.5" />
+          <span>Kho Từ Vựng Xuất Bản ({items.length})</span>
+        </button>
 
-        <CardContent className="p-0">
-          <div className="overflow-x-auto">
-            <table className="w-full text-xs text-left">
-              <thead className="bg-slate-50 text-slate-700 border-b border-slate-200">
-                <tr>
-                  <th className="p-3.5 px-6 font-semibold">Từ / Ký tự</th>
-                  <th className="p-3.5 font-semibold">Ý nghĩa tiếng Việt</th>
-                  <th className="p-3.5 font-semibold">Ngôn ngữ · Khung</th>
-                  <th className="p-3.5 font-semibold">Cấp độ</th>
-                  <th className="p-3.5 font-semibold">Phát âm / Biến thể</th>
-                  <th className="p-3.5 font-semibold">Trạng thái duyệt</th>
-                  <th className="p-3.5 px-6 text-right font-semibold">Thao tác</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100">
-                {filtered.map((item) => (
-                  <tr key={item.id} className="hover:bg-slate-50/50">
-                    <td className="p-3.5 px-6 font-bold text-slate-900">
-                      <div className="flex items-center gap-1.5">
-                        {item.deArticle && (
+        <button
+          onClick={() => setActiveTab("staging")}
+          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+            activeTab === "staging"
+              ? "bg-primary text-white"
+              : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
+          }`}
+        >
+          <Layers className="h-3.5 w-3.5" />
+          <span>Khu Vực Staging & Tiền Kiểm Duyệt (10.493)</span>
+        </button>
+
+        <button
+          onClick={() => setActiveTab("sources")}
+          className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition-colors ${
+            activeTab === "sources"
+              ? "bg-primary text-white"
+              : "text-slate-600 hover:text-slate-900 hover:bg-slate-100"
+          }`}
+        >
+          <FileText className="h-3.5 w-3.5" />
+          <span>Tài Liệu Nguồn & Đợt Nhập ({sourceDocs.length || 2})</span>
+        </button>
+      </div>
+
+      {/* TAB 1: PUBLISHED ACTIVE VOCABULARY */}
+      {activeTab === "published" && (
+        <div className="space-y-6">
+          {/* FILTER CONTROLS */}
+          <div className="p-4 bg-white border border-slate-200 rounded-xl shadow-2xs space-y-3">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="text-xs font-bold text-slate-700 flex items-center gap-1 mr-1">
+                  <Filter className="h-3 w-3" /> Lọc:
+                </span>
+
+                {/* Language filter */}
+                <select
+                  value={selectedLang}
+                  onChange={(e) => {
+                    setSelectedLang(e.target.value as any);
+                    setSelectedFramework("all");
+                    setSelectedLevel("all");
+                  }}
+                  className="h-8 rounded-lg border border-slate-200 bg-white px-2.5 text-xs"
+                >
+                  <option value="all">Tất cả ngôn ngữ</option>
+                  <option value="de">🇩🇪 Tiếng Đức</option>
+                  <option value="zh">🇨🇳 Tiếng Trung</option>
+                </select>
+
+                {/* Framework filter */}
+                <select
+                  value={selectedFramework}
+                  onChange={(e) => setSelectedFramework(e.target.value)}
+                  className="h-8 rounded-lg border border-slate-200 bg-white px-2.5 text-xs"
+                >
+                  <option value="all">Tất cả khung chuẩn</option>
+                  {selectedLang !== "zh" && <option value="cefr">CEFR</option>}
+                  {selectedLang !== "de" && (
+                    <>
+                      <option value="hsk_3_0">HSK 3.0</option>
+                      <option value="hsk_legacy">HSK Legacy</option>
+                      <option value="tocfl">TOCFL</option>
+                    </>
+                  )}
+                </select>
+
+                {/* Topic filter */}
+                <select
+                  value={selectedTopic}
+                  onChange={(e) => setSelectedTopic(e.target.value)}
+                  className="h-8 rounded-lg border border-slate-200 bg-white px-2.5 text-xs"
+                >
+                  <option value="all">Tất cả chủ đề ({topics.length})</option>
+                  {topics.map((t) => (
+                    <option key={t} value={t}>
+                      {t}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
+              <div className="relative w-full sm:w-64">
+                <Search className="absolute left-3 top-2.5 h-3.5 w-3.5 text-slate-400" />
+                <Input
+                  placeholder="Tìm theo từ, Pinyin hoặc nghĩa..."
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  className="pl-8 text-xs h-8"
+                />
+              </div>
+            </div>
+          </div>
+
+          {/* VOCABULARY TABLE */}
+          <Card className="border-slate-200 shadow-2xs">
+            <CardHeader className="p-4 px-6 border-b border-slate-100 flex flex-row items-center justify-between">
+              <CardTitle className="text-sm font-bold text-slate-900">
+                Danh sách từ vựng xuất bản ({filtered.length} / {items.length})
+              </CardTitle>
+              <span className="text-[11px] text-slate-500">Đã kiểm duyệt · Sẵn sàng cho Bài học & Flashcards</span>
+            </CardHeader>
+
+            <CardContent className="p-0">
+              <div className="overflow-x-auto">
+                <table className="w-full text-xs text-left">
+                  <thead className="bg-slate-50 text-slate-700 border-b border-slate-200">
+                    <tr>
+                      <th className="p-3.5 px-6 font-semibold">Từ / Ký tự</th>
+                      <th className="p-3.5 font-semibold">Ý nghĩa tiếng Việt</th>
+                      <th className="p-3.5 font-semibold">Ngôn ngữ · Khung</th>
+                      <th className="p-3.5 font-semibold">Cấp độ</th>
+                      <th className="p-3.5 font-semibold">Phát âm / Biến thể</th>
+                      <th className="p-3.5 font-semibold">Nguồn tài liệu</th>
+                      <th className="p-3.5 font-semibold">Trạng thái duyệt</th>
+                      <th className="p-3.5 px-6 text-right font-semibold">Thao tác</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100">
+                    {filtered.map((item) => (
+                      <tr key={item.id} className="hover:bg-slate-50/50">
+                        <td className="p-3.5 px-6 font-bold text-slate-900">
+                          <div className="flex items-center gap-1.5">
+                            {item.deArticle && (
+                              <Badge
+                                className={`text-[10px] py-0 px-1.5 uppercase font-bold ${
+                                  item.deArticle === "der"
+                                    ? "bg-blue-100 text-blue-800 border-blue-200"
+                                    : item.deArticle === "die"
+                                    ? "bg-rose-100 text-rose-800 border-rose-200"
+                                    : "bg-emerald-100 text-emerald-800 border-emerald-200"
+                                }`}
+                              >
+                                {item.deArticle}
+                              </Badge>
+                            )}
+                            <span>{item.word}</span>
+                          </div>
+                        </td>
+                        <td className="p-3.5 font-medium text-primary">{item.translationVi}</td>
+                        <td className="p-3.5">
+                          <Badge variant={item.languageCode === "de" ? "german" : "chinese"} className="text-[10px]">
+                            {item.languageCode === "de" ? "Tiếng Đức" : item.frameworkId?.toUpperCase() || "Tiếng Trung"}
+                          </Badge>
+                        </td>
+                        <td className="p-3.5 font-medium text-slate-600">{item.levelCode}</td>
+                        <td className="p-3.5 text-slate-500 font-mono text-[11px]">
+                          {item.languageCode === "de"
+                            ? item.dePlural ? `Pl: ${item.dePlural}` : "-"
+                            : item.zhPinyin || "-"}
+                          {item.zhTraditional && item.zhTraditional !== item.word && (
+                            <span className="block text-[10px] text-slate-400 font-sans">
+                              Phồn: {item.zhTraditional}
+                            </span>
+                          )}
+                        </td>
+                        <td className="p-3.5 text-slate-500 text-[11px]">
+                          {item.sourcePage ? (
+                            <span>Trang {item.sourcePage}</span>
+                          ) : item.sourceOrigin ? (
+                            <span>{item.sourceOrigin}</span>
+                          ) : (
+                            <span>Gốc</span>
+                          )}
+                        </td>
+                        <td className="p-3.5">
                           <Badge
-                            className={`text-[10px] py-0 px-1.5 uppercase font-bold ${
-                              item.deArticle === "der"
-                                ? "bg-blue-100 text-blue-800 border-blue-200"
-                                : item.deArticle === "die"
-                                ? "bg-rose-100 text-rose-800 border-rose-200"
-                                : "bg-emerald-100 text-emerald-800 border-emerald-200"
+                            variant="outline"
+                            className={`text-[10px] ${
+                              item.editorialStatus === "approved" || item.editorialStatus === "published"
+                                ? "border-emerald-300 text-emerald-800 bg-emerald-50/50"
+                                : "border-amber-300 text-amber-800 bg-amber-50/50"
                             }`}
                           >
-                            {item.deArticle}
+                            {item.editorialStatus || "published"}
                           </Badge>
-                        )}
-                        <span>{item.word}</span>
-                      </div>
-                    </td>
-                    <td className="p-3.5 font-medium text-primary">{item.translationVi}</td>
-                    <td className="p-3.5">
-                      <Badge variant={item.languageCode === "de" ? "german" : "chinese"} className="text-[10px]">
-                        {item.languageCode === "de" ? "Tiếng Đức" : item.frameworkId?.toUpperCase() || "Tiếng Trung"}
-                      </Badge>
-                    </td>
-                    <td className="p-3.5 font-medium text-slate-600">{item.levelCode}</td>
-                    <td className="p-3.5 text-slate-500 font-mono text-[11px]">
-                      {item.languageCode === "de"
-                        ? item.dePlural ? `Pl: ${item.dePlural}` : "-"
-                        : item.zhPinyin || "-"}
-                      {item.zhTraditional && item.zhTraditional !== item.word && (
-                        <span className="block text-[10px] text-slate-400 font-sans">
-                          Phồn: {item.zhTraditional}
-                        </span>
-                      )}
-                    </td>
-                    <td className="p-3.5">
-                      <Badge
-                        variant="outline"
-                        className={`text-[10px] ${
-                          item.editorialStatus === "approved" || item.editorialStatus === "published"
-                            ? "border-emerald-300 text-emerald-800 bg-emerald-50/50"
-                            : "border-amber-300 text-amber-800 bg-amber-50/50"
-                        }`}
-                      >
-                        {item.editorialStatus || "needs_human_review"}
-                      </Badge>
-                    </td>
-                    <td className="p-3.5 px-6 text-right space-x-1">
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => setEditingItem(item)}
-                        className="h-7 text-xs text-primary hover:bg-primary/10"
-                      >
-                        Sửa
-                      </Button>
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => handleDelete(item.id)}
-                        className="h-7 text-xs text-rose-600 hover:bg-rose-50"
-                      >
-                        <Trash2 className="h-3 w-3" />
-                      </Button>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+                        </td>
+                        <td className="p-3.5 px-6 text-right space-x-1">
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => setEditingItem(item)}
+                            className="h-7 text-xs text-primary hover:bg-primary/10"
+                          >
+                            Sửa
+                          </Button>
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => handleDelete(item.id)}
+                            className="h-7 text-xs text-rose-600 hover:bg-rose-50"
+                          >
+                            <Trash2 className="h-3 w-3" />
+                          </Button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      )}
+
+      {/* TAB 2: STAGING & REVIEW PIPELINE */}
+      {activeTab === "staging" && (
+        <div className="space-y-6">
+          <div className="p-4 bg-white border border-slate-200 rounded-xl shadow-2xs space-y-3">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="flex items-center gap-2 flex-wrap">
+                <span className="text-xs font-bold text-slate-700 flex items-center gap-1 mr-1">
+                  <Filter className="h-3 w-3" /> Bộ Lọc Staging:
+                </span>
+
+                <select
+                  value={stagingLang}
+                  onChange={(e) => {
+                    setStagingLang(e.target.value as any);
+                    setStagingLevel("all");
+                    setStagingPage(1);
+                  }}
+                  className="h-8 rounded-lg border border-slate-200 bg-white px-2.5 text-xs"
+                >
+                  <option value="all">Tất cả ngôn ngữ</option>
+                  <option value="de">🇩🇪 Tiếng Đức (A1)</option>
+                  <option value="zh">🇨🇳 Tiếng Trung (HSK 1-9)</option>
+                </select>
+
+                <select
+                  value={stagingStatus}
+                  onChange={(e) => {
+                    setStagingStatus(e.target.value);
+                    setStagingPage(1);
+                  }}
+                  className="h-8 rounded-lg border border-slate-200 bg-white px-2.5 text-xs"
+                >
+                  <option value="all">Tất cả trạng thái kiểm duyệt</option>
+                  <option value="extracted">extracted (Vừa trích xuất)</option>
+                  <option value="needs_review">needs_review (Chờ đối soát nghĩa)</option>
+                  <option value="verified">verified (Đã thẩm định)</option>
+                  <option value="published">published (Đã xuất bản)</option>
+                </select>
+
+                <select
+                  value={stagingLevel}
+                  onChange={(e) => {
+                    setStagingLevel(e.target.value);
+                    setStagingPage(1);
+                  }}
+                  className="h-8 rounded-lg border border-slate-200 bg-white px-2.5 text-xs"
+                >
+                  <option value="all">Tất cả cấp độ</option>
+                  {stagingLang !== "zh" && <option value="A1">CEFR A1</option>}
+                  {stagingLang !== "de" && (
+                    <>
+                      <option value="1">HSK 1</option>
+                      <option value="2">HSK 2</option>
+                      <option value="3">HSK 3</option>
+                      <option value="4">HSK 4</option>
+                      <option value="5">HSK 5</option>
+                      <option value="6">HSK 6</option>
+                      <option value="7-9">HSK 7-9 (Cao cấp)</option>
+                    </>
+                  )}
+                </select>
+              </div>
+
+              <div className="relative w-full sm:w-64">
+                <Search className="absolute left-3 top-2.5 h-3.5 w-3.5 text-slate-400" />
+                <Input
+                  placeholder="Tìm kiếm từ, pinyin, nghĩa..."
+                  value={stagingSearch}
+                  onChange={(e) => {
+                    setStagingSearch(e.target.value);
+                    setStagingPage(1);
+                  }}
+                  className="pl-8 text-xs h-8"
+                />
+              </div>
+            </div>
           </div>
-        </CardContent>
-      </Card>
+
+          <Card className="border-slate-200 shadow-2xs">
+            <CardHeader className="p-4 px-6 border-b border-slate-100 flex flex-row items-center justify-between">
+              <div>
+                <CardTitle className="text-sm font-bold text-slate-900">
+                  Dữ Liệu Kho Staging ({stagingTotal.toLocaleString()} mục từ)
+                </CardTitle>
+                <p className="text-[11px] text-slate-500 mt-0.5">
+                  Hiển thị {(stagingPage - 1) * 25 + 1} - {Math.min(stagingPage * 25, stagingTotal)} trong tổng số {stagingTotal.toLocaleString()}
+                </p>
+              </div>
+
+              {/* Pagination Controls */}
+              <div className="flex items-center gap-2">
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={stagingPage <= 1 || stagingLoading}
+                  onClick={() => setStagingPage((p) => Math.max(1, p - 1))}
+                  className="h-7 text-xs px-2 gap-1"
+                >
+                  <ChevronLeft className="h-3 w-3" />
+                  <span>Trước</span>
+                </Button>
+                <span className="text-xs font-semibold text-slate-600 px-1">
+                  Trang {stagingPage} / {stagingTotalPages || 1}
+                </span>
+                <Button
+                  variant="outline"
+                  size="sm"
+                  disabled={stagingPage >= stagingTotalPages || stagingLoading}
+                  onClick={() => setStagingPage((p) => Math.min(stagingTotalPages, p + 1))}
+                  className="h-7 text-xs px-2 gap-1"
+                >
+                  <span>Sau</span>
+                  <ChevronRight className="h-3 w-3" />
+                </Button>
+              </div>
+            </CardHeader>
+
+            <CardContent className="p-0">
+              {stagingLoading ? (
+                <div className="py-16 text-center text-xs text-slate-500">
+                  Đang tải dữ liệu staging từ engine...
+                </div>
+              ) : stagingItems.length === 0 ? (
+                <div className="py-16 text-center text-xs text-slate-500">
+                  Không tìm thấy từ vựng nào khớp với bộ lọc staging.
+                </div>
+              ) : (
+                <div className="overflow-x-auto">
+                  <table className="w-full text-xs text-left">
+                    <thead className="bg-slate-50 text-slate-700 border-b border-slate-200">
+                      <tr>
+                        <th className="p-3.5 px-6 font-semibold">STT / ID</th>
+                        <th className="p-3.5 font-semibold">Từ / Mặt chữ</th>
+                        <th className="p-3.5 font-semibold">Phát âm / Pinyin</th>
+                        <th className="p-3.5 font-semibold">Nghĩa tiếng Việt</th>
+                        <th className="p-3.5 font-semibold">Ngôn ngữ · Cấp</th>
+                        <th className="p-3.5 font-semibold">Trang gốc</th>
+                        <th className="p-3.5 font-semibold">Trạng thái</th>
+                        <th className="p-3.5 font-semibold">Độ tin cậy OCR</th>
+                        <th className="p-3.5 px-6 text-right font-semibold">Chi tiết</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {stagingItems.map((item) => (
+                        <tr key={item.id} className="hover:bg-slate-50/50">
+                          <td className="p-3.5 px-6 font-mono text-[11px] text-slate-400">
+                            {item.zhHskOrder ? `#${item.zhHskOrder}` : item.id.slice(-8)}
+                          </td>
+                          <td className="p-3.5 font-bold text-slate-900">
+                            <div className="flex items-center gap-1.5">
+                              {item.deArticle && (
+                                <Badge className="text-[10px] py-0 px-1 uppercase font-bold bg-slate-100 text-slate-700">
+                                  {item.deArticle}
+                                </Badge>
+                              )}
+                              <span>{item.word}</span>
+                              {item.zhTraditional && item.zhTraditional !== item.word && (
+                                <span className="text-[10px] font-normal text-slate-400">
+                                  ({item.zhTraditional})
+                                </span>
+                              )}
+                            </div>
+                          </td>
+                          <td className="p-3.5 font-mono text-[11px] text-slate-600">
+                            {item.zhPinyin || "-"}
+                          </td>
+                          <td className="p-3.5 font-medium text-slate-800">
+                            {item.translationVi ? (
+                              item.translationVi
+                            ) : (
+                              <span className="italic text-slate-400 text-[11px]">Chờ dịch thuật</span>
+                            )}
+                          </td>
+                          <td className="p-3.5">
+                            <Badge
+                              variant={item.languageCode === "de" ? "german" : "chinese"}
+                              className="text-[10px]"
+                            >
+                              {item.languageCode === "de" ? "DE" : "ZH"} · {item.levelCode}
+                            </Badge>
+                          </td>
+                          <td className="p-3.5 text-slate-500 font-mono text-[11px]">
+                            Trang {item.sourcePage}
+                          </td>
+                          <td className="p-3.5">
+                            <Badge
+                              variant="outline"
+                              className={`text-[10px] ${
+                                item.verificationStatus === "published"
+                                  ? "border-emerald-300 text-emerald-800 bg-emerald-50"
+                                  : item.verificationStatus === "verified"
+                                  ? "border-blue-300 text-blue-800 bg-blue-50"
+                                  : item.verificationStatus === "needs_review"
+                                  ? "border-amber-300 text-amber-800 bg-amber-50"
+                                  : "border-slate-300 text-slate-700 bg-slate-50"
+                              }`}
+                            >
+                              {item.verificationStatus}
+                            </Badge>
+                          </td>
+                          <td className="p-3.5 text-slate-600 font-mono text-[11px]">
+                            {Math.round((item.ocrConfidence || 0) * 100)}%
+                          </td>
+                          <td className="p-3.5 px-6 text-right">
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => setSelectedStagingItem(item)}
+                              className="h-7 text-xs text-primary gap-1"
+                            >
+                              <Eye className="h-3 w-3" />
+                              <span>Soát</span>
+                            </Button>
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+        </div>
+      )}
+
+      {/* TAB 3: SOURCE DOCUMENTS & BATCHES */}
+      {activeTab === "sources" && (
+        <div className="space-y-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            {sourceDocs.map((doc) => (
+              <Card key={doc.id} className="border-slate-200 shadow-2xs">
+                <CardHeader className="p-5 border-b border-slate-100">
+                  <div className="flex items-center justify-between">
+                    <Badge variant={doc.languageCode === "de" ? "german" : "chinese"}>
+                      {doc.languageCode === "de" ? "Tiếng Đức (CEFR)" : "Tiếng Trung (HSK 3.0)"}
+                    </Badge>
+                    <span className="text-[11px] font-mono text-slate-500">
+                      ID: {doc.id}
+                    </span>
+                  </div>
+                  <CardTitle className="text-base font-bold text-slate-900 mt-2">
+                    {doc.title}
+                  </CardTitle>
+                  <p className="text-xs text-slate-500 font-mono break-all mt-1">
+                    Tệp: {doc.fileName}
+                  </p>
+                </CardHeader>
+                <CardContent className="p-5 space-y-3 text-xs">
+                  <div className="grid grid-cols-3 gap-2 p-3 bg-slate-50 rounded-xl text-center">
+                    <div>
+                      <div className="font-black text-base text-slate-900">{doc.totalPages}</div>
+                      <div className="text-[10px] text-slate-500">Số trang scan</div>
+                    </div>
+                    <div>
+                      <div className="font-black text-base text-primary">
+                        {(doc.extractedCount || 0).toLocaleString()}
+                      </div>
+                      <div className="text-[10px] text-slate-500">Mục từ trích xuất</div>
+                    </div>
+                    <div>
+                      <div className="font-black text-base text-emerald-700">
+                        {(doc.publishedCount || 0).toLocaleString()}
+                      </div>
+                      <div className="text-[10px] text-slate-500">Đã xuất bản</div>
+                    </div>
+                  </div>
+
+                  <div className="space-y-1">
+                    <span className="font-semibold text-slate-700">Trích dẫn nguồn & Bản quyền:</span>
+                    <p className="text-slate-600 text-[11px]">{doc.attributionText}</p>
+                  </div>
+
+                  <div className="p-3 rounded-lg border border-amber-200 bg-amber-50/70 text-amber-900 space-y-1">
+                    <span className="font-bold text-[11px] flex items-center gap-1">
+                      <AlertCircle className="h-3.5 w-3.5 text-amber-700 shrink-0" />
+                      Ghi chú kỹ thuật thẩm định:
+                    </span>
+                    <p className="text-[11px] leading-relaxed">{doc.notes}</p>
+                  </div>
+                </CardContent>
+              </Card>
+            ))}
+          </div>
+
+          {/* IMPORT BATCHES */}
+          <Card className="border-slate-200 shadow-2xs">
+            <CardHeader className="p-4 px-6 border-b border-slate-100">
+              <CardTitle className="text-sm font-bold text-slate-900">
+                Lịch Sử Các Đợt Nhập Dữ Liệu (Import Batches)
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="p-0">
+              <table className="w-full text-xs text-left">
+                <thead className="bg-slate-50 text-slate-700 border-b border-slate-200">
+                  <tr>
+                    <th className="p-3.5 px-6 font-semibold">Mã đợt nhập</th>
+                    <th className="p-3.5 font-semibold">Tên đợt</th>
+                    <th className="p-3.5 font-semibold">Ngôn ngữ</th>
+                    <th className="p-3.5 font-semibold">Tổng bản ghi</th>
+                    <th className="p-3.5 font-semibold">Xuất bản</th>
+                    <th className="p-3.5 font-semibold">Chờ duyệt</th>
+                    <th className="p-3.5 font-semibold">Thời gian nhập</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {batches.map((b) => (
+                    <tr key={b.id} className="hover:bg-slate-50/50">
+                      <td className="p-3.5 px-6 font-mono text-[11px] text-slate-500">{b.id}</td>
+                      <td className="p-3.5 font-bold text-slate-900">{b.batchName}</td>
+                      <td className="p-3.5">
+                        <Badge variant={b.languageCode === "de" ? "german" : "chinese"} className="text-[10px]">
+                          {b.languageCode === "de" ? "Tiếng Đức" : "Tiếng Trung"}
+                        </Badge>
+                      </td>
+                      <td className="p-3.5 font-semibold">{b.totalRecords.toLocaleString()}</td>
+                      <td className="p-3.5 font-semibold text-emerald-700">{b.publishedRecords.toLocaleString()}</td>
+                      <td className="p-3.5 font-semibold text-amber-600">
+                        {(b.totalRecords - b.publishedRecords).toLocaleString()}
+                      </td>
+                      <td className="p-3.5 text-slate-500 font-mono text-[11px]">
+                        {new Date(b.createdAt).toLocaleString("vi-VN")}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </CardContent>
+          </Card>
+        </div>
+      )}
 
       {/* IMPORT MODAL WITH PREVIEW & VALIDATION */}
       {showImportModal && (
@@ -1073,6 +1590,150 @@ export default function AdminVocabularyPage() {
 
             <div className="flex justify-end pt-2 border-t border-slate-100">
               <Button size="sm" onClick={() => setShowDuplicateModal(false)} className="text-xs">
+                Đóng
+              </Button>
+            </div>
+          </Card>
+        </div>
+      )}
+
+      {/* STAGING OCR INSPECTOR MODAL */}
+      {selectedStagingItem && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 animate-in fade-in">
+          <Card className="w-full max-w-xl border-slate-200 bg-white p-6 shadow-xl space-y-4 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+              <div>
+                <h3 className="font-bold text-base text-slate-900 flex items-center gap-2">
+                  <Database className="h-4 w-4 text-primary" />
+                  <span>Chi Tiết Bản Ghi Staging & OCR</span>
+                </h3>
+                <p className="text-xs text-slate-500 font-mono">
+                  ID: {selectedStagingItem.id}
+                </p>
+              </div>
+              <Button variant="ghost" size="sm" onClick={() => setSelectedStagingItem(null)}>
+                ✕
+              </Button>
+            </div>
+
+            <div className="space-y-4 text-xs">
+              {/* Word & Pronunciation */}
+              <div className="p-4 bg-slate-50 rounded-xl space-y-2 border border-slate-200">
+                <div className="flex items-center justify-between">
+                  <div className="text-xl font-black text-slate-900 flex items-center gap-2">
+                    {selectedStagingItem.deArticle && (
+                      <Badge className="text-xs py-0 px-2 uppercase font-bold bg-primary text-white">
+                        {selectedStagingItem.deArticle}
+                      </Badge>
+                    )}
+                    <span>{selectedStagingItem.word}</span>
+                  </div>
+                  <Badge variant={selectedStagingItem.languageCode === "de" ? "german" : "chinese"}>
+                    {selectedStagingItem.languageCode === "de" ? "DE · CEFR A1" : `ZH · HSK ${selectedStagingItem.levelCode}`}
+                  </Badge>
+                </div>
+
+                {selectedStagingItem.zhTraditional && selectedStagingItem.zhTraditional !== selectedStagingItem.word && (
+                  <p className="text-slate-500 font-sans">
+                    Chữ Phồn thể: <span className="font-semibold text-slate-800">{selectedStagingItem.zhTraditional}</span>
+                  </p>
+                )}
+
+                {selectedStagingItem.zhPinyin && (
+                  <p className="text-indigo-700 font-mono text-sm">
+                    {selectedStagingItem.zhPinyin}
+                  </p>
+                )}
+
+                {selectedStagingItem.dePlural && (
+                  <p className="text-slate-600">
+                    Dạng số nhiều: <span className="font-semibold">{selectedStagingItem.dePlural}</span>
+                  </p>
+                )}
+              </div>
+
+              {/* Translation */}
+              <div className="space-y-1">
+                <span className="font-bold text-slate-700 uppercase tracking-wider text-[11px]">
+                  Ý nghĩa tiếng Việt (Dịch thuật):
+                </span>
+                <p className="p-3 bg-white rounded-lg border border-slate-200 text-sm font-semibold text-primary">
+                  {selectedStagingItem.translationVi || "Chưa có bản dịch nghĩa. Đang chờ biên tập viên thẩm định."}
+                </p>
+              </div>
+
+              {/* Provenance Metadata Grid */}
+              <div className="grid grid-cols-2 gap-2 p-3 bg-slate-50 rounded-xl border border-slate-200 text-[11px]">
+                <div>
+                  <span className="text-slate-500">Mã tài liệu nguồn:</span>
+                  <div className="font-mono font-semibold text-slate-800 truncate" title={selectedStagingItem.sourceDocId}>
+                    {selectedStagingItem.sourceDocId}
+                  </div>
+                </div>
+                <div>
+                  <span className="text-slate-500">Trang tài liệu gốc:</span>
+                  <div className="font-mono font-semibold text-slate-800">
+                    Trang {selectedStagingItem.sourcePage}
+                  </div>
+                </div>
+                <div>
+                  <span className="text-slate-500">Số thứ tự từ vựng:</span>
+                  <div className="font-mono font-semibold text-slate-800">
+                    {selectedStagingItem.zhHskOrder ? `#${selectedStagingItem.zhHskOrder}` : "—"}
+                  </div>
+                </div>
+                <div>
+                  <span className="text-slate-500">Độ tin cậy OCR (Neural Engine):</span>
+                  <div className="font-mono font-semibold text-emerald-700">
+                    {Math.round((selectedStagingItem.ocrConfidence || 0) * 100)}%
+                  </div>
+                </div>
+                <div className="col-span-2">
+                  <span className="text-slate-500">Đợt nhập (Import Batch):</span>
+                  <div className="font-mono text-slate-700 truncate">
+                    {selectedStagingItem.batchId}
+                  </div>
+                </div>
+              </div>
+
+              {/* Raw OCR Text Box */}
+              <div className="space-y-1">
+                <span className="font-bold text-slate-700 uppercase tracking-wider text-[11px]">
+                  Dữ liệu OCR thô nhận diện từ trang:
+                </span>
+                <pre className="p-3 bg-slate-900 text-emerald-400 font-mono text-[11px] rounded-lg overflow-x-auto whitespace-pre-wrap">
+                  {selectedStagingItem.rawOcrText || "(Không có bản ghi văn bản OCR thô)"}
+                </pre>
+              </div>
+
+              {/* Verification Status Banner */}
+              <div className="flex items-center justify-between p-3 rounded-lg border border-slate-200 bg-white">
+                <div>
+                  <span className="text-[10px] text-slate-500 uppercase font-semibold">Trạng thái kiểm duyệt:</span>
+                  <div className="font-bold capitalize text-slate-800">
+                    {selectedStagingItem.verificationStatus}
+                  </div>
+                </div>
+                <Badge
+                  className={
+                    selectedStagingItem.verificationStatus === "published"
+                      ? "bg-emerald-600 text-white"
+                      : selectedStagingItem.verificationStatus === "verified"
+                      ? "bg-blue-600 text-white"
+                      : "bg-amber-500 text-white"
+                  }
+                >
+                  {selectedStagingItem.verificationStatus === "published"
+                    ? "Đã Xuất Bản"
+                    : selectedStagingItem.verificationStatus === "verified"
+                    ? "Đã Duyệt"
+                    : "Chờ Đối Soát"}
+                </Badge>
+              </div>
+            </div>
+
+            <div className="flex justify-end pt-2 border-t border-slate-100">
+              <Button size="sm" onClick={() => setSelectedStagingItem(null)} className="text-xs">
                 Đóng
               </Button>
             </div>
