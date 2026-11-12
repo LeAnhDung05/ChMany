@@ -139,7 +139,7 @@ INSERT INTO public.vocabulary_source_documents (
   'TU'' VỰNG HSK1-9 - TIẾNG TRUNG CTIHSK',
   'zh_ctihsk_288p_11092_items',
   'zh',
-  'hsk_3',
+  'hsk_3_0',
   288,
   'educational_reference',
   'CTI HSK 3.0 Chinese Test International Syllabus (288 unique page scans, index 1 to 11092).',

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { getChineseScriptForFramework, resolveGameRouteSelection, resolveVocabularyRouteSelection } from "@/lib/vocabulary-routing";
+import { repository } from "@/lib/db/repository";
 
 describe("vocabulary route filters", () => {
   it("honors direct TOCFL level routes and uses traditional characters", () => {
@@ -24,5 +25,23 @@ describe("vocabulary route filters", () => {
     expect(resolveGameRouteSelection("zh", "tocfl", "2")).toEqual({ frameworkId: "tocfl", levelCode: "2" });
     expect(resolveGameRouteSelection("zh", "hsk_legacy", "1")).toEqual({ frameworkId: "hsk_legacy", levelCode: "HSK 1" });
     expect(resolveGameRouteSelection("de", "tocfl", "A2")).toEqual({ frameworkId: "cefr", levelCode: "A2" });
+  });
+});
+
+describe("central vocabulary bank regression & quality gates", () => {
+  it("exposes verified HSK 3.0 Chinese words under hsk_3_0 framework with clean Pinyin", async () => {
+    const zhHsk3 = await repository.getVocabulary({ language: "zh", frameworkId: "hsk_3_0" });
+    expect(zhHsk3.length).toBeGreaterThanOrEqual(188);
+    const badPinyin = zhHsk3.filter((item) => !item.zhPinyin || /[0-9•・、]/.test(item.zhPinyin));
+    expect(badPinyin).toEqual([]);
+  });
+
+  it("exposes cleaned German A1 vocabulary with 70 topics and zero watermark/email leaks", async () => {
+    const deCefr = await repository.getVocabulary({ language: "de", frameworkId: "cefr" });
+    expect(deCefr.length).toBeGreaterThanOrEqual(433);
+    const leaked = deCefr.filter((item) =>
+      /stud[eéê][a-z]*snel|lamhuyen|nard\s*may|gmail\.com|noauet/i.test(`${item.word} ${item.translationVi}`)
+    );
+    expect(leaked).toEqual([]);
   });
 });

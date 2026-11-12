@@ -170,8 +170,13 @@ export class GameQuestionService {
       return true;
     });
 
-    // Shuffle and pick
-    const shuffled = [...filtered].sort(() => 0.5 - Math.random()).slice(0, count);
+    // Prioritize curriculum-linked Wave 1 vocabulary first, then expand with central bank entries of the exact same framework & level.
+    const wave1Items = filtered.filter((v) => v.id.startsWith("55000000"));
+    const otherItems = filtered.filter((v) => !v.id.startsWith("55000000"));
+    const shuffled = [
+      ...wave1Items.sort(() => 0.5 - Math.random()),
+      ...otherItems.sort(() => 0.5 - Math.random()),
+    ].slice(0, count);
 
     return shuffled.map((v, idx) => {
       if (language === "de") {

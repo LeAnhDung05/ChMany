@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-11T14:59:28.282Z",
+  "generatedAt": "2026-11-11T18:29:27.969Z",
   "germanPdf": {
     "source": "[studocu.com] - TU' LUYÊN 5555+ TỪ VỰNG TIẾNG ĐỨC THÔNG DỤNG - CẤP A1-B1.pdf",
     "totalPages": 61,
@@ -14,7 +14,7 @@
       "none": 411
     },
     "stagedCount": 1378,
-    "publishedCount": 444
+    "publishedCount": 433
   },
   "chineseHsk": {
     "source": "TU' VỰNG HSK1-9 - TIẾNG TRUNG CTIHSK",
@@ -23,12 +23,12 @@
     "duplicateImagesOmitted": 3,
     "totalExtracted": 9115,
     "stagedCount": 9115,
-    "publishedCount": 231,
+    "publishedCount": 188,
     "needsReviewCount": 8884
   },
   "totals": {
     "totalStaged": 10493,
-    "totalPublished": 675,
+    "totalPublished": 621,
     "totalBatches": 2
   }
 }

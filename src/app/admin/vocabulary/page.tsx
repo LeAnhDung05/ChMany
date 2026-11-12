@@ -447,7 +447,7 @@ export default function AdminVocabularyPage() {
               {(auditSummary.germanPdf.totalExtracted + auditSummary.chineseHsk.totalExtracted).toLocaleString()}
             </div>
             <p className="text-[10px] text-slate-500">
-              Đức: 1.378 (A1 70 chủ đề) · Trung: 9.115 (HSK 1-9)
+              Đức: {auditSummary.germanPdf.totalExtracted.toLocaleString()} (A1 {auditSummary.germanPdf.totalTopics} chủ đề) · Trung: {auditSummary.chineseHsk.totalExtracted.toLocaleString()} (HSK 1-9)
             </p>
           </CardContent>
         </Card>
@@ -462,7 +462,7 @@ export default function AdminVocabularyPage() {
               {items.length.toLocaleString()}
             </div>
             <p className="text-[10px] text-slate-500">
-              Đức: 444 (A1 chuẩn) · Trung: 231 (HSK 1-2 cốt lõi)
+              Đức: {auditSummary.germanPdf.publishedCount} (A1 chuẩn) · Trung: {auditSummary.chineseHsk.publishedCount} (HSK 1-2 cốt lõi)
             </p>
           </CardContent>
         </Card>
@@ -477,7 +477,7 @@ export default function AdminVocabularyPage() {
               {(auditSummary.totals.totalStaged - auditSummary.totals.totalPublished).toLocaleString()}
             </div>
             <p className="text-[10px] text-slate-500">
-              Trung HSK 3-9: 8.884 · Đức mở rộng: 934
+              Trung HSK 3-9: {(auditSummary.chineseHsk.stagedCount - auditSummary.chineseHsk.publishedCount).toLocaleString()} · Đức mở rộng: {(auditSummary.germanPdf.stagedCount - auditSummary.germanPdf.publishedCount).toLocaleString()}
             </p>
           </CardContent>
         </Card>

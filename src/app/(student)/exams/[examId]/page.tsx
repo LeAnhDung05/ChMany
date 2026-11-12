@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState, useRef } from "react";
+import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useAuthStore } from "@/stores/auth-store";
 import { repository } from "@/lib/db/repository";
@@ -47,6 +48,9 @@ export default function ExamTakingPage() {
   const [audioSpeed, setAudioSpeed] = useState(1.0);
   const [listenCount, setListenCount] = useState<Record<string, number>>({});
 
+  const [isLoadingExam, setIsLoadingExam] = useState(true);
+  const [notFoundExam, setNotFoundExam] = useState(false);
+
   // Stop audio on question change
   useEffect(() => {
     stopSpeech();
@@ -56,9 +60,17 @@ export default function ExamTakingPage() {
   // Initialize or recover attempt (Authoritative server-side state + client backup)
   useEffect(() => {
     async function init() {
-      if (!user) return;
+      if (!user) {
+        setIsLoadingExam(false);
+        return;
+      }
+      setIsLoadingExam(true);
       const fullExam = await repository.getPublishedExaminationById(examId, true);
-      if (!fullExam) return;
+      if (!fullExam) {
+        setNotFoundExam(true);
+        setIsLoadingExam(false);
+        return;
+      }
       setExam(fullExam);
 
       // Flatten questions across all sections
@@ -92,6 +104,7 @@ export default function ExamTakingPage() {
       if (isResumed) {
         setAutosaveStatus(`Đã khôi phục bài làm (${remainingSeconds}s còn lại)`);
       }
+      setIsLoadingExam(false);
     }
     init();
   }, [examId, user]);
@@ -190,8 +203,45 @@ export default function ExamTakingPage() {
     }
   };
 
-  if (!exam || !currentQ) {
-    return <div className="py-20 text-center text-xs text-slate-500">Đang khởi tạo phòng thi trực tuyến...</div>;
+  if (!user) {
+    return (
+      <div className="mx-auto max-w-lg py-16 px-4 text-center space-y-4">
+        <h1 className="text-xl font-bold text-slate-900">Yêu Cầu Đăng Nhập Để Tham Gia Thi Thử</h1>
+        <p className="text-sm text-slate-600">
+          Vui lòng đăng nhập tài khoản học viên để khởi tạo đồng hồ làm bài và lưu kết quả đánh giá.
+        </p>
+        <div className="flex items-center justify-center gap-3 pt-2">
+          <Link href="/login">
+            <Button size="sm">Đăng nhập ngay</Button>
+          </Link>
+          <Link href="/exams">
+            <Button size="sm" variant="outline">Quay lại danh sách đề thi</Button>
+          </Link>
+        </div>
+      </div>
+    );
+  }
+
+  if (isLoadingExam) {
+    return (
+      <div className="py-20 text-center text-xs text-slate-500" role="status">
+        Đang khởi tạo phòng thi trực tuyến...
+      </div>
+    );
+  }
+
+  if (notFoundExam || !exam || !currentQ) {
+    return (
+      <div className="mx-auto max-w-lg py-16 px-4 text-center space-y-4">
+        <h1 className="text-xl font-bold text-slate-900">Đề Thi Không Khả Dụng</h1>
+        <p className="text-sm text-slate-600">
+          Không tìm thấy đề thi được yêu cầu hoặc đề thi chưa được xuất bản.
+        </p>
+        <Link href="/exams">
+          <Button size="sm" variant="outline">Quay lại danh sách đề thi</Button>
+        </Link>
+      </div>
+    );
   }
 
   const answeredCount = Object.values(answers).filter(

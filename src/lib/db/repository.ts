@@ -678,10 +678,25 @@ class ChManyRepository {
     limit?: number;
     offset?: number;
   }): Promise<VocabularyItem[]> {
+    const normFilterFramework =
+      filter?.frameworkId === "hsk_3"
+        ? "hsk_3_0"
+        : filter?.frameworkId === "hsk"
+          ? "hsk_legacy"
+          : filter?.frameworkId;
+
     let result = this.vocabulary.filter((item) => {
       if (filter?.language && item.languageCode !== filter.language) return false;
       if (filter?.levelCode && item.levelCode !== filter.levelCode) return false;
-      if (filter?.frameworkId && item.frameworkId !== filter.frameworkId) return false;
+      if (normFilterFramework) {
+        const normItemFramework =
+          item.frameworkId === "hsk_3"
+            ? "hsk_3_0"
+            : item.frameworkId === "hsk"
+              ? "hsk_legacy"
+              : item.frameworkId;
+        if (normItemFramework !== normFilterFramework) return false;
+      }
       if (filter?.topic && item.topic !== filter.topic) return false;
       if (filter?.topicId && item.topicId !== filter.topicId) return false;
       if (filter?.search) {

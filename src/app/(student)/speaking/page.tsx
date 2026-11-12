@@ -364,7 +364,11 @@ export default function SpeakingPage() {
               Dành cho bạn
             </Badge>
           </div>
-          <button type="button" className="text-slate-400 hover:text-slate-600">
+          <button
+            type="button"
+            aria-label={showBeginnerHelp ? "Thu gọn gợi ý câu mẫu" : "Mở rộng gợi ý câu mẫu"}
+            className="text-slate-400 hover:text-slate-600"
+          >
             {showBeginnerHelp ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
           </button>
         </CardHeader>

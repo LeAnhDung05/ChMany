@@ -14,17 +14,17 @@
 
 import fs from "fs";
 import path from "path";
-import {
+import type {
   VocabularyItem,
   VocabularyStagingItem,
   VocabularyImportBatch,
   VocabularySourceDocument,
-} from "../../src/types";
+} from "../../src/types/index.ts";
 
 // Standard canonical Vietnamese translations & examples for core foundational Chinese words (HSK 1-2)
 const HSK_CORE_VIETNAMESE_DICTIONARY: Record<
   string,
-  { vi: string; trad?: string; exZh?: string; exPy?: string; exVi?: string }
+  { vi: string; py?: string; trad?: string; exZh?: string; exPy?: string; exVi?: string }
 > = {
   爱: { vi: "yêu, thích", trad: "愛", exZh: "我爱你。", exPy: "Wǒ ài nǐ.", exVi: "Tôi yêu bạn." },
   爱好: { vi: "sở thích", trad: "愛好", exZh: "我的爱好是看书。", exPy: "Wǒ de àihào shì kànshū.", exVi: "Sở thích của tôi là đọc sách." },
@@ -47,16 +47,16 @@ const HSK_CORE_VIETNAMESE_DICTIONARY: Record<
   北: { vi: "phía bắc", trad: "北", exZh: "北京在北方。", exPy: "Běijīng zài běifāng.", exVi: "Bắc Kinh ở phía bắc." },
   北方: { vi: "miền bắc", trad: "北方", exZh: "北方冬天很冷。", exPy: "Běifāng dōngtiān hěn lěng.", exVi: "Mùa đông miền bắc rất lạnh." },
   北京: { vi: "Bắc Kinh", trad: "北京", exZh: "我去过北京。", exPy: "Wǒ qù guò Běijīng.", exVi: "Tôi từng đi Bắc Kinh rồi." },
-  本: { vi: "quyển, cuốn (lượng từ)", trad: "本", exZh: "这是一本书。", exPy: "Zhè shì yì běn shū.", exVi: "Đây là một quyển sách." },
+  本: { vi: "quyển, cuốn (lượng từ)", py: "běn", trad: "本", exZh: "这是一本书。", exPy: "Zhè shì yì běn shū.", exVi: "Đây là một quyển sách." },
   本子: { vi: "vở, tập", trad: "本子", exZh: "买三个本子。", exPy: "Mǎi sān gè běnzi.", exVi: "Mua ba cuốn vở." },
   比: { vi: "so với", trad: "比", exZh: "今天比昨天冷。", exPy: "Jīntiān bǐ zuótiān lěng.", exVi: "Hôm nay lạnh hơn hôm qua." },
   别: { vi: "đừng, chớ", trad: "別", exZh: "别客气。", exPy: "Bié kèqi.", exVi: "Đừng khách sáo." },
   别的: { vi: "cái khác, người khác", trad: "別的", exZh: "你还要别的吗？", exPy: "Nǐ hái yào bié de ma?", exVi: "Bạn còn cần cái khác không?" },
-  别人: { vi: "người khác", trad: "別人", exZh: "多为别人想想。", exPy: "Duō wèi biérén xiǎngxiang.", exVi: "Nên nghĩ cho người khác nhiều hơn." },
+  别人: { vi: "người khác", py: "biérén", trad: "別人", exZh: "多为别人想想。", exPy: "Duō wèi biérén xiǎngxiang.", exVi: "Nên nghĩ cho người khác nhiều hơn." },
   病: { vi: "bệnh, ốm", trad: "病", exZh: "他生病了。", exPy: "Tā shēngbìng le.", exVi: "Anh ấy bị ốm rồi." },
   不: { vi: "không", trad: "不", exZh: "我不是医生。", exPy: "Wǒ bú shì yīshēng.", exVi: "Tôi không phải là bác sĩ." },
   不但: { vi: "không những, chẳng những", trad: "不但", exZh: "他不但聪明而且努力。", exPy: "Tā búdàn cōngmíng érqiě nǔlì.", exVi: "Anh ấy không những thông minh mà còn chăm chỉ." },
-  不用: { vi: "không cần", trad: "不用", exZh: "你不用来了。", exPy: "Nǐ búyòng lái le.", exVi: "Bạn không cần đến nữa đâu." },
+  不用: { vi: "không cần", py: "búyòng", trad: "不用", exZh: "你不用来了。", exPy: "Nǐ búyòng lái le.", exVi: "Bạn không cần đến nữa đâu." },
   菜: { vi: "món ăn, rau", trad: "菜", exZh: "中国菜很好吃。", exPy: "Zhōngguó cài hěn hǎochī.", exVi: "Món ăn Trung Quốc rất ngon." },
   茶: { vi: "trà", trad: "茶", exZh: "中国人喜欢喝茶。", exPy: "Zhōngguórén xǐhuan hē chá.", exVi: "Người Trung Quốc thích uống trà." },
   差: { vi: "kém, thiếu", trad: "差", exZh: "差十分五点。", exPy: "Chà shí fēn wǔ diǎn.", exVi: "Năm giờ kém mười phút." },
@@ -74,12 +74,12 @@ const HSK_CORE_VIETNAMESE_DICTIONARY: Record<
   次: { vi: "lần (lượng từ)", trad: "次", exZh: "这是我第一次去。", exPy: "Zhè shì wǒ dì-yī cì qù.", exVi: "Đây là lần đầu tiên tôi đi." },
   从: { vi: "từ (địa điểm, thời gian)", trad: "從", exZh: "他从中国来。", exPy: "Tā cóng Zhōngguó lái.", exVi: "Anh ấy đến từ Trung Quốc." },
   错: { vi: "sai, lỗi", trad: "錯", exZh: "你说错了。", exPy: "Nǐ shuō cuò le.", exVi: "Bạn nói sai rồi." },
-  打: { vi: "đánh, gọi (điện thoại)", trad: "打", exZh: "打电话给朋友。", exPy: "Dǎ diànhuà gěi péngyou.", exVi: "Gọi điện thoại cho bạn bè." },
+  打: { vi: "đánh, gọi (điện thoại)", py: "dǎ", trad: "打", exZh: "打电话给朋友。", exPy: "Dǎ diànhuà gěi péngyou.", exVi: "Gọi điện thoại cho bạn bè." },
   打算: { vi: "dự định", trad: "打算", exZh: "你明天有什么打算？", exPy: "Nǐ míngtiān yǒu shénme dǎsuàn?", exVi: "Ngày mai bạn có dự định gì?" },
   大: { vi: "to, lớn", trad: "大", exZh: "这个西瓜很大。", exPy: "Zhè gè xīguā hěn dà.", exVi: "Quả dưa hấu này rất to." },
   大家: { vi: "mọi người", trad: "大家", exZh: "大家都到了。", exPy: "Dàjiā dōu dào le.", exVi: "Mọi người đều đã đến rồi." },
   带: { vi: "mang theo, dẫn dắt", trad: "帶", exZh: "记得带雨伞。", exPy: "Jìde dài yǔsǎn.", exVi: "Nhớ mang theo ô nhé." },
-  到: { vi: "đến, tới", trad: "到", exZh: "我们到了。", exPy: "Wǒmen dào le.", exVi: "Chúng tôi đến nơi rồi." },
+  到: { vi: "đến, tới", py: "dào", trad: "到", exZh: "我们到了。", exPy: "Wǒmen dào le.", exVi: "Chúng tôi đến nơi rồi." },
   地: { vi: "đất, nơi chốn / trợ từ trạng ngữ", trad: "地", exZh: "他高兴地跑过来。", exPy: "Tā gāoxìng de pǎo guòlái.", exVi: "Cậu ấy vui mừng chạy lại." },
   的: { vi: "của (trợ từ sở hữu)", trad: "的", exZh: "这是我的书。", exPy: "Zhè shì wǒ de shū.", exVi: "Đây là sách của tôi." },
   得: { vi: "được (trợ từ bổ ngữ)", trad: "得", exZh: "他跑得很快。", exPy: "Tā pǎo de hěn kuài.", exVi: "Anh ấy chạy rất nhanh." },
@@ -88,11 +88,11 @@ const HSK_CORE_VIETNAMESE_DICTIONARY: Record<
   第一: { vi: "thứ nhất, đầu tiên", trad: "第一", exZh: "他是第一名。", exPy: "Tā shì dì-yī míng.", exVi: "Cậu ấy là người đứng thứ nhất." },
   点: { vi: "giờ, điểm, chút", trad: "點", exZh: "现在几点？", exPy: "Xiànzài jǐ diǎn?", exVi: "Bây giờ là mấy giờ?" },
   电: { vi: "điện", trad: "電", exZh: "手机没电了。", exPy: "Shǒujī méi diàn le.", exVi: "Điện thoại hết pin rồi." },
-  电脑: { vi: "máy tính", trad: "電腦", exZh: "用电脑工作。", exPy: "Yòng diànnǎo gōngzuò.", exVi: "Dùng máy tính để làm việc." },
+  电脑: { vi: "máy tính", py: "diànnǎo", trad: "電腦", exZh: "用电脑工作。", exPy: "Yòng diànnǎo gōngzuò.", exVi: "Dùng máy tính để làm việc." },
   电视: { vi: "ti vi, truyền hình", trad: "電視", exZh: "晚上看电视。", exPy: "Wǎnshang kàn diànshì.", exVi: "Buổi tối xem ti vi." },
   电影: { vi: "phim, điện ảnh", trad: "電影", exZh: "去看电影。", exPy: "Qù kàn diànyǐng.", exVi: "Đi xem phim." },
   懂: { vi: "hiểu", trad: "懂", exZh: "你听懂了吗？", exPy: "Nǐ tīng dǒng le ma?", exVi: "Bạn nghe có hiểu không?" },
-  东: { vi: "phía đông", trad: "東", exZh: "太阳从东边升起。", exPy: "Tàiyáng cóng dōngbian shēng qǐ.", exVi: "Mặt trời mọc từ phía đông." },
+  东: { vi: "phía đông", py: "dōng", trad: "東", exZh: "太阳从东边升起。", exPy: "Tàiyáng cóng dōngbian shēng qǐ.", exVi: "Mặt trời mọc từ phía đông." },
   东西: { vi: "đồ vật, đồ đạc", trad: "東西", exZh: "买点东西。", exPy: "Mǎi diǎn dōngxi.", exVi: "Mua một ít đồ đạc." },
   都: { vi: "đều, tất cả", trad: "都", exZh: "我们都喜欢学外语。", exPy: "Wǒmen dōu xǐhuan xué wàiyǔ.", exVi: "Chúng tôi đều thích học ngoại ngữ." },
   对: { vi: "đúng / đối với", trad: "對", exZh: "你说得很对。", exPy: "Nǐ shuō de hěn duì.", exVi: "Bạn nói rất đúng." },
@@ -111,11 +111,11 @@ const HSK_CORE_VIETNAMESE_DICTIONARY: Record<
   高: { vi: "cao", trad: "高", exZh: "姚明很高。", exPy: "Yáo Míng hěn gāo.", exVi: "Diêu Minh rất cao." },
   高兴: { vi: "vui vẻ, vui mừng", trad: "高興", exZh: "认识你很高兴。", exPy: "Rènshi nǐ hěn gāoxìng.", exVi: "Rất vui được làm quen với bạn." },
   个: { vi: "cái, chiếc (lượng từ)", trad: "個", exZh: "一个人。", exPy: "Yí gè rén.", exVi: "Một người." },
-  工作: { vi: "công việc, làm việc", trad: "工作", exZh: "你在哪里工作？", exPy: "Nǐ zài nǎlǐ gōngzuò?", exVi: "Bạn làm việc ở đâu?" },
+  工作: { vi: "công việc, làm việc", py: "gōngzuò", trad: "工作", exZh: "你在哪里工作？", exPy: "Nǐ zài nǎlǐ gōngzuò?", exVi: "Bạn làm việc ở đâu?" },
   狗: { vi: "con chó", trad: "狗", exZh: "那只小狗很可爱。", exPy: "Nà zhī xiǎogǒu hěn kě'ài.", exVi: "Chú chó nhỏ kia rất dễ thương." },
   关: { vi: "đóng, tắt", trad: "關", exZh: "请关上门。", exPy: "Qǐng guān shàng mén.", exVi: "Xin hãy đóng cửa lại." },
   贵: { vi: "đắt, quý", trad: "貴", exZh: "太贵了，便宜点吧。", exPy: "Tài guì le, piányi diǎn ba.", exVi: "Đắt quá, rẻ một chút đi." },
-  国: { vi: "quốc gia, nước", trad: "國", exZh: "你来自哪个国家？", exPy: "Nǐ láizì nǎ gè guójiā?", exVi: "Bạn đến từ quốc gia nào?" },
+  国: { vi: "quốc gia, nước", py: "guó", trad: "國", exZh: "你来自哪个国家？", exPy: "Nǐ láizì nǎ gè guójiā?", exVi: "Bạn đến từ quốc gia nào?" },
   过: { vi: "qua, từng (trợ từ)", trad: "過", exZh: "我去过德国。", exPy: "Wǒ qù guò Déguó.", exVi: "Tôi từng đến nước Đức rồi." },
   还: { vi: "vẫn, còn", trad: "還", exZh: "他还在看书。", exPy: "Tā hái zài kànshū.", exVi: "Anh ấy vẫn đang đọc sách." },
   孩子: { vi: "đứa trẻ, con cái", trad: "孩子", exZh: "孩子们在玩游戏。", exPy: "Háizimen zài wán yóuxì.", exVi: "Lũ trẻ đang chơi trò chơi." },
@@ -135,7 +135,7 @@ const HSK_CORE_VIETNAMESE_DICTIONARY: Record<
   坏: { vi: "hỏng, xấu", trad: "壞", exZh: "手机坏了。", exPy: "Shǒujī huài le.", exVi: "Điện thoại bị hỏng rồi." },
   欢迎: { vi: "hoan nghênh, chào đón", trad: "歡迎", exZh: "欢迎来到中国！", exPy: "Huānyíng lái dào Zhōngguó!", exVi: "Nhiệt liệt chào đón bạn đến Trung Quốc!" },
   回: { vi: "quay về, trở về", trad: "回", exZh: "回家吃饭。", exPy: "Huí jiā chīfàn.", exVi: "Về nhà ăn cơm." },
-  回答: { vi: "trả lời", trad: "回答", exZh: "请回答这个问题。", exPy: "Qǐng huídá zhè gè wèntí.", exVi: "Xin hãy trả lời câu hỏi này." },
+  回答: { vi: "trả lời", py: "huídá", trad: "回答", exZh: "请回答这个问题。", exPy: "Qǐng huídá zhè gè wèntí.", exVi: "Xin hãy trả lời câu hỏi này." },
   会: { vi: "biết, có thể / cuộc họp", trad: "會", exZh: "我会说汉语。", exPy: "Wǒ huì shuō Hànyǔ.", exVi: "Tôi biết nói tiếng Trung." },
   火车站: { vi: "ga xe lửa, ga tàu", trad: "火車站", exZh: "去火车站接人。", exPy: "Qù huǒchēzhàn jiē rén.", exVi: "Đến ga tàu hỏa để đón người." },
   机场: { vi: "sân bay", trad: "機場", exZh: "我送你去机场。", exPy: "Wǒ sòng nǐ qù jīchǎng.", exVi: "Tôi tiễn bạn ra sân bay." },
@@ -147,7 +147,7 @@ const HSK_CORE_VIETNAMESE_DICTIONARY: Record<
   今天: { vi: "hôm nay", trad: "今天", exZh: "今天天气不错。", exPy: "Jīntiān tiānqì búcuò.", exVi: "Hôm nay thời tiết khá đẹp." },
   进: { vi: "vào, tiến vào", trad: "進", exZh: "请进！", exPy: "Qǐng jìn!", exVi: "Mời vào!" },
   近: { vi: "gần", trad: "近", exZh: "学校离家很近。", exPy: "Xuéxiào lí jiā hěn jìn.", exVi: "Trường học cách nhà rất gần." },
-  九: { vi: "số chín (9)", trad: "九", exZh: "九月开学。", exPy: "Jiǔ yuè kāixué.", exVi: "Tháng Chín khai giảng." },
+  九: { vi: "số chín (9)", py: "jiǔ", trad: "九", exZh: "九月开学。", exPy: "Jiǔ yuè kāixué.", exVi: "Tháng Chín khai giảng." },
   就: { vi: "ngay, liền, chính là", trad: "就", exZh: "我一会儿就来。", exPy: "Wǒ yíhuìr jiù lái.", exVi: "Tôi lát nữa sẽ đến ngay." },
   觉得: { vi: "cảm thấy, nghĩ rằng", trad: "覺得", exZh: "我觉得这本书很有意思。", exPy: "Wǒ juéde zhè běn shū hěn yǒu yìsi.", exVi: "Tôi cảm thấy cuốn sách này rất thú vị." },
   看: { vi: "nhìn, xem, đọc", trad: "看", exZh: "你看那是谁？", exPy: "Nǐ kàn nà shì shéi?", exVi: "Bạn nhìn xem đằng kia là ai thế?" },
@@ -159,7 +159,7 @@ const HSK_CORE_VIETNAMESE_DICTIONARY: Record<
   可以: { vi: "có thể, được", trad: "可以", exZh: "我可以进来吗？", exPy: "Wǒ kěyǐ jìnlái ma?", exVi: "Tôi có thể vào trong được không?" },
   渴: { vi: "khát nước", trad: "渴", exZh: "口渴想喝水。", exPy: "Kǒu kě xiǎng hē shuǐ.", exVi: "Khát nước muốn uống một ngụm nước." },
   课: { vi: "bài học, tiết học", trad: "課", exZh: "今天有三节课。", exPy: "Jīntiān yǒu sān jié kè.", exVi: "Hôm nay có 3 tiết học." },
-  课本: { vi: "sách giáo khoa", trad: "課本", exZh: "打开课本第二十页。", exPy: "Dǎkāi kèběn dì-èrshí yè.", exVi: "Mở sách giáo khoa trang số 20." },
+  课本: { vi: "sách giáo khoa", py: "kèběn", trad: "課本", exZh: "打开课本第二十页。", exPy: "Dǎkāi kèběn dì-èrshí yè.", exVi: "Mở sách giáo khoa trang số 20." },
   块: { vi: "đồng, khối (lượng từ tiền, miếng)", trad: "塊", exZh: "这支笔五块钱。", exPy: "Zhè zhī bǐ wǔ kuài qián.", exVi: "Chiếc bút này giá 5 tệ." },
   快: { vi: "nhanh, sắp sửa", trad: "快", exZh: "快点走吧！", exPy: "Kuài diǎn zǒu ba!", exVi: "Nhanh chân lên nào!" },
   来: { vi: "đến, lại đây", trad: "來", exZh: "欢迎常来玩。", exPy: "Huānyíng cháng lái wán.", exVi: "Hoan nghênh thường xuyên đến chơi." },
@@ -180,8 +180,8 @@ const HSK_CORE_VIETNAMESE_DICTIONARY: Record<
   名字: { vi: "tên gọi", trad: "名字", exZh: "你的名字叫什么？", exPy: "Nǐ de míngzi jiào shénme?", exVi: "Tên của bạn là gì?" },
   哪: { vi: "nào", trad: "哪", exZh: "你在哪儿？", exPy: "Nǐ zài nǎr?", exVi: "Bạn đang ở đâu thế?" },
   哪儿: { vi: "ở đâu, chỗ nào", trad: "哪兒", exZh: "洗手间在哪儿？", exPy: "Xǐshǒujiān zài nǎr?", exVi: "Nhà vệ sinh ở chỗ nào thế?" },
-  那: { vi: "kia, đó", trad: "那", exZh: "那是谁的书？", exPy: "Nà shì shéi de shū?", exVi: "Kia là cuốn sách của ai?" },
-  那儿: { vi: "chỗ kia, nơi đó", trad: "那兒", exZh: "我们去那儿吧。", exPy: "Wǒmen qù nàr ba.", exVi: "Chúng ta đến chỗ kia đi." },
+  那: { vi: "kia, đó", py: "nà", trad: "那", exZh: "那是谁的书？", exPy: "Nà shì shéi de shū?", exVi: "Kia là cuốn sách của ai?" },
+  那儿: { vi: "chỗ kia, nơi đó", py: "nàr", trad: "那兒", exZh: "我们去那儿吧。", exPy: "Wǒmen qù nàr ba.", exVi: "Chúng ta đến chỗ kia đi." },
   男: { vi: "nam, con trai", trad: "男", exZh: "男学生。", exPy: "Nán xuésheng.", exVi: "Học sinh nam." },
   南: { vi: "phía nam", trad: "南", exZh: "南方春天很暖和。", exPy: "Nánfāng chūntiān hěn nuǎnhuo.", exVi: "Mùa xuân miền nam rất ấm áp." },
   难: { vi: "khó khăn", trad: "難", exZh: "写汉字不太难。", exPy: "Xiě Hànzì bú tài nán.", exVi: "Viết chữ Hán không khó lắm." },
@@ -200,17 +200,17 @@ const HSK_CORE_VIETNAMESE_DICTIONARY: Record<
   苹果: { vi: "quả táo", trad: "蘋果", exZh: "吃一个红苹果。", exPy: "Chī yí gè hóng píngguǒ.", exVi: "Ăn một quả táo màu đỏ." },
   七: { vi: "số bảy (7)", trad: "七", exZh: "七天一个星期。", exPy: "Qī tiān yí gè xīngqī.", exVi: "Bảy ngày là một tuần." },
   钱: { vi: "tiền", trad: "錢", exZh: "这需要花不少钱。", exPy: "Zhè xūyào huā bù shǎo qián.", exVi: "Việc này cần tiêu không ít tiền." },
-  前面: { vi: "phía trước", trad: "前面", exZh: "前面有一条小河。", exPy: "Qiánmiàn yǒu yì tiáo xiǎohé.", exVi: "Phía trước có một con sông nhỏ." },
+  前面: { vi: "phía trước", py: "qiánmiàn", trad: "前面", exZh: "前面有一条小河。", exPy: "Qiánmiàn yǒu yì tiáo xiǎohé.", exVi: "Phía trước có một con sông nhỏ." },
   晴: { vi: "trời nắng, quang đãng", trad: "晴", exZh: "今天是个大晴天。", exPy: "Jīntiān shì gè dà qíngtiān.", exVi: "Hôm nay là một ngày trời nắng đẹp." },
   请: { vi: "xin mời, nhờ", trad: "請", exZh: "请坐，请喝茶。", exPy: "Qǐng zuò, qǐng hē chá.", exVi: "Xin mời ngồi, xin mời dùng trà." },
-  去: { vi: "đi", trad: "去", exZh: "我去图书馆看书。", exPy: "Wǒ qù túshūguǎn kànshū.", exVi: "Tôi đến thư viện đọc sách." },
+  去: { vi: "đi", py: "qù", trad: "去", exZh: "我去图书馆看书。", exPy: "Wǒ qù túshūguǎn kànshū.", exVi: "Tôi đến thư viện đọc sách." },
   热: { vi: "nóng", trad: "熱", exZh: "夏天天气非常热。", exPy: "Xiàtiān tiānqì fēicháng rè.", exVi: "Mùa hè thời tiết vô cùng nóng bức." },
   人: { vi: "người", trad: "人", exZh: "那里人山人海。", exPy: "Nàlǐ rénshānrénhǎi.", exVi: "Nơi đó người đông như biển." },
   认识: { vi: "quen biết, nhận biết", trad: "認識", exZh: "我很高兴认识大家。", exPy: "Wǒ hěn gāoxìng rènshi dàjiā.", exVi: "Tôi rất vui được làm quen với mọi người." },
   日: { vi: "ngày, mặt trời", trad: "日", exZh: "十月十日。", exPy: "Shí yuè shí rì.", exVi: "Ngày mùng 10 tháng 10." },
   三: { vi: "số ba (3)", trad: "三", exZh: "事不过三。", exPy: "Shì bú guò sān.", exVi: "Quá tam ba bận." },
   商店: { vi: "cửa hàng", trad: "商店", exZh: "去商店买文具。", exPy: "Qù shāngdiàn mǎi wénjù.", exVi: "Đến cửa hàng để mua văn phòng phẩm." },
-  上: { vi: "lên, phía trên", trad: "上", exZh: "桌子上有一本书。", exPy: "Zhuōzi shàng yǒu yì běn shū.", exVi: "Trên bàn có một cuốn sách." },
+  上: { vi: "lên, phía trên", py: "shàng", trad: "上", exZh: "桌子上有一本书。", exPy: "Zhuōzi shàng yǒu yì běn shū.", exVi: "Trên bàn có một cuốn sách." },
   上班: { vi: "đi làm", trad: "上班", exZh: "我每天八点上班。", exPy: "Wǒ měitiān bā diǎn shàngbān.", exVi: "Tôi đi làm lúc 8 giờ mỗi ngày." },
   上网: { vi: "lên mạng, lướt internet", trad: "上網", exZh: "周末在家上网。", exPy: "Zhōumò zài jiā shàngwǎng.", exVi: "Cuối tuần ở nhà lướt mạng." },
   上午: { vi: "buổi sáng", trad: "上午", exZh: "今天上午开会。", exPy: "Jīntiān shàngwǔ kāihuì.", exVi: "Sáng nay có buổi họp." },
@@ -232,7 +232,7 @@ const HSK_CORE_VIETNAMESE_DICTIONARY: Record<
   他: { vi: "anh ấy, cậu ấy", trad: "他", exZh: "他是我的好同学。", exPy: "Tā shì wǒ de hǎo tóngxué.", exVi: "Cậu ấy là người bạn cùng lớp tốt của tôi." },
   她: { vi: "cô ấy, bà ấy", trad: "她", exZh: "她笑得很甜。", exPy: "Tā xiào de hěn tián.", exVi: "Cô ấy cười rất ngọt ngào." },
   太: { vi: "quá, lắm", trad: "太", exZh: "这太好了！", exPy: "Zhè tài hǎo le!", exVi: "Điều này quá đỗi tuyệt vời!" },
-  天气: { vi: "thời tiết", trad: "天氣", exZh: "明天的天气怎么样？", exPy: "Míngtiān de tiānqì zěnmeyàng?", exVi: "Thời tiết ngày mai thế nào?" },
+  天气: { vi: "thời tiết", py: "tiānqì", trad: "天氣", exZh: "明天的天气怎么样？", exPy: "Míngtiān de tiānqì zěnmeyàng?", exVi: "Thời tiết ngày mai thế nào?" },
   听: { vi: "nghe", trad: "聽", exZh: "听音乐放松心情。", exPy: "Tīng yīnyuè fàngsōng xīnqíng.", exVi: "Nghe nhạc để thư giãn tâm trạng." },
   同学: { vi: "bạn học, bạn cùng lớp", trad: "同學", exZh: "大家都是好同学。", exPy: "Dàjiā dōu shì hǎo tóngxué.", exVi: "Mọi người đều là bạn học tốt của nhau." },
   同屋: { vi: "bạn cùng phòng", trad: "同屋", exZh: "我的同屋是个德国人。", exPy: "Wǒ de tóngwū shì gè Déguórén.", exVi: "Bạn cùng phòng của tôi là người Đức." },
@@ -265,13 +265,13 @@ const HSK_CORE_VIETNAMESE_DICTIONARY: Record<
   谢: { vi: "cảm ơn", trad: "謝", exZh: "非常感谢！", exPy: "Fēicháng gǎnxiè!", exVi: "Vô cùng cảm tạ!" },
   谢谢: { vi: "cảm ơn bạn", trad: "謝謝", exZh: "谢谢你的帮助。", exPy: "Xièxie nǐ de bāngzhù.", exVi: "Cảm ơn sự trợ giúp của bạn nhé." },
   星期: { vi: "tuần, thứ", trad: "星期", exZh: "一个星期有七天。", exPy: "Yí gè xīngqī yǒu qī tiān.", exVi: "Một tuần gồm có bảy ngày." },
-  学生: { vi: "học sinh, sinh viên", trad: "學生", exZh: "他是一名大学生。", exPy: "Tā shì yì míng dàxuéshēng.", exVi: "Cậu ấy là một sinh viên đại học." },
+  学生: { vi: "học sinh, sinh viên", py: "xuésheng", trad: "學生", exZh: "他是一名大学生。", exPy: "Tā shì yì míng dàxuéshēng.", exVi: "Cậu ấy là một sinh viên đại học." },
   学习: { vi: "học tập", trad: "學習", exZh: "努力学习天天向上。", exPy: "Nǔlì xuéxí tiāntiān xiàngshàng.", exVi: "Chăm chỉ học tập, ngày ngày tiến bộ." },
   学校: { vi: "trường học", trad: "學校", exZh: "我们的学校很美丽。", exPy: "Wǒmen de xuéxiào hěn měilì.", exVi: "Ngôi trường của chúng tôi rất đẹp." },
   一: { vi: "số một (1)", trad: "一", exZh: "一心一意。", exPy: "Yì xīn yí yì.", exVi: "Một lòng một dạ." },
-  衣服: { vi: "quần áo, trang phục", trad: "衣服", exZh: "穿上一件漂亮的衣服。", exPy: "Chuān shàng yí jiàn piàoliang de yīfu.", exVi: "Mặc vào một bộ trang phục thật đẹp." },
-  医生: { vi: "bác sĩ", trad: "醫生", exZh: "去医院看医生。", exPy: "Qù yīyuàn kàn yīshēng.", exVi: "Đến bệnh viện khám bác sĩ." },
-  医院: { vi: "bệnh viện", trad: "醫院", exZh: "离这里不远有一家医院。", exPy: "Lí zhèlǐ bù yuǎn yǒu yì jiā yīyuàn.", exVi: "Cách đây không xa có một bệnh viện." },
+  衣服: { vi: "quần áo, trang phục", py: "yīfu", trad: "衣服", exZh: "穿上一件漂亮的衣服。", exPy: "Chuān shàng yí jiàn piàoliang de yīfu.", exVi: "Mặc vào một bộ trang phục thật đẹp." },
+  医生: { vi: "bác sĩ", py: "yīshēng", trad: "醫生", exZh: "去医院看医生。", exPy: "Qù yīyuàn kàn yīshēng.", exVi: "Đến bệnh viện khám bác sĩ." },
+  医院: { vi: "bệnh viện", py: "yīyuàn", trad: "醫院", exZh: "离这里不远有一家医院。", exPy: "Lí zhèlǐ bù yuǎn yǒu yì jiā yīyuàn.", exVi: "Cách đây không xa có một bệnh viện." },
   椅子: { vi: "cái ghế", trad: "椅子", exZh: "坐在椅子上休息。", exPy: "Zuò zài yǐzi shàng xiūxi.", exVi: "Ngồi trên ghế để nghỉ ngơi." },
   有: { vi: "có", trad: "有", exZh: "我有两个好朋友。", exPy: "Wǒ yǒu liǎng gè hǎo péngyou.", exVi: "Tôi có hai người bạn thân." },
   月: { vi: "tháng, mặt trăng", trad: "月", exZh: "今晚的月亮很圆。", exPy: "Jīnwǎn de yuèliang hěn yuán.", exVi: "Ánh trăng đêm nay thật tròn." },
@@ -286,8 +286,8 @@ const HSK_CORE_VIETNAMESE_DICTIONARY: Record<
   桌子: { vi: "cái bàn", trad: "桌子", exZh: "桌子上摆满了书本。", exPy: "Zhuōzi shàng bǎi mǎn le shūběn.", exVi: "Trên mặt bàn chất đầy sách vở." },
   字: { vi: "chữ, ký tự", trad: "字", exZh: "这个字怎么写？", exPy: "Zhè gè zì zěnme xiě?", exVi: "Chữ này viết như thế nào?" },
   昨天: { vi: "hôm qua", trad: "昨天", exZh: "昨天天气很冷。", exPy: "Zuótiān tiānqì hěn lěng.", exVi: "Hôm qua thời tiết rất lạnh." },
-  做: { vi: "làm, chế tạo", trad: "做", exZh: "你在做什么呢？", exPy: "Nǐ zài zuò shénme ne?", exVi: "Bạn đang làm gì đấy?" },
-  坐: { vi: "ngồi, đi (tàu, xe)", trad: "坐", exZh: "请坐下喝杯茶。", exPy: "Qǐng zuò xià hē bēi chá.", exVi: "Xin mời ngồi xuống uống chén trà." },
+  做: { vi: "làm, chế tạo", py: "zuò", trad: "做", exZh: "你在做什么呢？", exPy: "Nǐ zài zuò shénme ne?", exVi: "Bạn đang làm gì đấy?" },
+  坐: { vi: "ngồi, đi (tàu, xe)", py: "zuò", trad: "坐", exZh: "请坐下喝杯茶。", exPy: "Qǐng zuò xià hē bēi chá.", exVi: "Xin mời ngồi xuống uống chén trà." },
 };
 
 // German IPA pronunciation and example generator for foundational A1 vocabulary
@@ -572,12 +572,40 @@ function main() {
   const germanBatchId = "batch_de_a1_pdf_001";
   const germanDocId = "src_doc_german_5555_a1_b1";
 
-  for (const [idx, item] of germanData.items.entries()) {
-    const lemmaLower = (item.lemma || item.word).toLowerCase().trim();
-    const enrichment = GERMAN_FOUNDATIONAL_ENRICHMENT[lemmaLower];
+  const watermarkRe =
+    /stud[eéê][a-z]*|snel|stuge|stugg|stuae|bwnload|download.*by|nard\s*may|nard\s*vay|lamhuyen|tamhuyen|amnuyen|gmail|@|\.co1|\.con|noauet/i;
+  const bareArticleRe = /^(der|die|das|di|s)$/i;
 
-    const isCoreVerified = item.topicId <= 20 || Boolean(enrichment);
-    const verificationStatus = isCoreVerified ? "verified" : "extracted";
+  function cleanTopicName(rawTopic: string): string {
+    if (!rawTopic) return "Chủ đề A1";
+    if (rawTopic.includes("LogifoKiYdelnaen")) return "Các Sự Kiện";
+    // Strip trailing repeated parenthetical fragment like "(Die (Die ...)"
+    return rawTopic.replace(/\s*\([^)]*$/, "").trim() || rawTopic;
+  }
+
+  for (const [idx, item] of germanData.items.entries()) {
+    const rawCombined = `${item.word || ""} ${item.translationVi || ""}`;
+    const hasWatermark = watermarkRe.test(rawCombined);
+    const cleanWord = hasWatermark ? "[watermark_filtered]" : (item.word || "").trim();
+    const cleanTranslation = hasWatermark ? "[redacted PDF footer watermark]" : (item.translationVi || "").trim();
+    const cleanTopic = cleanTopicName(item.topicNameVi || "");
+    const isBrokenCell =
+      hasWatermark ||
+      bareArticleRe.test(cleanWord) ||
+      cleanTranslation.length <= 1 ||
+      cleanWord.length <= 1;
+
+    const lemmaLower = (item.lemma || cleanWord).toLowerCase().trim();
+    const enrichment = !isBrokenCell ? GERMAN_FOUNDATIONAL_ENRICHMENT[lemmaLower] : undefined;
+
+    const isCoreVerified = !isBrokenCell && (item.topicId <= 20 || Boolean(enrichment));
+    const verificationStatus = hasWatermark
+      ? "rejected"
+      : isBrokenCell
+      ? "needs_review"
+      : isCoreVerified
+      ? "verified"
+      : "extracted";
 
     const stagingItem: VocabularyStagingItem = {
       id: `stg_de_${String(idx + 1).padStart(5, "0")}`,
@@ -588,37 +616,37 @@ function main() {
       languageCode: "de",
       frameworkId: "cefr",
       levelCode: "A1",
-      word: item.word,
-      lemma: item.lemma,
-      translationVi: item.translationVi,
+      word: cleanWord,
+      lemma: hasWatermark ? undefined : item.lemma,
+      translationVi: cleanTranslation,
       partOfSpeech: item.partOfSpeech,
-      topic: item.topicNameVi,
+      topic: cleanTopic,
       topicId: String(item.topicId),
-      deArticle: (item.article as any) || undefined,
+      deArticle: hasWatermark ? undefined : (item.article as any) || undefined,
       dePlural: enrichment?.plural,
       deCollocation: enrichment?.collocation,
       pronunciationIpa: enrichment?.ipa,
       exampleSentence: enrichment?.exDe,
       exampleSentenceVi: enrichment?.exVi,
       verificationStatus,
-      ocrConfidence: 0.98,
+      ocrConfidence: hasWatermark ? 0.1 : 0.98,
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
     };
     stagingItems.push(stagingItem);
 
-    // Published seed items (verified core foundational words accessible in classroom & flashcards)
+    // Published seed items (only clean verified words accessible in classroom & flashcards)
     if (isCoreVerified) {
       publishedSeedItems.push({
         id: `voc_de_a1_${String(idx + 1).padStart(4, "0")}`,
         languageCode: "de",
         levelCode: "A1",
         frameworkId: "cefr",
-        word: item.word,
+        word: cleanWord,
         lemma: item.lemma,
-        translationVi: item.translationVi,
+        translationVi: cleanTranslation,
         partOfSpeech: item.partOfSpeech,
-        topic: item.topicNameVi,
+        topic: cleanTopic,
         topicId: String(item.topicId),
         deArticle: (item.article as any) || undefined,
         dePlural: enrichment?.plural,
@@ -642,6 +670,7 @@ function main() {
   // 2. Process Chinese Items
   const chineseBatchId = "batch_zh_hsk_book_001";
   const chineseDocId = "src_doc_chinese_ctihsk_1_9";
+  const seenPublishedZh = new Set<string>();
 
   for (const [idx, item] of chineseData.items.entries()) {
     const hanzi = (item.hanzi || "").trim();
@@ -658,6 +687,9 @@ function main() {
         ? item.stage
         : undefined;
 
+    const cleanedOcrPinyin = (item.pinyin || "").replace(/[•・、]+/g, "").trim();
+    const resolvedPinyin = coreDict?.py || cleanedOcrPinyin || undefined;
+
     const stagingItem: VocabularyStagingItem = {
       id: `stg_zh_${String(idx + 1).padStart(5, "0")}`,
       batchId: chineseBatchId,
@@ -665,12 +697,12 @@ function main() {
       sourcePage: item.sourcePage,
       sourceRowIndex: item.hskOrder || idx + 1,
       languageCode: "zh",
-      frameworkId: "hsk_3",
+      frameworkId: "hsk_3_0",
       levelCode: item.levelCode || "1",
       word: hanzi,
       zhSimplified: hanzi,
       zhTraditional: coreDict?.trad || hanzi,
-      zhPinyin: item.pinyin,
+      zhPinyin: resolvedPinyin,
       zhHskOrder: item.hskOrder,
       zhLevelTag: item.hskLevelTag,
       zhStage: validStage,
@@ -685,16 +717,17 @@ function main() {
     };
     stagingItems.push(stagingItem);
 
-    if (hasVerifiedMeaning) {
+    if (hasVerifiedMeaning && !seenPublishedZh.has(hanzi)) {
+      seenPublishedZh.add(hanzi);
       publishedSeedItems.push({
         id: `voc_zh_hsk3_${String(item.hskOrder || idx + 1).padStart(5, "0")}`,
         languageCode: "zh",
         levelCode: item.levelCode || "1",
-        frameworkId: "hsk_3",
+        frameworkId: "hsk_3_0",
         word: hanzi,
         zhSimplified: hanzi,
         zhTraditional: coreDict.trad || hanzi,
-        zhPinyin: item.pinyin,
+        zhPinyin: resolvedPinyin,
         zhHskOrder: item.hskOrder,
         zhLevelTag: item.hskLevelTag,
         zhStage: validStage,
@@ -725,9 +758,9 @@ function main() {
       languageCode: "de",
       frameworkId: "cefr",
       totalRecords: germanData.items.length,
-      validRecords: germanData.items.length,
+      validRecords: stagingItems.filter((i) => i.languageCode === "de" && i.verificationStatus !== "rejected").length,
       duplicateRecords: 0,
-      rejectedRecords: 0,
+      rejectedRecords: stagingItems.filter((i) => i.languageCode === "de" && i.verificationStatus === "rejected").length,
       publishedRecords: publishedSeedItems.filter((i) => i.languageCode === "de").length,
       metadata: {
         topicsCount: germanData.totalTopicsFound,
@@ -743,7 +776,7 @@ function main() {
       batchName: "Đợt nhập từ vựng CTI HSK 1-9 Chuẩn Mới (3.0)",
       importMode: "staging",
       languageCode: "zh",
-      frameworkId: "hsk_3",
+      frameworkId: "hsk_3_0",
       totalRecords: chineseData.items.length,
       validRecords: chineseData.items.length,
       duplicateRecords: 0,
@@ -801,11 +834,59 @@ function main() {
   };
   fs.writeFileSync(auditSummaryPath, JSON.stringify(auditSummary, null, 2), "utf-8");
 
+  const sourceDocs: VocabularySourceDocument[] = [
+    {
+      id: germanDocId,
+      title: "Tự Luyện 5555+ Từ Vựng Tiếng Đức Thông Dụng (Cấp A1-B1)",
+      fileName: "[studocu.com] - TU' LUYÊN 5555+ TỪ VỰNG TIẾNG ĐỨC THÔNG DỤNG - CẤP A1-B1.pdf",
+      fileHash: "de_pdf_61p_a1_topic_70",
+      languageCode: "de",
+      program: "cefr",
+      totalPages: 61,
+      extractedCount: germanData.totalItemsExtracted,
+      verifiedCount: publishedSeedItems.filter((i) => i.languageCode === "de").length,
+      publishedCount: publishedSeedItems.filter((i) => i.languageCode === "de").length,
+      licenseCategory: "educational_reference",
+      attributionText: "Studocu reference document - 240 topics catalog (A1-B1), actual content covers A1 topics 1-70.",
+      notes: "Tài liệu tham khảo 61 trang. Mục lục 240 chủ đề; nội dung thực tế gồm 70 chủ đề A1 (trang 9-61). Các cấp độ A2 và B1 không có bảng từ trong bản scan này.",
+    },
+    {
+      id: chineseDocId,
+      title: "Từ Vựng HSK 1-9 - Tiếng Trung CTI HSK (Chinh Phục Từ Vựng HSK 9 Cấp)",
+      fileName: "TU' VỰNG HSK1-9 - TIẾNG TRUNG CTIHSK",
+      fileHash: "zh_ctihsk_288p_11092_items",
+      languageCode: "zh",
+      program: "hsk_3_0",
+      totalPages: 288,
+      extractedCount: chineseData.items.length,
+      verifiedCount: publishedSeedItems.filter((i) => i.languageCode === "zh").length,
+      publishedCount: publishedSeedItems.filter((i) => i.languageCode === "zh").length,
+      licenseCategory: "educational_reference",
+      attributionText: "CTI HSK 3.0 Chinese Test International Syllabus (288 unique page scans, index 1 to 11092).",
+      notes: "Bộ scan 288 trang (từ trang 18 đến 305). Chứa 9.115 mục từ trích xuất thực tế phân loại cấp độ 一级 đến 六级 và 高等.",
+    },
+  ];
+
+  const tsOutPath = path.resolve(process.cwd(), "src/lib/db/central-vocabulary-data.ts");
+  const tsContent = `// Auto-generated Central Vocabulary Bank Seed & Provenance
+import { VocabularyItem, VocabularySourceDocument, VocabularyImportBatch } from "@/types";
+
+export const CENTRAL_SOURCE_DOCUMENTS: VocabularySourceDocument[] = ${JSON.stringify(sourceDocs, null, 2)};
+
+export const CENTRAL_IMPORT_BATCHES: VocabularyImportBatch[] = ${JSON.stringify(batches, null, 2)};
+
+export const CENTRAL_VOCABULARY_AUDIT_SUMMARY = ${JSON.stringify(auditSummary, null, 2)};
+
+export const CENTRAL_PUBLISHED_VOCABULARY: VocabularyItem[] = ${JSON.stringify(publishedSeedItems, null, 2)};
+`;
+  fs.writeFileSync(tsOutPath, tsContent, "utf-8");
+
   console.log("\n=== PIPELINE EXECUTION COMPLETED ===");
   console.log(`Staging Items: ${stagingItems.length} records -> ${stagingOutPath}`);
   console.log(`Published Seed Items: ${publishedSeedItems.length} records -> ${publishedOutPath}`);
   console.log(`Import Batches: ${batches.length} batches -> ${batchesOutPath}`);
   console.log(`Audit Summary -> ${auditSummaryPath}`);
+  console.log(`TypeScript Seed -> ${tsOutPath}`);
 }
 
 main();
