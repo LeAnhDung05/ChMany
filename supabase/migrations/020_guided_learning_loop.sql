@@ -318,3 +318,29 @@ GRANT ALL ON TABLE public.guided_learning_sessions TO service_role;
 
 REVOKE ALL ON FUNCTION public.complete_guided_learning_session(UUID, INTEGER) FROM PUBLIC, anon;
 GRANT EXECUTE ON FUNCTION public.complete_guided_learning_session(UUID, INTEGER) TO authenticated, service_role;
+
+-- 6. Force PostgREST to immediately reload its schema cache so
+-- public.guided_learning_sessions and complete_guided_learning_session() are visible right away
+-- without waiting for an automatic schema cache refresh (prevents PGRST205).
+NOTIFY pgrst, 'reload schema';
+
+-- ============================================================================
+-- ROLLBACK GUIDE (Manual execution ONLY if reverting Migration 020)
+-- Note: Reverting drops guided_learning_sessions and its RPC/trigger while
+-- preserving all existing learner profiles, courses, lessons, SRS, and exam data.
+--
+--   DROP TRIGGER IF EXISTS trg_guard_completed_guided_session ON public.guided_learning_sessions;
+--   DROP FUNCTION IF EXISTS public.guard_completed_guided_session();
+--   DROP FUNCTION IF EXISTS public.complete_guided_learning_session(UUID, INTEGER);
+--   DROP TABLE IF EXISTS public.guided_learning_sessions;
+--   ALTER TABLE public.user_settings
+--     DROP CONSTRAINT IF EXISTS user_settings_learning_method_check,
+--     DROP CONSTRAINT IF EXISTS user_settings_learning_mode_check,
+--     DROP CONSTRAINT IF EXISTS user_settings_language_scope_check;
+--   ALTER TABLE public.user_settings
+--     DROP COLUMN IF EXISTS learning_method,
+--     DROP COLUMN IF EXISTS learning_mode,
+--     DROP COLUMN IF EXISTS language_scope,
+--     DROP COLUMN IF EXISTS daily_goal_customized;
+--   NOTIFY pgrst, 'reload schema';
+-- ============================================================================

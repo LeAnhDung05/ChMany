@@ -8,6 +8,10 @@ import {
 import { recommendDailyLanguage, resolveLocalDateAndWeekday } from "./language-rotation";
 import { resolveTodayLearningContent, type LessonProgressDetailLite } from "./content-resolver";
 import { mapGuidedSessionRow } from "./session-schema";
+import {
+  GUIDED_SESSIONS_SCHEMA_WARNING_VI,
+  isGuidedSessionsSchemaMissingError,
+} from "./supabase-errors";
 import type {
   GuidedLearningSession,
   TodayLearningPlanResponse,
@@ -85,6 +89,8 @@ export async function buildTodayLearningPlan(params: {
 
   // P1-02: Fetch today's single shared Guided Session by (user_id, local_date)
   let session: GuidedLearningSession | null = null;
+  let schemaReady = true;
+  let schemaWarningVi: string | null = null;
   const sessionRes = await supabase
     .from("guided_learning_sessions")
     .select("*")
@@ -92,7 +98,10 @@ export async function buildTodayLearningPlan(params: {
     .eq("local_date", localDate)
     .maybeSingle();
 
-  if (!sessionRes.error && sessionRes.data) {
+  if (sessionRes.error && isGuidedSessionsSchemaMissingError(sessionRes.error)) {
+    schemaReady = false;
+    schemaWarningVi = GUIDED_SESSIONS_SCHEMA_WARNING_VI;
+  } else if (!sessionRes.error && sessionRes.data) {
     session = mapGuidedSessionRow(sessionRes.data as Record<string, unknown>);
   }
 
@@ -216,5 +225,7 @@ export async function buildTodayLearningPlan(params: {
     content,
     srsDueCount: srsDueByLanguage[selectedLanguage],
     session,
+    schemaReady,
+    schemaWarningVi,
   };
 }

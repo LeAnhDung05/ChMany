@@ -55,7 +55,9 @@ export async function GET(request: NextRequest) {
       completedLessons = lessons.filter((l) => l.isCompleted).length;
       totalVocabReviews = history.length;
       masteredVocab = reviews.filter((r) => r.status === "mastered").length;
-      examsPassed = results.filter((r) => r.isPassed === true).length;
+      examsPassed = results.filter(
+        (r) => r.gradingStatus !== "pending_review" && r.isPassed === true
+      ).length;
     }
 
     const achievements: RealAchievementItem[] = [

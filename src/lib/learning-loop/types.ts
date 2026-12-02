@@ -79,4 +79,6 @@ export interface TodayLearningPlanResponse {
   content: ResolvedGuidedContentSummary;
   srsDueCount: number;
   session: GuidedLearningSession | null;
+  schemaReady?: boolean;
+  schemaWarningVi?: string | null;
 }

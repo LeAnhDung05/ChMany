@@ -410,9 +410,11 @@ export interface ExamResult {
   totalScore: number;
   maxScore: number;
   percentage: number;
-  isPassed: boolean | null;
+  isPassed: boolean;
+  passingScore?: number;
   gradingStatus?: "complete" | "pending_review";
   pendingReviewCount?: number;
+  durationSeconds?: number;
   sectionScores: Record<
     string,
     {
@@ -428,6 +430,7 @@ export interface ExamResult {
   unansweredCount: number;
   gradedAt: string;
   examinationTitle?: string;
+  examFramework?: string;
   languageCode?: LanguageCode;
   levelCode?: string;
 }

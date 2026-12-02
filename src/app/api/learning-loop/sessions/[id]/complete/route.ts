@@ -9,6 +9,10 @@ import {
   mapGuidedSessionRow,
 } from "@/lib/learning-loop/session-schema";
 import { isValidUuid } from "@/lib/learning-loop/server-today";
+import {
+  buildMigration020RequiredResponse,
+  isGuidedSessionsSchemaMissingError,
+} from "@/lib/learning-loop/supabase-errors";
 
 export const dynamic = "force-dynamic";
 
@@ -98,6 +102,9 @@ export async function POST(
 
     // Handle deterministic business errors raised by the atomic RPC
     if (atomicErr) {
+      if (isGuidedSessionsSchemaMissingError(atomicErr)) {
+        return buildMigration020RequiredResponse(atomicErr);
+      }
       const msg = atomicErr.message || "";
       if (msg.includes("SESSION_NOT_FOUND")) {
         return NextResponse.json(
@@ -151,6 +158,9 @@ export async function POST(
       .maybeSingle();
 
     if (fetchErr) {
+      if (isGuidedSessionsSchemaMissingError(fetchErr)) {
+        return buildMigration020RequiredResponse(fetchErr);
+      }
       return NextResponse.json(
         { error: `Không thể truy vấn phiên học: ${fetchErr.message}`, code: "DATABASE_ERROR" },
         { status: 500 }
@@ -254,6 +264,10 @@ export async function POST(
       .eq("user_id", authUser.id)
       .select("*")
       .single();
+
+    if (updateErr && isGuidedSessionsSchemaMissingError(updateErr)) {
+      return buildMigration020RequiredResponse(updateErr);
+    }
 
     if (updateErr || !completedRow) {
       return NextResponse.json(

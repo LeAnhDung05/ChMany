@@ -15,7 +15,7 @@ export function summarizeExamSkills(
 
   for (const result of results) {
     if (language && result.languageCode !== language) continue;
-    if (result.gradingStatus === "pending_review" || result.isPassed === null) continue;
+    if (result.gradingStatus === "pending_review") continue;
 
     for (const section of Object.values(result.sectionScores)) {
       if (!section.skill || section.maxScore <= 0) continue;

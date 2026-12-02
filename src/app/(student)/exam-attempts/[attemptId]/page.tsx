@@ -44,7 +44,7 @@ export default function ExamResultPage() {
         setAttempt(att);
         setExam(reviewedExam ?? null);
 
-        if (res.isPassed) {
+        if (res.isPassed && res.gradingStatus !== "pending_review") {
           confetti({
             particleCount: 100,
             spread: 70,

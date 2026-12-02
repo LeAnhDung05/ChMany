@@ -232,7 +232,8 @@ describe("Deterministic Scoring Engine", () => {
 
     expect(result.gradingStatus).toBe("pending_review");
     expect(result.pendingReviewCount).toBe(1);
-    expect(result.isPassed).toBeNull();
+    expect(result.isPassed).toBe(false);
+    expect(typeof result.isPassed).toBe("boolean");
     expect(questionResults[0].scoreEarned).toBe(0);
   });
 });

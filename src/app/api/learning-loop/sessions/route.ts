@@ -9,6 +9,10 @@ import {
   mapGuidedSessionRow,
 } from "@/lib/learning-loop/session-schema";
 import { buildTodayLearningPlan } from "@/lib/learning-loop/server-today";
+import {
+  buildMigration020RequiredResponse,
+  isGuidedSessionsSchemaMissingError,
+} from "@/lib/learning-loop/supabase-errors";
 
 export const dynamic = "force-dynamic";
 
@@ -61,6 +65,13 @@ export async function POST(request: NextRequest) {
       userId: authUser.id,
       requestedLanguage: parsed.data.languageCode,
     });
+
+    if (todayPlan.schemaReady === false) {
+      return buildMigration020RequiredResponse({
+        code: "PGRST205",
+        message: "Could not find the table 'public.guided_learning_sessions' in the schema cache",
+      });
+    }
 
     // P1-02: Enforce 1 shared Guided Session per (user_id, local_date)
     if (todayPlan.session) {
@@ -126,6 +137,10 @@ export async function POST(request: NextRequest) {
           session: mapped,
         });
       }
+    }
+
+    if (insertErr && isGuidedSessionsSchemaMissingError(insertErr)) {
+      return buildMigration020RequiredResponse(insertErr);
     }
 
     if (insertErr || !inserted) {

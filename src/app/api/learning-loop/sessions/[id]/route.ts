@@ -9,6 +9,10 @@ import {
   mapGuidedSessionRow,
 } from "@/lib/learning-loop/session-schema";
 import { isValidUuid } from "@/lib/learning-loop/server-today";
+import {
+  buildMigration020RequiredResponse,
+  isGuidedSessionsSchemaMissingError,
+} from "@/lib/learning-loop/supabase-errors";
 
 export const dynamic = "force-dynamic";
 
@@ -64,6 +68,9 @@ export async function PATCH(
       .maybeSingle();
 
     if (fetchErr) {
+      if (isGuidedSessionsSchemaMissingError(fetchErr)) {
+        return buildMigration020RequiredResponse(fetchErr);
+      }
       return NextResponse.json(
         { error: `Không thể truy vấn phiên học: ${fetchErr.message}`, code: "DATABASE_ERROR" },
         { status: 500 }
@@ -124,6 +131,9 @@ export async function PATCH(
       .maybeSingle();
 
     if (updateErr) {
+      if (isGuidedSessionsSchemaMissingError(updateErr)) {
+        return buildMigration020RequiredResponse(updateErr);
+      }
       if (updateErr.message?.includes("SESSION_ALREADY_COMPLETED")) {
         const { data: latestRow } = await supabase
           .from("guided_learning_sessions")

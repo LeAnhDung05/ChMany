@@ -1,4 +1,5 @@
 import { GameQuestion, GameEvaluationResult } from "@/types/gamezone";
+import { validateSentenceOrderAnswer } from "@/lib/grammar/german-word-order";
 
 export class GameScoringService {
   /**
@@ -114,25 +115,13 @@ export class GameScoringService {
     acceptable: string[] | undefined,
     language: GameQuestion["language"]
   ): boolean {
-    const studentStr = Array.isArray(student) ? student.join(" ") : student;
-    const normStudent = this.normalizeSentence(studentStr, language);
-
-    // 1. Check primary expected answer
-    const expectedStr = Array.isArray(expected) ? expected.join(" ") : expected;
-    if (this.normalizeSentence(expectedStr, language) === normStudent) {
-      return true;
-    }
-
-    // 2. Check all acceptable alternative answers (e.g., German inverted word order, Chinese time-first)
-    if (acceptable && acceptable.length > 0) {
-      for (const alt of acceptable) {
-        if (this.normalizeSentence(alt, language) === normStudent) {
-          return true;
-        }
-      }
-    }
-
-    return false;
+    const validation = validateSentenceOrderAnswer({
+      studentAnswer: student,
+      correctAnswer: expected,
+      acceptedAnswers: acceptable,
+      languageCode: language,
+    });
+    return validation.isCorrect;
   }
 
   private matchesTextAnswer(student: string, expected: string | string[]): boolean {

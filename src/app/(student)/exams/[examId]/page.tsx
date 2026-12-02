@@ -30,6 +30,11 @@ import {
   Pause,
 } from "lucide-react";
 import { playSpeech, stopSpeech } from "@/lib/speech";
+import { SentenceReorderWidget } from "@/components/shared/SentenceReorderWidget";
+import {
+  extractWordOrderTokens,
+  prepareScrambledWordBank,
+} from "@/lib/grammar/german-word-order";
 
 export default function ExamTakingPage() {
   const params = useParams();
@@ -642,6 +647,86 @@ export default function ExamTakingPage() {
                     </div>
                   </div>
                 )}
+
+                {/* 5. SENTENCE ORDER / WORD ORDER */}
+                {(currentQ.questionType === "sentence_order" ||
+                  currentQ.questionType === "word_order") && (() => {
+                  const rawTokens = extractWordOrderTokens({
+                    options: currentQ.options,
+                    promptVi: currentQ.promptVi,
+                    languageCode: exam.languageCode,
+                  });
+                  const scrambledTokens = prepareScrambledWordBank(
+                    rawTokens,
+                    undefined,
+                    currentQ.id,
+                    exam.languageCode
+                  );
+                  const currentVal = answers[currentQ.id]?.studentAnswer;
+                  const normalizedValue = Array.isArray(currentVal)
+                    ? currentVal.join(exam.languageCode === "zh" ? "" : " ")
+                    : typeof currentVal === "string"
+                      ? currentVal
+                      : "";
+
+                  return (
+                    <SentenceReorderWidget
+                      questionId={currentQ.id}
+                      tokens={scrambledTokens}
+                      value={normalizedValue}
+                      languageCode={exam.languageCode}
+                      onChange={(assembled) => handleAnswerChange(assembled)}
+                    />
+                  );
+                })()}
+
+                {/* 6. MATCHING */}
+                {currentQ.questionType === "matching" &&
+                  currentQ.options &&
+                  typeof currentQ.options === "object" &&
+                  Array.isArray(currentQ.options.left) &&
+                  Array.isArray(currentQ.options.right) && (
+                    <div className="space-y-3" data-testid="matching-question-widget">
+                      <p className="text-xs text-slate-500">
+                        Chọn nghĩa tương ứng ở cột bên phải cho từng mục bên trái:
+                      </p>
+                      {(currentQ.options.left as string[]).map((leftItem) => {
+                        const currentMap: Record<string, string> =
+                          answers[currentQ.id]?.studentAnswer &&
+                          typeof answers[currentQ.id]?.studentAnswer === "object"
+                            ? answers[currentQ.id].studentAnswer
+                            : {};
+                        return (
+                          <div
+                            key={leftItem}
+                            className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white p-3"
+                          >
+                            <span className="text-xs sm:text-sm font-bold text-slate-900">
+                              {leftItem}
+                            </span>
+                            <select
+                              aria-label={`Chọn cặp cho ${leftItem}`}
+                              value={currentMap[leftItem] || ""}
+                              onChange={(e) =>
+                                handleAnswerChange({
+                                  ...currentMap,
+                                  [leftItem]: e.target.value,
+                                })
+                              }
+                              className="h-9 rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs font-medium text-slate-800 focus:border-primary focus:outline-none"
+                            >
+                              <option value="">-- Chọn cặp tương ứng --</option>
+                              {(currentQ.options.right as string[]).map((rightItem) => (
+                                <option key={rightItem} value={rightItem}>
+                                  {rightItem}
+                                </option>
+                              ))}
+                            </select>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  )}
               </div>
             </div>
 
@@ -714,7 +799,17 @@ export default function ExamTakingPage() {
             <div className="grid grid-cols-5 gap-2">
               {allQuestions.map((q, idx) => {
                 const ans = answers[q.id];
-                const isAnswered = ans && ans.studentAnswer !== null && ans.studentAnswer !== "" && ans.studentAnswer !== undefined;
+                const rawVal = ans?.studentAnswer;
+                const isAnswered =
+                  rawVal !== null &&
+                  rawVal !== undefined &&
+                  rawVal !== "" &&
+                  (!Array.isArray(rawVal) || rawVal.length > 0) &&
+                  (typeof rawVal !== "object" ||
+                    Array.isArray(rawVal) ||
+                    Object.values(rawVal as Record<string, unknown>).some(
+                      (v) => v !== "" && v !== null && v !== undefined
+                    ));
                 const isFlagged = ans?.isFlagged;
                 const isCurrent = idx === currentIndex;
 
