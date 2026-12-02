@@ -142,6 +142,7 @@ export const siteConfig = {
     ],
     student: [
       { title: "Bàn học tổng quan", href: "/dashboard", icon: "LayoutDashboard" },
+      { title: "Học hôm nay (20p)", href: "/learning-loop", icon: "Sparkles" },
       { title: "Nhập môn từ số 0", href: "/beginner", icon: "Compass" },
       { title: "Lộ trình học", href: "/learn", icon: "GraduationCap" },
       { title: "Khóa học & Bài học", href: "/courses", icon: "BookOpen" },

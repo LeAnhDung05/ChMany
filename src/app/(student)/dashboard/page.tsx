@@ -4,6 +4,8 @@ import { useEffect, useState, useCallback, useMemo } from "react";
 import Link from "next/link";
 import { useAuthStore } from "@/stores/auth-store";
 import { useRouteLanguage } from "@/hooks/use-route-language";
+import { useTodayLearningPlan } from "@/hooks/use-today-learning-plan";
+import { siteConfig } from "@/config/site";
 import { repository } from "@/lib/db/repository";
 import {
   browserLearningClient,
@@ -17,6 +19,7 @@ import {
   PersistenceStatusBanner,
   type PersistenceStatusInfo,
 } from "@/components/shared/PersistenceStatusBanner";
+import { TodayLearningPanel } from "@/components/learning-loop/TodayLearningPanel";
 import { AudioPronounceButton } from "@/components/ui/audio-pronounce-button";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -78,6 +81,7 @@ const PURPOSE_LABELS: Record<string, string> = {
 export default function StudentDashboardPage() {
   const { user } = useAuthStore();
   const { activeLanguage, setActiveLanguage } = useRouteLanguage();
+  const { plan: todayPlan, loading: loadingTodayPlan } = useTodayLearningPlan(activeLanguage);
 
   const [courses, setCourses] = useState<Course[]>([]);
   const [summary, setSummary] = useState<LearningSummaryResponse | null>(null);
@@ -459,6 +463,18 @@ export default function StudentDashboardPage() {
         <PersistenceStatusBanner status={persistenceStatus} onRetry={() => void loadData()} />
       )}
 
+      {/* TODAY GUIDED LEARNING PANEL (5-Step Learning Loop · 20p · Hybrid) */}
+      <TodayLearningPanel
+        plan={todayPlan}
+        loading={loadingTodayPlan}
+        activeLanguage={activeLanguage}
+        fallbackTitle={nextLessonInfo.title}
+        fallbackFreeHref={nextLessonInfo.href}
+        fallbackMinutes={studyPlan.dailyMinutes}
+        fallbackSrsDue={stats.dueWords}
+        onSelectLanguage={setActiveLanguage}
+      />
+
       {/* A. WELCOME SECTION + LANGUAGE SWITCHER + STATS STRIP */}
       <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs space-y-5">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
@@ -477,7 +493,7 @@ export default function StudentDashboardPage() {
               </Badge>
             </div>
             <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-              Xin chào, {user?.fullName || "Học viên ChMany"}
+              Xin chào, {user?.fullName || `Học viên ${siteConfig.name}`}
             </h1>
             <p className="text-xs text-slate-600">
               {stats.dueWords > 0

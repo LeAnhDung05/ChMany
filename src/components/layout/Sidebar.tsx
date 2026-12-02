@@ -60,7 +60,7 @@ const ICON_MAP: Record<string, LucideIcon> = {
 const STUDENT_NAV_GROUPS = [
   {
     label: "1. Bàn học & Giáo trình",
-    hrefs: ["/dashboard", "/beginner", "/learn", "/courses"],
+    hrefs: ["/dashboard", "/learning-loop", "/beginner", "/learn", "/courses"],
   },
   {
     label: "2. Ôn tập & Học liệu",
@@ -185,12 +185,12 @@ export function Sidebar() {
           <p className="text-[11px] text-slate-600 mt-1 leading-snug">
             5 bước gọn mỗi ngày: Học → Nghe → Hiểu → Luyện → Nhớ lại (SRS) để ghi nhớ bền vững.
           </p>
-          <Link href={`/courses?lang=${activeLanguage}`} className="block mt-2.5">
+          <Link href={`/learning-loop?lang=${activeLanguage}`} className="block mt-2.5">
             <Button
               size="sm"
               className="w-full h-7 bg-primary hover:bg-primary/90 text-white font-bold text-[11px] gap-1 shadow-sm"
             >
-              <span>Vào bài học ngay</span>
+              <span>Bắt đầu phiên 20 phút</span>
               <ArrowRight className="h-3 w-3" />
             </Button>
           </Link>
