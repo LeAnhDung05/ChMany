@@ -501,3 +501,15 @@ export * from "./curriculum";
 export * from "./gamezone";
 export * from "./payment";
 export * from "./support";
+export type {
+  GuidedStepKey,
+  GuidedStepStatus,
+  GuidedContentType,
+  GuidedSessionStatus,
+  GuidedStepState,
+  GuidedStepsMap,
+  GuidedLearningSession,
+  LanguageRotationRecommendation,
+  ResolvedGuidedContentSummary,
+  TodayLearningPlanResponse,
+} from "@/lib/learning-loop/types";
