@@ -7,7 +7,7 @@ import {
   SEED_UNITS,
   SEED_VOCABULARY,
 } from "@/lib/db/seed-data";
-import { CENTRAL_PUBLISHED_VOCABULARY } from "@/lib/db/central-vocabulary-data";
+import { ALL_CENTRAL_PUBLISHED_VOCABULARY } from "@/lib/db/central-vocabulary-data";
 import { siteConfig } from "@/config/site";
 import { getEffectiveAIConfig } from "@/lib/settings/platform-settings";
 import { callGeminiWithFallback } from "@/services/ai/gemini-client";
@@ -81,7 +81,7 @@ const MERGED_PUBLISHED_VOCABULARY: VocabularyItem[] = (() => {
   for (const item of SEED_VOCABULARY) {
     map.set(`${item.languageCode}:${item.word.trim().toLowerCase()}`, item);
   }
-  for (const item of CENTRAL_PUBLISHED_VOCABULARY) {
+  for (const item of ALL_CENTRAL_PUBLISHED_VOCABULARY) {
     const key = `${item.languageCode}:${item.word.trim().toLowerCase()}`;
     if (!map.has(key)) {
       map.set(key, item);

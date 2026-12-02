@@ -1,6 +1,9 @@
 // Auto-generated Central Vocabulary Bank Seed & Provenance
 import { VocabularyItem, VocabularySourceDocument, VocabularyImportBatch } from "@/types";
+import { inferVocabularyDifficultyTier } from "@/lib/vocabulary/vocab-quality-validator";
 import publishedVocabularySeed from "../../../content/data/published_vocabulary_seed.json";
+import phase1GermanExpansion from "../../../content/data/phase1_german_expansion.json";
+import phase1ChineseExpansion from "../../../content/data/phase1_chinese_expansion.json";
 import vocabularyAuditSummary from "../../../content/data/vocabulary_audit_summary.json";
 
 export const CENTRAL_SOURCE_DOCUMENTS: VocabularySourceDocument[] = [
@@ -48,6 +51,51 @@ export const CENTRAL_SOURCE_DOCUMENTS: VocabularySourceDocument[] = [
     licenseCategory: "original_authored",
     attributionText: "100% original Taiwanese Mandarin TOCFL Band A (Level 1-2) curriculum entries authored for ChMany with Traditional Chinese headwords, Simplified cross-references, Taiwan Pinyin, Bopomofo Zhuyin, and original examples.",
     notes: "Biên soạn độc lập 100 mục từ TOCFL Band A (không tính gộp vào 9.115 bản ghi staging HSK).",
+  },
+  {
+    id: "src_doc_phase1_german_b2",
+    title: "ChMany Phase 1 — Kho Từ Vựng Tiếng Đức CEFR B2 (Goethe / telc B2)",
+    fileName: "phase1_german_expansion.json",
+    fileHash: "phase1_de_cefr_b2_100_v2",
+    languageCode: "de",
+    program: "cefr",
+    totalPages: 1,
+    extractedCount: 100,
+    verifiedCount: 100,
+    publishedCount: 100,
+    licenseCategory: "original_authored",
+    attributionText: "100% original ChMany Phase 1 German CEFR B2 lexicon with Duden articles/plurals, verb conjugation forms (Präsens/Präteritum/Partizip II), IPA, collocations, related words, and bilingual examples.",
+    notes: "Mở rộng độc lập 100 mục từ Tiếng Đức CEFR B2 trên 8 chủ đề cốt lõi (0 trùng lặp với 791 từ A1–B1 hiện có).",
+  },
+  {
+    id: "src_doc_phase1_chinese_hsk3_4",
+    title: "ChMany Phase 1 — Kho Từ Vựng Tiếng Trung HSK 3.0 (Cấp 3–4)",
+    fileName: "phase1_chinese_expansion.json",
+    fileHash: "phase1_zh_hsk30_l3_l4_80_v2",
+    languageCode: "zh",
+    program: "hsk_3_0",
+    totalPages: 1,
+    extractedCount: 80,
+    verifiedCount: 80,
+    publishedCount: 80,
+    licenseCategory: "original_authored",
+    attributionText: "100% original ChMany Phase 1 Chinese HSK 3.0 Levels 3–4 lexicon with Simplified/Traditional pairs, tone-marked Pinyin, Taiwanese Zhuyin, classifiers, example Pinyin, and related words.",
+    notes: "Mở rộng độc lập 80 mục từ HSK 3.0 (50 Cấp 3 + 30 Cấp 4), kiểm định 0 trùng lặp với 509 từ HSK 1–2.",
+  },
+  {
+    id: "src_doc_phase1_chinese_tocfl_band_b",
+    title: "ChMany Phase 1 — Kho Từ Vựng Phồn Thể TOCFL Band B (Cấp 3–4)",
+    fileName: "phase1_chinese_expansion.json",
+    fileHash: "phase1_zh_tocfl_band_b_20_v2",
+    languageCode: "zh",
+    program: "tocfl",
+    totalPages: 1,
+    extractedCount: 20,
+    verifiedCount: 20,
+    publishedCount: 20,
+    licenseCategory: "original_authored",
+    attributionText: "100% original Taiwanese Mandarin TOCFL Band B (Level 3-4) entries with Traditional headwords, Bopomofo Zhuyin, classifiers, example Pinyin, and related words.",
+    notes: "Mở rộng độc lập 20 mục từ TOCFL Band B Đài Loan (tách biệt hoàn toàn HSK 3.0).",
   },
 ];
 
@@ -113,9 +161,87 @@ export const CENTRAL_IMPORT_BATCHES: VocabularyImportBatch[] = [
     importedBy: "ChMany Editorial Engine",
     createdAt: "2026-12-02T01:30:00.000Z",
   },
+  {
+    id: "batch_phase1_de_b2_001",
+    sourceDocId: "src_doc_phase1_german_b2",
+    batchName: "Phase 1 — Mở rộng Tiếng Đức CEFR B2 (100 từ chuyên sâu)",
+    importMode: "publish",
+    languageCode: "de",
+    frameworkId: "cefr",
+    totalRecords: 100,
+    validRecords: 100,
+    duplicateRecords: 0,
+    rejectedRecords: 0,
+    publishedRecords: 100,
+    metadata: {
+      topicsCount: 8,
+      nounsWithArticlePlural: 45,
+      verbsWithPartizip2: 35,
+      contentVersion: "v2.0.0",
+    },
+    importedBy: "ChMany Editorial Engine",
+    createdAt: "2026-12-02T20:50:00.000Z",
+  },
+  {
+    id: "batch_phase1_zh_hsk3_4_001",
+    sourceDocId: "src_doc_phase1_chinese_hsk3_4",
+    batchName: "Phase 1 — Mở rộng Tiếng Trung HSK 3.0 Cấp 3–4 (80 từ)",
+    importMode: "publish",
+    languageCode: "zh",
+    frameworkId: "hsk_3_0",
+    totalRecords: 80,
+    validRecords: 80,
+    duplicateRecords: 0,
+    rejectedRecords: 0,
+    publishedRecords: 80,
+    metadata: {
+      level3Count: 50,
+      level4Count: 30,
+      contentVersion: "v2.0.0",
+    },
+    importedBy: "ChMany Editorial Engine",
+    createdAt: "2026-12-02T20:50:00.000Z",
+  },
+  {
+    id: "batch_phase1_zh_tocfl_b_001",
+    sourceDocId: "src_doc_phase1_chinese_tocfl_band_b",
+    batchName: "Phase 1 — Mở rộng TOCFL Band B Đài Loan (20 từ)",
+    importMode: "publish",
+    languageCode: "zh",
+    frameworkId: "tocfl",
+    totalRecords: 20,
+    validRecords: 20,
+    duplicateRecords: 0,
+    rejectedRecords: 0,
+    publishedRecords: 20,
+    metadata: {
+      scriptStandard: "Traditional Chinese (TW) + Bopomofo Zhuyin",
+      contentVersion: "v2.0.0",
+    },
+    importedBy: "ChMany Editorial Engine",
+    createdAt: "2026-12-02T20:50:00.000Z",
+  },
 ];
 
 export const CENTRAL_VOCABULARY_AUDIT_SUMMARY = vocabularyAuditSummary;
 
-export const CENTRAL_PUBLISHED_VOCABULARY: VocabularyItem[] =
-  publishedVocabularySeed as VocabularyItem[];
+function withInferredDifficulty(items: VocabularyItem[]): VocabularyItem[] {
+  return items.map((item) => ({
+    ...item,
+    difficultyTier: inferVocabularyDifficultyTier(item),
+  }));
+}
+
+export const CENTRAL_PUBLISHED_VOCABULARY: VocabularyItem[] = withInferredDifficulty(
+  publishedVocabularySeed as VocabularyItem[]
+);
+
+export const PHASE1_EXPANSION_VOCABULARY: VocabularyItem[] = withInferredDifficulty([
+  ...(phase1GermanExpansion as VocabularyItem[]),
+  ...(phase1ChineseExpansion as VocabularyItem[]),
+]);
+
+export const ALL_CENTRAL_PUBLISHED_VOCABULARY: VocabularyItem[] = [
+  ...CENTRAL_PUBLISHED_VOCABULARY,
+  ...PHASE1_EXPANSION_VOCABULARY,
+];

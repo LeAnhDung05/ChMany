@@ -105,15 +105,17 @@ export default function GrammarPage() {
               >
                 <option value="">Tất cả cấp độ</option>
                 {(selectedFramework === "hsk_3_0"
-                  ? ["1", "2"]
+                  ? ["1", "2", "3", "4"]
                   : selectedFramework === "hsk_legacy"
                   ? ["HSK 1", "HSK 2", "HSK 3", "HSK 4", "HSK 5", "HSK 6"]
                   : ["1", "2", "Band A (Level 1-2)", "Band B (Level 3-4)"]
                 ).map((level) => (
                   <option key={level} value={level}>
-                    {selectedFramework === "tocfl" && (level === "1" || level === "2")
-                      ? `TOCFL Level ${level}`
-                      : level}
+                    {selectedFramework === "hsk_3_0"
+                      ? `HSK 3.0 Cấp ${level}`
+                      : selectedFramework === "tocfl" && (level === "1" || level === "2")
+                        ? `TOCFL Level ${level}`
+                        : level}
                   </option>
                 ))}
               </select>

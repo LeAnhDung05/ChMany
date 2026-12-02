@@ -99,7 +99,7 @@ import {
 import type { SupabaseLearningAdapter } from "@/lib/db/supabase-learning-adapter";
 import { getWave1Catalog } from "@/lib/curriculum/wave1-curriculum";
 import {
-  CENTRAL_PUBLISHED_VOCABULARY,
+  ALL_CENTRAL_PUBLISHED_VOCABULARY,
   CENTRAL_SOURCE_DOCUMENTS,
   CENTRAL_IMPORT_BATCHES,
   CENTRAL_VOCABULARY_AUDIT_SUMMARY,
@@ -154,7 +154,7 @@ class ChManyRepository {
   private vocabulary: VocabularyItem[] = (() => {
     const map = new Map<string, VocabularyItem>();
     for (const item of [
-      ...CENTRAL_PUBLISHED_VOCABULARY,
+      ...ALL_CENTRAL_PUBLISHED_VOCABULARY,
       ...SEED_VOCABULARY,
       ...WAVE1_CATALOG.vocabulary,
     ]) {

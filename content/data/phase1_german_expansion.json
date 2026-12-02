@@ -1,0 +1,4908 @@
+[
+  {
+    "id": "voc_de_b2_p1_0001",
+    "languageCode": "de",
+    "levelCode": "B2",
+    "frameworkId": "cefr",
+    "word": "die Voraussetzung",
+    "lemma": "Voraussetzung",
+    "translationVi": "Điều kiện tiên quyết",
+    "acceptedMeaningsVi": [
+      "điều kiện tiên quyết",
+      "yêu cầu bắt buộc",
+      "tiền đề"
+    ],
+    "difficultyTier": "advanced",
+    "partOfSpeech": "noun",
+    "topic": "Công Việc & Nghề Nghiệp",
+    "deArticle": "die",
+    "dePlural": "die Voraussetzungen",
+    "deCollocation": "eine wichtige Voraussetzung erfüllen",
+    "pronunciationIpa": "/foˈʁaʊ̯sˌzɛtsʊŋ/",
+    "pronunciation": "/foˈʁaʊ̯sˌzɛtsʊŋ/",
+    "relatedWords": {
+      "synonyms": [
+        "die Bedingung",
+        "die Anforderung",
+        "die Grundlage"
+      ],
+      "antonyms": [
+        "die Folge",
+        "das Ergebnis"
+      ],
+      "collocations": [
+        "eine Voraussetzung erfüllen",
+        "unter der Voraussetzung, dass",
+        "gute Voraussetzungen schaffen"
+      ]
+    },
+    "exampleSentence": "Sehr gute Deutschkenntnisse sind eine wichtige Voraussetzung für diese Führungsposition.",
+    "exampleTranslationVi": "Trình độ tiếng Đức rất tốt là một điều kiện tiên quyết quan trọng cho vị trí quản lý này.",
+    "sourceDocId": "src_doc_phase1_german_b2",
+    "sourceBatchId": "batch_phase1_de_b2_001",
+    "sourceOrigin": "original_chmany",
+    "rightsStatus": "original_chmany",
+    "editorialStatus": "approved",
+    "verificationStatus": "published",
+    "contentVersion": "v2.0.0",
+    "isPublished": true
+  },
+  {
+    "id": "voc_de_b2_p1_0002",
+    "languageCode": "de",
+    "levelCode": "B2",
+    "frameworkId": "cefr",
+    "word": "die Stellenausschreibung",
+    "lemma": "Stellenausschreibung",
+    "translationVi": "Thông báo tuyển dụng",
+    "acceptedMeaningsVi": [
+      "thông báo tuyển dụng",
+      "tin tuyển dụng",
+      "bản mô tả công việc tuyển dụng"
+    ],
+    "difficultyTier": "advanced",
+    "partOfSpeech": "noun",
+    "topic": "Công Việc & Nghề Nghiệp",
+    "deArticle": "die",
+    "dePlural": "die Stellenausschreibungen",
+    "deCollocation": "auf eine Stellenausschreibung reagieren",
+    "pronunciationIpa": "/ˈʃtɛlənˌʔaʊ̯sʃʁaɪ̯bʊŋ/",
+    "pronunciation": "/ˈʃtɛlənˌʔaʊ̯sʃʁaɪ̯bʊŋ/",
+    "relatedWords": {
+      "synonyms": [
+        "die Stellenanzeige",
+        "das Stellenangebot"
+      ],
+      "antonyms": [
+        "das Stellengesuch"
+      ],
+      "collocations": [
+        "eine Stellenausschreibung veröffentlichen",
+        "sich auf eine Stellenausschreibung bewerben",
+        "aktuelle Stellenausschreibungen prüfen"
+      ]
+    },
+    "exampleSentence": "In der Stellenausschreibung stand ausdrücklich, dass internationale Projekterfahrung erwünscht ist.",
+    "exampleTranslationVi": "Trong thông báo tuyển dụng ghi rõ rằng kinh nghiệm dự án quốc tế là điểm cộng được mong muốn.",
+    "sourceDocId": "src_doc_phase1_german_b2",
+    "sourceBatchId": "batch_phase1_de_b2_001",
+    "sourceOrigin": "original_chmany",
+    "rightsStatus": "original_chmany",
+    "editorialStatus": "approved",
+    "verificationStatus": "published",
+    "contentVersion": "v2.0.0",
+    "isPublished": true
+  },
+  {
+    "id": "voc_de_b2_p1_0003",
+    "languageCode": "de",
+    "levelCode": "B2",
+    "frameworkId": "cefr",
+    "word": "die Weiterbildung",
+    "lemma": "Weiterbildung",
+    "translationVi": "Đào tạo nâng cao",
+    "acceptedMeaningsVi": [
+      "đào tạo nâng cao",
+      "bồi dưỡng chuyên môn",
+      "học nâng cao trình độ"
+    ],
+    "difficultyTier": "advanced",
+    "partOfSpeech": "noun",
+    "topic": "Công Việc & Nghề Nghiệp",
+    "deArticle": "die",
+    "dePlural": "die Weiterbildungen",
+    "deCollocation": "an einer beruflichen Weiterbildung teilnehmen",
+    "pronunciationIpa": "/ˈvaɪ̯tɐˌbɪldʊŋ/",
+    "pronunciation": "/ˈvaɪ̯tɐˌbɪldʊŋ/",
+    "relatedWords": {
+      "synonyms": [
+        "die Fortbildung",
+        "die Qualifizierung"
+      ],
+      "antonyms": [
+        "der Stillstand"
+      ],
+      "collocations": [
+        "berufliche Weiterbildung",
+        "eine Weiterbildung absolvieren",
+        "die Kosten für die Weiterbildung übernehmen"
+      ]
+    },
+    "exampleSentence": "Unser Arbeitgeber unterstützt jede Mitarbeiterin, die eine fachliche Weiterbildung machen möchte.",
+    "exampleTranslationVi": "Công ty chúng tôi hỗ trợ mọi nhân viên muốn tham gia khóa đào tạo nâng cao chuyên môn.",
+    "sourceDocId": "src_doc_phase1_german_b2",
+    "sourceBatchId": "batch_phase1_de_b2_001",
+    "sourceOrigin": "original_chmany",
+    "rightsStatus": "original_chmany",
+    "editorialStatus": "approved",
+    "verificationStatus": "published",
+    "contentVersion": "v2.0.0",
+    "isPublished": true
+  },
+  {
+    "id": "voc_de_b2_p1_0004",
+    "languageCode": "de",
+    "levelCode": "B2",
+    "frameworkId": "cefr",
+    "word": "die Beförderung",
+    "lemma": "Beförderung",
+    "translationVi": "Sự thăng chức",
+    "acceptedMeaningsVi": [
+      "sự thăng chức",
+      "đề bạt",
+      "thăng tiến trong công việc"
+    ],
+    "difficultyTier": "advanced",
+    "partOfSpeech": "noun",
+    "topic": "Công Việc & Nghề Nghiệp",
+    "deArticle": "die",
+    "dePlural": "die Beförderungen",
+    "deCollocation": "eine Beförderung erhalten",
+    "pronunciationIpa": "/bəˈfœʁdəʁʊŋ/",
+    "pronunciation": "/bəˈfœʁdəʁʊŋ/",
+    "relatedWords": {
+      "synonyms": [
+        "der Aufstieg",
+        "der Karrieresprung"
+      ],
+      "antonyms": [
+        "die Degradierung",
+        "die Herabstufung"
+      ],
+      "collocations": [
+        "auf eine Beförderung hoffen",
+        "eine Beförderung ablehnen",
+        "zur Beförderung gratulieren"
+      ]
+    },
+    "exampleSentence": "Nach drei Jahren hervorragender Arbeit hat Lukas endlich seine verdiente Beförderung zum Teamleiter bekommen.",
+    "exampleTranslationVi": "Sau ba năm làm việc xuất sắc, Lukas cuối cùng đã nhận được quyết định thăng chức trưởng nhóm xứng đáng.",
+    "sourceDocId": "src_doc_phase1_german_b2",
+    "sourceBatchId": "batch_phase1_de_b2_001",
+    "sourceOrigin": "original_chmany",
+    "rightsStatus": "original_chmany",
+    "editorialStatus": "approved",
+    "verificationStatus": "published",
+    "contentVersion": "v2.0.0",
+    "isPublished": true
+  },
+  {
+    "id": "voc_de_b2_p1_0005",
+    "languageCode": "de",
+    "levelCode": "B2",
+    "frameworkId": "cefr",
+    "word": "die Kündigung",
+    "lemma": "Kündigung",
+    "translationVi": "Sự chấm dứt hợp đồng / đơn xin nghỉ việc",
+    "acceptedMeaningsVi": [
+      "đơn xin nghỉ việc",
+      "sự sa thải",
+      "chấm dứt hợp đồng lao động",
+      "thông báo nghỉ việc"
+    ],
+    "difficultyTier": "advanced",
+    "partOfSpeech": "noun",
+    "topic": "Công Việc & Nghề Nghiệp",
+    "deArticle": "die",
+    "dePlural": "die Kündigungen",
+    "deCollocation": "eine Kündigung einreichen",
+    "pronunciationIpa": "/ˈkʏndɪɡʊŋ/",
+    "pronunciation": "/ˈkʏndɪɡʊŋ/",
+    "relatedWords": {
+      "synonyms": [
+        "die Entlassung",
+        "die Vertragsauflösung"
+      ],
+      "antonyms": [
+        "die Einstellung",
+        "die Verlängerung"
+      ],
+      "collocations": [
+        "fristlose Kündigung",
+        "die Kündigung einreichen",
+        "eine Kündigung erhalten"
+      ]
+    },
+    "exampleSentence": "Die schriftliche Kündigung muss spätestens vier Wochen vor Monatsende bei der Personalabteilung eingehen.",
+    "exampleTranslationVi": "Đơn xin nghỉ việc bằng văn bản phải được gửi tới phòng nhân sự chậm nhất là bốn tuần trước cuối tháng.",
+    "sourceDocId": "src_doc_phase1_german_b2",
+    "sourceBatchId": "batch_phase1_de_b2_001",
+    "sourceOrigin": "original_chmany",
+    "rightsStatus": "original_chmany",
+    "editorialStatus": "approved",
+    "verificationStatus": "published",
+    "contentVersion": "v2.0.0",
+    "isPublished": true
+  },
+  {
+    "id": "voc_de_b2_p1_0006",
+    "languageCode": "de",
+    "levelCode": "B2",
+    "frameworkId": "cefr",
+    "word": "die Fachkraft",
+    "lemma": "Fachkraft",
+    "translationVi": "Nhân lực có tay nghề / chuyên viên",
+    "acceptedMeaningsVi": [
+      "nhân lực có tay nghề",
+      "lao động có chuyên môn",
+      "chuyên viên kỹ thuật"
+    ],
+    "difficultyTier": "advanced",
+    "partOfSpeech": "noun",
+    "topic": "Công Việc & Nghề Nghiệp",
+    "deArticle": "die",
+    "dePlural": "die Fachkräfte",
+    "deCollocation": "qualifizierte Fachkräfte anwerben",
+    "pronunciationIpa": "/ˈfaxkʁaft/",
+    "pronunciation": "/ˈfaxkʁaft/",
+    "relatedWords": {
+      "synonyms": [
+        "der Spezialist",
+        "der Experte",
+        "die Fachperson"
+      ],
+      "antonyms": [
+        "der Laie",
+        "die Hilfskraft"
+      ],
+      "collocations": [
+        "der Mangel an Fachkräften",
+        "ausländische Fachkräfte gewinnen",
+        "ausgebildete Fachkräfte"
+      ]
+    },
+    "exampleSentence": "Viele mittelständische Unternehmen in Deutschland suchen derzeit dringend nach gut ausgebildeten Fachkräften.",
+    "exampleTranslationVi": "Nhiều doanh nghiệp vừa và nhỏ ở Đức hiện đang khẩn thiết tìm kiếm nguồn nhân lực có tay nghề được đào tạo bài bản.",
+    "sourceDocId": "src_doc_phase1_german_b2",
+    "sourceBatchId": "batch_phase1_de_b2_001",
+    "sourceOrigin": "original_chmany",
+    "rightsStatus": "original_chmany",
+    "editorialStatus": "approved",
+    "verificationStatus": "published",
+    "contentVersion": "v2.0.0",
+    "isPublished": true
+  },
+  {
+    "id": "voc_de_b2_p1_0007",
+    "languageCode": "de",
+    "levelCode": "B2",
+    "frameworkId": "cefr",
+    "word": "der Lebenslauf",
+    "lemma": "Lebenslauf",
+    "translationVi": "Sơ yếu lý lịch / CV",
+    "acceptedMeaningsVi": [
+      "sơ yếu lý lịch",
+      "CV",
+      "hồ sơ quá trình học tập và làm việc"
+    ],
+    "difficultyTier": "hard",
+    "partOfSpeech": "noun",
+    "topic": "Công Việc & Nghề Nghiệp",
+    "deArticle": "der",
+    "dePlural": "die Lebensläufe",
+    "deCollocation": "einen tabellarischen Lebenslauf erstellen",
+    "pronunciationIpa": "/ˈleːbn̩sˌlaʊ̯f/",
+    "pronunciation": "/ˈleːbn̩sˌlaʊ̯f/",
+    "relatedWords": {
+      "synonyms": [
+        "das Curriculum Vitae",
+        "die Vita"
+      ],
+      "antonyms": [],
+      "collocations": [
+        "tabellarischer Lebenslauf",
+        "einen Lebenslauf aktualisieren",
+        "Lücken im Lebenslauf erklären"
+      ]
+    },
+    "exampleSentence": "Achten Sie darauf, dass Ihr tabellarischer Lebenslauf übersichtlich aufgebaut und frei von Rechtschreibfehlern ist.",
+    "exampleTranslationVi": "Hãy chú ý sao cho bản sơ yếu lý lịch dạng bảng của bạn được trình bày rõ ràng và không có lỗi chính tả.",
+    "sourceDocId": "src_doc_phase1_german_b2",
+    "sourceBatchId": "batch_phase1_de_b2_001",
+    "sourceOrigin": "original_chmany",
+    "rightsStatus": "original_chmany",
+    "editorialStatus": "approved",
+    "verificationStatus": "published",
+    "contentVersion": "v2.0.0",
+    "isPublished": true
+  },
+  {
+    "id": "voc_de_b2_p1_0008",
+    "languageCode": "de",
+    "levelCode": "B2",
+    "frameworkId": "cefr",
+    "word": "sich bewerben",
+    "lemma": "sich bewerben",
+    "translationVi": "Ứng tuyển / nộp đơn xin việc",
+    "acceptedMeaningsVi": [
+      "ứng tuyển",
+      "nộp đơn xin việc",
+      "đăng ký dự tuyển"
+    ],
+    "difficultyTier": "hard",
+    "partOfSpeech": "verb",
+    "topic": "Công Việc & Nghề Nghiệp",
+    "deVerbForms": {
+      "present3rd": "bewirbt sich",
+      "preterite": "bewarb sich",
+      "partizip2": "beworben",
+      "auxiliary": "haben",
+      "prepositionCase": "um + Akkusativ / bei + Dativ"
+    },
+    "deCollocation": "sich um eine Stelle bewerben",
+    "pronunciationIpa": "/zɪç bəˈvɛʁbn̩/",
+    "pronunciation": "/zɪç bəˈvɛʁbn̩/",
+    "relatedWords": {
+      "synonyms": [
+        "kandidieren",
+        "eine Bewerbung einreichen"
+      ],
+      "antonyms": [
+        "absagen",
+        "zurücktreten"
+      ],
+      "collocations": [
+        "sich um ein Praktikum bewerben",
+        "sich bei einer Firma bewerben",
+        "sich online bewerben"
+      ]
+    },
+    "exampleSentence": "Über achtzig Absolventen haben sich bei dem internationalen Konzern um die ausgeschriebene Trainee-Stelle beworben.",
+    "exampleTranslationVi": "Hơn tám mươi sinh viên mới tốt nghiệp đã ứng tuyển vào vị trí thực tập sinh quản trị của tập đoàn quốc tế đó.",
+    "sourceDocId": "src_doc_phase1_german_b2",
+    "sourceBatchId": "batch_phase1_de_b2_001",
+    "sourceOrigin": "original_chmany",
+    "rightsStatus": "original_chmany",
+    "editorialStatus": "approved",
+    "verificationStatus": "published",
+    "contentVersion": "v2.0.0",
+    "isPublished": true
+  },
+  {
+    "id": "voc_de_b2_p1_0009",
+    "languageCode": "de",
+    "levelCode": "B2",
+    "frameworkId": "cefr",
+    "word": "kündigen",
+    "lemma": "kündigen",
+    "translationVi": "Xin nghỉ việc / chấm dứt hợp đồng",
+    "acceptedMeaningsVi": [
+      "xin nghỉ việc",
+      "chấm dứt hợp đồng",
+      "sa thải",
+      "hủy hợp đồng"
+    ],
+    "difficultyTier": "advanced",
+    "partOfSpeech": "verb",
+    "topic": "Công Việc & Nghề Nghiệp",
+    "deVerbForms": {
+      "present3rd": "kündigt",
+      "preterite": "kündigte",
+      "partizip2": "gekündigt",
+      "auxiliary": "haben"
+    },
+    "deCollocation": "fristgerecht kündigen",
+    "pronunciationIpa": "/ˈkʏndɪɡn̩/",
+    "pronunciation": "/ˈkʏndɪɡn̩/",
+    "relatedWords": {
+      "synonyms": [
+        "entlassen",
+        "auflösen",
+        "beenden"
+      ],
+      "antonyms": [
+        "einstellen",
+        "verlängern"
+      ],
+      "collocations": [
+        "seinen Vertrag kündigen",
+        "fristlos kündigen",
+        "aus persönlichen Gründen kündigen"
+      ]
+    },
+    "exampleSentence": "Sie hat ihre bisherige Stelle gekündigt, weil sie ein spannendes Angebot aus München angenommen hat.",
+    "exampleTranslationVi": "Cô ấy đã xin nghỉ công việc hiện tại vì nhận được một lời mời hấp dẫn từ Munich.",
+    "sourceDocId": "src_doc_phase1_german_b2",
+    "sourceBatchId": "batch_phase1_de_b2_001",
+    "sourceOrigin": "original_chmany",
+    "rightsStatus": "original_chmany",
+    "editorialStatus": "approved",
+    "verificationStatus": "published",
+    "contentVersion": "v2.0.0",
+    "isPublished": true
+  },
+  {
+    "id": "voc_de_b2_p1_0010",
+    "languageCode": "de",
+    "levelCode": "B2",
+    "frameworkId": "cefr",
+    "word": "einstellen",
+    "lemma": "einstellen",
+    "translationVi": "Tuyển dụng / điều chỉnh",
+    "acceptedMeaningsVi": [
+      "tuyển dụng",
+      "nhận vào làm",
+      "thiết lập",
+      "điều chỉnh"
+    ],
+    "difficultyTier": "advanced",
+    "partOfSpeech": "verb",
+    "topic": "Công Việc & Nghề Nghiệp",
+    "deVerbForms": {
+      "present3rd": "stellt ein",
+      "preterite": "stellte ein",
+      "partizip2": "eingestellt",
+      "auxiliary": "haben",
+      "separablePrefix": "ein"
+    },
+    "deCollocation": "neue Mitarbeiter einstellen",
+    "pronunciationIpa": "/ˈaɪ̯nˌʃtɛlən/",
+    "pronunciation": "/ˈaɪ̯nˌʃtɛlən/",
+    "relatedWords": {
+      "synonyms": [
+        "anstellen",
+        "beschäftigen",
+        "rekrutieren"
+      ],
+      "antonyms": [
+        "entlassen",
+        "kündigen"
+      ],
+      "collocations": [
+        "Personal einstellen",
+        "jemanden unbefristet einstellen",
+        "sich auf neue Aufgaben einstellen"
+      ]
+    },
+    "exampleSentence": "Aufgrund der steigenden Auftragslage will das Unternehmen im kommenden Quartal zwanzig neue Entwickler einstellen.",
+    "exampleTranslationVi": "Do lượng đơn hàng ngày càng tăng, doanh nghiệp dự định tuyển thêm hai mươi lập trình viên mới trong quý tới.",
+    "sourceDocId": "src_doc_phase1_german_b2",
+    "sourceBatchId": "batch_phase1_de_b2_001",
+    "sourceOrigin": "original_chmany",
+    "rightsStatus": "original_chmany",
+    "editorialStatus": "approved",
+    "verificationStatus": "published",
+    "contentVersion": "v2.0.0",
+    "isPublished": true
+  },
+  {
+    "id": "voc_de_b2_p1_0011",
+    "languageCode": "de",
+    "levelCode": "B2",
+    "frameworkId": "cefr",
+    "word": "zusammenarbeiten",
+    "lemma": "zusammenarbeiten",
+    "translationVi": "Hợp tác / làm việc cùng nhau",
+    "acceptedMeaningsVi": [
+      "hợp tác",
+      "làm việc cùng nhau",
+      "phối hợp làm việc"
+    ],
+    "difficultyTier": "hard",
+    "partOfSpeech": "verb",
+    "topic": "Công Việc & Nghề Nghiệp",
+    "deVerbForms": {
+      "present3rd": "arbeitet zusammen",
+      "preterite": "arbeitete zusammen",
+      "partizip2": "zusammengearbeitet",
+      "auxiliary": "haben",
+      "separablePrefix": "zusammen",
+      "prepositionCase": "mit + Dativ"
+    },
+    "deCollocation": "eng mit einem Team zusammenarbeiten",
+    "pronunciationIpa": "/tsuˈzamənˌʔaʁbaɪ̯tn̩/",
+    "pronunciation": "/tsuˈzamənˌʔaʁbaɪ̯tn̩/",
+    "relatedWords": {
+      "synonyms": [
+        "kooperieren",
+        "mitwirken"
+      ],
+      "antonyms": [
+        "konkurrieren",
+        "gegeneinander arbeiten"
+      ],
+      "collocations": [
+        "eng zusammenarbeiten",
+        "erfolgreich zusammenarbeiten",
+        "abteilungsübergreifend zusammenarbeiten"
+      ]
+    },
+    "exampleSentence": "Für den Erfolg des Projekts müssen die Marketing- und die Entwicklungsabteilung noch enger zusammenarbeiten.",
+    "exampleTranslationVi": "Để dự án thành công, phòng tiếp thị và phòng phát triển cần phối hợp làm việc chặt chẽ hơn nữa.",
+    "sourceDocId": "src_doc_phase1_german_b2",
+    "sourceBatchId": "batch_phase1_de_b2_001",
+    "sourceOrigin": "original_chmany",
+    "rightsStatus": "original_chmany",
+    "editorialStatus": "approved",
+    "verificationStatus": "published",
+    "contentVersion": "v2.0.0",
+    "isPublished": true
+  },
+  {
+    "id": "voc_de_b2_p1_0012",
+    "languageCode": "de",
+    "levelCode": "B2",
+    "frameworkId": "cefr",
+    "word": "übernehmen",
+    "lemma": "übernehmen",
+    "translationVi": "Đảm nhận / tiếp quản",
+    "acceptedMeaningsVi": [
+      "đảm nhận",
+      "tiếp quản",
+      "gánh vác",
+      "chịu trách nhiệm về"
+    ],
+    "difficultyTier": "advanced",
+    "partOfSpeech": "verb",
+    "topic": "Công Việc & Nghề Nghiệp",
+    "deVerbForms": {
+      "present3rd": "übernimmt",
+      "preterite": "übernahm",
+      "partizip2": "übernommen",
+      "auxiliary": "haben"
+    },
+    "deCollocation": "Verantwortung übernehmen",
+    "pronunciationIpa": "/yːbɐˈneːmən/",
+    "pronunciation": "/yːbɐˈneːmən/",
+    "relatedWords": {
+      "synonyms": [
+        "auf sich nehmen",
+        "antreten",
+        "weiterführen"
+      ],
+      "antonyms": [
+        "abgeben",
+        "überlassen"
+      ],
+      "collocations": [
+        "die Leitung übernehmen",
+        "Verantwortung für etwas übernehmen",
+        "die Kosten übernehmen"
+      ]
+    },
+    "exampleSentence": "Ab nächstem Monat übernimmt Frau Weber die Leitung des gesamten Vertriebsteams in Norddeutschland.",
+    "exampleTranslationVi": "Từ tháng sau, bà Weber sẽ tiếp quản việc điều hành toàn bộ đội ngũ kinh doanh tại miền Bắc nước Đức.",
+    "sourceDocId": "src_doc_phase1_german_b2",
+    "sourceBatchId": "batch_phase1_de_b2_001",
+    "sourceOrigin": "original_chmany",
+    "rightsStatus": "original_chmany",
+    "editorialStatus": "approved",
+    "verificationStatus": "published",
+    "contentVersion": "v2.0.0",
+    "isPublished": true
+  },
+  {
+    "id": "voc_de_b2_p1_0013",
+    "languageCode": "de",
+    "levelCode": "B2",
+    "frameworkId": "cefr",
+    "word": "berufstätig",
+    "lemma": "berufstätig",
+    "translationVi": "Đang đi làm / có nghề nghiệp",
+    "acceptedMeaningsVi": [
+      "đang đi làm",
+      "có nghề nghiệp",
+      "đang hành nghề"
+    ],
+    "difficultyTier": "advanced",
+    "partOfSpeech": "adjective",
+    "topic": "Công Việc & Nghề Nghiệp",
+    "deCollocation": "berufstätige Eltern",
+    "pronunciationIpa": "/bəˈʁuːfsˌtɛːtɪç/",
+    "pronunciation": "/bəˈʁuːfsˌtɛːtɪç/",
+    "relatedWords": {
+      "synonyms": [
+        "erwerbstätig",
+        "beschäftigt",
+        "angestellt"
+      ],
+      "antonyms": [
+        "arbeitslos",
+        "erwerbslos",
+        "pensioniert"
+      ],
+      "collocations": [
+        "berufstätig sein",
+        "vollzeit berufstätig",
+        "berufstätige Mütter und Väter"
+      ]
+    },
+    "exampleSentence": "Flexible Kita-Öffnungszeiten sind besonders für vollzeit berufstätige Eltern eine große Entlastung.",
+    "exampleTranslationVi": "Giờ mở cửa linh hoạt của nhà trẻ là sự hỗ trợ rất lớn, đặc biệt đối với các bậc phụ huynh đi làm toàn thời gian.",
+    "sourceDocId": "src_doc_phase1_german_b2",
+    "sourceBatchId": "batch_phase1_de_b2_001",
+    "sourceOrigin": "original_chmany",
+    "rightsStatus": "original_chmany",
+    "editorialStatus": "approved",
+    "verificationStatus": "published",
+    "contentVersion": "v2.0.0",
+    "isPublished": true
+  },
+  {
+    "id": "voc_de_b2_p1_0014",
+    "languageCode": "de",
+    "levelCode": "B2",
+    "frameworkId": "cefr",
+    "word": "flexibel",
+    "lemma": "flexibel",
+    "translationVi": "Linh hoạt / mềm dẻo",
+    "acceptedMeaningsVi": [
+      "linh hoạt",
+      "mềm dẻo",
+      "dễ thích nghi"
+    ],
+    "difficultyTier": "hard",
+    "partOfSpeech": "adjective",
+    "topic": "Công Việc & Nghề Nghiệp",
+    "deCollocation": "flexible Arbeitszeiten",
+    "pronunciationIpa": "/flɛˈksiːbl̩/",
+    "pronunciation": "/flɛˈksiːbl̩/",
+    "relatedWords": {
+      "synonyms": [
+        "anpassungsfähig",
+        "beweglich",
+        "variabel"
+      ],
+      "antonyms": [
+        "starr",
+        "unflexibel",
+        "festgelegt"
+      ],
+      "collocations": [
+        "flexible Arbeitszeiten",
+        "zeitlich flexibel sein",
+        "flexibel auf Änderungen reagieren"
+      ]
+    },
+    "exampleSentence": "Immer mehr Beschäftigte schätzen flexible Arbeitszeiten, weil sie Beruf und Privatleben besser vereinbaren können.",
+    "exampleTranslationVi": "Ngày càng nhiều người lao động đánh giá cao giờ làm việc linh hoạt vì họ có thể cân bằng tốt hơn giữa công việc và cuộc sống cá nhân.",
+    "sourceDocId": "src_doc_phase1_german_b2",
+    "sourceBatchId": "batch_phase1_de_b2_001",
+    "sourceOrigin": "original_chmany",
+    "rightsStatus": "original_chmany",
+    "editorialStatus": "approved",
+    "verificationStatus": "published",
+    "contentVersion": "v2.0.0",
+    "isPublished": true
+  },
+  {
+    "id": "voc_de_b2_p1_0015",
+    "languageCode": "de",
+    "levelCode": "B2",
+    "frameworkId": "cefr",
+    "word": "zur Verfügung stehen",
+    "lemma": "zur Verfügung stehen",
+    "translationVi": "Có sẵn / sẵn sàng phục vụ",
+    "acceptedMeaningsVi": [
+      "có sẵn",
+      "sẵn sàng phục vụ",
+      "sẵn sàng hỗ trợ"
+    ],
+    "difficultyTier": "advanced",
+    "partOfSpeech": "phrase",
+    "topic": "Công Việc & Nghề Nghiệp",
+    "deCollocation": "für Rückfragen gern zur Verfügung stehen",
+    "pronunciationIpa": "/tsuːɐ̯ fɛɐ̯ˈfyːɡʊŋ ˈʃteːən/",
+    "pronunciation": "/tsuːɐ̯ fɛɐ̯ˈfyːɡʊŋ ˈʃteːən/",
+    "relatedWords": {
+      "synonyms": [
+        "bereitstehen",
+        "verfügbar sein"
+      ],
+      "antonyms": [
+        "fehlen",
+        "nicht erreichbar sein"
+      ],
+      "collocations": [
+        "jederzeit zur Verfügung stehen",
+        "für ein Gespräch zur Verfügung stehen",
+        "ausreichend Mittel zur Verfügung stellen"
+      ]
+    },
+    "exampleSentence": "Für weitere Rückfragen zu meiner Bewerbung stehe ich Ihnen selbstverständlich jederzeit gerne zur Verfügung.",
+    "exampleTranslationVi": "Nếu quý công ty có thêm câu hỏi nào về hồ sơ ứng tuyển của tôi, tôi luôn sẵn lòng giải đáp bất cứ lúc nào.",
+    "sourceDocId": "src_doc_phase1_german_b2",
+    "sourceBatchId": "batch_phase1_de_b2_001",
+    "sourceOrigin": "original_chmany",
+    "rightsStatus": "original_chmany",
+    "editorialStatus": "approved",
+    "verificationStatus": "published",
+    "contentVersion": "v2.0.0",
+    "isPublished": true
+  },
+  {
+    "id": "voc_de_b2_p1_0016",
+    "languageCode": "de",
+    "levelCode": "B2",
+    "frameworkId": "cefr",
+    "word": "die Nachhaltigkeit",
+    "lemma": "Nachhaltigkeit",
+    "translationVi": "Tính bền vững",
+    "acceptedMeaningsVi": [
+      "tính bền vững",
+      "sự phát triển bền vững",
+      "bền vững"
+    ],
+    "difficultyTier": "advanced",
+    "partOfSpeech": "noun",
+    "topic": "Môi Trường & Khí Hậu",
+    "deArticle": "die",
+    "dePlural": "(không có số nhiều)",
+    "deCollocation": "auf Nachhaltigkeit achten",
+    "pronunciationIpa": "/ˈnaːxhaltɪçkaɪ̯t/",
+    "pronunciation": "/ˈnaːxhaltɪçkaɪ̯t/",
+    "relatedWords": {
+      "synonyms": [
+        "die Dauerhaftigkeit",
+        "die Umweltverträglichkeit"
+      ],
+      "antonyms": [
+        "die Kurzlebigkeit",
+        "die Verschwendung"
+      ],
+      "collocations": [
+        "ökologische Nachhaltigkeit",
+        "Wert auf Nachhaltigkeit legen",
+        "das Prinzip der Nachhaltigkeit"
+      ]
+    },
+    "exampleSentence": "Bei der Entwicklung neuer Verpackungen spielt das Thema Nachhaltigkeit inzwischen eine entscheidende Rolle.",
+    "exampleTranslationVi": "Trong quá trình phát triển bao bì mới, yếu tố bền vững hiện nay đóng một vai trò quyết định.",
+    "sourceDocId": "src_doc_phase1_german_b2",
+    "sourceBatchId": "batch_phase1_de_b2_001",
+    "sourceOrigin": "original_chmany",
+    "rightsStatus": "original_chmany",
+    "editorialStatus": "approved",
+    "verificationStatus": "published",
+    "contentVersion": "v2.0.0",
+    "isPublished": true
+  },
+  {
+    "id": "voc_de_b2_p1_0017",
+    "languageCode": "de",
+    "levelCode": "B2",
+    "frameworkId": "cefr",
+    "word": "der Klimawandel",
+    "lemma": "Klimawandel",
+    "translationVi": "Biến đổi khí hậu",
+    "acceptedMeaningsVi": [
+      "biến đổi khí hậu",
+      "sự thay đổi khí hậu"
+    ],
+    "difficultyTier": "advanced",
+    "partOfSpeech": "noun",
+    "topic": "Môi Trường & Khí Hậu",
+    "deArticle": "der",
+    "dePlural": "(không có số nhiều)",
+    "deCollocation": "die Folgen des Klimawandels bekämpfen",
+    "pronunciationIpa": "/ˈkliːmaˌvandl̩/",
+    "pronunciation": "/ˈkliːmaˌvandl̩/",
+    "relatedWords": {
+      "synonyms": [
+        "die Erderwärmung",
+        "die Klimaveränderung"
+      ],
+      "antonyms": [
+        "die Klimastabilität"
+      ],
+      "collocations": [
+        "den Klimawandel aufhalten",
+        "die Auswirkungen des Klimawandels",
+        "vom Klimawandel betroffen sein"
+      ]
+    },
+    "exampleSentence": "Um den Klimawandel wirksam zu bremsen, müssen alle Staaten ihre Treibhausgasemissionen deutlich senken.",
+    "exampleTranslationVi": "Để làm chậm biến đổi khí hậu một cách hiệu quả, tất cả các quốc gia phải cắt giảm đáng kể lượng khí thải nhà kính.",
+    "sourceDocId": "src_doc_phase1_german_b2",
+    "sourceBatchId": "batch_phase1_de_b2_001",
+    "sourceOrigin": "original_chmany",
+    "rightsStatus": "original_chmany",
+    "editorialStatus": "approved",
+    "verificationStatus": "published",
+    "contentVersion": "v2.0.0",
+    "isPublished": true
+  },
+  {
+    "id": "voc_de_b2_p1_0018",
+    "languageCode": "de",
+    "levelCode": "B2",
+    "frameworkId": "cefr",
+    "word": "die Maßnahme",
+    "lemma": "Maßnahme",
+    "translationVi": "Biện pháp",
+    "acceptedMeaningsVi": [
+      "biện pháp",
+      "phương án xử lý",
+      "hành động can thiệp"
+    ],
+    "difficultyTier": "advanced",
+    "partOfSpeech": "noun",
+    "topic": "Môi Trường & Khí Hậu",
+    "deArticle": "die",
+    "dePlural": "die Maßnahmen",
+    "deCollocation": "wirksame Maßnahmen ergreifen",
+    "pronunciationIpa": "/ˈmaːsˌnaːmə/",
+    "pronunciation": "/ˈmaːsˌnaːmə/",
+    "relatedWords": {
+      "synonyms": [
+        "der Schritt",
+        "die Vorkehrung",
+        "die Aktion"
+      ],
+      "antonyms": [
+        "die Untätigkeit"
+      ],
+      "collocations": [
+        "Maßnahmen ergreifen",
+        "strenge Maßnahmen beschließen",
+        "eine Maßnahme umsetzen"
+      ]
+    },
+    "exampleSentence": "Die Stadtverwaltung hat mehrere Maßnahmen ergriffen, um die Luftqualität im Zentrum spürbar zu verbessern.",
+    "exampleTranslationVi": "Chính quyền thành phố đã triển khai nhiều biện pháp nhằm cải thiện rõ rệt chất lượng không khí ở khu vực trung tâm.",
+    "sourceDocId": "src_doc_phase1_german_b2",
+    "sourceBatchId": "batch_phase1_de_b2_001",
+    "sourceOrigin": "original_chmany",
+    "rightsStatus": "original_chmany",
+    "editorialStatus": "approved",
+    "verificationStatus": "published",
+    "contentVersion": "v2.0.0",
+    "isPublished": true
+  },
+  {
+    "id": "voc_de_b2_p1_0019",
+    "languageCode": "de",
+    "levelCode": "B2",
+    "frameworkId": "cefr",
+    "word": "der Schadstoff",
+    "lemma": "Schadstoff",
+    "translationVi": "Chất gây ô nhiễm / chất độc hại",
+    "acceptedMeaningsVi": [
+      "chất gây ô nhiễm",
+      "chất độc hại",
+      "chất thải độc"
+    ],
+    "difficultyTier": "advanced",
+    "partOfSpeech": "noun",
+    "topic": "Môi Trường & Khí Hậu",
+    "deArticle": "der",
+    "dePlural": "die Schadstoffe",
+    "deCollocation": "Schadstoffe in die Luft abgeben",
+    "pronunciationIpa": "/ˈʃaːtʃtɔf/",
+    "pronunciation": "/ˈʃaːtʃtɔf/",
+    "relatedWords": {
+      "synonyms": [
+        "der Giftstoff",
+        "die schädliche Substanz"
+      ],
+      "antonyms": [
+        "der Nährstoff"
+      ],
+      "collocations": [
+        "Schadstoffe filtern",
+        "belastet mit Schadstoffen",
+        "den Ausstoß von Schadstoffen verringern"
+      ]
+    },
+    "exampleSentence": "Moderne Filteranlagen verhindern, dass gefährliche Schadstoffe aus Fabriken ungehindert in die Flüsse gelangen.",
+    "exampleTranslationVi": "Các hệ thống lọc hiện đại ngăn không cho những chất độc hại từ nhà máy thải thẳng ra sông ngòi.",
+    "sourceDocId": "src_doc_phase1_german_b2",
+    "sourceBatchId": "batch_phase1_de_b2_001",
+    "sourceOrigin": "original_chmany",
+    "rightsStatus": "original_chmany",
+    "editorialStatus": "approved",
+    "verificationStatus": "published",
+    "contentVersion": "v2.0.0",
+    "isPublished": true
+  },
+  {
+    "id": "voc_de_b2_p1_0020",
+    "languageCode": "de",
+    "levelCode": "B2",
+    "frameworkId": "cefr",
+    "word": "die Ressource",
+    "lemma": "Ressource",
+    "translationVi": "Tài nguyên / nguồn lực",
+    "acceptedMeaningsVi": [
+      "tài nguyên",
+      "nguồn lực",
+      "tài nguyên thiên nhiên"
+    ],
+    "difficultyTier": "advanced",
+    "partOfSpeech": "noun",
+    "topic": "Môi Trường & Khí Hậu",
+    "deArticle": "die",
+    "dePlural": "die Ressourcen",
+    "deCollocation": "natürliche Ressourcen schonen",
+    "pronunciationIpa": "/ʁɛˈsʊʁsə/",
+    "pronunciation": "/ʁɛˈsʊʁsə/",
+    "relatedWords": {
+      "synonyms": [
+        "der Rohstoff",
+        "die Kraftquelle",
+        "das Mittel"
+      ],
+      "antonyms": [
+        "der Mangel"
+      ],
+      "collocations": [
+        "begrenzte Ressourcen",
+        "Ressourcen schonen",
+        "mit Ressourcen sparsam umgehen"
+      ]
+    },
+    "exampleSentence": "Da die natürlichen Ressourcen unserer Erde begrenzt sind, gewinnt Recycling immer mehr an Bedeutung.",
+    "exampleTranslationVi": "Vì các nguồn tài nguyên thiên nhiên trên Trái Đất có hạn nên việc tái chế ngày càng trở nên quan trọng.",
+    "sourceDocId": "src_doc_phase1_german_b2",
+    "sourceBatchId": "batch_phase1_de_b2_001",
+    "sourceOrigin": "original_chmany",
+    "rightsStatus": "original_chmany",
+    "editorialStatus": "approved",
+    "verificationStatus": "published",
+    "contentVersion": "v2.0.0",
+    "isPublished": true
+  },
+  {
+    "id": "voc_de_b2_p1_0021",
+    "languageCode": "de",
+    "levelCode": "B2",
+    "frameworkId": "cefr",
+    "word": "der Ausstoß",
+    "lemma": "Ausstoß",
+    "translationVi": "Lượng khí thải / sự phát thải",
+    "acceptedMeaningsVi": [
+      "lượng khí thải",
+      "sự phát thải",
+      "khí thải thoát ra"
+    ],
+    "difficultyTier": "advanced",
+    "partOfSpeech": "noun",
+    "topic": "Môi Trường & Khí Hậu",
+    "deArticle": "der",
+    "dePlural": "die Ausstöße",
+    "deCollocation": "den CO2-Ausstoß reduzieren",
+    "pronunciationIpa": "/ˈaʊ̯sʃtoːs/",
+    "pronunciation": "/ˈaʊ̯sʃtoːs/",
+    "relatedWords": {
+      "synonyms": [
+        "die Emission",
+        "die Abgabe"
+      ],
+      "antonyms": [
+        "die Aufnahme",
+        "die Einsparung"
+      ],
+      "collocations": [
+        "der CO2-Ausstoß",
+        "den Ausstoß begrenzen",
+        "hoher Ausstoß an Abgasen"
+      ]
+    },
+    "exampleSentence": "Durch den Umstieg auf öffentliche Verkehrsmittel lässt sich der jährliche CO2-Ausstoß im Stadtverkehr erheblich senken.",
+    "exampleTranslationVi": "Nhờ chuyển sang phương tiện giao thông công cộng, lượng phát thải CO2 hằng năm trong giao thông đô thị có thể giảm đáng kể.",
+    "sourceDocId": "src_doc_phase1_german_b2",
+    "sourceBatchId": "batch_phase1_de_b2_001",
+    "sourceOrigin": "original_chmany",
+    "rightsStatus": "original_chmany",
+    "editorialStatus": "approved",
+    "verificationStatus": "published",
+    "contentVersion": "v2.0.0",
+    "isPublished": true
+  },
+  {
+    "id": "voc_de_b2_p1_0022",
+    "languageCode": "de",
+    "levelCode": "B2",
+    "frameworkId": "cefr",
+    "word": "der Umweltschutz",
+    "lemma": "Umweltschutz",
+    "translationVi": "Bảo vệ môi trường",
+    "acceptedMeaningsVi": [
+      "bảo vệ môi trường",
+      "công tác bảo vệ môi trường"
+    ],
+    "difficultyTier": "hard",
+    "partOfSpeech": "noun",
+    "topic": "Môi Trường & Khí Hậu",
+    "deArticle": "der",
+    "dePlural": "(không có số nhiều)",
+    "deCollocation": "einen Beitrag zum Umweltschutz leisten",
+    "pronunciationIpa": "/ˈʊmvɛltˌʃʊts/",
+    "pronunciation": "/ˈʊmvɛltˌʃʊts/",
+    "relatedWords": {
+      "synonyms": [
+        "der Naturschutz",
+        "der Klimaschutz"
+      ],
+      "antonyms": [
+        "die Umweltzerstörung",
+        "die Umweltverschmutzung"
+      ],
+      "collocations": [
+        "aktiver Umweltschutz",
+        "sich für den Umweltschutz einsetzen",
+        "Gesetze zum Umweltschutz"
+      ]
+    },
+    "exampleSentence": "Schon mit kleinen Änderungen im Alltag kann jeder Einzelne einen wichtigen Beitrag zum Umweltschutz leisten.",
+    "exampleTranslationVi": "Chỉ với những thay đổi nhỏ trong sinh hoạt hằng ngày, mỗi cá nhân đều có thể đóng góp thiết thực vào việc bảo vệ môi trường.",
+    "sourceDocId": "src_doc_phase1_german_b2",
+    "sourceBatchId": "batch_phase1_de_b2_001",
+    "sourceOrigin": "original_chmany",
+    "rightsStatus": "original_chmany",
+    "editorialStatus": "approved",
+    "verificationStatus": "published",
+    "contentVersion": "v2.0.0",
+    "isPublished": true
+  },
+  {
+    "id": "voc_de_b2_p1_0023",
+    "languageCode": "de",
+    "levelCode": "B2",
+    "frameworkId": "cefr",
+    "word": "verschmutzen",
+    "lemma": "verschmutzen",
+    "translationVi": "Làm ô nhiễm / làm bẩn",
+    "acceptedMeaningsVi": [
+      "làm ô nhiễm",
+      "gây ô nhiễm",
+      "làm bẩn"
+    ],
+    "difficultyTier": "advanced",
+    "partOfSpeech": "verb",
+    "topic": "Môi Trường & Khí Hậu",
+    "deVerbForms": {
+      "present3rd": "verschmutzt",
+      "preterite": "verschmutzte",
+      "partizip2": "verschmutzt",
+      "auxiliary": "haben"
+    },
+    "deCollocation": "die Meere mit Plastik verschmutzen",
+    "pronunciationIpa": "/fɛɐ̯ˈʃmʊtsn̩/",
+    "pronunciation": "/fɛɐ̯ˈʃmʊtsn̩/",
+    "relatedWords": {
+      "synonyms": [
+        "verunreinigen",
+        "belasten",
+        "verdrecken"
+      ],
+      "antonyms": [
+        "reinigen",
+        "säubern"
+      ],
+      "collocations": [
+        "die Luft verschmutzen",
+        "das Grundwasser verschmutzen",
+        "stark verschmutzte Gewässer"
+      ]
+    },
+    "exampleSentence": "Millionen Tonnen Plastikmüll verschmutzen jedes Jahr die Ozeane und bedrohen zahlreiche Meerestiere.",
+    "exampleTranslationVi": "Hàng triệu tấn rác thải nhựa làm ô nhiễm các đại dương mỗi năm và đe dọa vô số loài sinh vật biển.",
+    "sourceDocId": "src_doc_phase1_german_b2",
+    "sourceBatchId": "batch_phase1_de_b2_001",
+    "sourceOrigin": "original_chmany",
+    "rightsStatus": "original_chmany",
+    "editorialStatus": "approved",
+    "verificationStatus": "published",
+    "contentVersion": "v2.0.0",
+    "isPublished": true
+  },
+  {
+    "id": "voc_de_b2_p1_0024",
+    "languageCode": "de",
+    "levelCode": "B2",
+    "frameworkId": "cefr",
+    "word": "vermeiden",
+    "lemma": "vermeiden",
+    "translationVi": "Tránh / phòng tránh",
+    "acceptedMeaningsVi": [
+      "tránh",
+      "phòng tránh",
+      "hạn chế phát sinh"
+    ],
+    "difficultyTier": "hard",
+    "partOfSpeech": "verb",
+    "topic": "Môi Trường & Khí Hậu",
+    "deVerbForms": {
+      "present3rd": "vermeidet",
+      "preterite": "vermied",
+      "partizip2": "vermieden",
+      "auxiliary": "haben"
+    },
+    "deCollocation": "unnötigen Müll vermeiden",
+    "pronunciationIpa": "/fɛɐ̯ˈmaɪ̯dn̩/",
+    "pronunciation": "/fɛɐ̯ˈmaɪ̯dn̩/",
+    "relatedWords": {
+      "synonyms": [
+        "verhindern",
+        "umgehen",
+        "ausweichen"
+      ],
+      "antonyms": [
+        "verursachen",
+        "herbeiführen"
+      ],
+      "collocations": [
+        "Verpackungsmüll vermeiden",
+        "Fehler vermeiden",
+        "unnötige Risiken vermeiden"
+      ]
+    },
+    "exampleSentence": "Wer beim Einkaufen Stofftaschen mitbringt, kann eine große Menge unnötigen Plastikmülls vermeiden.",
+    "exampleTranslationVi": "Ai mang theo túi vải khi đi mua sắm đều có thể tránh phát sinh một lượng lớn rác thải nhựa không cần thiết.",
+    "sourceDocId": "src_doc_phase1_german_b2",
+    "sourceBatchId": "batch_phase1_de_b2_001",
+    "sourceOrigin": "original_chmany",
+    "rightsStatus": "original_chmany",
+    "editorialStatus": "approved",
+    "verificationStatus": "published",
+    "contentVersion": "v2.0.0",
+    "isPublished": true
+  },
+  {
+    "id": "voc_de_b2_p1_0025",
+    "languageCode": "de",
+    "levelCode": "B2",
+    "frameworkId": "cefr",
+    "word": "einsparen",
+    "lemma": "einsparen",
+    "translationVi": "Tiết kiệm / cắt giảm",
+    "acceptedMeaningsVi": [
+      "tiết kiệm",
+      "cắt giảm",
+      "giảm bớt tiêu hao"
+    ],
+    "difficultyTier": "advanced",
+    "partOfSpeech": "verb",
+    "topic": "Môi Trường & Khí Hậu",
+    "deVerbForms": {
+      "present3rd": "spart ein",
+      "preterite": "sparte ein",
+      "partizip2": "eingespart",
+      "auxiliary": "haben",
+      "separablePrefix": "ein"
+    },
+    "deCollocation": "Energie und Kosten einsparen",
+    "pronunciationIpa": "/ˈaɪ̯nˌʃpaːʁən/",
+    "pronunciation": "/ˈaɪ̯nˌʃpaːʁən/",
+    "relatedWords": {
+      "synonyms": [
+        "sparen",
+        "reduzieren",
+        "kürzen"
+      ],
+      "antonyms": [
+        "verschwenden",
+        "verbrauchen"
+      ],
+      "collocations": [
+        "Strom einsparen",
+        "Wasser einsparen",
+        "Heizkosten einsparen"
+      ]
+    },
+    "exampleSentence": "Durch eine bessere Wärmedämmung der Gebäude lässt sich im Winter bis zu dreißig Prozent Heizenergie einsparen.",
+    "exampleTranslationVi": "Nhờ cách nhiệt tốt hơn cho các tòa nhà, người ta có thể tiết kiệm tới ba mươi phần trăm năng lượng sưởi ấm vào mùa đông.",
+    "sourceDocId": "src_doc_phase1_german_b2",
+    "sourceBatchId": "batch_phase1_de_b2_001",
+    "sourceOrigin": "original_chmany",
+    "rightsStatus": "original_chmany",
+    "editorialStatus": "approved",
+    "verificationStatus": "published",
+    "contentVersion": "v2.0.0",
+    "isPublished": true
+  },
+  {
+    "id": "voc_de_b2_p1_0026",
+    "languageCode": "de",
+    "levelCode": "B2",
+    "frameworkId": "cefr",
+    "word": "gefährden",
+    "lemma": "gefährden",
+    "translationVi": "Gây nguy hiểm / đe dọa",
+    "acceptedMeaningsVi": [
+      "gây nguy hiểm",
+      "đe dọa",
+      "làm tổn hại đến"
+    ],
+    "difficultyTier": "advanced",
+    "partOfSpeech": "verb",
+    "topic": "Môi Trường & Khí Hậu",
+    "deVerbForms": {
+      "present3rd": "gefährdet",
+      "preterite": "gefährdete",
+      "partizip2": "gefährdet",
+      "auxiliary": "haben"
+    },
+    "deCollocation": "die Artenvielfalt gefährden",
+    "pronunciationIpa": "/ɡəˈfɛːɐ̯dn̩/",
+    "pronunciation": "/ɡəˈfɛːɐ̯dn̩/",
+    "relatedWords": {
+      "synonyms": [
+        "bedrohen",
+        "in Gefahr bringen",
+        "risikoreich machen"
+      ],
+      "antonyms": [
+        "schützen",
+        "bewahren",
+        "sichern"
+      ],
+      "collocations": [
+        "die Gesundheit gefährden",
+        "das Ökosystem gefährden",
+        "Arbeitsplätze gefährden"
+      ]
+    },
+    "exampleSentence": "Das zunehmende Abholzen der Regenwälder gefährdet nicht nur seltene Tierarten, sondern auch das globale Klima.",
+    "exampleTranslationVi": "Việc chặt phá rừng mưa nhiệt đới ngày càng gia tăng không chỉ đe dọa các loài động vật quý hiếm mà còn ảnh hưởng xấu đến khí hậu toàn cầu.",
+    "sourceDocId": "src_doc_phase1_german_b2",
+    "sourceBatchId": "batch_phase1_de_b2_001",
+    "sourceOrigin": "original_chmany",
+    "rightsStatus": "original_chmany",
+    "editorialStatus": "approved",
+    "verificationStatus": "published",
+    "contentVersion": "v2.0.0",
+    "isPublished": true
+  },
+  {
+    "id": "voc_de_b2_p1_0027",
+    "languageCode": "de",
+    "levelCode": "B2",
+    "frameworkId": "cefr",
+    "word": "entsorgen",
+    "lemma": "entsorgen",
+    "translationVi": "Xử lý rác thải / vứt bỏ đúng quy cách",
+    "acceptedMeaningsVi": [
+      "xử lý rác thải",
+      "thải bỏ đúng quy cách",
+      "vứt bỏ rác"
+    ],
+    "difficultyTier": "advanced",
+    "partOfSpeech": "verb",
+    "topic": "Môi Trường & Khí Hậu",
+    "deVerbForms": {
+      "present3rd": "entsorgt",
+      "preterite": "entsorgte",
+      "partizip2": "entsorgt",
+      "auxiliary": "haben"
+    },
+    "deCollocation": "Elektroschrott fachgerecht entsorgen",
+    "pronunciationIpa": "/ɛntˈzɔʁɡn̩/",
+    "pronunciation": "/ɛntˈzɔʁɡn̩/",
+    "relatedWords": {
+      "synonyms": [
+        "beseitigen",
+        "wegwerfen",
+        "abführen"
+      ],
+      "antonyms": [
+        "aufbewahren",
+        "sammeln",
+        "wiederverwenden"
+      ],
+      "collocations": [
+        "Müll ordnungsgemäß entsorgen",
+        "alte Batterien entsorgen",
+        "Sondermüll sicher entsorgen"
+      ]
+    },
+    "exampleSentence": "Alte Handys und Batterien dürfen nicht im Hausmüll landen, sondern müssen an speziellen Sammelstellen entsorgt werden.",
+    "exampleTranslationVi": "Điện thoại cũ và pin không được vứt vào rác sinh hoạt mà phải được xử lý tại các điểm thu gom chuyên biệt.",
+    "sourceDocId": "src_doc_phase1_german_b2",
+    "sourceBatchId": "batch_phase1_de_b2_001",
+    "sourceOrigin": "original_chmany",
+    "rightsStatus": "original_chmany",
+    "editorialStatus": "approved",
+    "verificationStatus": "published",
+    "contentVersion": "v2.0.0",
+    "isPublished": true
+  },
+  {
+    "id": "voc_de_b2_p1_0028",
+    "languageCode": "de",
+    "levelCode": "B2",
+    "frameworkId": "cefr",
+    "word": "nachhaltig",
+    "lemma": "nachhaltig",
+    "translationVi": "Bền vững / lâu dài",
+    "acceptedMeaningsVi": [
+      "bền vững",
+      "lâu dài",
+      "thân thiện bền vững với môi trường"
+    ],
+    "difficultyTier": "advanced",
+    "partOfSpeech": "adjective",
+    "topic": "Môi Trường & Khí Hậu",
+    "deCollocation": "nachhaltig wirtschaften",
+    "pronunciationIpa": "/ˈnaːxhaltɪç/",
+    "pronunciation": "/ˈnaːxhaltɪç/",
+    "relatedWords": {
+      "synonyms": [
+        "dauerhaft",
+        "umweltschonend",
+        "zukunftsfähig"
+      ],
+      "antonyms": [
+        "kurzfristig",
+        "verschwenderisch"
+      ],
+      "collocations": [
+        "nachhaltige Entwicklung",
+        "nachhaltiger Konsum",
+        "nachhaltige Energiequellen"
+      ]
+    },
+    "exampleSentence": "Immer mehr Verbraucher entscheiden sich bewusst für nachhaltig produzierte Lebensmittel aus der eigenen Region.",
+    "exampleTranslationVi": "Ngày càng nhiều người tiêu dùng chủ động lựa chọn các thực phẩm được sản xuất bền vững tại chính địa phương mình.",
+    "sourceDocId": "src_doc_phase1_german_b2",
+    "sourceBatchId": "batch_phase1_de_b2_001",
+    "sourceOrigin": "original_chmany",
+    "rightsStatus": "original_chmany",
+    "editorialStatus": "approved",
+    "verificationStatus": "published",
+    "contentVersion": "v2.0.0",
+    "isPublished": true
+  },
+  {
+    "id": "voc_de_b2_p1_0029",
+    "languageCode": "de",
+    "levelCode": "B2",
+    "frameworkId": "cefr",
+    "word": "erneuerbar",
+    "lemma": "erneuerbar",
+    "translationVi": "Có thể tái tạo",
+    "acceptedMeaningsVi": [
+      "có thể tái tạo",
+      "tái tạo được",
+      "năng lượng tái tạo"
+    ],
+    "difficultyTier": "advanced",
+    "partOfSpeech": "adjective",
+    "topic": "Môi Trường & Khí Hậu",
+    "deCollocation": "erneuerbare Energien ausbauen",
+    "pronunciationIpa": "/ɛɐ̯ˈnɔɪ̯ɐbaːɐ̯/",
+    "pronunciation": "/ɛɐ̯ˈnɔɪ̯ɐbaːɐ̯/",
+    "relatedWords": {
+      "synonyms": [
+        "regenerativ",
+        "nachwachsend"
+      ],
+      "antonyms": [
+        "fossil",
+        "endlich",
+        "erschöpfbar"
+      ],
+      "collocations": [
+        "erneuerbare Energien",
+        "auf erneuerbare Quellen umsteigen",
+        "erneuerbare Rohstoffe"
+      ]
+    },
+    "exampleSentence": "In Deutschland stammt bereits mehr als die Hälfte des erzeugten Stroms aus erneuerbaren Energien wie Wind und Sonne.",
+    "exampleTranslationVi": "Tại Đức, hơn một nửa sản lượng điện hiện đã đến từ các nguồn năng lượng tái tạo như gió và mặt trời.",
+    "sourceDocId": "src_doc_phase1_german_b2",
+    "sourceBatchId": "batch_phase1_de_b2_001",
+    "sourceOrigin": "original_chmany",
+    "rightsStatus": "original_chmany",
+    "editorialStatus": "approved",
+    "verificationStatus": "published",
+    "contentVersion": "v2.0.0",
+    "isPublished": true
+  },
+  {
+    "id": "voc_de_b2_p1_0030",
+    "languageCode": "de",
+    "levelCode": "B2",
+    "frameworkId": "cefr",
+    "word": "der Datenschutz",
+    "lemma": "Datenschutz",
+    "translationVi": "Bảo vệ dữ liệu cá nhân",
+    "acceptedMeaningsVi": [
+      "bảo vệ dữ liệu",
+      "bảo vệ dữ liệu cá nhân",
+      "an toàn dữ liệu cá nhân"
+    ],
+    "difficultyTier": "advanced",
+    "partOfSpeech": "noun",
+    "topic": "Công Nghệ & Truyền Thông",
+    "deArticle": "der",
+    "dePlural": "(không có số nhiều)",
+    "deCollocation": "strenge Regeln zum Datenschutz",
+    "pronunciationIpa": "/ˈdaːtn̩ˌʃʊts/",
+    "pronunciation": "/ˈdaːtn̩ˌʃʊts/",
+    "relatedWords": {
+      "synonyms": [
+        "die Datensicherheit",
+        "der Schutz der Privatsphäre"
+      ],
+      "antonyms": [
+        "der Datenmissbrauch",
+        "die Datenpanne"
+      ],
+      "collocations": [
+        "gegen den Datenschutz verstoßen",
+        "den Datenschutz gewährleisten",
+        "hoher Stellenwert des Datenschutzes"
+      ]
+    },
+    "exampleSentence": "Beim Nutzen neuer Online-Dienste achten viele Nutzer in Europa besonders streng auf den Datenschutz.",
+    "exampleTranslationVi": "Khi sử dụng các dịch vụ trực tuyến mới, nhiều người dùng ở châu Âu đặc biệt chú trọng nghiêm ngặt đến việc bảo vệ dữ liệu cá nhân.",
+    "sourceDocId": "src_doc_phase1_german_b2",
+    "sourceBatchId": "batch_phase1_de_b2_001",
+    "sourceOrigin": "original_chmany",
+    "rightsStatus": "original_chmany",
+    "editorialStatus": "approved",
+    "verificationStatus": "published",
+    "contentVersion": "v2.0.0",
+    "isPublished": true
+  },
+  {
+    "id": "voc_de_b2_p1_0031",
+    "languageCode": "de",
+    "levelCode": "B2",
+    "frameworkId": "cefr",
+    "word": "die Digitalisierung",
+    "lemma": "Digitalisierung",
+    "translationVi": "Sự số hóa / chuyển đổi số",
+    "acceptedMeaningsVi": [
+      "sự số hóa",
+      "chuyển đổi số",
+      "kỹ thuật số hóa"
+    ],
+    "difficultyTier": "advanced",
+    "partOfSpeech": "noun",
+    "topic": "Công Nghệ & Truyền Thông",
+    "deArticle": "die",
+    "dePlural": "(không có số nhiều)",
+    "deCollocation": "die Digitalisierung vorantreiben",
+    "pronunciationIpa": "/diɡitaliˈziːʁʊŋ/",
+    "pronunciation": "/diɡitaliˈziːʁʊŋ/",
+    "relatedWords": {
+      "synonyms": [
+        "die digitale Transformation",
+        "die Automatisierung"
+      ],
+      "antonyms": [
+        "die analoge Verarbeitung"
+      ],
+      "collocations": [
+        "die Digitalisierung der Arbeitswelt",
+        "die Digitalisierung an Schulen fördern",
+        "Chancen der Digitalisierung"
+      ]
+    },
+    "exampleSentence": "Die fortschreitende Digitalisierung verändert nicht nur die Verwaltung, sondern auch das tägliche Lernen an den Schulen.",
+    "exampleTranslationVi": "Quá trình chuyển đổi số ngày càng phát triển không chỉ làm thay đổi bộ máy hành chính mà còn cả việc học tập hằng ngày tại các trường học.",
+    "sourceDocId": "src_doc_phase1_german_b2",
+    "sourceBatchId": "batch_phase1_de_b2_001",
+    "sourceOrigin": "original_chmany",
+    "rightsStatus": "original_chmany",
+    "editorialStatus": "approved",
+    "verificationStatus": "published",
+    "contentVersion": "v2.0.0",
+    "isPublished": true
+  },
+  {
+    "id": "voc_de_b2_p1_0032",
+    "languageCode": "de",
+    "levelCode": "B2",
+    "frameworkId": "cefr",
+    "word": "die Berichterstattung",
+    "lemma": "Berichterstattung",
+    "translationVi": "Việc đưa tin / tường thuật báo chí",
+    "acceptedMeaningsVi": [
+      "việc đưa tin",
+      "tường thuật báo chí",
+      "sự phản ánh của truyền thông"
+    ],
+    "difficultyTier": "advanced",
+    "partOfSpeech": "noun",
+    "topic": "Công Nghệ & Truyền Thông",
+    "deArticle": "die",
+    "dePlural": "die Berichterstattungen",
+    "deCollocation": "eine objektive Berichterstattung",
+    "pronunciationIpa": "/bəˈʁɪçtʔɛɐ̯ˌʃtatʊŋ/",
+    "pronunciation": "/bəˈʁɪçtʔɛɐ̯ˌʃtatʊŋ/",
+    "relatedWords": {
+      "synonyms": [
+        "die Reportage",
+        "die Medienpräsenz",
+        "die Nachrichtenvermittlung"
+      ],
+      "antonyms": [
+        "die Zensur",
+        "das Verschweigen"
+      ],
+      "collocations": [
+        "unabhängige Berichterstattung",
+        "einseitige Berichterstattung kritisieren",
+        "aktuelle Berichterstattung"
+      ]
+    },
+    "exampleSentence": "Eine unabhängige und sorgfältig recherchierte Berichterstattung hilft den Bürgern, sich eine eigene Meinung zu bilden.",
+    "exampleTranslationVi": "Việc đưa tin độc lập và được kiểm chứng kỹ lưỡng giúp người dân tự hình thành quan điểm riêng của mình.",
+    "sourceDocId": "src_doc_phase1_german_b2",
+    "sourceBatchId": "batch_phase1_de_b2_001",
+    "sourceOrigin": "original_chmany",
+    "rightsStatus": "original_chmany",
+    "editorialStatus": "approved",
+    "verificationStatus": "published",
+    "contentVersion": "v2.0.0",
+    "isPublished": true
+  },
+  {
+    "id": "voc_de_b2_p1_0033",
+    "languageCode": "de",
+    "levelCode": "B2",
+    "frameworkId": "cefr",
+    "word": "die Plattform",
+    "lemma": "Plattform",
+    "translationVi": "Nền tảng (trực tuyến / công nghệ)",
+    "acceptedMeaningsVi": [
+      "nền tảng",
+      "nền tảng trực tuyến",
+      "nền tảng số"
+    ],
+    "difficultyTier": "hard",
+    "partOfSpeech": "noun",
+    "topic": "Công Nghệ & Truyền Thông",
+    "deArticle": "die",
+    "dePlural": "die Plattformen",
+    "deCollocation": "eine digitale Plattform nutzen",
+    "pronunciationIpa": "/ˈplatfɔʁm/",
+    "pronunciation": "/ˈplatfɔʁm/",
+    "relatedWords": {
+      "synonyms": [
+        "das Portal",
+        "das Netzwerk",
+        "die Oberfläche"
+      ],
+      "antonyms": [],
+      "collocations": [
+        "soziale Plattformen",
+        "eine Lernplattform entwickeln",
+        "auf einer Plattform aktiv sein"
+      ]
+    },
+    "exampleSentence": "Über die neue Lernplattform können Studierende jederzeit auf Vorlesungsfolien und interaktive Übungen zugreifen.",
+    "exampleTranslationVi": "Thông qua nền tảng học tập mới, sinh viên có thể truy cập bài giảng và các bài tập tương tác bất cứ lúc nào.",
+    "sourceDocId": "src_doc_phase1_german_b2",
+    "sourceBatchId": "batch_phase1_de_b2_001",
+    "sourceOrigin": "original_chmany",
+    "rightsStatus": "original_chmany",
+    "editorialStatus": "approved",
+    "verificationStatus": "published",
+    "contentVersion": "v2.0.0",
+    "isPublished": true
+  },
+  {
+    "id": "voc_de_b2_p1_0034",
+    "languageCode": "de",
+    "levelCode": "B2",
+    "frameworkId": "cefr",
+    "word": "der Fortschritt",
+    "lemma": "Fortschritt",
+    "translationVi": "Sự tiến bộ / bước tiến",
+    "acceptedMeaningsVi": [
+      "sự tiến bộ",
+      "bước tiến",
+      "tiến bộ công nghệ"
+    ],
+    "difficultyTier": "advanced",
+    "partOfSpeech": "noun",
+    "topic": "Công Nghệ & Truyền Thông",
+    "deArticle": "der",
+    "dePlural": "die Fortschritte",
+    "deCollocation": "technischen Fortschritt erzielen",
+    "pronunciationIpa": "/ˈfɔʁtʃʁɪt/",
+    "pronunciation": "/ˈfɔʁtʃʁɪt/",
+    "relatedWords": {
+      "synonyms": [
+        "die Weiterentwicklung",
+        "die Verbesserung",
+        "der Aufschwung"
+      ],
+      "antonyms": [
+        "der Rückschritt",
+        "der Stillstand"
+      ],
+      "collocations": [
+        "große Fortschritte machen",
+        "technischer Fortschritt",
+        "medizinischer Fortschritt"
+      ]
+    },
+    "exampleSentence": "Der rasante technische Fortschritt erleichtert den Alltag, stellt die Gesellschaft aber auch vor ethische Fragen.",
+    "exampleTranslationVi": "Sự tiến bộ công nghệ nhanh chóng giúp cuộc sống hằng ngày dễ dàng hơn nhưng cũng đặt xã hội trước những câu hỏi về đạo đức.",
+    "sourceDocId": "src_doc_phase1_german_b2",
+    "sourceBatchId": "batch_phase1_de_b2_001",
+    "sourceOrigin": "original_chmany",
+    "rightsStatus": "original_chmany",
+    "editorialStatus": "approved",
+    "verificationStatus": "published",
+    "contentVersion": "v2.0.0",
+    "isPublished": true
+  },
+  {
+    "id": "voc_de_b2_p1_0035",
+    "languageCode": "de",
+    "levelCode": "B2",
+    "frameworkId": "cefr",
+    "word": "die Überwachung",
+    "lemma": "Überwachung",
+    "translationVi": "Sự giám sát / theo dõi",
+    "acceptedMeaningsVi": [
+      "sự giám sát",
+      "sự theo dõi",
+      "kiểm soát chặt chẽ"
+    ],
+    "difficultyTier": "advanced",
+    "partOfSpeech": "noun",
+    "topic": "Công Nghệ & Truyền Thông",
+    "deArticle": "die",
+    "dePlural": "die Überwachungen",
+    "deCollocation": "digitale Überwachung im Netz",
+    "pronunciationIpa": "/yːbɐˈvaxʊŋ/",
+    "pronunciation": "/yːbɐˈvaxʊŋ/",
+    "relatedWords": {
+      "synonyms": [
+        "die Kontrolle",
+        "die Beobachtung",
+        "die Beaufsichtigung"
+      ],
+      "antonyms": [
+        "die Privatsphäre",
+        "die Freiheit"
+      ],
+      "collocations": [
+        "ständige Überwachung",
+        "Überwachung per Kamera",
+        "unter Überwachung stehen"
+      ]
+    },
+    "exampleSentence": "Viele Bürgerrechtler warnen vor einer zunehmenden digitalen Überwachung im öffentlichen Raum.",
+    "exampleTranslationVi": "Nhiều nhà bảo vệ quyền công dân cảnh báo về tình trạng giám sát kỹ thuật số ngày càng gia tăng ở nơi công cộng.",
+    "sourceDocId": "src_doc_phase1_german_b2",
+    "sourceBatchId": "batch_phase1_de_b2_001",
+    "sourceOrigin": "original_chmany",
+    "rightsStatus": "original_chmany",
+    "editorialStatus": "approved",
+    "verificationStatus": "published",
+    "contentVersion": "v2.0.0",
+    "isPublished": true
+  },
+  {
+    "id": "voc_de_b2_p1_0036",
+    "languageCode": "de",
+    "levelCode": "B2",
+    "frameworkId": "cefr",
+    "word": "herunterladen",
+    "lemma": "herunterladen",
+    "translationVi": "Tải xuống",
+    "acceptedMeaningsVi": [
+      "tải xuống",
+      "tải về",
+      "download"
+    ],
+    "difficultyTier": "hard",
+    "partOfSpeech": "verb",
+    "topic": "Công Nghệ & Truyền Thông",
+    "deVerbForms": {
+      "present3rd": "lädt herunter",
+      "preterite": "lud herunter",
+      "partizip2": "heruntergeladen",
+      "auxiliary": "haben",
+      "separablePrefix": "herunter"
+    },
+    "deCollocation": "eine Datei aus dem Internet herunterladen",
+    "pronunciationIpa": "/hɛˈʁʊntɐˌlaːdn̩/",
+    "pronunciation": "/hɛˈʁʊntɐˌlaːdn̩/",
+    "relatedWords": {
+      "synonyms": [
+        "downloaden",
+        "runterladen"
+      ],
+      "antonyms": [
+        "hochladen"
+      ],
+      "collocations": [
+        "eine App herunterladen",
+        "kostenlos herunterladen",
+        "ein Update herunterladen"
+      ]
+    },
+    "exampleSentence": "Bitte laden Sie die aktuelle Version der Software nur von der offiziellen Website des Herstellers herunter.",
+    "exampleTranslationVi": "Vui lòng chỉ tải xuống phiên bản mới nhất của phần mềm từ trang web chính thức của nhà sản xuất.",
+    "sourceDocId": "src_doc_phase1_german_b2",
+    "sourceBatchId": "batch_phase1_de_b2_001",
+    "sourceOrigin": "original_chmany",
+    "rightsStatus": "original_chmany",
+    "editorialStatus": "approved",
+    "verificationStatus": "published",
+    "contentVersion": "v2.0.0",
+    "isPublished": true
+  },
+  {
+    "id": "voc_de_b2_p1_0037",
+    "languageCode": "de",
+    "levelCode": "B2",
+    "frameworkId": "cefr",
+    "word": "verbreiten",
+    "lemma": "verbreiten",
+    "translationVi": "Lan truyền / phổ biến",
+    "acceptedMeaningsVi": [
+      "lan truyền",
+      "phổ biến",
+      "phát tán"
+    ],
+    "difficultyTier": "advanced",
+    "partOfSpeech": "verb",
+    "topic": "Công Nghệ & Truyền Thông",
+    "deVerbForms": {
+      "present3rd": "verbreitet",
+      "preterite": "verbreitete",
+      "partizip2": "verbreitet",
+      "auxiliary": "haben"
+    },
+    "deCollocation": "Falschmeldungen im Internet verbreiten",
+    "pronunciationIpa": "/fɛɐ̯ˈbʁaɪ̯tn̩/",
+    "pronunciation": "/fɛɐ̯ˈbʁaɪ̯tn̩/",
+    "relatedWords": {
+      "synonyms": [
+        "streuen",
+        "verteilen",
+        "bekannt machen"
+      ],
+      "antonyms": [
+        "verheimlichen",
+        "zurückhalten",
+        "eindämmen"
+      ],
+      "collocations": [
+        "Nachrichten verbreiten",
+        "Gerüchte verbreiten",
+        "sich rasant verbreiten"
+      ]
+    },
+    "exampleSentence": "In sozialen Netzwerken verbreiten sich ungeprüfte Gerüchte oft wesentlich schneller als sachliche Korrekturen.",
+    "exampleTranslationVi": "Trên mạng xã hội, những tin đồn chưa được kiểm chứng thường lan truyền nhanh hơn rất nhiều so với các thông tin đính chính khách quan.",
+    "sourceDocId": "src_doc_phase1_german_b2",
+    "sourceBatchId": "batch_phase1_de_b2_001",
+    "sourceOrigin": "original_chmany",
+    "rightsStatus": "original_chmany",
+    "editorialStatus": "approved",
+    "verificationStatus": "published",
+    "contentVersion": "v2.0.0",
+    "isPublished": true
+  },
+  {
+    "id": "voc_de_b2_p1_0038",
+    "languageCode": "de",
+    "levelCode": "B2",
+    "frameworkId": "cefr",
+    "word": "speichern",
+    "lemma": "speichern",
+    "translationVi": "Lưu trữ (dữ liệu)",
+    "acceptedMeaningsVi": [
+      "lưu trữ",
+      "lưu dữ liệu",
+      "ghi nhớ vào bộ nhớ"
+    ],
+    "difficultyTier": "hard",
+    "partOfSpeech": "verb",
+    "topic": "Công Nghệ & Truyền Thông",
+    "deVerbForms": {
+      "present3rd": "speichert",
+      "preterite": "speicherte",
+      "partizip2": "gespeichert",
+      "auxiliary": "haben"
+    },
+    "deCollocation": "Daten sicher in der Cloud speichern",
+    "pronunciationIpa": "/ˈʃpaɪ̯çɐn/",
+    "pronunciation": "/ˈʃpaɪ̯çɐn/",
+    "relatedWords": {
+      "synonyms": [
+        "sichern",
+        "ablegen",
+        "archivieren"
+      ],
+      "antonyms": [
+        "löschen",
+        "entfernen"
+      ],
+      "collocations": [
+        "Dokumente speichern",
+        "persönliche Daten speichern",
+        "Energie speichern"
+      ]
+    },
+    "exampleSentence": "Vergessen Sie nicht, wichtige Arbeitsdokumente regelmäßig auf einer externen Festplatte zu speichern.",
+    "exampleTranslationVi": "Đừng quên lưu trữ thường xuyên các tài liệu công việc quan trọng vào ổ cứng gắn ngoài.",
+    "sourceDocId": "src_doc_phase1_german_b2",
+    "sourceBatchId": "batch_phase1_de_b2_001",
+    "sourceOrigin": "original_chmany",
+    "rightsStatus": "original_chmany",
+    "editorialStatus": "approved",
+    "verificationStatus": "published",
+    "contentVersion": "v2.0.0",
+    "isPublished": true
+  },
+  {
+    "id": "voc_de_b2_p1_0039",
+    "languageCode": "de",
+    "levelCode": "B2",
+    "frameworkId": "cefr",
+    "word": "vernetzen",
+    "lemma": "vernetzen",
+    "translationVi": "Kết nối mạng lưới / liên kết",
+    "acceptedMeaningsVi": [
+      "kết nối mạng lưới",
+      "liên kết",
+      "kết nối với nhau"
+    ],
+    "difficultyTier": "advanced",
+    "partOfSpeech": "verb",
+    "topic": "Công Nghệ & Truyền Thông",
+    "deVerbForms": {
+      "present3rd": "vernetzt",
+      "preterite": "vernetzte",
+      "partizip2": "vernetzt",
+      "auxiliary": "haben",
+      "prepositionCase": "mit + Dativ"
+    },
+    "deCollocation": "Geräte miteinander vernetzen",
+    "pronunciationIpa": "/fɛɐ̯ˈnɛtsn̩/",
+    "pronunciation": "/fɛɐ̯ˈnɛtsn̩/",
+    "relatedWords": {
+      "synonyms": [
+        "verbinden",
+        "verknüpfen",
+        "koppeln"
+      ],
+      "antonyms": [
+        "trennen",
+        "isolieren"
+      ],
+      "collocations": [
+        "sich beruflich vernetzen",
+        "weltweit vernetzt sein",
+        "intelligente Systeme vernetzen"
+      ]
+    },
+    "exampleSentence": "Auf internationalen Fachmessen können sich junge Gründer schnell mit erfahrenen Investoren vernetzen.",
+    "exampleTranslationVi": "Tại các hội chợ chuyên ngành quốc tế, những nhà sáng lập trẻ có thể nhanh chóng kết nối với các nhà đầu tư giàu kinh nghiệm.",
+    "sourceDocId": "src_doc_phase1_german_b2",
+    "sourceBatchId": "batch_phase1_de_b2_001",
+    "sourceOrigin": "original_chmany",
+    "rightsStatus": "original_chmany",
+    "editorialStatus": "approved",
+    "verificationStatus": "published",
+    "contentVersion": "v2.0.0",
+    "isPublished": true
+  },
+  {
+    "id": "voc_de_b2_p1_0040",
+    "languageCode": "de",
+    "levelCode": "B2",
+    "frameworkId": "cefr",
+    "word": "digital",
+    "lemma": "digital",
+    "translationVi": "Kỹ thuật số / dạng số",
+    "acceptedMeaningsVi": [
+      "kỹ thuật số",
+      "dạng số",
+      "trực tuyến số hóa"
+    ],
+    "difficultyTier": "hard",
+    "partOfSpeech": "adjective",
+    "topic": "Công Nghệ & Truyền Thông",
+    "deCollocation": "digitale Medienkompetenz",
+    "pronunciationIpa": "/diɡiˈtaːl/",
+    "pronunciation": "/diɡiˈtaːl/",
+    "relatedWords": {
+      "synonyms": [
+        "elektronisch",
+        "computergestützt"
+      ],
+      "antonyms": [
+        "analog",
+        "gedruckt"
+      ],
+      "collocations": [
+        "digitale Medien",
+        "digitale Unterschrift",
+        "digitaler Wandel"
+      ]
+    },
+    "exampleSentence": "Viele Behörden ermöglichen es heute, Anträge vollständig digital von zu Hause aus einzureichen.",
+    "exampleTranslationVi": "Nhiều cơ quan công quyền ngày nay cho phép người dân nộp hồ sơ hoàn toàn theo hình thức kỹ thuật số ngay tại nhà.",
+    "sourceDocId": "src_doc_phase1_german_b2",
+    "sourceBatchId": "batch_phase1_de_b2_001",
+    "sourceOrigin": "original_chmany",
+    "rightsStatus": "original_chmany",
+    "editorialStatus": "approved",
+    "verificationStatus": "published",
+    "contentVersion": "v2.0.0",
+    "isPublished": true
+  },
+  {
+    "id": "voc_de_b2_p1_0041",
+    "languageCode": "de",
+    "levelCode": "B2",
+    "frameworkId": "cefr",
+    "word": "vertraulich",
+    "lemma": "vertraulich",
+    "translationVi": "Bảo mật / tuyệt mật / kín đáo",
+    "acceptedMeaningsVi": [
+      "bảo mật",
+      "kín đáo",
+      "mật",
+      "riêng tư"
+    ],
+    "difficultyTier": "advanced",
+    "partOfSpeech": "adjective",
+    "topic": "Công Nghệ & Truyền Thông",
+    "deCollocation": "vertrauliche Daten behandeln",
+    "pronunciationIpa": "/fɛɐ̯ˈtʁaʊ̯lɪç/",
+    "pronunciation": "/fɛɐ̯ˈtʁaʊ̯lɪç/",
+    "relatedWords": {
+      "synonyms": [
+        "geheim",
+        "diskret",
+        "intern"
+      ],
+      "antonyms": [
+        "öffentlich",
+        "allgemein zugänglich"
+      ],
+      "collocations": [
+        "streng vertraulich",
+        "vertrauliche Informationen weitergeben",
+        "vertraulich behandeln"
+      ]
+    },
+    "exampleSentence": "Alle im Rahmen der Kundenbefragung erhobenen Angaben werden selbstverständlich streng vertraulich behandelt.",
+    "exampleTranslationVi": "Tất cả thông tin thu thập được trong khuôn khổ khảo sát khách hàng đương nhiên sẽ được bảo mật tuyệt đối.",
+    "sourceDocId": "src_doc_phase1_german_b2",
+    "sourceBatchId": "batch_phase1_de_b2_001",
+    "sourceOrigin": "original_chmany",
+    "rightsStatus": "original_chmany",
+    "editorialStatus": "approved",
+    "verificationStatus": "published",
+    "contentVersion": "v2.0.0",
+    "isPublished": true
+  },
+  {
+    "id": "voc_de_b2_p1_0042",
+    "languageCode": "de",
+    "levelCode": "B2",
+    "frameworkId": "cefr",
+    "word": "inzwischen",
+    "lemma": "inzwischen",
+    "translationVi": "Trong khi đó / đến nay",
+    "acceptedMeaningsVi": [
+      "trong khi đó",
+      "đến nay",
+      "trong thời gian qua"
+    ],
+    "difficultyTier": "hard",
+    "partOfSpeech": "adverb",
+    "topic": "Công Nghệ & Truyền Thông",
+    "deCollocation": "inzwischen weit verbreitet sein",
+    "pronunciationIpa": "/ɪnˈtsvɪʃn̩/",
+    "pronunciation": "/ɪnˈtsvɪʃn̩/",
+    "relatedWords": {
+      "synonyms": [
+        "mittlerweile",
+        "unterdessen",
+        "in der Zwischenzeit"
+      ],
+      "antonyms": [
+        "ursprünglich",
+        "anfangs"
+      ],
+      "collocations": [
+        "inzwischen Standard sein",
+        "sich inzwischen verändert haben",
+        "inzwischen nutzen Millionen Menschen"
+      ]
+    },
+    "exampleSentence": "Früher lasen fast alle eine gedruckte Tageszeitung, inzwischen informieren sich viele überwiegend über Nachrichten-Apps.",
+    "exampleTranslationVi": "Trước đây hầu như ai cũng đọc báo giấy hằng ngày, còn đến nay nhiều người chủ yếu cập nhật tin tức qua các ứng dụng tin tức.",
+    "sourceDocId": "src_doc_phase1_german_b2",
+    "sourceBatchId": "batch_phase1_de_b2_001",
+    "sourceOrigin": "original_chmany",
+    "rightsStatus": "original_chmany",
+    "editorialStatus": "approved",
+    "verificationStatus": "published",
+    "contentVersion": "v2.0.0",
+    "isPublished": true
+  },
+  {
+    "id": "voc_de_b2_p1_0043",
+    "languageCode": "de",
+    "levelCode": "B2",
+    "frameworkId": "cefr",
+    "word": "die Gleichberechtigung",
+    "lemma": "Gleichberechtigung",
+    "translationVi": "Sự bình đẳng về quyền lợi",
+    "acceptedMeaningsVi": [
+      "sự bình đẳng về quyền lợi",
+      "bình đẳng giới",
+      "quyền bình đẳng"
+    ],
+    "difficultyTier": "advanced",
+    "partOfSpeech": "noun",
+    "topic": "Xã Hội & Chính Trị",
+    "deArticle": "die",
+    "dePlural": "(không có số nhiều)",
+    "deCollocation": "sich für Gleichberechtigung einsetzen",
+    "pronunciationIpa": "/ˈɡlaɪ̯çbəˌʁɛçtɪɡʊŋ/",
+    "pronunciation": "/ˈɡlaɪ̯çbəˌʁɛçtɪɡʊŋ/",
+    "relatedWords": {
+      "synonyms": [
+        "die Gleichstellung",
+        "die Chancengleichheit"
+      ],
+      "antonyms": [
+        "die Diskriminierung",
+        "die Benachteiligung"
+      ],
+      "collocations": [
+        "Gleichberechtigung von Mann und Frau",
+        "für Gleichberechtigung kämpfen",
+        "gesetzliche Gleichberechtigung"
+      ]
+    },
+    "exampleSentence": "Obwohl die Gleichberechtigung im Grundgesetz verankert ist, bestehen bei den Gehältern noch immer Unterschiede.",
+    "exampleTranslationVi": "Mặc dù quyền bình đẳng đã được ghi nhận trong Hiến pháp, sự chênh lệch về mức lương vẫn còn tồn tại.",
+    "sourceDocId": "src_doc_phase1_german_b2",
+    "sourceBatchId": "batch_phase1_de_b2_001",
+    "sourceOrigin": "original_chmany",
+    "rightsStatus": "original_chmany",
+    "editorialStatus": "approved",
+    "verificationStatus": "published",
+    "contentVersion": "v2.0.0",
+    "isPublished": true
+  },
+  {
+    "id": "voc_de_b2_p1_0044",
+    "languageCode": "de",
+    "levelCode": "B2",
+    "frameworkId": "cefr",
+    "word": "die Mehrheit",
+    "lemma": "Mehrheit",
+    "translationVi": "Đa số / phần lớn",
+    "acceptedMeaningsVi": [
+      "đa số",
+      "phần lớn",
+      "số đông"
+    ],
+    "difficultyTier": "advanced",
+    "partOfSpeech": "noun",
+    "topic": "Xã Hội & Chính Trị",
+    "deArticle": "die",
+    "dePlural": "die Mehrheiten",
+    "deCollocation": "die absolute Mehrheit gewinnen",
+    "pronunciationIpa": "/ˈmeːɐ̯haɪ̯t/",
+    "pronunciation": "/ˈmeːɐ̯haɪ̯t/",
+    "relatedWords": {
+      "synonyms": [
+        "der Großteil",
+        "die Mehrzahl",
+        "die Majorität"
+      ],
+      "antonyms": [
+        "die Minderheit"
+      ],
+      "collocations": [
+        "mit großer Mehrheit beschließen",
+        "eine knappe Mehrheit",
+        "die Mehrheit der Bevölkerung"
+      ]
+    },
+    "exampleSentence": "Eine deutliche Mehrheit der Befragten sprach sich für den weiteren Ausbau des öffentlichen Nahverkehrs aus.",
+    "exampleTranslationVi": "Đa số rõ rệt những người được khảo sát đã bày tỏ sự ủng hộ đối với việc tiếp tục mở rộng giao thông công cộng nội đô.",
+    "sourceDocId": "src_doc_phase1_german_b2",
+    "sourceBatchId": "batch_phase1_de_b2_001",
+    "sourceOrigin": "original_chmany",
+    "rightsStatus": "original_chmany",
+    "editorialStatus": "approved",
+    "verificationStatus": "published",
+    "contentVersion": "v2.0.0",
+    "isPublished": true
+  },
+  {
+    "id": "voc_de_b2_p1_0045",
+    "languageCode": "de",
+    "levelCode": "B2",
+    "frameworkId": "cefr",
+    "word": "die Minderheit",
+    "lemma": "Minderheit",
+    "translationVi": "Thiểu số",
+    "acceptedMeaningsVi": [
+      "thiểu số",
+      "nhóm thiểu số",
+      "số ít"
+    ],
+    "difficultyTier": "advanced",
+    "partOfSpeech": "noun",
+    "topic": "Xã Hội & Chính Trị",
+    "deArticle": "die",
+    "dePlural": "die Minderheiten",
+    "deCollocation": "die Rechte von Minderheiten schützen",
+    "pronunciationIpa": "/ˈmɪndɐhaɪ̯t/",
+    "pronunciation": "/ˈmɪndɐhaɪ̯t/",
+    "relatedWords": {
+      "synonyms": [
+        "die Minorität",
+        "die Minderzahl"
+      ],
+      "antonyms": [
+        "die Mehrheit"
+      ],
+      "collocations": [
+        "in der Minderheit sein",
+        "sprachliche Minderheiten",
+        "der Schutz von Minderheiten"
+      ]
+    },
+    "exampleSentence": "Eine lebendige Demokratie erkennt man daran, wie respektvoll sie mit den Interessen von Minderheiten umgeht.",
+    "exampleTranslationVi": "Một nền dân chủ vững mạnh được nhận biết qua cách xã hội đó tôn trọng và bảo vệ quyền lợi của các nhóm thiểu số.",
+    "sourceDocId": "src_doc_phase1_german_b2",
+    "sourceBatchId": "batch_phase1_de_b2_001",
+    "sourceOrigin": "original_chmany",
+    "rightsStatus": "original_chmany",
+    "editorialStatus": "approved",
+    "verificationStatus": "published",
+    "contentVersion": "v2.0.0",
+    "isPublished": true
+  },
+  {
+    "id": "voc_de_b2_p1_0046",
+    "languageCode": "de",
+    "levelCode": "B2",
+    "frameworkId": "cefr",
+    "word": "der Kompromiss",
+    "lemma": "Kompromiss",
+    "translationVi": "Sự thỏa hiệp / phương án dung hòa",
+    "acceptedMeaningsVi": [
+      "sự thỏa hiệp",
+      "thỏa thuận dung hòa",
+      "nhượng bộ chung"
+    ],
+    "difficultyTier": "advanced",
+    "partOfSpeech": "noun",
+    "topic": "Xã Hội & Chính Trị",
+    "deArticle": "der",
+    "dePlural": "die Kompromisse",
+    "deCollocation": "einen tragfähigen Kompromiss finden",
+    "pronunciationIpa": "/kɔmpʁoˈmɪs/",
+    "pronunciation": "/kɔmpʁoˈmɪs/",
+    "relatedWords": {
+      "synonyms": [
+        "die Einigung",
+        "der Ausgleich",
+        "die Übereinkunft"
+      ],
+      "antonyms": [
+        "die Konfrontation",
+        "die Unnachgiebigkeit"
+      ],
+      "collocations": [
+        "einen Kompromiss eingehen",
+        "zu Kompromissen bereit sein",
+        "einen faulen Kompromiss ablehnen"
+      ]
+    },
+    "exampleSentence": "Nach stundenlangen Verhandlungen konnten sich Gewerkschaften und Arbeitgeber schließlich auf einen fairen Kompromiss einigen.",
+    "exampleTranslationVi": "Sau nhiều giờ đàm phán, công đoàn và giới chủ cuối cùng đã đạt được một sự thỏa hiệp công bằng.",
+    "sourceDocId": "src_doc_phase1_german_b2",
+    "sourceBatchId": "batch_phase1_de_b2_001",
+    "sourceOrigin": "original_chmany",
+    "rightsStatus": "original_chmany",
+    "editorialStatus": "approved",
+    "verificationStatus": "published",
+    "contentVersion": "v2.0.0",
+    "isPublished": true
+  },
+  {
+    "id": "voc_de_b2_p1_0047",
+    "languageCode": "de",
+    "levelCode": "B2",
+    "frameworkId": "cefr",
+    "word": "die Demokratie",
+    "lemma": "Demokratie",
+    "translationVi": "Nền dân chủ / chế độ dân chủ",
+    "acceptedMeaningsVi": [
+      "nền dân chủ",
+      "dân chủ",
+      "chế độ dân chủ"
+    ],
+    "difficultyTier": "advanced",
+    "partOfSpeech": "noun",
+    "topic": "Xã Hội & Chính Trị",
+    "deArticle": "die",
+    "dePlural": "die Demokratien",
+    "deCollocation": "die Demokratie stärken",
+    "pronunciationIpa": "/demokʁaˈtiː/",
+    "pronunciation": "/demokʁaˈtiː/",
+    "relatedWords": {
+      "synonyms": [
+        "die Volksherrschaft",
+        "der Rechtsstaat"
+      ],
+      "antonyms": [
+        "die Diktatur",
+        "die Autokratie"
+      ],
+      "collocations": [
+        "parlamentarische Demokratie",
+        "die Demokratie verteidigen",
+        "in einer Demokratie leben"
+      ]
+    },
+    "exampleSentence": "Freie Wahlen und Meinungsfreiheit bilden die unverzichtbaren Säulen jeder funktionierenden Demokratie.",
+    "exampleTranslationVi": "Bầu cử tự do và tự do ngôn luận là những trụ cột không thể thiếu của mọi nền dân chủ vận hành đúng nghĩa.",
+    "sourceDocId": "src_doc_phase1_german_b2",
+    "sourceBatchId": "batch_phase1_de_b2_001",
+    "sourceOrigin": "original_chmany",
+    "rightsStatus": "original_chmany",
+    "editorialStatus": "approved",
+    "verificationStatus": "published",
+    "contentVersion": "v2.0.0",
+    "isPublished": true
+  },
+  {
+    "id": "voc_de_b2_p1_0048",
+    "languageCode": "de",
+    "levelCode": "B2",
+    "frameworkId": "cefr",
+    "word": "die Integration",
+    "lemma": "Integration",
+    "translationVi": "Sự hội nhập / hòa nhập",
+    "acceptedMeaningsVi": [
+      "sự hội nhập",
+      "hòa nhập cộng đồng",
+      "sự tích hợp"
+    ],
+    "difficultyTier": "advanced",
+    "partOfSpeech": "noun",
+    "topic": "Xã Hội & Chính Trị",
+    "deArticle": "die",
+    "dePlural": "(không có số nhiều)",
+    "deCollocation": "die gesellschaftliche Integration fördern",
+    "pronunciationIpa": "/ɪnteɡʁaˈtsi̯oːn/",
+    "pronunciation": "/ɪnteɡʁaˈtsi̯oːn/",
+    "relatedWords": {
+      "synonyms": [
+        "die Eingliederung",
+        "die Einbindung",
+        "die Inklusion"
+      ],
+      "antonyms": [
+        "die Ausgrenzung",
+        "die Isolation"
+      ],
+      "collocations": [
+        "gelungene Integration",
+        "Integration in den Arbeitsmarkt",
+        "Sprachkurse zur Integration"
+      ]
+    },
+    "exampleSentence": "Das Erlernen der Landessprache gilt als einer der wichtigsten Schlüssel für eine erfolgreiche Integration.",
+    "exampleTranslationVi": "Việc học ngôn ngữ bản địa được xem là một trong những chìa khóa quan trọng nhất cho sự hội nhập thành công.",
+    "sourceDocId": "src_doc_phase1_german_b2",
+    "sourceBatchId": "batch_phase1_de_b2_001",
+    "sourceOrigin": "original_chmany",
+    "rightsStatus": "original_chmany",
+    "editorialStatus": "approved",
+    "verificationStatus": "published",
+    "contentVersion": "v2.0.0",
+    "isPublished": true
+  },
+  {
+    "id": "voc_de_b2_p1_0049",
+    "languageCode": "de",
+    "levelCode": "B2",
+    "frameworkId": "cefr",
+    "word": "sich engagieren",
+    "lemma": "sich engagieren",
+    "translationVi": "Tích cực tham gia / dấn thân",
+    "acceptedMeaningsVi": [
+      "tích cực tham gia",
+      "dấn thân",
+      "tình nguyện đóng góp"
+    ],
+    "difficultyTier": "advanced",
+    "partOfSpeech": "verb",
+    "topic": "Xã Hội & Chính Trị",
+    "deVerbForms": {
+      "present3rd": "engagiert sich",
+      "preterite": "engagierte sich",
+      "partizip2": "engagiert",
+      "auxiliary": "haben",
+      "prepositionCase": "für + Akkusativ / in + Dativ"
+    },
+    "deCollocation": "sich ehrenamtlich engagieren",
+    "pronunciationIpa": "/zɪç ɑ̃ɡaˈʒiːʁən/",
+    "pronunciation": "/zɪç ɑ̃ɡaˈʒiːʁən/",
+    "relatedWords": {
+      "synonyms": [
+        "sich einsetzen",
+        "mitwirken",
+        "aktiv werden"
+      ],
+      "antonyms": [
+        "sich heraushalten",
+        "passiv bleiben"
+      ],
+      "collocations": [
+        "sich politisch engagieren",
+        "sich sozial engagieren",
+        "sich für Jugendliche engagieren"
+      ]
+    },
+    "exampleSentence": "Neben ihrem Studium engagiert sich Hannah ehrenamtlich in einem Verein für benachteiligte Kinder.",
+    "exampleTranslationVi": "Bên cạnh việc học đại học, Hannah còn tích cực tham gia tình nguyện tại một hiệp hội hỗ trợ trẻ em có hoàn cảnh khó khăn.",
+    "sourceDocId": "src_doc_phase1_german_b2",
+    "sourceBatchId": "batch_phase1_de_b2_001",
+    "sourceOrigin": "original_chmany",
+    "rightsStatus": "original_chmany",
+    "editorialStatus": "approved",
+    "verificationStatus": "published",
+    "contentVersion": "v2.0.0",
+    "isPublished": true
+  },
+  {
+    "id": "voc_de_b2_p1_0050",
+    "languageCode": "de",
+    "levelCode": "B2",
+    "frameworkId": "cefr",
+    "word": "abstimmen",
+    "lemma": "abstimmen",
+    "translationVi": "Bỏ phiếu / biểu quyết / thống nhất",
+    "acceptedMeaningsVi": [
+      "bỏ phiếu",
+      "biểu quyết",
+      "phối hợp thống nhất"
+    ],
+    "difficultyTier": "advanced",
+    "partOfSpeech": "verb",
+    "topic": "Xã Hội & Chính Trị",
+    "deVerbForms": {
+      "present3rd": "stimmt ab",
+      "preterite": "stimmte ab",
+      "partizip2": "abgestimmt",
+      "auxiliary": "haben",
+      "separablePrefix": "ab",
+      "prepositionCase": "über + Akkusativ"
+    },
+    "deCollocation": "über einen Gesetzentwurf abstimmen",
+    "pronunciationIpa": "/ˈapˌʃtɪmən/",
+    "pronunciation": "/ˈapˌʃtɪmən/",
+    "relatedWords": {
+      "synonyms": [
+        "wählen",
+        "votieren",
+        "entscheiden"
+      ],
+      "antonyms": [
+        "sich enthalten"
+      ],
+      "collocations": [
+        "geheim abstimmen",
+        "über einen Vorschlag abstimmen",
+        "Termine miteinander abstimmen"
+      ]
+    },
+    "exampleSentence": "In der kommenden Woche stimmt der Bundestag abschließend über das neue Klimaschutzgesetz ab.",
+    "exampleTranslationVi": "Trong tuần tới, Quốc hội Liên bang Đức sẽ bỏ phiếu biểu quyết lần cuối về đạo luật bảo vệ khí hậu mới.",
+    "sourceDocId": "src_doc_phase1_german_b2",
+    "sourceBatchId": "batch_phase1_de_b2_001",
+    "sourceOrigin": "original_chmany",
+    "rightsStatus": "original_chmany",
+    "editorialStatus": "approved",
+    "verificationStatus": "published",
+    "contentVersion": "v2.0.0",
+    "isPublished": true
+  },
+  {
+    "id": "voc_de_b2_p1_0051",
+    "languageCode": "de",
+    "levelCode": "B2",
+    "frameworkId": "cefr",
+    "word": "durchsetzen",
+    "lemma": "durchsetzen",
+    "translationVi": "Thực thi / đạt được ý muốn / áp đặt thành công",
+    "acceptedMeaningsVi": [
+      "thực thi",
+      "đạt được yêu cầu",
+      "thuyết phục thông qua",
+      "khẳng định được vị thế"
+    ],
+    "difficultyTier": "advanced",
+    "partOfSpeech": "verb",
+    "topic": "Xã Hội & Chính Trị",
+    "deVerbForms": {
+      "present3rd": "setzt durch",
+      "preterite": "setzte durch",
+      "partizip2": "durchgesetzt",
+      "auxiliary": "haben",
+      "separablePrefix": "durch",
+      "prepositionCase": "gegen + Akkusativ"
+    },
+    "deCollocation": "seine Forderungen durchsetzen",
+    "pronunciationIpa": "/ˈdʊʁçˌzɛtsn̩/",
+    "pronunciation": "/ˈdʊʁçˌzɛtsn̩/",
+    "relatedWords": {
+      "synonyms": [
+        "erreichen",
+        "verwirklichen",
+        "sich behaupten"
+      ],
+      "antonyms": [
+        "nachgeben",
+        "scheitern",
+        "aufgeben"
+      ],
+      "collocations": [
+        "ein Gesetz durchsetzen",
+        "sich gegen Widerstände durchsetzen",
+        "eine Idee durchsetzen"
+      ]
+    },
+    "exampleSentence": "Die Bürgerinitiative konnte ihre Forderung nach einer verkehrsberuhigten Zone trotz langer Kritik durchsetzen.",
+    "exampleTranslationVi": "Nhóm sáng kiến công dân đã thực hiện thành công yêu cầu lập khu vực hạn chế xe cộ bất chấp những lời chỉ trích kéo dài.",
+    "sourceDocId": "src_doc_phase1_german_b2",
+    "sourceBatchId": "batch_phase1_de_b2_001",
+    "sourceOrigin": "original_chmany",
+    "rightsStatus": "original_chmany",
+    "editorialStatus": "approved",
+    "verificationStatus": "published",
+    "contentVersion": "v2.0.0",
+    "isPublished": true
+  },
+  {
+    "id": "voc_de_b2_p1_0052",
+    "languageCode": "de",
+    "levelCode": "B2",
+    "frameworkId": "cefr",
+    "word": "fordern",
+    "lemma": "fordern",
+    "translationVi": "Yêu cầu / đòi hỏi",
+    "acceptedMeaningsVi": [
+      "yêu cầu",
+      "đòi hỏi",
+      "kiến nghị mạnh mẽ"
+    ],
+    "difficultyTier": "advanced",
+    "partOfSpeech": "verb",
+    "topic": "Xã Hội & Chính Trị",
+    "deVerbForms": {
+      "present3rd": "fordert",
+      "preterite": "forderte",
+      "partizip2": "gefordert",
+      "auxiliary": "haben",
+      "prepositionCase": "von + Dativ"
+    },
+    "deCollocation": "mehr Transparenz fordern",
+    "pronunciationIpa": "/ˈfɔʁdɐn/",
+    "pronunciation": "/ˈfɔʁdɐn/",
+    "relatedWords": {
+      "synonyms": [
+        "verlangen",
+        "beanspruchen",
+        "einfordern"
+      ],
+      "antonyms": [
+        "anbieten",
+        "gewähren",
+        "verzichten"
+      ],
+      "collocations": [
+        "höhere Löhne fordern",
+        "Reformen fordern",
+        "zum Handeln fordern"
+      ]
+    },
+    "exampleSentence": "Zahlreiche Verbände fordern von der Regierung deutlich höhere Investitionen in bezahlbaren Wohnraum.",
+    "exampleTranslationVi": "Nhiều hiệp hội yêu cầu chính phủ đầu tư cao hơn đáng kể vào nhà ở có giá phải chăng.",
+    "sourceDocId": "src_doc_phase1_german_b2",
+    "sourceBatchId": "batch_phase1_de_b2_001",
+    "sourceOrigin": "original_chmany",
+    "rightsStatus": "original_chmany",
+    "editorialStatus": "approved",
+    "verificationStatus": "published",
+    "contentVersion": "v2.0.0",
+    "isPublished": true
+  },
+  {
+    "id": "voc_de_b2_p1_0053",
+    "languageCode": "de",
+    "levelCode": "B2",
+    "frameworkId": "cefr",
+    "word": "gerecht",
+    "lemma": "gerecht",
+    "translationVi": "Công bằng / chính đáng",
+    "acceptedMeaningsVi": [
+      "công bằng",
+      "chính đáng",
+      "công minh"
+    ],
+    "difficultyTier": "advanced",
+    "partOfSpeech": "adjective",
+    "topic": "Xã Hội & Chính Trị",
+    "deCollocation": "eine gerechte Verteilung",
+    "pronunciationIpa": "/ɡəˈʁɛçt/",
+    "pronunciation": "/ɡəˈʁɛçt/",
+    "relatedWords": {
+      "synonyms": [
+        "fair",
+        "angemessen",
+        "unparteiisch"
+      ],
+      "antonyms": [
+        "ungerecht",
+        "unfair",
+        "einseitig"
+      ],
+      "collocations": [
+        "sozial gerecht",
+        "ein gerechtes Urteil",
+        "den Erwartungen gerecht werden"
+      ]
+    },
+    "exampleSentence": "Ein gerechtes Steuersystem sollte dafür sorgen, dass starke Schultern einen größeren Beitrag leisten als schwache.",
+    "exampleTranslationVi": "Một hệ thống thuế công bằng cần bảo đảm rằng những người có thu nhập cao đóng góp phần lớn hơn so với người thu nhập thấp.",
+    "sourceDocId": "src_doc_phase1_german_b2",
+    "sourceBatchId": "batch_phase1_de_b2_001",
+    "sourceOrigin": "original_chmany",
+    "rightsStatus": "original_chmany",
+    "editorialStatus": "approved",
+    "verificationStatus": "published",
+    "contentVersion": "v2.0.0",
+    "isPublished": true
+  },
+  {
+    "id": "voc_de_b2_p1_0054",
+    "languageCode": "de",
+    "levelCode": "B2",
+    "frameworkId": "cefr",
+    "word": "verantwortlich",
+    "lemma": "verantwortlich",
+    "translationVi": "Chịu trách nhiệm / có trách nhiệm",
+    "acceptedMeaningsVi": [
+      "chịu trách nhiệm",
+      "có trách nhiệm",
+      "phụ trách"
+    ],
+    "difficultyTier": "advanced",
+    "partOfSpeech": "adjective",
+    "topic": "Xã Hội & Chính Trị",
+    "deCollocation": "für etwas verantwortlich sein",
+    "pronunciationIpa": "/fɛɐ̯ˈʔantvɔʁtlɪç/",
+    "pronunciation": "/fɛɐ̯ˈʔantvɔʁtlɪç/",
+    "relatedWords": {
+      "synonyms": [
+        "zuständig",
+        "verantwortungsbewusst",
+        "haftbar"
+      ],
+      "antonyms": [
+        "verantwortungslos",
+        "unzuständig"
+      ],
+      "collocations": [
+        "jemanden für etwas verantwortlich machen",
+        "verantwortlich handeln",
+        "verantwortliche Position"
+      ]
+    },
+    "exampleSentence": "Nicht nur die Politik, sondern auch große Konzerne sind für faire Arbeitsbedingungen in ihren Lieferketten verantwortlich.",
+    "exampleTranslationVi": "Không chỉ giới chính trị mà cả các tập đoàn lớn cũng phải chịu trách nhiệm về điều kiện làm việc công bằng trong chuỗi cung ứng của mình.",
+    "sourceDocId": "src_doc_phase1_german_b2",
+    "sourceBatchId": "batch_phase1_de_b2_001",
+    "sourceOrigin": "original_chmany",
+    "rightsStatus": "original_chmany",
+    "editorialStatus": "approved",
+    "verificationStatus": "published",
+    "contentVersion": "v2.0.0",
+    "isPublished": true
+  },
+  {
+    "id": "voc_de_b2_p1_0055",
+    "languageCode": "de",
+    "levelCode": "B2",
+    "frameworkId": "cefr",
+    "word": "in Kraft treten",
+    "lemma": "in Kraft treten",
+    "translationVi": "Có hiệu lực (luật, quy định)",
+    "acceptedMeaningsVi": [
+      "có hiệu lực",
+      "bắt đầu áp dụng",
+      "chính thức thi hành"
+    ],
+    "difficultyTier": "advanced",
+    "partOfSpeech": "phrase",
+    "topic": "Xã Hội & Chính Trị",
+    "deCollocation": "zum ersten Januar in Kraft treten",
+    "pronunciationIpa": "/ɪn kʁaft ˈtʁeːtn̩/",
+    "pronunciation": "/ɪn kʁaft ˈtʁeːtn̩/",
+    "relatedWords": {
+      "synonyms": [
+        "wirksam werden",
+        "gültig werden"
+      ],
+      "antonyms": [
+        "außer Kraft treten",
+        "aufgehoben werden"
+      ],
+      "collocations": [
+        "ein neues Gesetz tritt in Kraft",
+        "sofort in Kraft treten",
+        "rückwirkend in Kraft treten"
+      ]
+    },
+    "exampleSentence": "Die neuen Vorschriften zur Kennzeichnung von Lebensmitteln treten am ersten Juli landesweit in Kraft.",
+    "exampleTranslationVi": "Các quy định mới về ghi nhãn thực phẩm sẽ chính thức có hiệu lực trên toàn quốc từ ngày mùng một tháng Bảy.",
+    "sourceDocId": "src_doc_phase1_german_b2",
+    "sourceBatchId": "batch_phase1_de_b2_001",
+    "sourceOrigin": "original_chmany",
+    "rightsStatus": "original_chmany",
+    "editorialStatus": "approved",
+    "verificationStatus": "published",
+    "contentVersion": "v2.0.0",
+    "isPublished": true
+  },
+  {
+    "id": "voc_de_b2_p1_0056",
+    "languageCode": "de",
+    "levelCode": "B2",
+    "frameworkId": "cefr",
+    "word": "die Forschung",
+    "lemma": "Forschung",
+    "translationVi": "Nghiên cứu khoa học",
+    "acceptedMeaningsVi": [
+      "nghiên cứu khoa học",
+      "công tác nghiên cứu",
+      "nghiên cứu chuyên sâu"
+    ],
+    "difficultyTier": "advanced",
+    "partOfSpeech": "noun",
+    "topic": "Giáo Dục & Khoa Học",
+    "deArticle": "die",
+    "dePlural": "die Forschungen",
+    "deCollocation": "in die medizinische Forschung investieren",
+    "pronunciationIpa": "/ˈfɔʁʃʊŋ/",
+    "pronunciation": "/ˈfɔʁʃʊŋ/",
+    "relatedWords": {
+      "synonyms": [
+        "die Wissenschaft",
+        "die Untersuchung",
+        "die Erforschung"
+      ],
+      "antonyms": [
+        "die Praxis",
+        "die Anwendung"
+      ],
+      "collocations": [
+        "Grundlagenforschung betreiben",
+        "Ergebnisse der Forschung",
+        "Forschung und Entwicklung"
+      ]
+    },
+    "exampleSentence": "Die Universität erhält in diesem Jahr zusätzliche Fördermittel für ihre Forschung im Bereich der Batterietechnologie.",
+    "exampleTranslationVi": "Năm nay trường đại học nhận thêm nguồn tài trợ cho công tác nghiên cứu trong lĩnh vực công nghệ pin.",
+    "sourceDocId": "src_doc_phase1_german_b2",
+    "sourceBatchId": "batch_phase1_de_b2_001",
+    "sourceOrigin": "original_chmany",
+    "rightsStatus": "original_chmany",
+    "editorialStatus": "approved",
+    "verificationStatus": "published",
+    "contentVersion": "v2.0.0",
+    "isPublished": true
+  },
+  {
+    "id": "voc_de_b2_p1_0057",
+    "languageCode": "de",
+    "levelCode": "B2",
+    "frameworkId": "cefr",
+    "word": "die Erkenntnis",
+    "lemma": "Erkenntnis",
+    "translationVi": "Nhận thức / phát hiện khoa học",
+    "acceptedMeaningsVi": [
+      "nhận thức",
+      "phát hiện khoa học",
+      "kết luận rút ra"
+    ],
+    "difficultyTier": "advanced",
+    "partOfSpeech": "noun",
+    "topic": "Giáo Dục & Khoa Học",
+    "deArticle": "die",
+    "dePlural": "die Erkenntnisse",
+    "deCollocation": "zu einer neuen Erkenntnis gelangen",
+    "pronunciationIpa": "/ɛɐ̯ˈkɛntnɪs/",
+    "pronunciation": "/ɛɐ̯ˈkɛntnɪs/",
+    "relatedWords": {
+      "synonyms": [
+        "die Einsicht",
+        "der Befund",
+        "die Feststellung"
+      ],
+      "antonyms": [
+        "der Irrtum",
+        "die Unwissenheit"
+      ],
+      "collocations": [
+        "wissenschaftliche Erkenntnisse",
+        "zu der Erkenntnis kommen, dass",
+        "aktuelle Erkenntnisse berücksichtigen"
+      ]
+    },
+    "exampleSentence": "Die Langzeitstudie lieferte wichtige neue Erkenntnisse über den Zusammenhang zwischen Schlafmangel und Konzentrationsfähigkeit.",
+    "exampleTranslationVi": "Nghiên cứu dài hạn đã mang lại nhiều phát hiện quan trọng mới về mối liên hệ giữa tình trạng thiếu ngủ và khả năng tập trung.",
+    "sourceDocId": "src_doc_phase1_german_b2",
+    "sourceBatchId": "batch_phase1_de_b2_001",
+    "sourceOrigin": "original_chmany",
+    "rightsStatus": "original_chmany",
+    "editorialStatus": "approved",
+    "verificationStatus": "published",
+    "contentVersion": "v2.0.0",
+    "isPublished": true
+  },
+  {
+    "id": "voc_de_b2_p1_0058",
+    "languageCode": "de",
+    "levelCode": "B2",
+    "frameworkId": "cefr",
+    "word": "das Stipendium",
+    "lemma": "Stipendium",
+    "translationVi": "Học bổng",
+    "acceptedMeaningsVi": [
+      "học bổng",
+      "suất học bổng",
+      "trợ cấp học tập"
+    ],
+    "difficultyTier": "advanced",
+    "partOfSpeech": "noun",
+    "topic": "Giáo Dục & Khoa Học",
+    "deArticle": "das",
+    "dePlural": "die Stipendien",
+    "deCollocation": "sich um ein Stipendium bewerben",
+    "pronunciationIpa": "/ʃtiˈpɛndi̯ʊm/",
+    "pronunciation": "/ʃtiˈpɛndi̯ʊm/",
+    "relatedWords": {
+      "synonyms": [
+        "die Studienförderung",
+        "das Förderprogramm"
+      ],
+      "antonyms": [
+        "die Studiengebühr"
+      ],
+      "collocations": [
+        "ein Stipendium erhalten",
+        "ein Vollstipendium vergeben",
+        "durch ein Stipendium finanziert werden"
+      ]
+    },
+    "exampleSentence": "Dank eines Stipendiums des DAAD kann Minh sein Masterstudium an der Technischen Universität Berlin finanzieren.",
+    "exampleTranslationVi": "Nhờ học bổng của DAAD, Minh có thể trang trải chi phí cho chương trình học thạc sĩ tại Đại học Kỹ thuật Berlin.",
+    "sourceDocId": "src_doc_phase1_german_b2",
+    "sourceBatchId": "batch_phase1_de_b2_001",
+    "sourceOrigin": "original_chmany",
+    "rightsStatus": "original_chmany",
+    "editorialStatus": "approved",
+    "verificationStatus": "published",
+    "contentVersion": "v2.0.0",
+    "isPublished": true
+  },
+  {
+    "id": "voc_de_b2_p1_0059",
+    "languageCode": "de",
+    "levelCode": "B2",
+    "frameworkId": "cefr",
+    "word": "die Wissenschaft",
+    "lemma": "Wissenschaft",
+    "translationVi": "Khoa học / ngành khoa học",
+    "acceptedMeaningsVi": [
+      "khoa học",
+      "ngành khoa học",
+      "giới khoa học"
+    ],
+    "difficultyTier": "hard",
+    "partOfSpeech": "noun",
+    "topic": "Giáo Dục & Khoa Học",
+    "deArticle": "die",
+    "dePlural": "die Wissenschaften",
+    "deCollocation": "auf dem neuesten Stand der Wissenschaft",
+    "pronunciationIpa": "/ˈvɪsn̩ʃaft/",
+    "pronunciation": "/ˈvɪsn̩ʃaft/",
+    "relatedWords": {
+      "synonyms": [
+        "die Forschung",
+        "die Fachdisziplin"
+      ],
+      "antonyms": [
+        "der Aberglaube",
+        "die Spekulation"
+      ],
+      "collocations": [
+        "Natur- und Geisteswissenschaften",
+        "in der Wissenschaft tätig sein",
+        "die Freiheit der Wissenschaft"
+      ]
+    },
+    "exampleSentence": "Eine enge Zusammenarbeit zwischen Wissenschaft und Wirtschaft beschleunigt die Entwicklung alltagstauglicher Innovationen.",
+    "exampleTranslationVi": "Sự hợp tác chặt chẽ giữa giới khoa học và nền kinh tế thúc đẩy nhanh quá trình phát triển các sáng kiến ứng dụng được vào đời sống.",
+    "sourceDocId": "src_doc_phase1_german_b2",
+    "sourceBatchId": "batch_phase1_de_b2_001",
+    "sourceOrigin": "original_chmany",
+    "rightsStatus": "original_chmany",
+    "editorialStatus": "approved",
+    "verificationStatus": "published",
+    "contentVersion": "v2.0.0",
+    "isPublished": true
+  },
+  {
+    "id": "voc_de_b2_p1_0060",
+    "languageCode": "de",
+    "levelCode": "B2",
+    "frameworkId": "cefr",
+    "word": "die Bildung",
+    "lemma": "Bildung",
+    "translationVi": "Giáo dục / học vấn",
+    "acceptedMeaningsVi": [
+      "giáo dục",
+      "học vấn",
+      "nền giáo dục"
+    ],
+    "difficultyTier": "hard",
+    "partOfSpeech": "noun",
+    "topic": "Giáo Dục & Khoa Học",
+    "deArticle": "die",
+    "dePlural": "(không có số nhiều)",
+    "deCollocation": "gleichen Zugang zu Bildung sichern",
+    "pronunciationIpa": "/ˈbɪldʊŋ/",
+    "pronunciation": "/ˈbɪldʊŋ/",
+    "relatedWords": {
+      "synonyms": [
+        "die Ausbildung",
+        "die Erziehung",
+        "das Wissen"
+      ],
+      "antonyms": [
+        "die Unbildung",
+        "die Unwissenheit"
+      ],
+      "collocations": [
+        "schulische Bildung",
+        "allgemeine Bildung",
+        "in Bildung investieren"
+      ]
+    },
+    "exampleSentence": "Gute schulische Bildung eröffnet jungen Menschen bessere Berufschancen und fördert den gesellschaftlichen Zusammenhalt.",
+    "exampleTranslationVi": "Nền giáo dục học đường chất lượng mở ra cho người trẻ nhiều cơ hội nghề nghiệp tốt hơn và thúc đẩy sự gắn kết xã hội.",
+    "sourceDocId": "src_doc_phase1_german_b2",
+    "sourceBatchId": "batch_phase1_de_b2_001",
+    "sourceOrigin": "original_chmany",
+    "rightsStatus": "original_chmany",
+    "editorialStatus": "approved",
+    "verificationStatus": "published",
+    "contentVersion": "v2.0.0",
+    "isPublished": true
+  },
+  {
+    "id": "voc_de_b2_p1_0061",
+    "languageCode": "de",
+    "levelCode": "B2",
+    "frameworkId": "cefr",
+    "word": "untersuchen",
+    "lemma": "untersuchen",
+    "translationVi": "Nghiên cứu / khảo sát / kiểm tra",
+    "acceptedMeaningsVi": [
+      "nghiên cứu",
+      "khảo sát",
+      "kiểm tra",
+      "điều tra"
+    ],
+    "difficultyTier": "hard",
+    "partOfSpeech": "verb",
+    "topic": "Giáo Dục & Khoa Học",
+    "deVerbForms": {
+      "present3rd": "untersucht",
+      "preterite": "untersuchte",
+      "partizip2": "untersucht",
+      "auxiliary": "haben"
+    },
+    "deCollocation": "einen Zusammenhang genau untersuchen",
+    "pronunciationIpa": "/ʊntɐˈzuːxn̩/",
+    "pronunciation": "/ʊntɐˈzuːxn̩/",
+    "relatedWords": {
+      "synonyms": [
+        "erforschen",
+        "prüfen",
+        "analysieren"
+      ],
+      "antonyms": [
+        "ignorieren",
+        "übersehen"
+      ],
+      "collocations": [
+        "im Labor untersuchen",
+        "die Ursachen untersuchen",
+        "wissenschaftlich untersuchen"
+      ]
+    },
+    "exampleSentence": "Ein internationales Forscherteam untersucht derzeit, wie sich Mikroplastik langfristig auf landwirtschaftliche Böden auswirkt.",
+    "exampleTranslationVi": "Một nhóm nghiên cứu quốc tế hiện đang khảo sát tác động lâu dài của hạt vi nhựa đối với đất nông nghiệp.",
+    "sourceDocId": "src_doc_phase1_german_b2",
+    "sourceBatchId": "batch_phase1_de_b2_001",
+    "sourceOrigin": "original_chmany",
+    "rightsStatus": "original_chmany",
+    "editorialStatus": "approved",
+    "verificationStatus": "published",
+    "contentVersion": "v2.0.0",
+    "isPublished": true
+  },
+  {
+    "id": "voc_de_b2_p1_0062",
+    "languageCode": "de",
+    "levelCode": "B2",
+    "frameworkId": "cefr",
+    "word": "beweisen",
+    "lemma": "beweisen",
+    "translationVi": "Chứng minh / chứng tỏ",
+    "acceptedMeaningsVi": [
+      "chứng minh",
+      "chứng tỏ",
+      "minh chứng"
+    ],
+    "difficultyTier": "advanced",
+    "partOfSpeech": "verb",
+    "topic": "Giáo Dục & Khoa Học",
+    "deVerbForms": {
+      "present3rd": "beweist",
+      "preterite": "bewies",
+      "partizip2": "bewiesen",
+      "auxiliary": "haben"
+    },
+    "deCollocation": "eine These eindeutig beweisen",
+    "pronunciationIpa": "/bəˈvaɪ̯zn̩/",
+    "pronunciation": "/bəˈvaɪ̯zn̩/",
+    "relatedWords": {
+      "synonyms": [
+        "belegen",
+        "nachweisen",
+        "bestätigen"
+      ],
+      "antonyms": [
+        "widerlegen",
+        "bezweifeln"
+      ],
+      "collocations": [
+        "durch Experimente beweisen",
+        "das Gegenteil beweisen",
+        "Mut beweisen"
+      ]
+    },
+    "exampleSentence": "Die vorgelegten Messdaten beweisen eindeutig, dass das neue Verfahren deutlich weniger Energie verbraucht als bisher angenommen.",
+    "exampleTranslationVi": "Các dữ liệu đo đạc được đưa ra chứng minh rõ ràng rằng quy trình mới tiêu thụ ít năng lượng hơn hẳn so với giả định trước đây.",
+    "sourceDocId": "src_doc_phase1_german_b2",
+    "sourceBatchId": "batch_phase1_de_b2_001",
+    "sourceOrigin": "original_chmany",
+    "rightsStatus": "original_chmany",
+    "editorialStatus": "approved",
+    "verificationStatus": "published",
+    "contentVersion": "v2.0.0",
+    "isPublished": true
+  },
+  {
+    "id": "voc_de_b2_p1_0063",
+    "languageCode": "de",
+    "levelCode": "B2",
+    "frameworkId": "cefr",
+    "word": "zusammenfassen",
+    "lemma": "zusammenfassen",
+    "translationVi": "Tóm tắt / tổng hợp lại",
+    "acceptedMeaningsVi": [
+      "tóm tắt",
+      "tổng hợp lại",
+      "khái quát lại"
+    ],
+    "difficultyTier": "advanced",
+    "partOfSpeech": "verb",
+    "topic": "Giáo Dục & Khoa Học",
+    "deVerbForms": {
+      "present3rd": "fasst zusammen",
+      "preterite": "fasste zusammen",
+      "partizip2": "zusammengefasst",
+      "auxiliary": "haben",
+      "separablePrefix": "zusammen"
+    },
+    "deCollocation": "die wichtigsten Punkte kurz zusammenfassen",
+    "pronunciationIpa": "/tsuˈzamənˌfasn̩/",
+    "pronunciation": "/tsuˈzamənˌfasn̩/",
+    "relatedWords": {
+      "synonyms": [
+        "resümieren",
+        "bündeln",
+        "kurz darstellen"
+      ],
+      "antonyms": [
+        "ausführen",
+        "aufgliedern"
+      ],
+      "collocations": [
+        "einen Text zusammenfassen",
+        "die Ergebnisse zusammenfassen",
+        "zusammenfassend lässt sich sagen"
+      ]
+    },
+    "exampleSentence": "Am Ende Ihres Vortrags sollten Sie die zentralen Argumente noch einmal übersichtlich in drei Sätzen zusammenfassen.",
+    "exampleTranslationVi": "Ở phần cuối bài thuyết trình, bạn nên tóm tắt lại các luận điểm trọng tâm một cách mạch lạc trong ba câu.",
+    "sourceDocId": "src_doc_phase1_german_b2",
+    "sourceBatchId": "batch_phase1_de_b2_001",
+    "sourceOrigin": "original_chmany",
+    "rightsStatus": "original_chmany",
+    "editorialStatus": "approved",
+    "verificationStatus": "published",
+    "contentVersion": "v2.0.0",
+    "isPublished": true
+  },
+  {
+    "id": "voc_de_b2_p1_0064",
+    "languageCode": "de",
+    "levelCode": "B2",
+    "frameworkId": "cefr",
+    "word": "nachweisen",
+    "lemma": "nachweisen",
+    "translationVi": "Chứng minh bằng chứng cứ / phát hiện ra",
+    "acceptedMeaningsVi": [
+      "chứng minh bằng chứng cứ",
+      "xác minh",
+      "phát hiện có dấu vết"
+    ],
+    "difficultyTier": "advanced",
+    "partOfSpeech": "verb",
+    "topic": "Giáo Dục & Khoa Học",
+    "deVerbForms": {
+      "present3rd": "weist nach",
+      "preterite": "wies nach",
+      "partizip2": "nachgewiesen",
+      "auxiliary": "haben",
+      "separablePrefix": "nach"
+    },
+    "deCollocation": "Sprachkenntnisse durch ein Zertifikat nachweisen",
+    "pronunciationIpa": "/ˈnaːxˌvaɪ̯zn̩/",
+    "pronunciation": "/ˈnaːxˌvaɪ̯zn̩/",
+    "relatedWords": {
+      "synonyms": [
+        "belegen",
+        "beweisen",
+        "aufzeigen"
+      ],
+      "antonyms": [
+        "widerlegen",
+        "vermuten"
+      ],
+      "collocations": [
+        "Kenntnisse nachweisen",
+        "einen Fehler nachweisen",
+        "wissenschaftlich nachgewiesen sein"
+      ]
+    },
+    "exampleSentence": "Für die Zulassung zum Studium müssen ausländische Bewerber ihre Deutschkenntnisse mit einem anerkannten Zertifikat nachweisen.",
+    "exampleTranslationVi": "Để được xét tuyển vào đại học, ứng viên quốc tế phải chứng minh trình độ tiếng Đức bằng một chứng chỉ được công nhận.",
+    "sourceDocId": "src_doc_phase1_german_b2",
+    "sourceBatchId": "batch_phase1_de_b2_001",
+    "sourceOrigin": "original_chmany",
+    "rightsStatus": "original_chmany",
+    "editorialStatus": "approved",
+    "verificationStatus": "published",
+    "contentVersion": "v2.0.0",
+    "isPublished": true
+  },
+  {
+    "id": "voc_de_b2_p1_0065",
+    "languageCode": "de",
+    "levelCode": "B2",
+    "frameworkId": "cefr",
+    "word": "sich weiterbilden",
+    "lemma": "sich weiterbilden",
+    "translationVi": "Tự bồi dưỡng / học nâng cao trình độ",
+    "acceptedMeaningsVi": [
+      "học nâng cao trình độ",
+      "tự bồi dưỡng",
+      "đào tạo thêm"
+    ],
+    "difficultyTier": "advanced",
+    "partOfSpeech": "verb",
+    "topic": "Giáo Dục & Khoa Học",
+    "deVerbForms": {
+      "present3rd": "bildet sich weiter",
+      "preterite": "bildete sich weiter",
+      "partizip2": "weitergebildet",
+      "auxiliary": "haben",
+      "separablePrefix": "weiter",
+      "prepositionCase": "in + Dativ"
+    },
+    "deCollocation": "sich kontinuierlich fachlich weiterbilden",
+    "pronunciationIpa": "/zɪç ˈvaɪ̯tɐˌbɪldn̩/",
+    "pronunciation": "/zɪç ˈvaɪ̯tɐˌbɪldn̩/",
+    "relatedWords": {
+      "synonyms": [
+        "sich fortbilden",
+        "dazulernen",
+        "sich qualifizieren"
+      ],
+      "antonyms": [
+        "stehenbleiben"
+      ],
+      "collocations": [
+        "sich online weiterbilden",
+        "sich neben dem Beruf weiterbilden",
+        "sich im Bereich IT weiterbilden"
+      ]
+    },
+    "exampleSentence": "In einer sich schnell wandelnden Arbeitswelt ist es unerlässlich, sich ein Leben lang regelmäßig weiterzubilden.",
+    "exampleTranslationVi": "Trong một thế giới công việc biến đổi nhanh chóng, việc thường xuyên học hỏi nâng cao trình độ suốt đời là điều không thể thiếu.",
+    "sourceDocId": "src_doc_phase1_german_b2",
+    "sourceBatchId": "batch_phase1_de_b2_001",
+    "sourceOrigin": "original_chmany",
+    "rightsStatus": "original_chmany",
+    "editorialStatus": "approved",
+    "verificationStatus": "published",
+    "contentVersion": "v2.0.0",
+    "isPublished": true
+  },
+  {
+    "id": "voc_de_b2_p1_0066",
+    "languageCode": "de",
+    "levelCode": "B2",
+    "frameworkId": "cefr",
+    "word": "wissenschaftlich",
+    "lemma": "wissenschaftlich",
+    "translationVi": "Thuộc khoa học / có tính khoa học",
+    "acceptedMeaningsVi": [
+      "thuộc khoa học",
+      "có tính khoa học",
+      "theo phương pháp khoa học"
+    ],
+    "difficultyTier": "advanced",
+    "partOfSpeech": "adjective",
+    "topic": "Giáo Dục & Khoa Học",
+    "deCollocation": "eine wissenschaftliche Arbeit verfassen",
+    "pronunciationIpa": "/ˈvɪsn̩ʃaftlɪç/",
+    "pronunciation": "/ˈvɪsn̩ʃaftlɪç/",
+    "relatedWords": {
+      "synonyms": [
+        "akademisch",
+        "fachlich",
+        "empirisch"
+      ],
+      "antonyms": [
+        "unwissenschaftlich",
+        "laienhaft"
+      ],
+      "collocations": [
+        "wissenschaftliche Methode",
+        "wissenschaftliche Studie",
+        "wissenschaftlicher Mitarbeiter"
+      ]
+    },
+    "exampleSentence": "Bei einer wissenschaftlichen Hausarbeit muss jede übernommene Aussage sorgfältig mit einer zuverlässigen Quelle belegt werden.",
+    "exampleTranslationVi": "Trong một bài tiểu luận khoa học, mọi nhận định được trích dẫn đều phải đi kèm nguồn tài liệu đáng tin cậy một cách cẩn thận.",
+    "sourceDocId": "src_doc_phase1_german_b2",
+    "sourceBatchId": "batch_phase1_de_b2_001",
+    "sourceOrigin": "original_chmany",
+    "rightsStatus": "original_chmany",
+    "editorialStatus": "approved",
+    "verificationStatus": "published",
+    "contentVersion": "v2.0.0",
+    "isPublished": true
+  },
+  {
+    "id": "voc_de_b2_p1_0067",
+    "languageCode": "de",
+    "levelCode": "B2",
+    "frameworkId": "cefr",
+    "word": "gründlich",
+    "lemma": "gründlich",
+    "translationVi": "Kỹ lưỡng / thấu đáo / triệt để",
+    "acceptedMeaningsVi": [
+      "kỹ lưỡng",
+      "thấu đáo",
+      "triệt để",
+      "cẩn thận"
+    ],
+    "difficultyTier": "advanced",
+    "partOfSpeech": "adjective",
+    "topic": "Giáo Dục & Khoa Học",
+    "deCollocation": "sich gründlich auf eine Prüfung vorbereiten",
+    "pronunciationIpa": "/ˈɡʁʏntlɪç/",
+    "pronunciation": "/ˈɡʁʏntlɪç/",
+    "relatedWords": {
+      "synonyms": [
+        "sorgfältig",
+        "genau",
+        "eingehend"
+      ],
+      "antonyms": [
+        "oberflächlich",
+        "flüchtig",
+        "nachlässig"
+      ],
+      "collocations": [
+        "gründlich recherchieren",
+        "eine gründliche Analyse",
+        "etwas gründlich durchlesen"
+      ]
+    },
+    "exampleSentence": "Wer die Prüfungsaufgaben vor dem Antworten gründlich liest, vermeidet viele unnötige Flüchtigkeitsfehler.",
+    "exampleTranslationVi": "Người đọc kỹ đề thi trước khi trả lời sẽ tránh được rất nhiều lỗi bất cẩn không đáng có.",
+    "sourceDocId": "src_doc_phase1_german_b2",
+    "sourceBatchId": "batch_phase1_de_b2_001",
+    "sourceOrigin": "original_chmany",
+    "rightsStatus": "original_chmany",
+    "editorialStatus": "approved",
+    "verificationStatus": "published",
+    "contentVersion": "v2.0.0",
+    "isPublished": true
+  },
+  {
+    "id": "voc_de_b2_p1_0068",
+    "languageCode": "de",
+    "levelCode": "B2",
+    "frameworkId": "cefr",
+    "word": "die Wirtschaft",
+    "lemma": "Wirtschaft",
+    "translationVi": "Nền kinh tế / kinh tế",
+    "acceptedMeaningsVi": [
+      "nền kinh tế",
+      "kinh tế",
+      "hoạt động kinh tế"
+    ],
+    "difficultyTier": "hard",
+    "partOfSpeech": "noun",
+    "topic": "Kinh Tế & Tài Chính",
+    "deArticle": "die",
+    "dePlural": "(không có số nhiều)",
+    "deCollocation": "die heimische Wirtschaft stärken",
+    "pronunciationIpa": "/ˈvɪʁtʃaft/",
+    "pronunciation": "/ˈvɪʁtʃaft/",
+    "relatedWords": {
+      "synonyms": [
+        "die Ökonomie",
+        "die Volkswirtschaft",
+        "der Markt"
+      ],
+      "antonyms": [],
+      "collocations": [
+        "die globale Wirtschaft",
+        "Wachstum der Wirtschaft",
+        "die Wirtschaft ankurbeln"
+      ]
+    },
+    "exampleSentence": "Stabile Energiepreise und verlässliche Lieferketten sind entscheidend für eine wettbewerbsfähige Wirtschaft.",
+    "exampleTranslationVi": "Giá năng lượng ổn định và chuỗi cung ứng đáng tin cậy là yếu tố quyết định đối với một nền kinh tế có sức cạnh tranh.",
+    "sourceDocId": "src_doc_phase1_german_b2",
+    "sourceBatchId": "batch_phase1_de_b2_001",
+    "sourceOrigin": "original_chmany",
+    "rightsStatus": "original_chmany",
+    "editorialStatus": "approved",
+    "verificationStatus": "published",
+    "contentVersion": "v2.0.0",
+    "isPublished": true
+  },
+  {
+    "id": "voc_de_b2_p1_0069",
+    "languageCode": "de",
+    "levelCode": "B2",
+    "frameworkId": "cefr",
+    "word": "die Konkurrenz",
+    "lemma": "Konkurrenz",
+    "translationVi": "Sự cạnh tranh / đối thủ cạnh tranh",
+    "acceptedMeaningsVi": [
+      "sự cạnh tranh",
+      "đối thủ cạnh tranh",
+      "cạnh tranh trên thị trường"
+    ],
+    "difficultyTier": "advanced",
+    "partOfSpeech": "noun",
+    "topic": "Kinh Tế & Tài Chính",
+    "deArticle": "die",
+    "dePlural": "(không có số nhiều)",
+    "deCollocation": "sich gegen die Konkurrenz behaupten",
+    "pronunciationIpa": "/kɔŋkʊˈʁɛnts/",
+    "pronunciation": "/kɔŋkʊˈʁɛnts/",
+    "relatedWords": {
+      "synonyms": [
+        "der Mitbewerber",
+        "die Rivalität"
+      ],
+      "antonyms": [
+        "das Monopol",
+        "die Partnerschaft"
+      ],
+      "collocations": [
+        "starke Konkurrenz",
+        "in Konkurrenz stehen zu",
+        "der Konkurrenz einen Schritt voraus sein"
+      ]
+    },
+    "exampleSentence": "Auf dem internationalen Markt wächst die Konkurrenz, weshalb Unternehmen ständig in neue Ideen investieren müssen.",
+    "exampleTranslationVi": "Sự cạnh tranh trên thị trường quốc tế ngày càng gay gắt, vì vậy các doanh nghiệp phải liên tục đầu tư vào những ý tưởng mới.",
+    "sourceDocId": "src_doc_phase1_german_b2",
+    "sourceBatchId": "batch_phase1_de_b2_001",
+    "sourceOrigin": "original_chmany",
+    "rightsStatus": "original_chmany",
+    "editorialStatus": "approved",
+    "verificationStatus": "published",
+    "contentVersion": "v2.0.0",
+    "isPublished": true
+  },
+  {
+    "id": "voc_de_b2_p1_0070",
+    "languageCode": "de",
+    "levelCode": "B2",
+    "frameworkId": "cefr",
+    "word": "die Investition",
+    "lemma": "Investition",
+    "translationVi": "Sự đầu tư / khoản đầu tư",
+    "acceptedMeaningsVi": [
+      "sự đầu tư",
+      "khoản đầu tư",
+      "vốn đầu tư"
+    ],
+    "difficultyTier": "advanced",
+    "partOfSpeech": "noun",
+    "topic": "Kinh Tế & Tài Chính",
+    "deArticle": "die",
+    "dePlural": "die Investitionen",
+    "deCollocation": "eine langfristige Investition tätigen",
+    "pronunciationIpa": "/ɪnvɛstiˈtsi̯oːn/",
+    "pronunciation": "/ɪnvɛstiˈtsi̯oːn/",
+    "relatedWords": {
+      "synonyms": [
+        "die Kapitalanlage",
+        "die Finanzierung",
+        "die Anlage"
+      ],
+      "antonyms": [
+        "der Verlust",
+        "die Einsparung"
+      ],
+      "collocations": [
+        "hohe Investitionen erfordern",
+        "eine lohnende Investition",
+        "staatliche Investitionen in Infrastruktur"
+      ]
+    },
+    "exampleSentence": "Die Modernisierung des Schienennetzes erfordert in den kommenden zehn Jahren milliardenschwere Investitionen.",
+    "exampleTranslationVi": "Việc hiện đại hóa mạng lưới đường sắt đòi hỏi các khoản đầu tư trị giá hàng tỷ euro trong mười năm tới.",
+    "sourceDocId": "src_doc_phase1_german_b2",
+    "sourceBatchId": "batch_phase1_de_b2_001",
+    "sourceOrigin": "original_chmany",
+    "rightsStatus": "original_chmany",
+    "editorialStatus": "approved",
+    "verificationStatus": "published",
+    "contentVersion": "v2.0.0",
+    "isPublished": true
+  },
+  {
+    "id": "voc_de_b2_p1_0071",
+    "languageCode": "de",
+    "levelCode": "B2",
+    "frameworkId": "cefr",
+    "word": "die Inflation",
+    "lemma": "Inflation",
+    "translationVi": "Lạm phát",
+    "acceptedMeaningsVi": [
+      "lạm phát",
+      "tình trạng lạm phát",
+      "sự trượt giá đồng tiền"
+    ],
+    "difficultyTier": "advanced",
+    "partOfSpeech": "noun",
+    "topic": "Kinh Tế & Tài Chính",
+    "deArticle": "die",
+    "dePlural": "die Inflationen",
+    "deCollocation": "die Inflation eindämmen",
+    "pronunciationIpa": "/ɪnflaˈtsi̯oːn/",
+    "pronunciation": "/ɪnflaˈtsi̯oːn/",
+    "relatedWords": {
+      "synonyms": [
+        "die Geldentwertung",
+        "die Teuerung"
+      ],
+      "antonyms": [
+        "die Deflation",
+        "die Preisstabilität"
+      ],
+      "collocations": [
+        "hohe Inflation",
+        "unter der Inflation leiden",
+        "die Inflation bekämpfen"
+      ]
+    },
+    "exampleSentence": "Durch die anhaltende Inflation sind insbesondere die Preise für Grundnahrungsmittel und Mieten merklich gestiegen.",
+    "exampleTranslationVi": "Do lạm phát kéo dài, đặc biệt là giá lương thực thiết yếu và tiền thuê nhà đã tăng lên rõ rệt.",
+    "sourceDocId": "src_doc_phase1_german_b2",
+    "sourceBatchId": "batch_phase1_de_b2_001",
+    "sourceOrigin": "original_chmany",
+    "rightsStatus": "original_chmany",
+    "editorialStatus": "approved",
+    "verificationStatus": "published",
+    "contentVersion": "v2.0.0",
+    "isPublished": true
+  },
+  {
+    "id": "voc_de_b2_p1_0072",
+    "languageCode": "de",
+    "levelCode": "B2",
+    "frameworkId": "cefr",
+    "word": "der Verbrauch",
+    "lemma": "Verbrauch",
+    "translationVi": "Sự tiêu thụ / mức tiêu hao",
+    "acceptedMeaningsVi": [
+      "sự tiêu thụ",
+      "mức tiêu hao",
+      "lượng tiêu dùng"
+    ],
+    "difficultyTier": "advanced",
+    "partOfSpeech": "noun",
+    "topic": "Kinh Tế & Tài Chính",
+    "deArticle": "der",
+    "dePlural": "(không có số nhiều)",
+    "deCollocation": "den eigenen Verbrauch senken",
+    "pronunciationIpa": "/fɛɐ̯ˈbʁaʊ̯x/",
+    "pronunciation": "/fɛɐ̯ˈbʁaʊ̯x/",
+    "relatedWords": {
+      "synonyms": [
+        "der Konsum",
+        "der Bedarf"
+      ],
+      "antonyms": [
+        "die Produktion",
+        "die Erzeugung",
+        "die Einsparung"
+      ],
+      "collocations": [
+        "der Stromverbrauch",
+        "geringer Verbrauch",
+        "den Verbrauch genau messen"
+      ]
+    },
+    "exampleSentence": "Beim Kauf eines neuen Kühlschranks lohnt es sich, vor allem auf einen niedrigen jährlichen Stromverbrauch zu achten.",
+    "exampleTranslationVi": "Khi mua tủ lạnh mới, điều rất đáng chú ý trước tiên là mức tiêu thụ điện hằng năm thấp.",
+    "sourceDocId": "src_doc_phase1_german_b2",
+    "sourceBatchId": "batch_phase1_de_b2_001",
+    "sourceOrigin": "original_chmany",
+    "rightsStatus": "original_chmany",
+    "editorialStatus": "approved",
+    "verificationStatus": "published",
+    "contentVersion": "v2.0.0",
+    "isPublished": true
+  },
+  {
+    "id": "voc_de_b2_p1_0073",
+    "languageCode": "de",
+    "levelCode": "B2",
+    "frameworkId": "cefr",
+    "word": "das Einkommen",
+    "lemma": "Einkommen",
+    "translationVi": "Thu nhập",
+    "acceptedMeaningsVi": [
+      "thu nhập",
+      "mức thu nhập",
+      "nguồn thu nhập"
+    ],
+    "difficultyTier": "hard",
+    "partOfSpeech": "noun",
+    "topic": "Kinh Tế & Tài Chính",
+    "deArticle": "das",
+    "dePlural": "die Einkommen",
+    "deCollocation": "ein regelmäßiges Einkommen erzielen",
+    "pronunciationIpa": "/ˈaɪ̯nˌkɔmən/",
+    "pronunciation": "/ˈaɪ̯nˌkɔmən/",
+    "relatedWords": {
+      "synonyms": [
+        "der Verdienst",
+        "das Gehalt",
+        "die Einkünfte"
+      ],
+      "antonyms": [
+        "die Ausgaben",
+        "die Kosten"
+      ],
+      "collocations": [
+        "geringes Einkommen",
+        "das monatliche Einkommen",
+        "von seinem Einkommen leben"
+      ]
+    },
+    "exampleSentence": "Familien mit mittlerem Einkommen geben heute einen größeren Teil ihres Budgets für Wohnkosten aus als noch vor zehn Jahren.",
+    "exampleTranslationVi": "Các gia đình có thu nhập trung bình hiện nay chi một phần ngân sách lớn hơn cho chi phí nhà ở so với mười năm trước.",
+    "sourceDocId": "src_doc_phase1_german_b2",
+    "sourceBatchId": "batch_phase1_de_b2_001",
+    "sourceOrigin": "original_chmany",
+    "rightsStatus": "original_chmany",
+    "editorialStatus": "approved",
+    "verificationStatus": "published",
+    "contentVersion": "v2.0.0",
+    "isPublished": true
+  },
+  {
+    "id": "voc_de_b2_p1_0074",
+    "languageCode": "de",
+    "levelCode": "B2",
+    "frameworkId": "cefr",
+    "word": "investieren",
+    "lemma": "investieren",
+    "translationVi": "Đầu tư",
+    "acceptedMeaningsVi": [
+      "đầu tư",
+      "bỏ vốn đầu tư",
+      "đầu tư thời gian và công sức"
+    ],
+    "difficultyTier": "advanced",
+    "partOfSpeech": "verb",
+    "topic": "Kinh Tế & Tài Chính",
+    "deVerbForms": {
+      "present3rd": "investiert",
+      "preterite": "investierte",
+      "partizip2": "investiert",
+      "auxiliary": "haben",
+      "prepositionCase": "in + Akkusativ"
+    },
+    "deCollocation": "Kapital in nachhaltige Projekte investieren",
+    "pronunciationIpa": "/ɪnvɛsˈtiːʁən/",
+    "pronunciation": "/ɪnvɛsˈtiːʁən/",
+    "relatedWords": {
+      "synonyms": [
+        "anlegen",
+        "finanzieren",
+        "aufwenden"
+      ],
+      "antonyms": [
+        "abziehen",
+        "einsparen"
+      ],
+      "collocations": [
+        "in die Zukunft investieren",
+        "viel Zeit investieren",
+        "in neue Technologien investieren"
+      ]
+    },
+    "exampleSentence": "Immer mehr Privatanleger möchten ihr Geld gezielt in umweltfreundliche und sozial verantwortliche Unternehmen investieren.",
+    "exampleTranslationVi": "Ngày càng nhiều nhà đầu tư cá nhân muốn đầu tư tiền của mình một cách có chủ đích vào các doanh nghiệp thân thiện với môi trường và có trách nhiệm xã hội.",
+    "sourceDocId": "src_doc_phase1_german_b2",
+    "sourceBatchId": "batch_phase1_de_b2_001",
+    "sourceOrigin": "original_chmany",
+    "rightsStatus": "original_chmany",
+    "editorialStatus": "approved",
+    "verificationStatus": "published",
+    "contentVersion": "v2.0.0",
+    "isPublished": true
+  },
+  {
+    "id": "voc_de_b2_p1_0075",
+    "languageCode": "de",
+    "levelCode": "B2",
+    "frameworkId": "cefr",
+    "word": "verhandeln",
+    "lemma": "verhandeln",
+    "translationVi": "Đàm phán / thương lượng",
+    "acceptedMeaningsVi": [
+      "đàm phán",
+      "thương lượng",
+      "thương thảo"
+    ],
+    "difficultyTier": "advanced",
+    "partOfSpeech": "verb",
+    "topic": "Kinh Tế & Tài Chính",
+    "deVerbForms": {
+      "present3rd": "verhandelt",
+      "preterite": "verhandelte",
+      "partizip2": "verhandelt",
+      "auxiliary": "haben",
+      "prepositionCase": "über + Akkusativ / mit + Dativ"
+    },
+    "deCollocation": "über neue Vertragsbedingungen verhandeln",
+    "pronunciationIpa": "/fɛɐ̯ˈhandl̩n/",
+    "pronunciation": "/fɛɐ̯ˈhandl̩n/",
+    "relatedWords": {
+      "synonyms": [
+        "aushandeln",
+        "feilschen",
+        "besprechen"
+      ],
+      "antonyms": [
+        "diktieren",
+        "abbrechen"
+      ],
+      "collocations": [
+        "über das Gehalt verhandeln",
+        "hart verhandeln",
+        "mit Lieferanten verhandeln"
+      ]
+    },
+    "exampleSentence": "Vor der Unterzeichnung des Vertrags verhandelten beide Seiten noch zwei Tage lang über die Lieferfristen und Garantien.",
+    "exampleTranslationVi": "Trước khi ký hợp đồng, hai bên vẫn đàm phán thêm hai ngày nữa về thời hạn giao hàng và điều khoản bảo hành.",
+    "sourceDocId": "src_doc_phase1_german_b2",
+    "sourceBatchId": "batch_phase1_de_b2_001",
+    "sourceOrigin": "original_chmany",
+    "rightsStatus": "original_chmany",
+    "editorialStatus": "approved",
+    "verificationStatus": "published",
+    "contentVersion": "v2.0.0",
+    "isPublished": true
+  },
+  {
+    "id": "voc_de_b2_p1_0076",
+    "languageCode": "de",
+    "levelCode": "B2",
+    "frameworkId": "cefr",
+    "word": "steigen",
+    "lemma": "steigen",
+    "translationVi": "Tăng lên / leo lên",
+    "acceptedMeaningsVi": [
+      "tăng lên",
+      "gia tăng",
+      "leo thang"
+    ],
+    "difficultyTier": "hard",
+    "partOfSpeech": "verb",
+    "topic": "Kinh Tế & Tài Chính",
+    "deVerbForms": {
+      "present3rd": "steigt",
+      "preterite": "stieg",
+      "partizip2": "gestiegen",
+      "auxiliary": "sein",
+      "prepositionCase": "um + Akkusativ / auf + Akkusativ"
+    },
+    "deCollocation": "deutlich im Preis steigen",
+    "pronunciationIpa": "/ˈʃtaɪ̯ɡn̩/",
+    "pronunciation": "/ˈʃtaɪ̯ɡn̩/",
+    "relatedWords": {
+      "synonyms": [
+        "ansteigen",
+        "zunehmen",
+        "wachsen"
+      ],
+      "antonyms": [
+        "sinken",
+        "fallen",
+        "abnehmen"
+      ],
+      "collocations": [
+        "die Nachfrage steigt",
+        "um fünf Prozent steigen",
+        "kontinuierlich steigen"
+      ]
+    },
+    "exampleSentence": "Laut aktuellen Zahlen des Statistischen Bundesamtes ist der Umsatz im Onlinehandel im vergangenen Jahr um acht Prozent gestiegen.",
+    "exampleTranslationVi": "Theo số liệu mới nhất của Cục Thống kê Liên bang Đức, doanh thu thương mại điện tử trong năm qua đã tăng tám phần trăm.",
+    "sourceDocId": "src_doc_phase1_german_b2",
+    "sourceBatchId": "batch_phase1_de_b2_001",
+    "sourceOrigin": "original_chmany",
+    "rightsStatus": "original_chmany",
+    "editorialStatus": "approved",
+    "verificationStatus": "published",
+    "contentVersion": "v2.0.0",
+    "isPublished": true
+  },
+  {
+    "id": "voc_de_b2_p1_0077",
+    "languageCode": "de",
+    "levelCode": "B2",
+    "frameworkId": "cefr",
+    "word": "sinken",
+    "lemma": "sinken",
+    "translationVi": "Giảm xuống / hạ xuống",
+    "acceptedMeaningsVi": [
+      "giảm xuống",
+      "hạ xuống",
+      "sụt giảm"
+    ],
+    "difficultyTier": "hard",
+    "partOfSpeech": "verb",
+    "topic": "Kinh Tế & Tài Chính",
+    "deVerbForms": {
+      "present3rd": "sinkt",
+      "preterite": "sank",
+      "partizip2": "gesunken",
+      "auxiliary": "sein",
+      "prepositionCase": "um + Akkusativ / auf + Akkusativ"
+    },
+    "deCollocation": "auf ein historisches Tief sinken",
+    "pronunciationIpa": "/ˈzɪŋkn̩/",
+    "pronunciation": "/ˈzɪŋkn̩/",
+    "relatedWords": {
+      "synonyms": [
+        "fallen",
+        "zurückgehen",
+        "abnehmen"
+      ],
+      "antonyms": [
+        "steigen",
+        "wachsen",
+        "zunehmen"
+      ],
+      "collocations": [
+        "die Kosten sinken",
+        "die Arbeitslosenquote sinkt",
+        "rapide sinken"
+      ]
+    },
+    "exampleSentence": "Nachdem die Zinsen leicht gesunken sind, interessieren sich wieder mehr junge Familien für den Kauf einer eigenen Wohnung.",
+    "exampleTranslationVi": "Sau khi lãi suất giảm nhẹ, ngày càng nhiều gia đình trẻ quan tâm trở lại đến việc mua căn hộ riêng.",
+    "sourceDocId": "src_doc_phase1_german_b2",
+    "sourceBatchId": "batch_phase1_de_b2_001",
+    "sourceOrigin": "original_chmany",
+    "rightsStatus": "original_chmany",
+    "editorialStatus": "approved",
+    "verificationStatus": "published",
+    "contentVersion": "v2.0.0",
+    "isPublished": true
+  },
+  {
+    "id": "voc_de_b2_p1_0078",
+    "languageCode": "de",
+    "levelCode": "B2",
+    "frameworkId": "cefr",
+    "word": "wirtschaftlich",
+    "lemma": "wirtschaftlich",
+    "translationVi": "Thuộc kinh tế / hiệu quả về kinh tế",
+    "acceptedMeaningsVi": [
+      "thuộc kinh tế",
+      "về mặt kinh tế",
+      "tiết kiệm và hiệu quả"
+    ],
+    "difficultyTier": "advanced",
+    "partOfSpeech": "adjective",
+    "topic": "Kinh Tế & Tài Chính",
+    "deCollocation": "wirtschaftlich unabhängig sein",
+    "pronunciationIpa": "/ˈvɪʁtʃaftlɪç/",
+    "pronunciation": "/ˈvɪʁtʃaftlɪç/",
+    "relatedWords": {
+      "synonyms": [
+        "ökonomisch",
+        "rentabel",
+        "sparsam"
+      ],
+      "antonyms": [
+        "unwirtschaftlich",
+        "unrentabel"
+      ],
+      "collocations": [
+        "wirtschaftliche Lage",
+        "wirtschaftliches Wachstum",
+        "wirtschaftlich handeln"
+      ]
+    },
+    "exampleSentence": "Trotz der schwierigen weltweiten Lage blieb die wirtschaftliche Entwicklung in vielen exportstarken Branchen relativ stabil.",
+    "exampleTranslationVi": "Bất chấp tình hình toàn cầu khó khăn, diễn biến kinh tế ở nhiều ngành xuất khẩu mạnh vẫn duy trì tương đối ổn định.",
+    "sourceDocId": "src_doc_phase1_german_b2",
+    "sourceBatchId": "batch_phase1_de_b2_001",
+    "sourceOrigin": "original_chmany",
+    "rightsStatus": "original_chmany",
+    "editorialStatus": "approved",
+    "verificationStatus": "published",
+    "contentVersion": "v2.0.0",
+    "isPublished": true
+  },
+  {
+    "id": "voc_de_b2_p1_0079",
+    "languageCode": "de",
+    "levelCode": "B2",
+    "frameworkId": "cefr",
+    "word": "voraussichtlich",
+    "lemma": "voraussichtlich",
+    "translationVi": "Dự kiến / theo dự đoán",
+    "acceptedMeaningsVi": [
+      "dự kiến",
+      "theo dự đoán",
+      "có khả năng sẽ"
+    ],
+    "difficultyTier": "advanced",
+    "partOfSpeech": "adverb",
+    "topic": "Kinh Tế & Tài Chính",
+    "deCollocation": "voraussichtlich im Herbst beginnen",
+    "pronunciationIpa": "/foˈʁaʊ̯sˌzɪçtlɪç/",
+    "pronunciation": "/foˈʁaʊ̯sˌzɪçtlɪç/",
+    "relatedWords": {
+      "synonyms": [
+        "vermutlich",
+        "wahrscheinlich",
+        "erwartungsgemäß"
+      ],
+      "antonyms": [
+        "unerwartet",
+        "unvorhergesehen"
+      ],
+      "collocations": [
+        "voraussichtlich erst nächstes Jahr",
+        "voraussichtlich steigen",
+        "die voraussichtlichen Kosten"
+      ]
+    },
+    "exampleSentence": "Die neue Filiale wird voraussichtlich Anfang Oktober eröffnet und rund dreißig Arbeitsplätze in der Region schaffen.",
+    "exampleTranslationVi": "Chi nhánh mới dự kiến sẽ khai trương vào đầu tháng Mười và tạo ra khoảng ba mươi việc làm trong khu vực.",
+    "sourceDocId": "src_doc_phase1_german_b2",
+    "sourceBatchId": "batch_phase1_de_b2_001",
+    "sourceOrigin": "original_chmany",
+    "rightsStatus": "original_chmany",
+    "editorialStatus": "approved",
+    "verificationStatus": "published",
+    "contentVersion": "v2.0.0",
+    "isPublished": true
+  },
+  {
+    "id": "voc_de_b2_p1_0080",
+    "languageCode": "de",
+    "levelCode": "B2",
+    "frameworkId": "cefr",
+    "word": "die Ernährung",
+    "lemma": "Ernährung",
+    "translationVi": "Chế độ dinh dưỡng / sự ăn uống",
+    "acceptedMeaningsVi": [
+      "chế độ dinh dưỡng",
+      "dinh dưỡng",
+      "chế độ ăn uống"
+    ],
+    "difficultyTier": "hard",
+    "partOfSpeech": "noun",
+    "topic": "Sức Khỏe & Đời Sống",
+    "deArticle": "die",
+    "dePlural": "(không có số nhiều)",
+    "deCollocation": "auf eine ausgewogene Ernährung achten",
+    "pronunciationIpa": "/ɛɐ̯ˈnɛːʁʊŋ/",
+    "pronunciation": "/ɛɐ̯ˈnɛːʁʊŋ/",
+    "relatedWords": {
+      "synonyms": [
+        "die Kost",
+        "die Nahrungsaufnahme",
+        "die Verpflegung"
+      ],
+      "antonyms": [
+        "die Mangelernährung"
+      ],
+      "collocations": [
+        "gesunde Ernährung",
+        "pflanzliche Ernährung",
+        "eine Ernährungsumstellung machen"
+      ]
+    },
+    "exampleSentence": "Eine ausgewogene Ernährung mit viel frischem Gemüse stärkt das Immunsystem und erhöht die Leistungsfähigkeit im Alltag.",
+    "exampleTranslationVi": "Một chế độ dinh dưỡng cân bằng với nhiều rau củ tươi giúp tăng cường hệ miễn dịch và nâng cao hiệu suất làm việc hằng ngày.",
+    "sourceDocId": "src_doc_phase1_german_b2",
+    "sourceBatchId": "batch_phase1_de_b2_001",
+    "sourceOrigin": "original_chmany",
+    "rightsStatus": "original_chmany",
+    "editorialStatus": "approved",
+    "verificationStatus": "published",
+    "contentVersion": "v2.0.0",
+    "isPublished": true
+  },
+  {
+    "id": "voc_de_b2_p1_0081",
+    "languageCode": "de",
+    "levelCode": "B2",
+    "frameworkId": "cefr",
+    "word": "die Lebensqualität",
+    "lemma": "Lebensqualität",
+    "translationVi": "Chất lượng cuộc sống",
+    "acceptedMeaningsVi": [
+      "chất lượng cuộc sống",
+      "chất lượng sống"
+    ],
+    "difficultyTier": "advanced",
+    "partOfSpeech": "noun",
+    "topic": "Sức Khỏe & Đời Sống",
+    "deArticle": "die",
+    "dePlural": "(không có số nhiều)",
+    "deCollocation": "die eigene Lebensqualität steigern",
+    "pronunciationIpa": "/ˈleːbn̩skvaliˌtɛːt/",
+    "pronunciation": "/ˈleːbn̩skvaliˌtɛːt/",
+    "relatedWords": {
+      "synonyms": [
+        "der Lebensstandard",
+        "das Wohlbefinden"
+      ],
+      "antonyms": [
+        "der Lebensqualitätsverlust"
+      ],
+      "collocations": [
+        "hohe Lebensqualität bieten",
+        "an Lebensqualität gewinnen",
+        "die Lebensqualität verbessern"
+      ]
+    },
+    "exampleSentence": "Grünflächen, saubere Luft und kurze Arbeitswege tragen maßgeblich zu einer hohen Lebensqualität in Großstädten bei.",
+    "exampleTranslationVi": "Không gian xanh, không khí trong lành và quãng đường đi làm ngắn góp phần quan trọng tạo nên chất lượng cuộc sống cao ở các thành phố lớn.",
+    "sourceDocId": "src_doc_phase1_german_b2",
+    "sourceBatchId": "batch_phase1_de_b2_001",
+    "sourceOrigin": "original_chmany",
+    "rightsStatus": "original_chmany",
+    "editorialStatus": "approved",
+    "verificationStatus": "published",
+    "contentVersion": "v2.0.0",
+    "isPublished": true
+  },
+  {
+    "id": "voc_de_b2_p1_0082",
+    "languageCode": "de",
+    "levelCode": "B2",
+    "frameworkId": "cefr",
+    "word": "die Nebenwirkung",
+    "lemma": "Nebenwirkung",
+    "translationVi": "Tác dụng phụ",
+    "acceptedMeaningsVi": [
+      "tác dụng phụ",
+      "phản ứng phụ",
+      "ảnh hưởng phụ"
+    ],
+    "difficultyTier": "advanced",
+    "partOfSpeech": "noun",
+    "topic": "Sức Khỏe & Đời Sống",
+    "deArticle": "die",
+    "dePlural": "die Nebenwirkungen",
+    "deCollocation": "mögliche Nebenwirkungen auftreten",
+    "pronunciationIpa": "/ˈneːbn̩ˌvɪʁkʊŋ/",
+    "pronunciation": "/ˈneːbn̩ˌvɪʁkʊŋ/",
+    "relatedWords": {
+      "synonyms": [
+        "die Begleiterscheinung",
+        "die unerwünschte Folge"
+      ],
+      "antonyms": [
+        "die Hauptwirkung",
+        "die Heilwirkung"
+      ],
+      "collocations": [
+        "ohne Nebenwirkungen",
+        "starke Nebenwirkungen verursachen",
+        "über Risiken und Nebenwirkungen informieren"
+      ]
+    },
+    "exampleSentence": "Vor der Einnahme des Medikaments sollten Patienten den Beipackzettel lesen und mögliche Nebenwirkungen mit ihrem Arzt besprechen.",
+    "exampleTranslationVi": "Trước khi uống thuốc, bệnh nhân nên đọc tờ hướng dẫn sử dụng và trao đổi với bác sĩ về các tác dụng phụ có thể xảy ra.",
+    "sourceDocId": "src_doc_phase1_german_b2",
+    "sourceBatchId": "batch_phase1_de_b2_001",
+    "sourceOrigin": "original_chmany",
+    "rightsStatus": "original_chmany",
+    "editorialStatus": "approved",
+    "verificationStatus": "published",
+    "contentVersion": "v2.0.0",
+    "isPublished": true
+  },
+  {
+    "id": "voc_de_b2_p1_0083",
+    "languageCode": "de",
+    "levelCode": "B2",
+    "frameworkId": "cefr",
+    "word": "die Erschöpfung",
+    "lemma": "Erschöpfung",
+    "translationVi": "Sự kiệt sức / mệt mỏi rã rời",
+    "acceptedMeaningsVi": [
+      "sự kiệt sức",
+      "tình trạng kiệt quệ",
+      "mệt mỏi rã rời"
+    ],
+    "difficultyTier": "advanced",
+    "partOfSpeech": "noun",
+    "topic": "Sức Khỏe & Đời Sống",
+    "deArticle": "die",
+    "dePlural": "(không có số nhiều)",
+    "deCollocation": "unter chronischer Erschöpfung leiden",
+    "pronunciationIpa": "/ɛɐ̯ˈʃœpfʊŋ/",
+    "pronunciation": "/ɛɐ̯ˈʃœpfʊŋ/",
+    "relatedWords": {
+      "synonyms": [
+        "die Müdigkeit",
+        "die Übermüdung",
+        "die Entkräftung"
+      ],
+      "antonyms": [
+        "die Erholung",
+        "die Energie",
+        "die Vitalität"
+      ],
+      "collocations": [
+        "körperliche und geistige Erschöpfung",
+        "vor Erschöpfung einschlafen",
+        "Anzeichen von Erschöpfung"
+      ]
+    },
+    "exampleSentence": "Dauerhafte Überlastung im Beruf ohne ausreichende Pausen führt häufig zu tiefer körperlicher und seelischer Erschöpfung.",
+    "exampleTranslationVi": "Tình trạng quá tải kéo dài trong công việc mà không có đủ thời gian nghỉ ngơi thường dẫn tới kiệt sức cả về thể chất lẫn tinh thần.",
+    "sourceDocId": "src_doc_phase1_german_b2",
+    "sourceBatchId": "batch_phase1_de_b2_001",
+    "sourceOrigin": "original_chmany",
+    "rightsStatus": "original_chmany",
+    "editorialStatus": "approved",
+    "verificationStatus": "published",
+    "contentVersion": "v2.0.0",
+    "isPublished": true
+  },
+  {
+    "id": "voc_de_b2_p1_0084",
+    "languageCode": "de",
+    "levelCode": "B2",
+    "frameworkId": "cefr",
+    "word": "vorbeugen",
+    "lemma": "vorbeugen",
+    "translationVi": "Phòng ngừa / ngăn ngừa trước",
+    "acceptedMeaningsVi": [
+      "phòng ngừa",
+      "ngăn ngừa trước",
+      "phòng tránh bệnh"
+    ],
+    "difficultyTier": "advanced",
+    "partOfSpeech": "verb",
+    "topic": "Sức Khỏe & Đời Sống",
+    "deVerbForms": {
+      "present3rd": "beugt vor",
+      "preterite": "beugte vor",
+      "partizip2": "vorgebeugt",
+      "auxiliary": "haben",
+      "separablePrefix": "vor",
+      "prepositionCase": "+ Dativ"
+    },
+    "deCollocation": "Krankheiten wirksam vorbeugen",
+    "pronunciationIpa": "/ˈfoːɐ̯ˌbɔɪ̯ɡn̩/",
+    "pronunciation": "/ˈfoːɐ̯ˌbɔɪ̯ɡn̩/",
+    "relatedWords": {
+      "synonyms": [
+        "verhüten",
+        "verhindern",
+        "entgegenwirken"
+      ],
+      "antonyms": [
+        "begünstigen",
+        "hervorrufen"
+      ],
+      "collocations": [
+        "Rückenschmerzen vorbeugen",
+        "einem Burnout vorbeugen",
+        "Erkältungen vorbeugen"
+      ]
+    },
+    "exampleSentence": "Regelmäßige Bewegung an der frischen Luft hilft dabei, Herz-Kreislauf-Erkrankungen frühzeitig vorzubeugen.",
+    "exampleTranslationVi": "Vận động thường xuyên ngoài trời giúp phòng ngừa sớm các bệnh tim mạch.",
+    "sourceDocId": "src_doc_phase1_german_b2",
+    "sourceBatchId": "batch_phase1_de_b2_001",
+    "sourceOrigin": "original_chmany",
+    "rightsStatus": "original_chmany",
+    "editorialStatus": "approved",
+    "verificationStatus": "published",
+    "contentVersion": "v2.0.0",
+    "isPublished": true
+  },
+  {
+    "id": "voc_de_b2_p1_0085",
+    "languageCode": "de",
+    "levelCode": "B2",
+    "frameworkId": "cefr",
+    "word": "sich erholen",
+    "lemma": "sich erholen",
+    "translationVi": "Hồi phục / nghỉ ngơi lấy lại sức",
+    "acceptedMeaningsVi": [
+      "hồi phục",
+      "nghỉ ngơi lấy lại sức",
+      "bình phục"
+    ],
+    "difficultyTier": "hard",
+    "partOfSpeech": "verb",
+    "topic": "Sức Khỏe & Đời Sống",
+    "deVerbForms": {
+      "present3rd": "erholt sich",
+      "preterite": "erholte sich",
+      "partizip2": "erholt",
+      "auxiliary": "haben",
+      "prepositionCase": "von + Dativ"
+    },
+    "deCollocation": "sich vom Arbeitsstress erholen",
+    "pronunciationIpa": "/zɪç ɛɐ̯ˈhoːlən/",
+    "pronunciation": "/zɪç ɛɐ̯ˈhoːlən/",
+    "relatedWords": {
+      "synonyms": [
+        "sich entspannen",
+        "genesen",
+        "neue Kraft tanken"
+      ],
+      "antonyms": [
+        "sich überanstrengen",
+        "ermüden"
+      ],
+      "collocations": [
+        "sich von einer Operation erholen",
+        "sich im Urlaub gut erholen",
+        "sich schnell wieder erholen"
+      ]
+    },
+    "exampleSentence": "Nach der intensiven Prüfungsphase fuhr Laura eine Woche ans Meer, um sich vollständig von dem Stress zu erholen.",
+    "exampleTranslationVi": "Sau giai đoạn thi cử căng thẳng, Laura đi biển một tuần để hồi phục hoàn toàn sau áp lực.",
+    "sourceDocId": "src_doc_phase1_german_b2",
+    "sourceBatchId": "batch_phase1_de_b2_001",
+    "sourceOrigin": "original_chmany",
+    "rightsStatus": "original_chmany",
+    "editorialStatus": "approved",
+    "verificationStatus": "published",
+    "contentVersion": "v2.0.0",
+    "isPublished": true
+  },
+  {
+    "id": "voc_de_b2_p1_0086",
+    "languageCode": "de",
+    "levelCode": "B2",
+    "frameworkId": "cefr",
+    "word": "abbauen",
+    "lemma": "abbauen",
+    "translationVi": "Giảm bớt / giải tỏa / cắt giảm",
+    "acceptedMeaningsVi": [
+      "giảm bớt",
+      "giải tỏa",
+      "làm tiêu tan",
+      "cắt giảm"
+    ],
+    "difficultyTier": "advanced",
+    "partOfSpeech": "verb",
+    "topic": "Sức Khỏe & Đời Sống",
+    "deVerbForms": {
+      "present3rd": "baut ab",
+      "preterite": "baute ab",
+      "partizip2": "abgebaut",
+      "auxiliary": "haben",
+      "separablePrefix": "ab"
+    },
+    "deCollocation": "Stress durch Sport abbauen",
+    "pronunciationIpa": "/ˈapˌbaʊ̯ən/",
+    "pronunciation": "/ˈapˌbaʊ̯ən/",
+    "relatedWords": {
+      "synonyms": [
+        "reduzieren",
+        "verringern",
+        "beseitigen"
+      ],
+      "antonyms": [
+        "aufbauen",
+        "verstärken"
+      ],
+      "collocations": [
+        "Stress abbauen",
+        "Spannungen abbauen",
+        "Überstunden abbauen"
+      ]
+    },
+    "exampleSentence": "Für viele Berufstätige ist Joggen nach Feierabend die beste Methode, um angestauten Stress effektiv abzubauen.",
+    "exampleTranslationVi": "Đối với nhiều người đi làm, chạy bộ sau giờ tan sở là cách tốt nhất để giải tỏa hiệu quả những căng thẳng tích tụ.",
+    "sourceDocId": "src_doc_phase1_german_b2",
+    "sourceBatchId": "batch_phase1_de_b2_001",
+    "sourceOrigin": "original_chmany",
+    "rightsStatus": "original_chmany",
+    "editorialStatus": "approved",
+    "verificationStatus": "published",
+    "contentVersion": "v2.0.0",
+    "isPublished": true
+  },
+  {
+    "id": "voc_de_b2_p1_0087",
+    "languageCode": "de",
+    "levelCode": "B2",
+    "frameworkId": "cefr",
+    "word": "verzichten",
+    "lemma": "verzichten",
+    "translationVi": "Từ bỏ / kiêng / không dùng đến",
+    "acceptedMeaningsVi": [
+      "từ bỏ",
+      "kiêng",
+      "nhịn",
+      "chấp nhận không dùng"
+    ],
+    "difficultyTier": "advanced",
+    "partOfSpeech": "verb",
+    "topic": "Sức Khỏe & Đời Sống",
+    "deVerbForms": {
+      "present3rd": "verzichtet",
+      "preterite": "verzichtete",
+      "partizip2": "verzichtet",
+      "auxiliary": "haben",
+      "prepositionCase": "auf + Akkusativ"
+    },
+    "deCollocation": "bewusst auf Zucker verzichten",
+    "pronunciationIpa": "/fɛɐ̯ˈtsɪçtn̩/",
+    "pronunciation": "/fɛɐ̯ˈtsɪçtn̩/",
+    "relatedWords": {
+      "synonyms": [
+        "aufgeben",
+        "weglassen",
+        "meiden"
+      ],
+      "antonyms": [
+        "beanspruchen",
+        "behalten",
+        "konsumieren"
+      ],
+      "collocations": [
+        "auf das Auto verzichten",
+        "auf Fleisch verzichten",
+        "auf keinen Fall verzichten können"
+      ]
+    },
+    "exampleSentence": "Seitdem er abends auf Kaffee und schwere Mahlzeiten verzichtet, schläft er deutlich ruhiger und tiefer.",
+    "exampleTranslationVi": "Kể từ khi kiêng cà phê và các bữa ăn nặng bụng vào buổi tối, anh ấy ngủ yên giấc và sâu hơn hẳn.",
+    "sourceDocId": "src_doc_phase1_german_b2",
+    "sourceBatchId": "batch_phase1_de_b2_001",
+    "sourceOrigin": "original_chmany",
+    "rightsStatus": "original_chmany",
+    "editorialStatus": "approved",
+    "verificationStatus": "published",
+    "contentVersion": "v2.0.0",
+    "isPublished": true
+  },
+  {
+    "id": "voc_de_b2_p1_0088",
+    "languageCode": "de",
+    "levelCode": "B2",
+    "frameworkId": "cefr",
+    "word": "ausgewogen",
+    "lemma": "ausgewogen",
+    "translationVi": "Cân bằng / hài hòa / hợp lý",
+    "acceptedMeaningsVi": [
+      "cân bằng",
+      "hài hòa",
+      "điều độ",
+      "hợp lý"
+    ],
+    "difficultyTier": "advanced",
+    "partOfSpeech": "adjective",
+    "topic": "Sức Khỏe & Đời Sống",
+    "deCollocation": "ein ausgewogenes Verhältnis zwischen Arbeit und Freizeit",
+    "pronunciationIpa": "/ˈaʊ̯sɡəˌvoːɡn̩/",
+    "pronunciation": "/ˈaʊ̯sɡəˌvoːɡn̩/",
+    "relatedWords": {
+      "synonyms": [
+        "ausgeglichen",
+        "harmonisch",
+        "angemessen"
+      ],
+      "antonyms": [
+        "einseitig",
+        "unausgewogen"
+      ],
+      "collocations": [
+        "ausgewogene Ernährung",
+        "ein ausgewogener Lebensstil",
+        "ausgewogene Berichterstattung"
+      ]
+    },
+    "exampleSentence": "Ernährungsberater empfehlen einen ausgewogenen Speiseplan statt kurzfristiger und strenger Diäten.",
+    "exampleTranslationVi": "Các chuyên gia dinh dưỡng khuyên nên duy trì thực đơn cân bằng thay vì áp dụng những chế độ ăn kiêng khắt khe ngắn hạn.",
+    "sourceDocId": "src_doc_phase1_german_b2",
+    "sourceBatchId": "batch_phase1_de_b2_001",
+    "sourceOrigin": "original_chmany",
+    "rightsStatus": "original_chmany",
+    "editorialStatus": "approved",
+    "verificationStatus": "published",
+    "contentVersion": "v2.0.0",
+    "isPublished": true
+  },
+  {
+    "id": "voc_de_b2_p1_0089",
+    "languageCode": "de",
+    "levelCode": "B2",
+    "frameworkId": "cefr",
+    "word": "psychisch",
+    "lemma": "psychisch",
+    "translationVi": "Thuộc tâm lý / tinh thần",
+    "acceptedMeaningsVi": [
+      "thuộc tâm lý",
+      "về mặt tinh thần",
+      "tâm lý"
+    ],
+    "difficultyTier": "advanced",
+    "partOfSpeech": "adjective",
+    "topic": "Sức Khỏe & Đời Sống",
+    "deCollocation": "psychische Gesundheit stärken",
+    "pronunciationIpa": "/ˈpsyːçɪʃ/",
+    "pronunciation": "/ˈpsyːçɪʃ/",
+    "relatedWords": {
+      "synonyms": [
+        "seelisch",
+        "mental",
+        "geistig"
+      ],
+      "antonyms": [
+        "physisch",
+        "körperlich"
+      ],
+      "collocations": [
+        "psychische Belastung",
+        "psychisch stabil sein",
+        "psychische Erkrankungen ernst nehmen"
+      ]
+    },
+    "exampleSentence": "In der modernen Medizin wird die psychische Gesundheit heute genauso ernst genommen wie körperliche Beschwerden.",
+    "exampleTranslationVi": "Trong y học hiện đại, sức khỏe tinh thần ngày nay được coi trọng không kém gì các vấn đề về thể chất.",
+    "sourceDocId": "src_doc_phase1_german_b2",
+    "sourceBatchId": "batch_phase1_de_b2_001",
+    "sourceOrigin": "original_chmany",
+    "rightsStatus": "original_chmany",
+    "editorialStatus": "approved",
+    "verificationStatus": "published",
+    "contentVersion": "v2.0.0",
+    "isPublished": true
+  },
+  {
+    "id": "voc_de_b2_p1_0090",
+    "languageCode": "de",
+    "levelCode": "B2",
+    "frameworkId": "cefr",
+    "word": "heutzutage",
+    "lemma": "heutzutage",
+    "translationVi": "Ngày nay / thời buổi hiện nay",
+    "acceptedMeaningsVi": [
+      "ngày nay",
+      "hiện nay",
+      "thời buổi này"
+    ],
+    "difficultyTier": "hard",
+    "partOfSpeech": "adverb",
+    "topic": "Sức Khỏe & Đời Sống",
+    "deCollocation": "heutzutage selbstverständlich sein",
+    "pronunciationIpa": "/ˈhɔɪ̯ttsuˌtaːɡə/",
+    "pronunciation": "/ˈhɔɪ̯ttsuˌtaːɡə/",
+    "relatedWords": {
+      "synonyms": [
+        "gegenwärtig",
+        "heute",
+        "in der heutigen Zeit"
+      ],
+      "antonyms": [
+        "früher",
+        "damals",
+        "einst"
+      ],
+      "collocations": [
+        "heutzutage kaum vorstellbar",
+        "heutzutage achten viele auf",
+        "wie heutzutage üblich"
+      ]
+    },
+    "exampleSentence": "Heutzutage verbringen viele Erwachsene beruflich wie privat den größten Teil ihres Tages im Sitzen vor Bildschirmen.",
+    "exampleTranslationVi": "Ngày nay nhiều người trưởng thành dành phần lớn thời gian trong ngày ngồi trước màn hình cho cả công việc lẫn sinh hoạt cá nhân.",
+    "sourceDocId": "src_doc_phase1_german_b2",
+    "sourceBatchId": "batch_phase1_de_b2_001",
+    "sourceOrigin": "original_chmany",
+    "rightsStatus": "original_chmany",
+    "editorialStatus": "approved",
+    "verificationStatus": "published",
+    "contentVersion": "v2.0.0",
+    "isPublished": true
+  },
+  {
+    "id": "voc_de_b2_p1_0091",
+    "languageCode": "de",
+    "levelCode": "B2",
+    "frameworkId": "cefr",
+    "word": "das Missverständnis",
+    "lemma": "Missverständnis",
+    "translationVi": "Sự hiểu lầm",
+    "acceptedMeaningsVi": [
+      "sự hiểu lầm",
+      "hiểu nhầm",
+      "ngộ nhận"
+    ],
+    "difficultyTier": "advanced",
+    "partOfSpeech": "noun",
+    "topic": "Văn Hóa & Giao Tiếp",
+    "deArticle": "das",
+    "dePlural": "die Missverständnisse",
+    "deCollocation": "ein Missverständnis aus der Welt schaffen",
+    "pronunciationIpa": "/ˈmɪsfɛɐ̯ˌʃtɛntnɪs/",
+    "pronunciation": "/ˈmɪsfɛɐ̯ˌʃtɛntnɪs/",
+    "relatedWords": {
+      "synonyms": [
+        "der Irrtum",
+        "die Fehlinterpretation",
+        "das Versehen"
+      ],
+      "antonyms": [
+        "das Verständnis",
+        "die Klarheit",
+        "das Einvernehmen"
+      ],
+      "collocations": [
+        "zu Missverständnissen führen",
+        "ein Missverständnis aufklären",
+        "auf einem Missverständnis beruhen"
+      ]
+    },
+    "exampleSentence": "Im interkulturellen Austausch lassen sich viele Missverständnisse leicht vermeiden, wenn man bei Unklarheiten direkt nachfragt.",
+    "exampleTranslationVi": "Trong giao tiếp liên văn hóa, rất nhiều sự hiểu lầm có thể tránh được dễ dàng nếu ta hỏi lại thẳng thắn khi có điều chưa rõ.",
+    "sourceDocId": "src_doc_phase1_german_b2",
+    "sourceBatchId": "batch_phase1_de_b2_001",
+    "sourceOrigin": "original_chmany",
+    "rightsStatus": "original_chmany",
+    "editorialStatus": "approved",
+    "verificationStatus": "published",
+    "contentVersion": "v2.0.0",
+    "isPublished": true
+  },
+  {
+    "id": "voc_de_b2_p1_0092",
+    "languageCode": "de",
+    "levelCode": "B2",
+    "frameworkId": "cefr",
+    "word": "die Auseinandersetzung",
+    "lemma": "Auseinandersetzung",
+    "translationVi": "Cuộc tranh luận / sự tìm hiểu sâu / sự va chạm",
+    "acceptedMeaningsVi": [
+      "cuộc tranh luận",
+      "sự đối đầu",
+      "sự tìm hiểu sâu sắc",
+      "tranh cãi"
+    ],
+    "difficultyTier": "advanced",
+    "partOfSpeech": "noun",
+    "topic": "Văn Hóa & Giao Tiếp",
+    "deArticle": "die",
+    "dePlural": "die Auseinandersetzungen",
+    "deCollocation": "eine kritische Auseinandersetzung mit einem Thema",
+    "pronunciationIpa": "/aʊ̯sʔaɪ̯ˈnandɐˌzɛtsʊŋ/",
+    "pronunciation": "/aʊ̯sʔaɪ̯ˈnandɐˌzɛtsʊŋ/",
+    "relatedWords": {
+      "synonyms": [
+        "der Konflikt",
+        "die Debatte",
+        "die Beschäftigung"
+      ],
+      "antonyms": [
+        "die Harmonie",
+        "die Übereinstimmung"
+      ],
+      "collocations": [
+        "heftige Auseinandersetzung",
+        "die Auseinandersetzung mit der Geschichte",
+        "eine sachliche Auseinandersetzung führen"
+      ]
+    },
+    "exampleSentence": "Die Ausstellung regt zu einer intensiven Auseinandersetzung mit der europäischen Nachkriegsgeschichte an.",
+    "exampleTranslationVi": "Buổi triển lãm khơi gợi sự tìm hiểu và suy ngẫm sâu sắc về lịch sử châu Âu thời hậu chiến.",
+    "sourceDocId": "src_doc_phase1_german_b2",
+    "sourceBatchId": "batch_phase1_de_b2_001",
+    "sourceOrigin": "original_chmany",
+    "rightsStatus": "original_chmany",
+    "editorialStatus": "approved",
+    "verificationStatus": "published",
+    "contentVersion": "v2.0.0",
+    "isPublished": true
+  },
+  {
+    "id": "voc_de_b2_p1_0093",
+    "languageCode": "de",
+    "levelCode": "B2",
+    "frameworkId": "cefr",
+    "word": "die Ausdrucksweise",
+    "lemma": "Ausdrucksweise",
+    "translationVi": "Cách diễn đạt / lối nói",
+    "acceptedMeaningsVi": [
+      "cách diễn đạt",
+      "lối nói",
+      "văn phong diễn đạt"
+    ],
+    "difficultyTier": "advanced",
+    "partOfSpeech": "noun",
+    "topic": "Văn Hóa & Giao Tiếp",
+    "deArticle": "die",
+    "dePlural": "die Ausdrucksweisen",
+    "deCollocation": "eine höfliche und präzise Ausdrucksweise",
+    "pronunciationIpa": "/ˈaʊ̯sdʁʊksˌvaɪ̯zə/",
+    "pronunciation": "/ˈaʊ̯sdʁʊksˌvaɪ̯zə/",
+    "relatedWords": {
+      "synonyms": [
+        "die Formulierung",
+        "der Sprachstil",
+        "die Redeweise"
+      ],
+      "antonyms": [],
+      "collocations": [
+        "klare Ausdrucksweise",
+        "umgangssprachliche Ausdrucksweise",
+        "auf seine Ausdrucksweise achten"
+      ]
+    },
+    "exampleSentence": "In formellen Geschäftsbriefen wird besonders viel Wert auf eine höfliche und zugleich präzise Ausdrucksweise gelegt.",
+    "exampleTranslationVi": "Trong thư tín thương mại trang trọng, người ta đặc biệt coi trọng cách diễn đạt vừa lịch sự vừa chính xác.",
+    "sourceDocId": "src_doc_phase1_german_b2",
+    "sourceBatchId": "batch_phase1_de_b2_001",
+    "sourceOrigin": "original_chmany",
+    "rightsStatus": "original_chmany",
+    "editorialStatus": "approved",
+    "verificationStatus": "published",
+    "contentVersion": "v2.0.0",
+    "isPublished": true
+  },
+  {
+    "id": "voc_de_b2_p1_0094",
+    "languageCode": "de",
+    "levelCode": "B2",
+    "frameworkId": "cefr",
+    "word": "das Vorurteil",
+    "lemma": "Vorurteil",
+    "translationVi": "Định kiến / thành kiến",
+    "acceptedMeaningsVi": [
+      "định kiến",
+      "thành kiến",
+      "thiên kiến"
+    ],
+    "difficultyTier": "advanced",
+    "partOfSpeech": "noun",
+    "topic": "Văn Hóa & Giao Tiếp",
+    "deArticle": "das",
+    "dePlural": "die Vorurteile",
+    "deCollocation": "Vorurteile abbauen",
+    "pronunciationIpa": "/ˈfoːɐ̯ʔʊʁˌtaɪ̯l/",
+    "pronunciation": "/ˈfoːɐ̯ʔʊʁˌtaɪ̯l/",
+    "relatedWords": {
+      "synonyms": [
+        "das Klischee",
+        "die Voreingenommenheit",
+        "das Stereotyp"
+      ],
+      "antonyms": [
+        "die Offenheit",
+        "die Unvoreingenommenheit"
+      ],
+      "collocations": [
+        "Vorurteile gegenüber jemandem haben",
+        "Vorurteile überwinden",
+        "frei von Vorurteilen sein"
+      ]
+    },
+    "exampleSentence": "Persönliche Begegnungen und Austauschprogramme tragen wirksam dazu bei, kulturelle Vorurteile Schritt für Schritt abzubauen.",
+    "exampleTranslationVi": "Những cuộc gặp gỡ trực tiếp và các chương trình giao lưu góp phần hiệu quả vào việc xóa bỏ từng bước các định kiến văn hóa.",
+    "sourceDocId": "src_doc_phase1_german_b2",
+    "sourceBatchId": "batch_phase1_de_b2_001",
+    "sourceOrigin": "original_chmany",
+    "rightsStatus": "original_chmany",
+    "editorialStatus": "approved",
+    "verificationStatus": "published",
+    "contentVersion": "v2.0.0",
+    "isPublished": true
+  },
+  {
+    "id": "voc_de_b2_p1_0095",
+    "languageCode": "de",
+    "levelCode": "B2",
+    "frameworkId": "cefr",
+    "word": "überzeugen",
+    "lemma": "überzeugen",
+    "translationVi": "Thuyết phục",
+    "acceptedMeaningsVi": [
+      "thuyết phục",
+      "làm cho tin phục",
+      "chinh phục được"
+    ],
+    "difficultyTier": "advanced",
+    "partOfSpeech": "verb",
+    "topic": "Văn Hóa & Giao Tiếp",
+    "deVerbForms": {
+      "present3rd": "überzeugt",
+      "preterite": "überzeugte",
+      "partizip2": "überzeugt",
+      "auxiliary": "haben",
+      "prepositionCase": "von + Dativ"
+    },
+    "deCollocation": "jemanden mit guten Argumenten überzeugen",
+    "pronunciationIpa": "/yːbɐˈtsɔɪ̯ɡn̩/",
+    "pronunciation": "/yːbɐˈtsɔɪ̯ɡn̩/",
+    "relatedWords": {
+      "synonyms": [
+        "überreden",
+        "gewinnen",
+        "begeistern"
+      ],
+      "antonyms": [
+        "verunsichern",
+        "enttäuschen",
+        "abschrecken"
+      ],
+      "collocations": [
+        "von einer Idee überzeugen",
+        "die Jury überzeugen",
+        "sich selbst von etwas überzeugen"
+      ]
+    },
+    "exampleSentence": "Mit ihrem klar strukturierten Konzept konnte die Gruppe die gesamte Jury auf Anhieb überzeugen.",
+    "exampleTranslationVi": "Với bản đề án có cấu trúc rõ ràng, nhóm đã thuyết phục được toàn bộ ban giám khảo ngay lập tức.",
+    "sourceDocId": "src_doc_phase1_german_b2",
+    "sourceBatchId": "batch_phase1_de_b2_001",
+    "sourceOrigin": "original_chmany",
+    "rightsStatus": "original_chmany",
+    "editorialStatus": "approved",
+    "verificationStatus": "published",
+    "contentVersion": "v2.0.0",
+    "isPublished": true
+  },
+  {
+    "id": "voc_de_b2_p1_0096",
+    "languageCode": "de",
+    "levelCode": "B2",
+    "frameworkId": "cefr",
+    "word": "widersprechen",
+    "lemma": "widersprechen",
+    "translationVi": "Phản đối / bác bỏ / mâu thuẫn với",
+    "acceptedMeaningsVi": [
+      "phản đối",
+      "bác bỏ",
+      "mâu thuẫn với",
+      "nói ngược lại"
+    ],
+    "difficultyTier": "advanced",
+    "partOfSpeech": "verb",
+    "topic": "Văn Hóa & Giao Tiếp",
+    "deVerbForms": {
+      "present3rd": "widerspricht",
+      "preterite": "widersprach",
+      "partizip2": "widersprochen",
+      "auxiliary": "haben",
+      "prepositionCase": "+ Dativ"
+    },
+    "deCollocation": "einer Behauptung entschieden widersprechen",
+    "pronunciationIpa": "/viːdɐˈʃpʁɛçn̩/",
+    "pronunciation": "/viːdɐˈʃpʁɛçn̩/",
+    "relatedWords": {
+      "synonyms": [
+        "einwenden",
+        "entgegnen",
+        "dagegenhalten"
+      ],
+      "antonyms": [
+        "zustimmen",
+        "beipflichten",
+        "bestätigen"
+      ],
+      "collocations": [
+        "jemandem höflich widersprechen",
+        "sich selbst widersprechen",
+        "den Fakten widersprechen"
+      ]
+    },
+    "exampleSentence": "Ich möchte Ihrem Argument in einem wichtigen Punkt höflich widersprechen, denn meine Erfahrungen zeigen ein anderes Bild.",
+    "exampleTranslationVi": "Tôi xin phép lịch sự phản bác luận điểm của ông ở một điểm quan trọng, bởi kinh nghiệm của tôi cho thấy một góc nhìn khác.",
+    "sourceDocId": "src_doc_phase1_german_b2",
+    "sourceBatchId": "batch_phase1_de_b2_001",
+    "sourceOrigin": "original_chmany",
+    "rightsStatus": "original_chmany",
+    "editorialStatus": "approved",
+    "verificationStatus": "published",
+    "contentVersion": "v2.0.0",
+    "isPublished": true
+  },
+  {
+    "id": "voc_de_b2_p1_0097",
+    "languageCode": "de",
+    "levelCode": "B2",
+    "frameworkId": "cefr",
+    "word": "ausdrücken",
+    "lemma": "ausdrücken",
+    "translationVi": "Diễn đạt / bày tỏ / thể hiện",
+    "acceptedMeaningsVi": [
+      "diễn đạt",
+      "bày tỏ",
+      "thể hiện"
+    ],
+    "difficultyTier": "advanced",
+    "partOfSpeech": "verb",
+    "topic": "Văn Hóa & Giao Tiếp",
+    "deVerbForms": {
+      "present3rd": "drückt aus",
+      "preterite": "drückte aus",
+      "partizip2": "ausgedrückt",
+      "auxiliary": "haben",
+      "separablePrefix": "aus"
+    },
+    "deCollocation": "sich klar und verständlich ausdrücken",
+    "pronunciationIpa": "/ˈaʊ̯sˌdʁʏkn̩/",
+    "pronunciation": "/ˈaʊ̯sˌdʁʏkn̩/",
+    "relatedWords": {
+      "synonyms": [
+        "formulieren",
+        "äußern",
+        "zum Ausdruck bringen"
+      ],
+      "antonyms": [
+        "verschweigen",
+        "verbergen"
+      ],
+      "collocations": [
+        "seine Gefühle ausdrücken",
+        "seine Dankbarkeit ausdrücken",
+        "anders ausgedrückt"
+      ]
+    },
+    "exampleSentence": "Auf dem Sprachniveau B2 können Lernende ihre eigene Meinung zu komplexen Themen flüssig und differenziert ausdrücken.",
+    "exampleTranslationVi": "Ở trình độ ngôn ngữ B2, người học có thể diễn đạt ý kiến cá nhân về các chủ đề phức tạp một cách trôi chảy và tinh tế.",
+    "sourceDocId": "src_doc_phase1_german_b2",
+    "sourceBatchId": "batch_phase1_de_b2_001",
+    "sourceOrigin": "original_chmany",
+    "rightsStatus": "original_chmany",
+    "editorialStatus": "approved",
+    "verificationStatus": "published",
+    "contentVersion": "v2.0.0",
+    "isPublished": true
+  },
+  {
+    "id": "voc_de_b2_p1_0098",
+    "languageCode": "de",
+    "levelCode": "B2",
+    "frameworkId": "cefr",
+    "word": "zustimmen",
+    "lemma": "zustimmen",
+    "translationVi": "Đồng ý / tán thành",
+    "acceptedMeaningsVi": [
+      "đồng ý",
+      "tán thành",
+      "nhất trí với"
+    ],
+    "difficultyTier": "advanced",
+    "partOfSpeech": "verb",
+    "topic": "Văn Hóa & Giao Tiếp",
+    "deVerbForms": {
+      "present3rd": "stimmt zu",
+      "preterite": "stimmte zu",
+      "partizip2": "zugestimmt",
+      "auxiliary": "haben",
+      "separablePrefix": "zu",
+      "prepositionCase": "+ Dativ"
+    },
+    "deCollocation": "einem Vorschlag uneingeschränkt zustimmen",
+    "pronunciationIpa": "/ˈtsuːˌʃtɪmən/",
+    "pronunciation": "/ˈtsuːˌʃtɪmən/",
+    "relatedWords": {
+      "synonyms": [
+        "beipflichten",
+        "einverstanden sein",
+        "billigen"
+      ],
+      "antonyms": [
+        "widersprechen",
+        "ablehnen"
+      ],
+      "collocations": [
+        "voll und ganz zustimmen",
+        "einer Meinung zustimmen",
+        "dem Kompromiss zustimmen"
+      ]
+    },
+    "exampleSentence": "Alle Mitglieder der Diskussionsrunde stimmten dem Vorschlag zu, künftig mehr Raum für kulturelle Veranstaltungen zu schaffen.",
+    "exampleTranslationVi": "Tất cả thành viên trong buổi thảo luận đều tán thành đề xuất tạo thêm không gian cho các sự kiện văn hóa trong tương lai.",
+    "sourceDocId": "src_doc_phase1_german_b2",
+    "sourceBatchId": "batch_phase1_de_b2_001",
+    "sourceOrigin": "original_chmany",
+    "rightsStatus": "original_chmany",
+    "editorialStatus": "approved",
+    "verificationStatus": "published",
+    "contentVersion": "v2.0.0",
+    "isPublished": true
+  },
+  {
+    "id": "voc_de_b2_p1_0099",
+    "languageCode": "de",
+    "levelCode": "B2",
+    "frameworkId": "cefr",
+    "word": "sachlich",
+    "lemma": "sachlich",
+    "translationVi": "Khách quan / đi vào trọng tâm / thực tế",
+    "acceptedMeaningsVi": [
+      "khách quan",
+      "đi vào trọng tâm",
+      "không cảm tính"
+    ],
+    "difficultyTier": "advanced",
+    "partOfSpeech": "adjective",
+    "topic": "Văn Hóa & Giao Tiếp",
+    "deCollocation": "eine sachliche Diskussion führen",
+    "pronunciationIpa": "/ˈzaxlɪç/",
+    "pronunciation": "/ˈzaxlɪç/",
+    "relatedWords": {
+      "synonyms": [
+        "objektiv",
+        "nüchtern",
+        "neutral"
+      ],
+      "antonyms": [
+        "emotional",
+        "unsachlich",
+        "subjektiv"
+      ],
+      "collocations": [
+        "sachliche Kritik",
+        "sachlich bleiben",
+        "in einem sachlichen Ton"
+      ]
+    },
+    "exampleSentence": "Selbst bei sehr kontroversen Themen ist es wichtig, stets ruhig und sachlich zu bleiben statt persönlich zu werden.",
+    "exampleTranslationVi": "Ngay cả với những chủ đề gây nhiều tranh cãi, điều quan trọng là luôn giữ bình tĩnh và khách quan thay vì công kích cá nhân.",
+    "sourceDocId": "src_doc_phase1_german_b2",
+    "sourceBatchId": "batch_phase1_de_b2_001",
+    "sourceOrigin": "original_chmany",
+    "rightsStatus": "original_chmany",
+    "editorialStatus": "approved",
+    "verificationStatus": "published",
+    "contentVersion": "v2.0.0",
+    "isPublished": true
+  },
+  {
+    "id": "voc_de_b2_p1_0100",
+    "languageCode": "de",
+    "levelCode": "B2",
+    "frameworkId": "cefr",
+    "word": "vielfältig",
+    "lemma": "vielfältig",
+    "translationVi": "Đa dạng / phong phú",
+    "acceptedMeaningsVi": [
+      "đa dạng",
+      "phong phú",
+      "nhiều màu sắc"
+    ],
+    "difficultyTier": "advanced",
+    "partOfSpeech": "adjective",
+    "topic": "Văn Hóa & Giao Tiếp",
+    "deCollocation": "ein vielfältiges Kulturangebot",
+    "pronunciationIpa": "/ˈfiːlfɛltɪç/",
+    "pronunciation": "/ˈfiːlfɛltɪç/",
+    "relatedWords": {
+      "synonyms": [
+        "abwechslungsreich",
+        "facettenreich",
+        "bunt"
+      ],
+      "antonyms": [
+        "eintönig",
+        "einseitig",
+        "monoton"
+      ],
+      "collocations": [
+        "kulturell vielfältig",
+        "vielfältige Möglichkeiten",
+        "vielfältige Einflüsse"
+      ]
+    },
+    "exampleSentence": "Wien ist weit über seine Grenzen hinaus für sein außergewöhnlich vielfältiges Theater-, Musik- und Museumsangebot bekannt.",
+    "exampleTranslationVi": "Vienna nổi tiếng khắp nơi vượt ra ngoài biên giới nhờ các hoạt động sân khấu, âm nhạc và bảo tàng vô cùng đa dạng.",
+    "sourceDocId": "src_doc_phase1_german_b2",
+    "sourceBatchId": "batch_phase1_de_b2_001",
+    "sourceOrigin": "original_chmany",
+    "rightsStatus": "original_chmany",
+    "editorialStatus": "approved",
+    "verificationStatus": "published",
+    "contentVersion": "v2.0.0",
+    "isPublished": true
+  }
+]

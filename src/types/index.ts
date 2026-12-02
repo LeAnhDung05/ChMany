@@ -219,6 +219,23 @@ export interface VocabularyStagingItem {
   updatedAt?: string;
 }
 
+export type VocabularyDifficultyTier = "easy" | "medium" | "hard" | "advanced";
+
+export interface GermanVerbForms {
+  present3rd?: string;
+  preterite?: string;
+  partizip2?: string;
+  auxiliary?: "haben" | "sein";
+  separablePrefix?: string;
+  prepositionCase?: string;
+}
+
+export interface VocabularyRelatedWords {
+  synonyms?: string[];
+  antonyms?: string[];
+  collocations?: string[];
+}
+
 export interface VocabularyItem {
   id: string;
   languageCode: LanguageCode;
@@ -229,6 +246,8 @@ export interface VocabularyItem {
   translationVi: string;
   translationEn?: string;
   additionalMeanings?: string[];
+  acceptedMeaningsVi?: string[];
+  difficultyTier?: VocabularyDifficultyTier;
   pronunciation?: string; // IPA or Pinyin
   pronunciationIpa?: string;
   pinyinNumber?: string;
@@ -237,6 +256,7 @@ export interface VocabularyItem {
   zhLevelTag?: string;
   zhStage?: "elementary" | "intermediate" | "advanced";
   deCollocation?: string;
+  deVerbForms?: GermanVerbForms;
   audioUrl?: string;
   partOfSpeech?: string;
   topic?: string;
@@ -249,6 +269,9 @@ export interface VocabularyItem {
   zhTraditional?: string;
   zhPinyin?: string;
   zhZhuyin?: string;
+  zhExamplePinyin?: string;
+  // Related words & semantic network
+  relatedWords?: VocabularyRelatedWords;
   // Examples
   exampleSentence?: string;
   exampleTranslationVi?: string;

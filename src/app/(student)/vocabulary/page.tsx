@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef, useMemo, useCallback } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useAuthStore } from "@/stores/auth-store";
@@ -13,7 +13,22 @@ import {
   PersistenceStatusBanner,
   type PersistenceStatusInfo,
 } from "@/components/shared/PersistenceStatusBanner";
-import { ReviewRating, VocabularyItem, VocabularyReview } from "@/types";
+import {
+  ReviewRating,
+  VocabularyDifficultyTier,
+  VocabularyItem,
+  VocabularyReview,
+} from "@/types";
+import {
+  computeVocabularyInventoryStats,
+  inferVocabularyDifficultyTier,
+} from "@/lib/vocabulary/vocab-quality-validator";
+import {
+  DIFFICULTY_LABEL_VI,
+  evaluateVietnameseMeaning,
+  generateNextFlashcardSession,
+  type MeaningGradeResult,
+} from "@/services/srs/smart-flashcard-engine";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -141,64 +156,19 @@ function maskVocabularyInSentence(
   return `${sentence}  [ _____ ]`;
 }
 
-function normalizeVietnamese(str: string): string {
-  return str
-    .toLowerCase()
-    .normalize("NFC")
-    .trim()
-    .replace(/[.,/#!$%^&*;:{}=\-_`~()?"'…“”]/g, " ")
-    .replace(/\s+/g, " ");
-}
+const DIFFICULTY_BADGE_STYLES: Record<VocabularyDifficultyTier, string> = {
+  easy: "bg-emerald-50 text-emerald-700 border-emerald-200",
+  medium: "bg-sky-50 text-sky-700 border-sky-200",
+  hard: "bg-amber-50 text-amber-800 border-amber-200",
+  advanced: "bg-purple-50 text-purple-800 border-purple-200",
+};
 
-function stripVietnameseClassifiers(str: string): string {
-  return str
-    .replace(/^(con|cái|chiếc|người|quyển|cuốn|căn|ngôi|bức|cây|củ|quả|trái|bạn)\s+/i, "")
-    .trim();
-}
-
-function checkVietnameseMeaningMatch(userInput: string, targetTranslation: string): boolean {
-  if (!userInput.trim() || !targetTranslation.trim()) return false;
-
-  const normInput = normalizeVietnamese(userInput);
-  const cleanInput = stripVietnameseClassifiers(normInput);
-
-  // Split targets by '/', ',', ';', ' hoặc ', ' hay '
-  const rawVariants = targetTranslation.split(/[/,;]|\s+hoặc\s+|\s+hay\s+/i);
-  const candidates: string[] = [];
-
-  for (const v of rawVariants) {
-    const norm = normalizeVietnamese(v);
-    if (norm) {
-      candidates.push(norm);
-      const stripped = stripVietnameseClassifiers(norm);
-      if (stripped && stripped !== norm) {
-        candidates.push(stripped);
-      }
-    }
-  }
-
-  // Also include the whole normalized target
-  const wholeNorm = normalizeVietnamese(targetTranslation);
-  candidates.push(wholeNorm);
-  const strippedWhole = stripVietnameseClassifiers(wholeNorm);
-  if (strippedWhole) candidates.push(strippedWhole);
-
-  for (const candidate of candidates) {
-    if (normInput === candidate || cleanInput === candidate) {
-      return true;
-    }
-    // Substring match for phrases
-    if (candidate.length >= 3 && (normInput.includes(candidate) || candidate.includes(normInput))) {
-      const minLen = Math.min(normInput.length, candidate.length);
-      const maxLen = Math.max(normInput.length, candidate.length);
-      if (minLen / maxLen >= 0.4) {
-        return true;
-      }
-    }
-  }
-
-  return false;
-}
+const DIFFICULTY_SHORT_VI: Record<VocabularyDifficultyTier, string> = {
+  easy: "Dễ",
+  medium: "Trung bình",
+  hard: "Khó",
+  advanced: "Nâng cao",
+};
 
 export default function VocabularyPage() {
   const { user } = useAuthStore();
@@ -212,6 +182,8 @@ export default function VocabularyPage() {
   const [isFlipped, setIsFlipped] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedTopic, setSelectedTopic] = useState("all");
+  const [selectedDifficulty, setSelectedDifficulty] = useState<VocabularyDifficultyTier | "all">("all");
+  const [selectedPos, setSelectedPos] = useState<string>("all");
   const [chineseScript, setChineseScript] = useState<"simplified" | "traditional">(
     user?.preferredChineseScript === "traditional" ? "traditional" : "simplified"
   );
@@ -225,15 +197,26 @@ export default function VocabularyPage() {
   const [selectedLevelCode, setSelectedLevelCode] = useState("");
   const [flashcardMode, setFlashcardMode] = useState<"word_to_meaning" | "meaning_to_word" | "fill_in_blank" | "audio_to_word">("word_to_meaning");
 
-  // Interactive Vietnamese meaning guessing states on Flashcard front
+  // Smart Flashcard 3-tier meaning recall, auto-advance & multi-session progression
   const [meaningInput, setMeaningInput] = useState("");
   const [meaningHintStage, setMeaningHintStage] = useState(0);
-  const [meaningFeedback, setMeaningFeedback] = useState<{
-    isChecked: boolean;
-    isCorrect: boolean;
-    message: string;
-    guidance?: string;
-  } | null>(null);
+  const [meaningGrade, setMeaningGrade] = useState<MeaningGradeResult | null>(null);
+  const [autoAdvanceEnabled, setAutoAdvanceEnabled] = useState(true);
+  const [autoAdvancePending, setAutoAdvancePending] = useState(false);
+  const autoAdvanceTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const [sessionNumber, setSessionNumber] = useState(1);
+  const [sessionsCompletedToday, setSessionsCompletedToday] = useState(0);
+  const [previousSessionIds, setPreviousSessionIds] = useState<string[]>([]);
+  const [missedVocabIds, setMissedVocabIds] = useState<string[]>([]);
+  const [dueReviewsSnapshot, setDueReviewsSnapshot] = useState<VocabularyReview[]>([]);
+  const [sessionOutcome, setSessionOutcome] = useState<{
+    exact: number;
+    partial: number;
+    wrong: number;
+    reviewed: number;
+    missedItems: VocabularyItem[];
+  }>({ exact: 0, partial: 0, wrong: 0, reviewed: 0, missedItems: [] });
 
   // Interactive Fill-in-the-blank & Active recall states
   const [fillInput, setFillInput] = useState("");
@@ -375,9 +358,11 @@ export default function VocabularyPage() {
         if (!isCurrent) return;
         srsSessionNonceRef.current = `srs_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
         setItems(allVocab);
+        setDueReviewsSnapshot(queue);
         setSrsQueue(queue);
         setCurrentIndex(0);
         setIsFlipped(false);
+        setSessionOutcome({ exact: 0, partial: 0, wrong: 0, reviewed: 0, missedItems: [] });
       } catch (err) {
         if (!isCurrent) return;
         setItems([]);
@@ -400,7 +385,20 @@ export default function VocabularyPage() {
 
   const currentReview = srsQueue[currentIndex];
 
-  const handleRate = async (rating: ReviewRating) => {
+  const clearAutoAdvanceTimer = useCallback(() => {
+    if (autoAdvanceTimerRef.current) {
+      clearTimeout(autoAdvanceTimerRef.current);
+      autoAdvanceTimerRef.current = null;
+    }
+    setAutoAdvancePending(false);
+  }, []);
+
+  useEffect(() => {
+    return () => clearAutoAdvanceTimer();
+  }, [clearAutoAdvanceTimer]);
+
+  const handleRate = useCallback(async (rating: ReviewRating) => {
+    clearAutoAdvanceTimer();
     if (!currentReview || isRecordingReview) return;
     if (user) {
       setIsRecordingReview(true);
@@ -425,21 +423,43 @@ export default function VocabularyPage() {
       }
     }
 
+    if (rating === "again" && currentReview.vocabulary) {
+      const vocabItem = currentReview.vocabulary;
+      setMissedVocabIds((prev) =>
+        prev.includes(vocabItem.id) ? prev : [...prev, vocabItem.id]
+      );
+      setSessionOutcome((prev) => ({
+        ...prev,
+        reviewed: prev.reviewed + 1,
+        wrong: prev.wrong + (meaningGrade ? 0 : 1),
+        missedItems: prev.missedItems.some((m) => m.id === vocabItem.id)
+          ? prev.missedItems
+          : [...prev.missedItems, vocabItem],
+      }));
+    } else {
+      setSessionOutcome((prev) => ({
+        ...prev,
+        reviewed: prev.reviewed + 1,
+      }));
+    }
+
     setIsFlipped(false);
     setFillInput("");
     setHintStage(0);
     setCheckFeedback(null);
     setMeaningInput("");
     setMeaningHintStage(0);
-    setMeaningFeedback(null);
+    setMeaningGrade(null);
 
     if (currentIndex + 1 < srsQueue.length) {
       setCurrentIndex(currentIndex + 1);
     } else {
-      // Completed queue
+      // Completed session -> snapshot previousSessionIds & increment today's completed count
+      setPreviousSessionIds(srsQueue.map((c) => c.vocabularyId));
+      setSessionsCompletedToday((prev) => prev + 1);
       setCurrentIndex(srsQueue.length);
     }
-  };
+  }, [clearAutoAdvanceTimer, currentIndex, currentReview, isRecordingReview, meaningGrade, srsQueue, user]);
 
   const handleRequestMeaningHint = (e?: React.MouseEvent) => {
     if (e) e.stopPropagation();
@@ -449,37 +469,42 @@ export default function VocabularyPage() {
   const handleCheckMeaning = (e?: React.FormEvent) => {
     if (e) e.preventDefault();
     if (!currentReview?.vocabulary) return;
-    const target = currentReview.vocabulary.translationVi || "";
-    if (!meaningInput.trim()) {
-      setMeaningFeedback({
-        isChecked: true,
-        isCorrect: false,
-        message: "Vui lòng nhập nghĩa tiếng Việt bạn đoán trước khi kiểm tra.",
-      });
-      return;
-    }
+    clearAutoAdvanceTimer();
 
-    const isMatch = checkVietnameseMeaningMatch(meaningInput, target);
-    if (isMatch) {
-      setMeaningFeedback({
-        isChecked: true,
-        isCorrect: true,
-        message: `Chính xác! Nghĩa chuẩn là: "${target}".`,
-        guidance: currentReview.vocabulary.exampleTranslationVi
-          ? `Ngữ cảnh: "${currentReview.vocabulary.exampleSentence || ""}" (${currentReview.vocabulary.exampleTranslationVi})`
-          : "Tuyệt vời! Bạn đã ghi nhớ từ vựng này rất chuẩn xác.",
-      });
+    const vocab = currentReview.vocabulary;
+    const grade = evaluateVietnameseMeaning(meaningInput, vocab);
+    setMeaningGrade(grade);
+
+    if (grade.verdict === "exact") {
+      setSessionOutcome((prev) => ({ ...prev, exact: prev.exact + 1 }));
+      if (autoAdvanceEnabled) {
+        setAutoAdvancePending(true);
+        autoAdvanceTimerRef.current = setTimeout(() => {
+          setAutoAdvancePending(false);
+          void handleRate("good");
+        }, 1200);
+      }
+    } else if (grade.verdict === "partial") {
+      setSessionOutcome((prev) => ({ ...prev, partial: prev.partial + 1 }));
     } else {
-      setMeaningFeedback({
-        isChecked: true,
-        isCorrect: false,
-        message: `Chưa chính xác (Bạn đã nhập: "${meaningInput}").`,
-        guidance: "Hãy xem thêm gợi ý bên dưới hoặc bấm 'Chọn lật thẻ hẳn' để học từ vựng này nhé!",
-      });
+      setSessionOutcome((prev) => ({
+        ...prev,
+        wrong: prev.wrong + 1,
+        missedItems: prev.missedItems.some((m) => m.id === vocab.id)
+          ? prev.missedItems
+          : [...prev.missedItems, vocab],
+      }));
+      setMissedVocabIds((prev) => (prev.includes(vocab.id) ? prev : [...prev, vocab.id]));
       if (meaningHintStage === 0) {
         setMeaningHintStage(1);
       }
     }
+  };
+
+  const handleRetryMeaning = () => {
+    clearAutoAdvanceTimer();
+    setMeaningInput("");
+    setMeaningGrade(null);
   };
 
   const handleNextCardAfterCorrect = () => {
@@ -537,8 +562,121 @@ export default function VocabularyPage() {
     });
   };
 
-  const topics = Array.from(new Set(items.map((i) => i.topic).filter(Boolean)));
-  const filteredItems = items.filter((i) => selectedTopic === "all" || i.topic === selectedTopic);
+  const topics = useMemo(
+    () => Array.from(new Set(items.map((i) => i.topic).filter(Boolean) as string[])).sort(),
+    [items]
+  );
+
+  const posList = useMemo(
+    () => Array.from(new Set(items.map((i) => i.partOfSpeech).filter(Boolean) as string[])).sort(),
+    [items]
+  );
+
+  const inventoryStats = useMemo(() => computeVocabularyInventoryStats(items), [items]);
+
+  const filteredItems = useMemo(
+    () =>
+      items.filter((i) => {
+        if (selectedTopic !== "all" && i.topic !== selectedTopic) return false;
+        if (
+          selectedDifficulty !== "all" &&
+          inferVocabularyDifficultyTier(i) !== selectedDifficulty
+        ) {
+          return false;
+        }
+        if (
+          selectedPos !== "all" &&
+          (i.partOfSpeech || "").toLowerCase() !== selectedPos.toLowerCase()
+        ) {
+          return false;
+        }
+        return true;
+      }),
+    [items, selectedTopic, selectedDifficulty, selectedPos]
+  );
+
+  const sessionAccuracyPercent = useMemo(() => {
+    const gradedTotal = sessionOutcome.exact + sessionOutcome.partial + sessionOutcome.wrong;
+    if (gradedTotal === 0) return null;
+    return Math.round(((sessionOutcome.exact + sessionOutcome.partial * 0.5) / gradedTotal) * 100);
+  }, [sessionOutcome]);
+
+  const nextSessionPlan = useMemo(
+    () =>
+      generateNextFlashcardSession({
+        allItems: items,
+        dueReviews: dueReviewsSnapshot,
+        previousSessionIds,
+        missedIds: missedVocabIds,
+        masteredIds: Array.from(masteredIds),
+        language: activeLanguage,
+        levelCode: selectedLevelCode || "all",
+        topic: selectedTopic,
+        difficulty: selectedDifficulty,
+        partOfSpeech: selectedPos,
+        sessionSize: 8,
+        previousAccuracyPercent: sessionAccuracyPercent,
+        sessionsCompletedToday,
+        dailyGoalMinutes: 20,
+        sessionNumber: sessionNumber + 1,
+      }),
+    [
+      items,
+      dueReviewsSnapshot,
+      previousSessionIds,
+      missedVocabIds,
+      masteredIds,
+      activeLanguage,
+      selectedLevelCode,
+      selectedTopic,
+      selectedDifficulty,
+      selectedPos,
+      sessionAccuracyPercent,
+      sessionsCompletedToday,
+      sessionNumber,
+    ]
+  );
+
+  const handleStartNextSmartSession = () => {
+    if (nextSessionPlan.dailyCapReached || nextSessionPlan.cards.length === 0) return;
+    clearAutoAdvanceTimer();
+    srsSessionNonceRef.current = `srs_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+    setSessionNumber((prev) => prev + 1);
+    setSrsQueue(nextSessionPlan.cards);
+    setCurrentIndex(0);
+    setIsFlipped(false);
+    setMeaningInput("");
+    setMeaningHintStage(0);
+    setMeaningGrade(null);
+    setFillInput("");
+    setHintStage(0);
+    setCheckFeedback(null);
+    setSessionOutcome({ exact: 0, partial: 0, wrong: 0, reviewed: 0, missedItems: [] });
+  };
+
+  const handleReviewMissedNow = () => {
+    if (sessionOutcome.missedItems.length === 0) return;
+    clearAutoAdvanceTimer();
+    const missedCards: VocabularyReview[] = sessionOutcome.missedItems.map((vocab) => ({
+      id: `retry_missed_${Date.now()}_${vocab.id}`,
+      userId: user?.id || "guest",
+      vocabularyId: vocab.id,
+      repetitionCount: 0,
+      intervalDays: 1,
+      easeFactor: 2.3,
+      nextReviewAt: new Date().toISOString(),
+      status: "learning",
+      vocabulary: vocab,
+    }));
+    srsSessionNonceRef.current = `srs_missed_${Date.now()}`;
+    setSrsQueue(missedCards);
+    setCurrentIndex(0);
+    setIsFlipped(false);
+    setMeaningInput("");
+    setMeaningHintStage(0);
+    setMeaningGrade(null);
+    setSessionOutcome({ exact: 0, partial: 0, wrong: 0, reviewed: 0, missedItems: [] });
+  };
 
   return (
     <div className="space-y-8">
@@ -706,11 +844,41 @@ export default function VocabularyPage() {
             <div className="py-12 text-center text-sm text-red-700" role="alert">{loadError}</div>
           ) : currentReview && currentIndex < srsQueue.length ? (
             <div className="max-w-xl mx-auto space-y-6">
-              <div className="flex items-center justify-between text-xs text-slate-500">
-                <span>Thẻ {currentIndex + 1} / {srsQueue.length}</span>
-                <Badge variant="outline" className="text-[10px]">
-                  Cấp độ: {currentReview.vocabulary?.levelCode}
-                </Badge>
+              <div className="flex items-center justify-between gap-2 flex-wrap text-xs text-slate-500">
+                <div className="flex items-center gap-2">
+                  <span>Phiên #{sessionNumber} · Thẻ {currentIndex + 1} / {srsQueue.length}</span>
+                  {missedVocabIds.length > 0 && (
+                    <Badge className="bg-rose-50 text-rose-700 border-rose-200 text-[10px]">
+                      Cần ôn lại: {missedVocabIds.length}
+                    </Badge>
+                  )}
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => setAutoAdvanceEnabled((prev) => !prev)}
+                    className={`rounded-md border px-2 py-0.5 text-[10px] font-semibold transition-colors ${
+                      autoAdvanceEnabled
+                        ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                        : "border-slate-200 bg-white text-slate-500"
+                    }`}
+                  >
+                    Tự chuyển khi đúng: {autoAdvanceEnabled ? "Bật" : "Tắt"}
+                  </button>
+                  {currentReview.vocabulary && (
+                    <Badge
+                      variant="outline"
+                      className={`text-[10px] ${
+                        DIFFICULTY_BADGE_STYLES[inferVocabularyDifficultyTier(currentReview.vocabulary)]
+                      }`}
+                    >
+                      {DIFFICULTY_SHORT_VI[inferVocabularyDifficultyTier(currentReview.vocabulary)]}
+                    </Badge>
+                  )}
+                  <Badge variant="outline" className="text-[10px]">
+                    Cấp độ: {currentReview.vocabulary?.levelCode}
+                  </Badge>
+                </div>
               </div>
 
               {/* 4 Flashcard Modes Selector */}
@@ -874,7 +1042,7 @@ export default function VocabularyPage() {
                           </div>
 
                           {/* Input row */}
-                          {!meaningFeedback?.isCorrect && (
+                          {meaningGrade?.verdict !== "exact" && (
                             <div className="space-y-2">
                               <div className="flex gap-2">
                                 <Input
@@ -887,11 +1055,13 @@ export default function VocabularyPage() {
                                       handleCheckMeaning();
                                     }
                                   }}
+                                  data-testid="smart-flashcard-meaning-input"
                                   className="h-10 text-xs font-medium bg-white"
                                 />
                                 <Button
                                   type="button"
                                   onClick={() => handleCheckMeaning()}
+                                  data-testid="smart-flashcard-check-btn"
                                   className="h-10 px-4 text-xs font-bold shrink-0 bg-primary hover:bg-primary/90 text-white shadow-sm"
                                 >
                                   Kiểm tra
@@ -912,56 +1082,108 @@ export default function VocabularyPage() {
                                   onClick={() => setIsFlipped(true)}
                                   className="text-[11px] font-bold text-indigo-700 hover:underline"
                                 >
-                                  Chọn lật thẻ hẳn →
+                                  Lật thẻ xem đáp án (chưa tính thuộc) →
                                 </button>
                               </div>
                             </div>
                           )}
 
-                          {/* Feedback Banner */}
-                          {meaningFeedback && (
+                          {/* 3-Tier Smart Feedback Banner (Exact / Partial / Wrong) */}
+                          {meaningGrade && (
                             <div
-                              className={`p-3.5 rounded-xl border text-xs text-left space-y-2 animate-in fade-in ${meaningFeedback.isCorrect
+                              role="status"
+                              data-testid="smart-flashcard-feedback"
+                              className={`p-3.5 rounded-xl border text-xs text-left space-y-2 animate-in fade-in ${
+                                meaningGrade.verdict === "exact"
                                   ? "bg-emerald-50 border-emerald-200 text-emerald-950"
-                                  : "bg-rose-50 border-rose-200 text-rose-950"
-                                }`}
+                                  : meaningGrade.verdict === "partial"
+                                    ? "bg-amber-50 border-amber-200 text-amber-950"
+                                    : "bg-rose-50 border-rose-200 text-rose-950"
+                              }`}
                             >
-                              <div className="flex items-center gap-2 font-bold">
-                                {meaningFeedback.isCorrect ? (
-                                  <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
-                                ) : (
-                                  <XCircle className="h-4 w-4 text-rose-600 shrink-0" />
-                                )}
-                                <span>{meaningFeedback.message}</span>
+                              <div className="flex items-center justify-between gap-2">
+                                <div className="flex items-center gap-2 font-bold">
+                                  {meaningGrade.verdict === "exact" ? (
+                                    <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
+                                  ) : meaningGrade.verdict === "partial" ? (
+                                    <Sparkles className="h-4 w-4 text-amber-600 shrink-0" />
+                                  ) : (
+                                    <XCircle className="h-4 w-4 text-rose-600 shrink-0" />
+                                  )}
+                                  <span>{meaningGrade.feedbackVi}</span>
+                                </div>
+                                <Badge
+                                  variant="outline"
+                                  className={`text-[10px] shrink-0 ${
+                                    meaningGrade.verdict === "exact"
+                                      ? "border-emerald-300 bg-emerald-100 text-emerald-800"
+                                      : meaningGrade.verdict === "partial"
+                                        ? "border-amber-300 bg-amber-100 text-amber-900"
+                                        : "border-rose-300 bg-rose-100 text-rose-800"
+                                  }`}
+                                >
+                                  {meaningGrade.verdict === "exact"
+                                    ? "Đúng hoàn toàn"
+                                    : meaningGrade.verdict === "partial"
+                                      ? "Đúng một phần"
+                                      : "Chưa đúng"}
+                                </Badge>
                               </div>
-                              {meaningFeedback.guidance && (
-                                <p className="text-slate-600 text-[11px] leading-relaxed">
-                                  {meaningFeedback.guidance}
+
+                              {meaningGrade.explanationVi && (
+                                <p className="text-slate-700 text-[11px] leading-relaxed">
+                                  {meaningGrade.explanationVi}
                                 </p>
                               )}
 
-                              {meaningFeedback.isCorrect ? (
-                                <div className="pt-1">
+                              {meaningGrade.verdict === "exact" ? (
+                                <div className="pt-1 flex items-center gap-2">
                                   <Button
                                     type="button"
                                     onClick={handleNextCardAfterCorrect}
-                                    className="w-full h-9 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white gap-1.5 shadow-sm"
+                                    className="flex-1 h-9 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white gap-1.5 shadow-sm"
                                   >
-                                    <span>Qua thẻ tiếp theo</span>
+                                    <span>
+                                      {autoAdvancePending
+                                        ? "Đang tự chuyển thẻ..."
+                                        : "Qua thẻ tiếp theo"}
+                                    </span>
                                     <ArrowRight className="h-3.5 w-3.5" />
                                   </Button>
+                                  {autoAdvancePending && (
+                                    <Button
+                                      type="button"
+                                      variant="outline"
+                                      size="sm"
+                                      onClick={clearAutoAdvanceTimer}
+                                      className="h-9 text-[11px] border-emerald-300 text-emerald-800"
+                                    >
+                                      Giữ lại xem
+                                    </Button>
+                                  )}
                                 </div>
                               ) : (
-                                <div className="pt-1 flex items-center gap-2">
+                                <div className="pt-1 flex flex-wrap items-center gap-2">
                                   <Button
                                     type="button"
                                     variant="outline"
                                     size="sm"
-                                    onClick={handleRequestMeaningHint}
-                                    className="h-8 text-[11px] font-bold border-rose-200 text-rose-800 hover:bg-rose-100"
+                                    onClick={handleRetryMeaning}
+                                    className="h-8 text-[11px] font-bold bg-white"
                                   >
-                                    💡 Gợi ý tiếp
+                                    <RotateCcw className="h-3 w-3 mr-1" />
+                                    Thử lại
                                   </Button>
+                                  {meaningGrade.verdict === "partial" && (
+                                    <Button
+                                      type="button"
+                                      size="sm"
+                                      onClick={() => void handleRate("hard")}
+                                      className="h-8 text-[11px] font-bold bg-amber-600 hover:bg-amber-700 text-white"
+                                    >
+                                      Ghi nhận (Mức Khó) →
+                                    </Button>
+                                  )}
                                   <Button
                                     type="button"
                                     variant="ghost"
@@ -969,7 +1191,7 @@ export default function VocabularyPage() {
                                     onClick={() => setIsFlipped(true)}
                                     className="h-8 text-[11px] font-bold text-slate-700 hover:text-primary"
                                   >
-                                    Chọn lật thẻ hẳn →
+                                    Lật thẻ xem đầy đủ →
                                   </Button>
                                 </div>
                               )}
@@ -1286,12 +1508,12 @@ export default function VocabularyPage() {
                     <span className="text-[10px] text-emerald-600 mt-0.5">7+ ngày</span>
                   </button>
                 </div>
-              ) : meaningFeedback?.isCorrect ? (
+              ) : meaningGrade?.verdict === "exact" ? (
                 <Button
                   onClick={handleNextCardAfterCorrect}
                   className="w-full text-xs font-bold py-5 bg-emerald-600 hover:bg-emerald-700 text-white gap-2 shadow-sm"
                 >
-                  <span>Qua thẻ tiếp theo</span>
+                  <span>{autoAdvancePending ? "Đang chuyển thẻ tiếp theo..." : "Qua thẻ tiếp theo"}</span>
                   <ArrowRight className="h-4 w-4" />
                 </Button>
               ) : (
@@ -1299,32 +1521,143 @@ export default function VocabularyPage() {
                   onClick={() => setIsFlipped(true)}
                   className="w-full text-xs font-semibold py-5"
                 >
-                  Hiển thị đáp án (Lật thẻ)
+                  Hiển thị đáp án (Lật thẻ — chưa đánh dấu đã thuộc)
                 </Button>
               )}
             </div>
           ) : (
-            <div className="max-w-md mx-auto rounded-3xl border border-emerald-200 bg-emerald-50/50 p-8 text-center space-y-4" role="status">
-              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-600">
-                <Check className="h-8 w-8" />
+            <div
+              className="max-w-xl mx-auto rounded-3xl border border-emerald-200 bg-white p-6 sm:p-8 shadow-sm space-y-5"
+              role="status"
+              data-testid="smart-flashcard-session-summary"
+            >
+              <div className="text-center space-y-2">
+                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-600">
+                  <Check className="h-8 w-8" />
+                </div>
+                <h3 className="text-xl font-bold text-slate-900">
+                  Hoàn Thành Phiên #{sessionNumber}!
+                </h3>
+                <p className="text-xs text-slate-600 leading-relaxed">
+                  Đã cập nhật chu kỳ ghi nhớ SM-2. Hôm nay bạn đã hoàn thành{" "}
+                  <strong>
+                    {sessionsCompletedToday} / {nextSessionPlan.dailySessionsCap}
+                  </strong>{" "}
+                  phiên từ vựng theo mục tiêu ngày.
+                </p>
               </div>
-              <h3 className="text-xl font-bold text-slate-900">
-                Xuất Sắc! Bạn Đã Hoàn Thành Phiên Ôn Tập Hôm Nay
-              </h3>
-              <p className="text-xs text-slate-600 leading-relaxed">
-                Tất cả các từ vựng đến hạn đã được cập nhật chu kỳ ghi nhớ SM-2. Hãy quay lại vào ngày mai hoặc tra cứu thêm từ vựng mới!
-              </p>
-              <Button
-                variant="outline"
-                size="sm"
-                className="mt-2 text-xs"
-                onClick={() => {
-                  setCurrentIndex(0);
-                  setIsFlipped(false);
-                }}
-              >
-                Ôn tập lại danh sách này
-              </Button>
+
+              {/* Session Outcome Breakdown */}
+              <div className="grid grid-cols-3 gap-2.5 text-center text-xs">
+                <div className="rounded-xl bg-emerald-50 border border-emerald-100 p-3">
+                  <span className="text-emerald-700 block text-[11px]">Đúng hoàn toàn</span>
+                  <span className="text-lg font-black text-emerald-800">{sessionOutcome.exact}</span>
+                </div>
+                <div className="rounded-xl bg-amber-50 border border-amber-100 p-3">
+                  <span className="text-amber-700 block text-[11px]">Đúng một phần</span>
+                  <span className="text-lg font-black text-amber-800">{sessionOutcome.partial}</span>
+                </div>
+                <div className="rounded-xl bg-rose-50 border border-rose-100 p-3">
+                  <span className="text-rose-700 block text-[11px]">Cần ôn lại</span>
+                  <span className="text-lg font-black text-rose-800">{sessionOutcome.missedItems.length}</span>
+                </div>
+              </div>
+
+              {/* Missed Words Quick Review Box */}
+              {sessionOutcome.missedItems.length > 0 && (
+                <div className="rounded-xl border border-rose-200 bg-rose-50/50 p-4 space-y-2.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-bold text-rose-900">
+                      Từ cần ôn tập ngay ({sessionOutcome.missedItems.length} từ):
+                    </span>
+                    <Button
+                      type="button"
+                      size="sm"
+                      variant="outline"
+                      onClick={handleReviewMissedNow}
+                      className="h-7 text-[11px] font-bold border-rose-300 bg-white text-rose-800 hover:bg-rose-100"
+                    >
+                      Ôn ngay các từ sai
+                    </Button>
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {sessionOutcome.missedItems.map((m) => (
+                      <Badge
+                        key={m.id}
+                        variant="outline"
+                        className="bg-white border-rose-200 text-rose-900 text-[11px]"
+                      >
+                        {m.word} — {m.translationVi}
+                      </Badge>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Next Smart Session Preview OR Daily Cap Reached */}
+              {nextSessionPlan.dailyCapReached ? (
+                <div className="rounded-xl border border-indigo-200 bg-indigo-50/60 p-4 text-xs text-indigo-950 space-y-1.5">
+                  <p className="font-bold">🎯 Bạn đã hoàn thành trọn vẹn mục tiêu từ vựng hôm nay!</p>
+                  <p className="text-slate-600 leading-relaxed">
+                    Hệ thống không tự mở thêm phiên mới để tránh quá tải trí nhớ. Hãy quay lại vào ngày mai theo lịch SRS hoặc luyện Phản Xạ 60s.
+                  </p>
+                </div>
+              ) : nextSessionPlan.cards.length > 0 ? (
+                <div className="rounded-2xl border border-indigo-200 bg-indigo-50/40 p-4 space-y-3">
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <span className="text-xs font-bold text-indigo-950">
+                      Xem trước Phiên #{sessionNumber + 1} (không trùng phiên vừa học)
+                    </span>
+                    <Badge variant="outline" className="bg-white text-[10px] text-primary border-indigo-200">
+                      Mức tiếp theo: {nextSessionPlan.targetDifficultyLabelVi}
+                    </Badge>
+                  </div>
+                  <p className="text-[11px] text-slate-600">
+                    Gồm <strong>{nextSessionPlan.cards.length} thẻ mới</strong>:{" "}
+                    {nextSessionPlan.composition.missedCount} từ ôn sai ·{" "}
+                    {nextSessionPlan.composition.dueCount} từ đến hạn SRS ·{" "}
+                    {nextSessionPlan.composition.newCount} từ mới.
+                  </p>
+                  <div className="flex flex-wrap gap-1.5">
+                    {nextSessionPlan.cards.slice(0, 6).map((c) => (
+                      <span
+                        key={c.vocabularyId}
+                        className="rounded-lg bg-white border border-indigo-100 px-2 py-0.5 text-[11px] font-semibold text-slate-700"
+                      >
+                        {c.vocabulary?.word}
+                      </span>
+                    ))}
+                    {nextSessionPlan.cards.length > 6 && (
+                      <span className="text-[11px] text-slate-400 self-center">
+                        +{nextSessionPlan.cards.length - 6} từ nữa
+                      </span>
+                    )}
+                  </div>
+                  <Button
+                    type="button"
+                    onClick={handleStartNextSmartSession}
+                    data-testid="start-next-smart-session-btn"
+                    className="w-full h-10 text-xs font-bold gap-1.5"
+                  >
+                    <span>Bắt đầu Phiên #{sessionNumber + 1}</span>
+                    <ArrowRight className="h-4 w-4" />
+                  </Button>
+                </div>
+              ) : (
+                <div className="text-center">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    className="text-xs"
+                    onClick={() => {
+                      setCurrentIndex(0);
+                      setIsFlipped(false);
+                    }}
+                  >
+                    Ôn tập lại danh sách này
+                  </Button>
+                </div>
+              )}
             </div>
           )}
         </TabsContent>
@@ -1366,6 +1699,7 @@ export default function VocabularyPage() {
               </div>
 
               <select
+                aria-label="Lọc theo chủ đề"
                 value={selectedTopic}
                 onChange={(e) => setSelectedTopic(e.target.value)}
                 className="rounded-md border border-input bg-background px-3 py-1.5 text-xs text-slate-700"
@@ -1374,6 +1708,35 @@ export default function VocabularyPage() {
                 {topics.map((t) => (
                   <option key={t} value={t}>
                     {t}
+                  </option>
+                ))}
+              </select>
+
+              <select
+                aria-label="Lọc theo độ khó"
+                value={selectedDifficulty}
+                onChange={(e) =>
+                  setSelectedDifficulty(e.target.value as VocabularyDifficultyTier | "all")
+                }
+                className="rounded-md border border-input bg-background px-3 py-1.5 text-xs text-slate-700"
+              >
+                <option value="all">Tất cả độ khó</option>
+                <option value="easy">{DIFFICULTY_LABEL_VI.easy}</option>
+                <option value="medium">{DIFFICULTY_LABEL_VI.medium}</option>
+                <option value="hard">{DIFFICULTY_LABEL_VI.hard}</option>
+                <option value="advanced">{DIFFICULTY_LABEL_VI.advanced}</option>
+              </select>
+
+              <select
+                aria-label="Lọc theo từ loại"
+                value={selectedPos}
+                onChange={(e) => setSelectedPos(e.target.value)}
+                className="rounded-md border border-input bg-background px-3 py-1.5 text-xs text-slate-700"
+              >
+                <option value="all">Tất cả từ loại</option>
+                {posList.map((pos) => (
+                  <option key={pos} value={pos}>
+                    {formatPartOfSpeechVi(pos) || pos}
                   </option>
                 ))}
               </select>
@@ -1393,6 +1756,41 @@ export default function VocabularyPage() {
                 <span>{hideMeanings ? "Đang che nghĩa (Bấm xem)" : "Che nghĩa tự kiểm tra"}</span>
               </Button>
             </div>
+
+            {/* Live Inventory Stats Bar */}
+            {!isLoading && items.length > 0 && (
+              <div className="flex flex-wrap items-center gap-2 rounded-xl border border-slate-200 bg-slate-50/80 px-3.5 py-2 text-[11px] text-slate-600">
+                <span className="font-bold text-slate-800">
+                  Thống kê bộ lọc ({filteredItems.length}/{inventoryStats.total} từ):
+                </span>
+                <Badge variant="outline" className="bg-emerald-50 text-emerald-700 border-emerald-200 text-[10px]">
+                  Dễ: {inventoryStats.byDifficultyTier.easy}
+                </Badge>
+                <Badge variant="outline" className="bg-sky-50 text-sky-700 border-sky-200 text-[10px]">
+                  Trung bình: {inventoryStats.byDifficultyTier.medium}
+                </Badge>
+                <Badge variant="outline" className="bg-amber-50 text-amber-800 border-amber-200 text-[10px]">
+                  Khó: {inventoryStats.byDifficultyTier.hard}
+                </Badge>
+                <Badge variant="outline" className="bg-purple-50 text-purple-800 border-purple-200 text-[10px]">
+                  Nâng cao: {inventoryStats.byDifficultyTier.advanced}
+                </Badge>
+                <span className="text-slate-400">·</span>
+                <span>{Object.keys(inventoryStats.byTopic).length} chủ đề</span>
+                {activeLanguage === "de" && inventoryStats.coverage.deVerbsWithForms > 0 && (
+                  <>
+                    <span className="text-slate-400">·</span>
+                    <span>{inventoryStats.coverage.deVerbsWithForms} động từ đủ Partizip II</span>
+                  </>
+                )}
+                {activeLanguage === "zh" && inventoryStats.coverage.zhWithClassifier > 0 && (
+                  <>
+                    <span className="text-slate-400">·</span>
+                    <span>{inventoryStats.coverage.zhWithClassifier} danh từ có lượng từ</span>
+                  </>
+                )}
+              </div>
+            )}
 
             {/* Vocabulary Table / Cards */}
             {isLoading ? (
@@ -1624,12 +2022,91 @@ export default function VocabularyPage() {
               </div>
             )}
 
+            {selectedDetailItem?.deVerbForms && (
+              <div className="p-3 bg-indigo-50/50 rounded-xl border border-indigo-100 space-y-1.5">
+                <span className="text-[10px] uppercase font-bold text-indigo-800 block">
+                  Biến đổi động từ tiếng Đức (Konjugation &amp; Perfekt)
+                </span>
+                <div className="grid grid-cols-2 gap-2 text-xs">
+                  {selectedDetailItem.deVerbForms.present3rd && (
+                    <div>
+                      <span className="text-slate-500">Hiện tại (er/sie): </span>
+                      <span className="font-bold text-slate-900">{selectedDetailItem.deVerbForms.present3rd}</span>
+                    </div>
+                  )}
+                  {selectedDetailItem.deVerbForms.preterite && (
+                    <div>
+                      <span className="text-slate-500">Präteritum: </span>
+                      <span className="font-bold text-slate-900">{selectedDetailItem.deVerbForms.preterite}</span>
+                    </div>
+                  )}
+                  {selectedDetailItem.deVerbForms.partizip2 && (
+                    <div>
+                      <span className="text-slate-500">Partizip II: </span>
+                      <span className="font-bold text-primary">
+                        {selectedDetailItem.deVerbForms.auxiliary ? `${selectedDetailItem.deVerbForms.auxiliary} ` : ""}
+                        {selectedDetailItem.deVerbForms.partizip2}
+                      </span>
+                    </div>
+                  )}
+                  {selectedDetailItem.deVerbForms.prepositionCase && (
+                    <div>
+                      <span className="text-slate-500">Giới từ &amp; Cách: </span>
+                      <span className="font-bold text-slate-900">{selectedDetailItem.deVerbForms.prepositionCase}</span>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
+
+            {selectedDetailItem?.zhClassifier && (
+              <div className="flex items-center justify-between p-2.5 bg-red-50/50 border border-red-100 rounded-lg">
+                <span className="text-slate-600 font-medium">Lượng từ đi kèm (量词):</span>
+                <span className="font-bold text-red-800">{selectedDetailItem.zhClassifier}</span>
+              </div>
+            )}
+
             {selectedDetailItem?.deCollocation && (
               <div className="p-2.5 bg-slate-50 rounded-lg space-y-1">
                 <span className="text-slate-500 font-medium block">Cụm từ thông dụng (Collocation):</span>
                 <span className="font-semibold text-slate-800">{selectedDetailItem.deCollocation}</span>
               </div>
             )}
+
+            {selectedDetailItem?.relatedWords &&
+              ((selectedDetailItem.relatedWords.synonyms?.length ?? 0) > 0 ||
+                (selectedDetailItem.relatedWords.antonyms?.length ?? 0) > 0 ||
+                (selectedDetailItem.relatedWords.collocations?.length ?? 0) > 0) && (
+                <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-1.5">
+                  <span className="text-[10px] uppercase font-bold text-slate-500 block">
+                    Mạng từ liên quan
+                  </span>
+                  {selectedDetailItem.relatedWords.synonyms && selectedDetailItem.relatedWords.synonyms.length > 0 && (
+                    <p>
+                      <span className="text-slate-500">Đồng nghĩa: </span>
+                      <span className="font-semibold text-slate-800">
+                        {selectedDetailItem.relatedWords.synonyms.join(", ")}
+                      </span>
+                    </p>
+                  )}
+                  {selectedDetailItem.relatedWords.antonyms && selectedDetailItem.relatedWords.antonyms.length > 0 && (
+                    <p>
+                      <span className="text-slate-500">Trái nghĩa: </span>
+                      <span className="font-semibold text-slate-800">
+                        {selectedDetailItem.relatedWords.antonyms.join(", ")}
+                      </span>
+                    </p>
+                  )}
+                  {selectedDetailItem.relatedWords.collocations && selectedDetailItem.relatedWords.collocations.length > 0 && (
+                    <p>
+                      <span className="text-slate-500">Cụm hay dùng: </span>
+                      <span className="font-semibold text-slate-800">
+                        {selectedDetailItem.relatedWords.collocations.join(" · ")}
+                      </span>
+                    </p>
+                  )}
+                </div>
+              )}
 
             {selectedDetailItem?.additionalMeanings &&
               selectedDetailItem.additionalMeanings.length > 0 && (
@@ -1659,6 +2136,11 @@ export default function VocabularyPage() {
                     size="xs"
                   />
                 </div>
+                {selectedDetailItem.zhExamplePinyin && (
+                  <p className="text-[11px] font-mono text-slate-500">
+                    {selectedDetailItem.zhExamplePinyin}
+                  </p>
+                )}
                 {selectedDetailItem.exampleTranslationVi && (
                   <p className="text-xs text-slate-600">{selectedDetailItem.exampleTranslationVi}</p>
                 )}
@@ -1676,11 +2158,17 @@ export default function VocabularyPage() {
                 <span className="font-medium text-slate-800">
                   {selectedDetailItem?.sourceDocId === "src_doc_german_5555_a1_b1"
                     ? `Kho Từ Vựng Tiếng Đức CEFR A1–B1 Chuẩn Duden (${siteConfig.name})`
-                    : selectedDetailItem?.sourceDocId === "src_doc_chinese_ctihsk_1_9"
-                      ? `Kho Từ Vựng Tiếng Trung HSK 3.0 Chuẩn Hóa (${siteConfig.name})`
-                      : selectedDetailItem?.sourceDocId === "src_doc_chinese_tocfl_band_a"
-                        ? `Kho Từ Vựng Tiếng Trung Phồn Thể TOCFL Band A (${siteConfig.name})`
-                        : `Ngân Hàng Học Liệu Chuẩn ${siteConfig.name}`}
+                    : selectedDetailItem?.sourceDocId === "src_doc_phase1_german_b2"
+                      ? `Kho Từ Vựng Tiếng Đức CEFR B2 Mở Rộng Phase 1 (${siteConfig.name})`
+                      : selectedDetailItem?.sourceDocId === "src_doc_chinese_ctihsk_1_9"
+                        ? `Kho Từ Vựng Tiếng Trung HSK 3.0 Cấp 1–2 (${siteConfig.name})`
+                        : selectedDetailItem?.sourceDocId === "src_doc_phase1_chinese_hsk3_4"
+                          ? `Kho Từ Vựng Tiếng Trung HSK 3.0 Cấp 3–4 Phase 1 (${siteConfig.name})`
+                          : selectedDetailItem?.sourceDocId === "src_doc_chinese_tocfl_band_a"
+                            ? `Kho Từ Vựng Tiếng Trung Phồn Thể TOCFL Band A (${siteConfig.name})`
+                            : selectedDetailItem?.sourceDocId === "src_doc_phase1_chinese_tocfl_band_b"
+                              ? `Kho Từ Vựng Tiếng Trung Phồn Thể TOCFL Band B Phase 1 (${siteConfig.name})`
+                              : `Ngân Hàng Học Liệu Chuẩn ${siteConfig.name}`}
                 </span>
               </p>
               {selectedDetailItem?.zhZhuyin && (

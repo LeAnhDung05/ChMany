@@ -1,8 +1,19 @@
 import { NextRequest, NextResponse } from "next/server";
 import { repository } from "@/lib/db/repository";
-import type { LanguageCode } from "@/types";
+import {
+  computeVocabularyInventoryStats,
+  inferVocabularyDifficultyTier,
+} from "@/lib/vocabulary/vocab-quality-validator";
+import type { LanguageCode, VocabularyDifficultyTier } from "@/types";
 
 export const dynamic = "force-dynamic";
+
+const VALID_DIFFICULTIES = new Set<VocabularyDifficultyTier>([
+  "easy",
+  "medium",
+  "hard",
+  "advanced",
+]);
 
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
@@ -12,8 +23,16 @@ export async function GET(request: NextRequest) {
   const level = searchParams.get("level") || undefined;
   const frameworkId = searchParams.get("frameworkId") || undefined;
   const topic = searchParams.get("topic") || undefined;
+  const rawDifficulty = searchParams.get("difficulty") || undefined;
+  const difficulty: VocabularyDifficultyTier | undefined =
+    rawDifficulty && VALID_DIFFICULTIES.has(rawDifficulty as VocabularyDifficultyTier)
+      ? (rawDifficulty as VocabularyDifficultyTier)
+      : undefined;
+  const partOfSpeech = searchParams.get("pos")?.trim() || undefined;
   const search = searchParams.get("search")?.trim() || undefined;
   const all = searchParams.get("all") === "true" || searchParams.get("all") === "1";
+  const includeStats =
+    searchParams.get("includeStats") === "true" || searchParams.get("includeStats") === "1";
 
   const items = await repository.getVocabulary({
     language: lang,
@@ -23,12 +42,34 @@ export async function GET(request: NextRequest) {
     search,
   });
   // Strictly hide unpublished / unreviewed draft records from student vocabulary catalog
-  const publishedOnly = items.filter(
-    (item) => item.isPublished !== false && item.editorialStatus !== "needs_human_review"
-  );
+  const publishedOnly = items
+    .filter(
+      (item) => item.isPublished !== false && item.editorialStatus !== "needs_human_review"
+    )
+    .map((item) => ({
+      ...item,
+      difficultyTier: inferVocabularyDifficultyTier(item),
+    }))
+    .filter((item) => {
+      if (difficulty && item.difficultyTier !== difficulty) return false;
+      if (
+        partOfSpeech &&
+        partOfSpeech !== "all" &&
+        (item.partOfSpeech || "").toLowerCase() !== partOfSpeech.toLowerCase()
+      ) {
+        return false;
+      }
+      return true;
+    });
+
+  const stats = includeStats ? computeVocabularyInventoryStats(publishedOnly) : undefined;
 
   if (all) {
-    return NextResponse.json({ items: publishedOnly, total: publishedOnly.length });
+    return NextResponse.json({
+      items: publishedOnly,
+      total: publishedOnly.length,
+      ...(stats ? { stats } : {}),
+    });
   }
 
   const parsedPage = Number.parseInt(searchParams.get("page") || "1", 10);
@@ -46,5 +87,6 @@ export async function GET(request: NextRequest) {
     page,
     pageSize,
     totalPages: Math.ceil(publishedOnly.length / pageSize),
+    ...(stats ? { stats } : {}),
   });
 }

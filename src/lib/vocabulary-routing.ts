@@ -4,12 +4,20 @@ export type ChineseVocabularyFramework = "hsk_3_0" | "hsk_legacy" | "tocfl";
 
 const CHINESE_FRAMEWORKS: ChineseVocabularyFramework[] = ["hsk_3_0", "hsk_legacy", "tocfl"];
 
+const GERMAN_CEFR_LEVELS = ["A1", "A2", "B1", "B2", "C1", "C2"];
+
 export function resolveVocabularyRouteSelection(
   language: LanguageCode,
   track: string | null,
   level: string | null,
 ): { frameworkId: "cefr" | ChineseVocabularyFramework; levelCode: string } {
-  if (language === "de") return { frameworkId: "cefr", levelCode: "" };
+  if (language === "de") {
+    const normalizedDe = level?.trim().toUpperCase() || "";
+    return {
+      frameworkId: "cefr",
+      levelCode: GERMAN_CEFR_LEVELS.includes(normalizedDe) ? normalizedDe : "",
+    };
+  }
 
   const frameworkId: ChineseVocabularyFramework = CHINESE_FRAMEWORKS.includes(track as ChineseVocabularyFramework)
     ? track as ChineseVocabularyFramework
