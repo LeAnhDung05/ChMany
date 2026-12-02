@@ -104,7 +104,11 @@ export default function ExamHistoryPage() {
                             : "bg-rose-600 text-white text-[10px]"
                       }
                     >
-                      {r.gradingStatus === "pending_review" ? `Chờ chấm (${r.pendingReviewCount ?? 0})` : r.isPassed ? "Đạt" : "Chưa đạt"}
+                      {r.gradingStatus === "pending_review"
+                        ? `Chờ chấm – Chưa xác định kết quả (${r.pendingReviewCount ?? 0})`
+                        : r.isPassed
+                          ? "Đạt"
+                          : "Chưa đạt"}
                     </Badge>
                   </div>
 

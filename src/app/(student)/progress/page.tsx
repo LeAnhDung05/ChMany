@@ -318,7 +318,7 @@ export default function ProgressPage() {
                         className="text-[10px]"
                       >
                         {r.gradingStatus === "pending_review"
-                          ? "Chờ chấm"
+                          ? "Chờ chấm – Chưa xác định kết quả"
                           : `${r.percentage.toFixed(0)}%`}
                       </Badge>
                     </div>

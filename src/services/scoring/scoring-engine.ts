@@ -267,28 +267,100 @@ export function gradeSingleQuestion(input: QuestionGradingInput): QuestionGradin
 }
 
 /**
- * Default pass ratio per certification framework when an exam does not specify
- * a valid positive `passingScore` within `[0, maxScore]`.
- * German (CEFR / Goethe / telc / TestDaF) and Chinese (HSK / TOCFL) stay cleanly
- * separated by framework key.
+ * Per-exam-framework and per-level passing threshold ratios.
+ * German (CEFR / Goethe / telc / TestDaF) and Chinese (HSK 2.0 / HSK 3.0 / TOCFL)
+ * are strictly configured by framework and level code without mixing rules.
  */
 export const EXAM_FRAMEWORK_PASSING_RATIOS: Record<string, number> = {
   goethe: 0.6,
   telc: 0.6,
-  testdaf: 0.6,
+  testdaf: 0.65,
   cefr: 0.6,
   hsk: 0.6,
   hsk2: 0.6,
+  hsk_legacy: 0.6,
   hsk3: 0.6,
   tocfl: 0.6,
 };
 
+export const EXAM_LEVEL_PASSING_RATIOS: Record<string, Record<string, number>> = {
+  goethe: {
+    A1: 0.6,
+    A2: 0.6,
+    B1: 0.6,
+    B2: 0.6,
+    C1: 0.6,
+    C2: 0.6,
+  },
+  telc: {
+    A1: 0.6,
+    A2: 0.6,
+    B1: 0.6,
+    B2: 0.6,
+    C1: 0.6,
+  },
+  testdaf: {
+    B2: 0.6,
+    TDN3: 0.6,
+    C1: 0.7,
+    TDN4: 0.7,
+    TDN5: 0.8,
+  },
+  cefr: {
+    A1: 0.6,
+    A2: 0.6,
+    B1: 0.6,
+    B2: 0.6,
+    C1: 0.6,
+    C2: 0.6,
+  },
+  hsk: {
+    "HSK 1": 0.6,
+    "HSK 2": 0.6,
+    "HSK 3": 0.6,
+    "HSK 4": 0.6,
+    "HSK 5": 0.6,
+    "HSK 6": 0.6,
+  },
+  hsk_legacy: {
+    "HSK 1": 0.6,
+    "HSK 2": 0.6,
+    "HSK 3": 0.6,
+    "HSK 4": 0.6,
+    "HSK 5": 0.6,
+    "HSK 6": 0.6,
+  },
+  hsk3: {
+    "HSK 1": 0.6,
+    "HSK 2": 0.6,
+    "HSK 3": 0.6,
+    "HSK 4": 0.6,
+    "HSK 5": 0.6,
+    "HSK 6": 0.6,
+    "HSK 7-9": 0.65,
+  },
+  tocfl: {
+    "BAND A": 0.6,
+    "A1": 0.6,
+    "A2": 0.6,
+    "BAND B": 0.625,
+    "B1": 0.625,
+    "B2": 0.625,
+    "BAND C": 0.65,
+    "C1": 0.65,
+    "C2": 0.65,
+  },
+};
+
 /**
- * Resolves a deterministic numeric passing threshold for an examination.
+ * Resolves a deterministic numeric passing threshold for an examination using
+ * explicit exam.passingScore when valid, or the per-framework + per-level ratio.
  * Never returns NaN or an impossible score > maxScore.
  */
 export function resolveExamPassingThreshold(
-  exam: Pick<Examination, "passingScore" | "totalScore" | "examFramework">,
+  exam: Pick<Examination, "passingScore" | "totalScore" | "examFramework"> & {
+    levelCode?: string;
+  },
   computedMaxScore: number
 ): number {
   const effectiveMax =
@@ -312,7 +384,12 @@ export function resolveExamPassingThreshold(
   }
 
   const frameworkKey = (exam.examFramework || "").trim().toLowerCase();
-  const ratio = EXAM_FRAMEWORK_PASSING_RATIOS[frameworkKey] ?? 0.6;
+  const levelKey = (exam.levelCode || "").trim().toUpperCase().replace(/\s+/g, " ");
+  const levelMap = EXAM_LEVEL_PASSING_RATIOS[frameworkKey];
+  const ratio =
+    (levelMap && levelKey ? levelMap[levelKey] : undefined) ??
+    EXAM_FRAMEWORK_PASSING_RATIOS[frameworkKey] ??
+    0.6;
   return parseFloat((effectiveMax * ratio).toFixed(2));
 }
 

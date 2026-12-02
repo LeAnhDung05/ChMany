@@ -42,6 +42,30 @@ export function isGuidedSessionsSchemaMissingError(
 }
 
 /**
+ * Detects missing atomic RPC `public.complete_guided_learning_session` (42883 / PGRST202).
+ */
+export function isGuidedSessionsRpcMissingError(
+  error: PostgrestErrorLike | null | undefined
+): boolean {
+  if (!error) return false;
+  const code = (error.code ?? "").toUpperCase();
+  const message = `${error.message ?? ""} ${error.details ?? ""} ${error.hint ?? ""}`.toLowerCase();
+
+  if (code === "42883" || code === "PGRST202") {
+    return true;
+  }
+  if (
+    message.includes("complete_guided_learning_session") &&
+    (message.includes("could not find the function") ||
+      message.includes("does not exist") ||
+      message.includes("schema cache"))
+  ) {
+    return true;
+  }
+  return false;
+}
+
+/**
  * Returns a clean, actionable 503 response instead of leaking a raw 500 when
  * Migration 020 has not been applied or PostgREST schema cache is stale.
  */

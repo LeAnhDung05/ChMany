@@ -43,6 +43,7 @@ vi.mock("@/lib/supabase/server", () => ({
 
 import { POST as createGuidedSession } from "@/app/api/learning-loop/sessions/route";
 import { PATCH as patchGuidedSession } from "@/app/api/learning-loop/sessions/[id]/route";
+import { POST as completeGuidedSession } from "@/app/api/learning-loop/sessions/[id]/complete/route";
 
 describe("P0-1: guided_learning_sessions schema-cache resilience & Migration 020", () => {
   beforeEach(() => {
@@ -150,7 +151,49 @@ describe("P0-1: guided_learning_sessions schema-cache resilience & Migration 020
     expect(json.code).toBe("MIGRATION_020_REQUIRED");
   });
 
-  it("verifies Migration 020 includes PostgREST reload, idempotent guards, RLS, and rollback docs", () => {
+  it("removes non-atomic XP fallback: returns 503 MIGRATION_020_REQUIRED without touching XP or session table when RPC is missing", async () => {
+    const calledRpcs: string[] = [];
+    const calledTables: string[] = [];
+
+    mockSupabaseClient.client = {
+      rpc: async (fn: string) => {
+        calledRpcs.push(fn);
+        return {
+          data: null,
+          error: {
+            code: "PGRST202",
+            message:
+              "Could not find the function public.complete_guided_learning_session(p_elapsed_seconds, p_session_id) in the schema cache",
+          },
+        };
+      },
+      from: (table: string) => {
+        calledTables.push(table);
+        throw new Error(`Non-atomic fallback should NEVER query table ${table}`);
+      },
+    };
+
+    const req = new NextRequest(
+      "http://localhost:3000/api/learning-loop/sessions/22222222-2222-4222-8222-222222222222/complete",
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ elapsedSeconds: 900 }),
+      }
+    );
+
+    const res = await completeGuidedSession(req, {
+      params: { id: "22222222-2222-4222-8222-222222222222" },
+    });
+    const json = await res.json();
+
+    expect(res.status).toBe(503);
+    expect(json.code).toBe("MIGRATION_020_REQUIRED");
+    expect(calledRpcs).toEqual(["complete_guided_learning_session"]);
+    expect(calledTables).toEqual([]);
+  });
+
+  it("verifies Migration 020 includes PostgREST reload, hardened SECURITY DEFINER, 6-arg XP call, column grants, and rollback docs", () => {
     const sqlPath = path.join(
       process.cwd(),
       "supabase/migrations/020_guided_learning_loop.sql"
@@ -160,6 +203,11 @@ describe("P0-1: guided_learning_sessions schema-cache resilience & Migration 020
     expect(sql).toContain("CREATE TABLE IF NOT EXISTS public.guided_learning_sessions");
     expect(sql).toContain("uq_guided_sessions_user_local_date");
     expect(sql).toContain("complete_guided_learning_session");
+    expect(sql).toContain("SET search_path = ''");
+    expect(sql).toContain("OWNER TO postgres");
+    expect(sql).toContain("daily_goal_migrated_from");
+    expect(sql).toContain("GRANT INSERT (");
+    expect(sql).toContain("GRANT UPDATE (");
     expect(sql).toContain("ENABLE ROW LEVEL SECURITY");
     expect(sql).toContain("NOTIFY pgrst, 'reload schema';");
     expect(sql).toContain("ROLLBACK GUIDE");
@@ -219,27 +267,48 @@ describe("P0-2: examination_results.is_passed NOT NULL & deterministic pass/fail
     expect(typeof result.isPassed).toBe("boolean");
   });
 
-  it("derives framework passing threshold when exam.passingScore is invalid or omitted", () => {
+  it("derives framework + level passing threshold when exam.passingScore is invalid or omitted", () => {
     expect(
       resolveExamPassingThreshold(
-        { passingScore: 0, totalScore: 200, examFramework: "hsk" },
+        { passingScore: 0, totalScore: 200, examFramework: "hsk", levelCode: "HSK 1" },
         200
       )
     ).toBe(120);
 
     expect(
       resolveExamPassingThreshold(
-        { passingScore: 180, totalScore: 300, examFramework: "hsk" },
+        { passingScore: 180, totalScore: 300, examFramework: "hsk", levelCode: "HSK 4" },
         300
       )
     ).toBe(180);
 
     expect(
       resolveExamPassingThreshold(
-        { passingScore: Number.NaN, totalScore: 100, examFramework: "goethe" },
+        { passingScore: Number.NaN, totalScore: 100, examFramework: "goethe", levelCode: "B2" },
         100
       )
     ).toBe(60);
+
+    expect(
+      resolveExamPassingThreshold(
+        { passingScore: 0, totalScore: 100, examFramework: "testdaf", levelCode: "TDN4" },
+        100
+      )
+    ).toBe(70);
+
+    expect(
+      resolveExamPassingThreshold(
+        { passingScore: 0, totalScore: 80, examFramework: "tocfl", levelCode: "Band B" },
+        80
+      )
+    ).toBe(50);
+
+    expect(
+      resolveExamPassingThreshold(
+        { passingScore: 0, totalScore: 100, examFramework: "hsk3", levelCode: "HSK 7-9" },
+        100
+      )
+    ).toBe(65);
   });
 
   it("rejects missing/invalid exam structure cleanly", () => {

@@ -360,7 +360,7 @@ async function main() {
     await page.getByRole("button", { name: /^Nộp bài ngay$/i }).click();
 
     await page.waitForURL(`**/exam-attempts/${ATTEMPT_ID}`, { timeout: 15000 });
-    await page.getByText(/ĐANG CHỜ CHẤM/i).waitFor({ state: "visible", timeout: 10000 });
+    await page.getByText(/Chờ chấm – Chưa xác định kết quả/i).first().waitFor({ state: "visible", timeout: 10000 });
 
     const sentAnswers = submittedPayload?.finalAnswers ?? submittedPayload?.answers ?? {};
     assert.equal(sentAnswers.q_de_6?.studentAnswer, "ich lerne Heute Deutsch");

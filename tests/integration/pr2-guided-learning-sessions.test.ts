@@ -205,6 +205,7 @@ function buildStatefulSupabaseMock() {
                 const nowIso = new Date().toISOString();
                 const row: SessionDbRow = {
                   ...payload,
+                  status: payload.status ?? "in_progress",
                   id: crypto.randomUUID(),
                   xp_awarded: payload.xp_awarded ?? 0,
                   xp_reward_status: payload.xp_reward_status ?? "pending",
@@ -700,24 +701,30 @@ describe("PR-2 & RC2 Findings (P1-01 to P2-01): Guided Learning Loop", () => {
       path.resolve(process.cwd(), "supabase/migrations/020_guided_learning_loop.sql"),
       "utf8"
     );
-    // P2-01 safe backfill
+    // P2-01 safe & reversible backfill
     expect(sql).toContain("daily_goal_customized BOOLEAN NOT NULL DEFAULT FALSE");
+    expect(sql).toContain("daily_goal_migrated_from SMALLINT");
     expect(sql).toContain("WHERE daily_goal_minutes = 15");
     expect(sql).toContain("AND daily_goal_customized = FALSE");
     expect(sql).toContain("AND created_at = updated_at");
     // P1-02 1 session per user + local_date
     expect(sql).toContain("CONSTRAINT uq_guided_sessions_user_local_date UNIQUE (user_id, local_date)");
-    // P1-04 trigger guard
-    expect(sql).toContain("CREATE OR REPLACE FUNCTION public.guard_completed_guided_session()");
-    expect(sql).toContain("CREATE TRIGGER trg_guard_completed_guided_session");
-    // P1-03 atomic RPC
+    // Hardened write-guard trigger (blocks XP tampering + P1-04 stale PATCH)
+    expect(sql).toContain("CREATE OR REPLACE FUNCTION public.guard_guided_learning_session_write()");
+    expect(sql).toContain("CREATE TRIGGER trg_guard_guided_learning_session_write");
+    expect(sql).toContain("SET search_path = ''");
+    // P1-03 hardened atomic RPC calling explicit 6-arg Migration 015 overload
     expect(sql).toContain("CREATE OR REPLACE FUNCTION public.complete_guided_learning_session");
+    expect(sql).toContain("ALTER FUNCTION public.complete_guided_learning_session(UUID, INTEGER) OWNER TO postgres");
     expect(sql).toContain("FOR UPDATE");
-    expect(sql).toContain("public.award_xp_and_update_streak");
-    // RLS & Grants
+    expect(sql).toContain("public.award_xp_and_update_streak(");
+    expect(sql).toContain("v_user_id");
+    // RLS & Column-level least-privilege grants
     expect(sql).toContain("ENABLE ROW LEVEL SECURITY");
     expect(sql).toContain("USING (auth.uid() = user_id)");
-    expect(sql).toContain("REVOKE ALL ON TABLE public.guided_learning_sessions FROM PUBLIC, anon");
-    expect(sql).toContain("GRANT SELECT, INSERT, UPDATE ON TABLE public.guided_learning_sessions TO authenticated");
+    expect(sql).toContain("REVOKE ALL ON TABLE public.guided_learning_sessions FROM PUBLIC, anon, authenticated");
+    expect(sql).toContain("GRANT SELECT ON TABLE public.guided_learning_sessions TO authenticated");
+    expect(sql).toContain("GRANT INSERT (");
+    expect(sql).toContain("GRANT UPDATE (");
   });
 });
