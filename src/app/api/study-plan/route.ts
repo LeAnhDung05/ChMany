@@ -4,15 +4,23 @@ import { getAuthenticatedUser } from "@/lib/auth/server-auth";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { handlePersistenceRouteError } from "@/lib/db/server-learning-adapter";
+import {
+  DEFAULT_DAILY_GOAL_MINUTES,
+  isValidDailyGoalMinutes,
+  resolveSharedDailyGoalMinutes,
+} from "@/lib/learning-loop/profile-enrollments";
 
 const StudyPlanPostSchema = z.object({
   languageCode: z.enum(["de", "zh"]),
   targetFramework: z.string().trim().min(1).max(40).default("cefr"),
   currentLevel: z.string().trim().min(1).max(30).default("A1"),
   targetLevel: z.string().trim().min(1).max(30).default("A2"),
-  dailyMinutes: z.number().int().refine((v) => [10, 15, 20, 30, 45, 60].includes(v), {
-    message: "Thời lượng học phải là 10, 15, 20, 30, 45 hoặc 60 phút.",
-  }),
+  dailyMinutes: z
+    .number()
+    .int()
+    .refine((v) => isValidDailyGoalMinutes(v), {
+      message: "Thời lượng học phải là 10, 15, 20, 30, 45 hoặc 60 phút.",
+    }),
   targetDate: z.string().trim().max(20).optional().nullable(),
   learningPurpose: z
     .enum(["communication", "study_abroad", "exam_prep", "work", "travel"])
@@ -37,7 +45,7 @@ const DEFAULT_DE_PLAN: StudyPlanRecord = {
   targetFramework: "cefr",
   currentLevel: "A1",
   targetLevel: "A2",
-  dailyMinutes: 15,
+  dailyMinutes: DEFAULT_DAILY_GOAL_MINUTES,
   targetDate: null,
   learningPurpose: "communication",
   showOnLeaderboard: true,
@@ -49,7 +57,7 @@ const DEFAULT_ZH_PLAN: StudyPlanRecord = {
   targetFramework: "hsk_legacy",
   currentLevel: "HSK 1",
   targetLevel: "HSK 2",
-  dailyMinutes: 15,
+  dailyMinutes: DEFAULT_DAILY_GOAL_MINUTES,
   targetDate: null,
   learningPurpose: "communication",
   showOnLeaderboard: true,
@@ -66,10 +74,9 @@ function parseGoalMetadata(rawGoal: string | null | undefined, lang: "de" | "zh"
         ...base,
         ...parsed,
         languageCode: lang,
-        dailyMinutes:
-          typeof parsed.dailyMinutes === "number" && [10, 15, 20, 30, 45, 60].includes(parsed.dailyMinutes)
-            ? parsed.dailyMinutes
-            : 15,
+        dailyMinutes: isValidDailyGoalMinutes(parsed.dailyMinutes)
+          ? parsed.dailyMinutes
+          : DEFAULT_DAILY_GOAL_MINUTES,
       };
     }
     if (["communication", "study_abroad", "exam_prep", "work", "travel"].includes(rawGoal)) {
@@ -97,7 +104,7 @@ export async function GET(request: NextRequest) {
     if (!isSupabaseConfigured()) {
       return NextResponse.json({
         plan: langParam === "de" ? DEFAULT_DE_PLAN : DEFAULT_ZH_PLAN,
-        settings: { dailyGoalMinutes: 15, showOnLeaderboard: true },
+        settings: { dailyGoalMinutes: DEFAULT_DAILY_GOAL_MINUTES, showOnLeaderboard: true },
       });
     }
 
@@ -118,24 +125,37 @@ export async function GET(request: NextRequest) {
         .maybeSingle(),
     ]);
 
+    const settingsDailyGoal =
+      !settingsRes.error && settingsRes.data?.daily_goal_minutes != null
+        ? Number(settingsRes.data.daily_goal_minutes)
+        : null;
+    const showOnLeaderboard =
+      !settingsRes.error && typeof settingsRes.data?.show_on_leaderboard === "boolean"
+        ? settingsRes.data.show_on_leaderboard
+        : true;
+
     if (!planRes.error && planRes.data) {
       const row = planRes.data;
+      const sharedDailyGoal = resolveSharedDailyGoalMinutes({
+        settingsDailyGoalMinutes: settingsDailyGoal,
+        planDailyMinutes: row.daily_minutes != null ? Number(row.daily_minutes) : null,
+      });
       const plan: StudyPlanRecord = {
         languageCode: row.language_code === "zh" ? "zh" : "de",
         targetFramework: row.target_framework || (langParam === "de" ? "cefr" : "hsk_legacy"),
         currentLevel: row.current_level || (langParam === "de" ? "A1" : "HSK 1"),
         targetLevel: row.target_level || (langParam === "de" ? "A2" : "HSK 2"),
-        dailyMinutes: Number(row.daily_minutes) || 15,
+        dailyMinutes: sharedDailyGoal,
         targetDate: row.target_date || null,
         learningPurpose: row.learning_purpose || "communication",
-        showOnLeaderboard: settingsRes.data?.show_on_leaderboard ?? true,
+        showOnLeaderboard,
         updatedAt: row.updated_at || new Date().toISOString(),
       };
       return NextResponse.json({
         plan,
         settings: {
-          dailyGoalMinutes: settingsRes.data?.daily_goal_minutes ?? plan.dailyMinutes,
-          showOnLeaderboard: settingsRes.data?.show_on_leaderboard ?? true,
+          dailyGoalMinutes: sharedDailyGoal,
+          showOnLeaderboard,
         },
       });
     }
@@ -153,11 +173,18 @@ export async function GET(request: NextRequest) {
     if (enrollment?.target_level) parsedPlan.targetLevel = enrollment.target_level;
     if (enrollment?.updated_at) parsedPlan.updatedAt = enrollment.updated_at;
 
+    const sharedDailyGoal = resolveSharedDailyGoalMinutes({
+      settingsDailyGoalMinutes: settingsDailyGoal,
+      planDailyMinutes: parsedPlan.dailyMinutes,
+    });
+    parsedPlan.dailyMinutes = sharedDailyGoal;
+    parsedPlan.showOnLeaderboard = showOnLeaderboard;
+
     return NextResponse.json({
       plan: parsedPlan,
       settings: {
-        dailyGoalMinutes: parsedPlan.dailyMinutes,
-        showOnLeaderboard: parsedPlan.showOnLeaderboard,
+        dailyGoalMinutes: sharedDailyGoal,
+        showOnLeaderboard,
       },
     });
   } catch (error: unknown) {

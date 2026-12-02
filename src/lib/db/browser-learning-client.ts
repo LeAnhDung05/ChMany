@@ -327,6 +327,13 @@ export const browserLearningClient = {
       targetLevel: string;
       learningGoal?: string;
     };
+    enrollments?: Array<{
+      languageCode: LanguageCode;
+      targetFramework: string;
+      targetLevel: string;
+      learningGoal?: string;
+    }>;
+    dailyGoalMinutes?: number;
   }): Promise<{
     profile: Record<string, unknown>;
     enrollments: unknown[];

@@ -10,6 +10,7 @@ import {
   type LearningSummaryResponse,
 } from "@/lib/db/browser-learning-client";
 import { summarizeExamSkills } from "@/lib/analytics-summary";
+import { DEFAULT_DAILY_GOAL_MINUTES } from "@/lib/learning-loop/profile-enrollments";
 import type { Course, VocabularyItem, VocabularyReview } from "@/types";
 import {
   classifyPersistenceError,
@@ -89,7 +90,7 @@ export default function StudentDashboardPage() {
   const [studyPlan, setStudyPlan] = useState<StudyPlanState>({
     currentLevel: activeLanguage === "de" ? "A1" : "HSK 1",
     targetLevel: activeLanguage === "de" ? "A2" : "HSK 2",
-    dailyMinutes: 15,
+    dailyMinutes: DEFAULT_DAILY_GOAL_MINUTES,
     learningPurpose: "communication",
   });
   const [savingGoal, setSavingGoal] = useState(false);
@@ -177,7 +178,10 @@ export default function StudentDashboardPage() {
           setStudyPlan({
             currentLevel: planRes.plan.currentLevel || (activeLanguage === "de" ? "A1" : "HSK 1"),
             targetLevel: planRes.plan.targetLevel || (activeLanguage === "de" ? "A2" : "HSK 2"),
-            dailyMinutes: planRes.plan.dailyMinutes || 15,
+            dailyMinutes:
+              planRes.settings?.dailyGoalMinutes ??
+              planRes.plan.dailyMinutes ??
+              DEFAULT_DAILY_GOAL_MINUTES,
             learningPurpose: planRes.plan.learningPurpose || "communication",
           });
         }
@@ -338,11 +342,12 @@ export default function StudentDashboardPage() {
   };
 
   const handleChangeDailyGoal = async (minutes: number) => {
+    const previousMinutes = studyPlan.dailyMinutes;
     setStudyPlan((prev) => ({ ...prev, dailyMinutes: minutes }));
     if (!user) return;
     setSavingGoal(true);
     try {
-      await fetch("/api/study-plan", {
+      const res = await fetch("/api/study-plan", {
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
@@ -355,6 +360,11 @@ export default function StudentDashboardPage() {
           learningPurpose: studyPlan.learningPurpose,
         }),
       });
+      if (!res.ok) {
+        setStudyPlan((prev) => ({ ...prev, dailyMinutes: previousMinutes }));
+      }
+    } catch {
+      setStudyPlan((prev) => ({ ...prev, dailyMinutes: previousMinutes }));
     } finally {
       setSavingGoal(false);
     }
