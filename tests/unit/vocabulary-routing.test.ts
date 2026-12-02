@@ -17,8 +17,10 @@ describe("vocabulary route filters", () => {
     expect(resolveVocabularyRouteSelection("zh", "hsk_legacy", "1")).toEqual({ frameworkId: "hsk_legacy", levelCode: "HSK 1" });
   });
 
-  it("uses the German catalog independently of Chinese query parameters", () => {
+  it("uses the German catalog independently of Chinese query parameters while honoring valid CEFR levels", () => {
     expect(resolveVocabularyRouteSelection("de", "tocfl", "1")).toEqual({ frameworkId: "cefr", levelCode: "" });
+    expect(resolveVocabularyRouteSelection("de", null, "B2")).toEqual({ frameworkId: "cefr", levelCode: "B2" });
+    expect(resolveVocabularyRouteSelection("de", "hsk_3_0", "b1")).toEqual({ frameworkId: "cefr", levelCode: "B1" });
   });
 
   it("preserves the selected framework and level when opening a language game", () => {

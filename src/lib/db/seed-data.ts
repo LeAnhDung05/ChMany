@@ -5013,6 +5013,463 @@ export const SEED_GRAMMAR: GrammarTopic[] = [
     ],
     orderIndex: 14,
   },
+
+  // --- PHASE 1 EXPANDED GERMAN GRAMMAR (A1–B2, WITH COMMON VIETNAMESE LEARNER ERRORS & PRACTICE) ---
+  {
+    id: "gram_de_a1_perfekt",
+    languageCode: "de",
+    frameworkId: "cefr",
+    levelCode: "A1",
+    titleVi: "Thì quá khứ hoàn thành giao tiếp (Das Perfekt: haben vs. sein + Partizip II)",
+    summaryVi: "Thì quá khứ dùng chủ yếu trong văn nói tiếng Đức. Phân biệt trợ động từ haben và sein + vị trí Partizip II ở cuối câu.",
+    formula: "Chủ ngữ + haben/sein (chia ở vị trí 2) + ... + Partizip II (cuối câu)",
+    ruleExplanationVi:
+      "Perfekt là thì quá khứ quan trọng nhất trong giao tiếp hằng ngày tiếng Đức. Dùng trợ động từ 'sein' với các động từ chỉ sự di chuyển thay đổi vị trí (gehen, fahren, fliegen, kommen), thay đổi trạng thái (aufwachen, einschlafen, sterben) cùng 3 động từ đặc biệt (sein, werden, bleiben). Các ngoại động từ và phần lớn động từ còn lại dùng 'haben'.",
+    examples: [
+      {
+        source: "Gestern habe ich zwei Stunden Deutsch gelernt.",
+        translationVi: "Hôm qua tôi đã học tiếng Đức hai tiếng.",
+        note: "lernen dùng trợ động từ haben; Partizip II 'gelernt' đứng cuối câu (Satzklammer).",
+      },
+      {
+        source: "Am Wochenende sind wir nach München gefahren.",
+        translationVi: "Cuối tuần rồi chúng tôi đã đi München.",
+        note: "fahren chỉ sự di chuyển sang địa điểm mới nên dùng trợ động từ sein.",
+      },
+    ],
+    commonErrorsVi:
+      "Người Việt hay đặt Partizip II ngay sau haben/sein (sai: 'Ich habe gelernt Deutsch') hoặc dùng 'haben' cho 'gehen/fahren'. Luôn đẩy Partizip II về cuối câu.",
+    exceptionsVi:
+      "Động từ có tiền tố không tách (be-, er-, ver-, zer-, ent-, emp-, ge-, miss-) và động từ kết thúc bằng '-ieren' KHÔNG thêm 'ge-' ở Partizip II (ví dụ: besuchen → besucht, studieren → studiert).",
+    practiceItem: {
+      title: "Chọn trợ động từ Perfekt đúng",
+      prompt: "Hoàn thiện câu: 'Letztes Jahr ___ meine Schwester nach Berlin gezogen.'",
+      options: ["hat", "ist", "wurde", "war"],
+      answer: "ist",
+      explanation: "'umziehen / ziehen' (chuyển nhà sang nơi khác) diễn tả sự thay đổi vị trí nên dùng trợ động từ 'sein' → ist gezogen.",
+    },
+    orderIndex: 15,
+  },
+  {
+    id: "gram_de_a2_nebensatz",
+    languageCode: "de",
+    frameworkId: "cefr",
+    levelCode: "A2",
+    titleVi: "Mệnh đề phụ với weil, dass, obwohl, wenn (Nebensatz & Verb-Endstellung)",
+    summaryVi: "Trong mệnh đề phụ tiếng Đức, động từ được chia bắt buộc đẩy về cuối cùng của mệnh đề.",
+    formula: "Hauptsatz, weil / dass / obwohl / wenn + Chủ ngữ + ... + Động từ chia (cuối câu)",
+    ruleExplanationVi:
+      "Các liên từ phụ thuộc (Subjunktionen) như weil (bởi vì), dass (rằng), obwohl (mặc dù), wenn (khi/nếu), als (khi - 1 lần trong quá khứ) mở đầu một Nebensatz. Quy tắc sắt: động từ chia luôn đứng ở vị trí cuối cùng. Nếu đưa Nebensatz lên đầu câu làm vị trí 1, mệnh đề chính ngay sau dấu phẩy phải đảo động từ lên đứng ngay sau dấu phẩy (Verb-Komma-Verb).",
+    examples: [
+      {
+        source: "Ich bleibe heute zu Hause, weil ich krank bin.",
+        translationVi: "Hôm nay tôi ở nhà vì tôi bị ốm.",
+        note: "Động từ 'bin' đứng cuối mệnh đề 'weil'.",
+      },
+      {
+        source: "Obwohl es stark regnet, gehen wir spazieren.",
+        translationVi: "Mặc dù trời mưa to, chúng tôi vẫn đi dạo.",
+        note: "Mệnh đề 'Obwohl...' ở vị trí 1 → động từ chính 'gehen' đứng ngay sau dấu phẩy (vị trí 2).",
+      },
+    ],
+    commonErrorsVi:
+      "Rất nhiều học viên nhầm trật tự 'weil' với 'denn' (sai: 'weil ich bin krank'). Nhớ: 'denn' giữ trật tự V2 bình thường, còn 'weil' đẩy động từ ra cuối câu.",
+    exceptionsVi:
+      "Nếu mệnh đề phụ có động từ khuyết thiếu (Modalverb), động từ chia (Modalverb) đứng sau cùng sau cả động từ nguyên mẫu: '... weil ich heute arbeiten muss.'",
+    practiceItem: {
+      title: "Trật tự câu mệnh đề phụ (Nebensatz)",
+      prompt: "Chọn câu đúng ngữ pháp tiếng Đức:",
+      options: [
+        "Weil ich habe keine Zeit, ich komme nicht.",
+        "Weil ich keine Zeit habe, komme ich nicht.",
+        "Weil ich keine Zeit habe, ich komme nicht.",
+        "Weil habe ich keine Zeit, komme ich nicht.",
+      ],
+      answer: "Weil ich keine Zeit habe, komme ich nicht.",
+      explanation: "Trong mệnh đề 'weil', động từ 'habe' đứng cuối; do mệnh đề phụ đứng đầu câu nên mệnh đề chính đảo động từ 'komme' lên ngay sau dấu phẩy.",
+    },
+    orderIndex: 16,
+  },
+  {
+    id: "gram_de_a2_modalverben",
+    languageCode: "de",
+    frameworkId: "cefr",
+    levelCode: "A2",
+    titleVi: "Động từ khuyết thiếu & khung câu (Modalverben im Präsens & Präteritum)",
+    summaryVi: "6 động từ khuyết thiếu (können, müssen, dürfen, sollen, wollen, mögen) chia ở vị trí 2 và đẩy động từ chính nguyên mẫu ra cuối câu.",
+    formula: "Chủ ngữ + Modalverb (V2) + ... + Infinitiv (cuối câu)",
+    ruleExplanationVi:
+      "Động từ khuyết thiếu tạo khung câu (Satzklammer). Đặc biệt ở thì quá khứ giao tiếp, người Đức ưu tiên dùng Präteritum cho Modalverben (konnte, musste, durfte, sollte, wollte) thay vì Perfekt vì ngắn gọn và tự nhiên hơn.",
+    examples: [
+      {
+        source: "Hier darf man nicht rauchen.",
+        translationVi: "Ở đây không được phép hút thuốc.",
+        note: "'nicht dürfen' = không được phép (cấm); phân biệt với 'nicht müssen' = không cần thiết.",
+      },
+      {
+        source: "Gestern musste ich Überstunden machen.",
+        translationVi: "Hôm qua tôi đã phải làm thêm giờ.",
+        note: "Dùng Präteritum 'musste' tự nhiên hơn Perfekt.",
+      },
+    ],
+    commonErrorsVi:
+      "Nhầm nghĩa phủ định: 'Du musst nicht kommen' nghĩa là 'Bạn không cần phải đến' (không phải 'cấm đến'). Muốn nói cấm phải dùng 'nicht dürfen'.",
+    exceptionsVi:
+      "Ngôi số ít 1 (ich) và 3 (er/sie/es) của Modalverben ở thì hiện tại giống hệt nhau và không có đuôi -e/-t (ich kann, er kann; ich muss, sie muss).",
+    practiceItem: {
+      title: "Phân biệt müssen và dürfen khi phủ định",
+      prompt: "Biển báo 'Cấm đỗ xe ở đây' diễn đạt chuẩn là:",
+      options: [
+        "Man muss hier nicht parken.",
+        "Man darf hier nicht parken.",
+        "Man will hier nicht parken.",
+        "Man soll hier nicht parken.",
+      ],
+      answer: "Man darf hier nicht parken.",
+      explanation: "'nicht dürfen' diễn tả sự cấm đoán theo luật hoặc quy định.",
+    },
+    orderIndex: 17,
+  },
+  {
+    id: "gram_de_b1_relativsatz",
+    languageCode: "de",
+    frameworkId: "cefr",
+    levelCode: "B1",
+    titleVi: "Mệnh đề quan hệ (Relativsätze im Nominativ, Akkusativ, Dativ & Genitiv)",
+    summaryVi: "Đại từ quan hệ (der/die/das/den/dem/deren/dessen) lấy giống & số theo danh từ đứng trước, lấy cách theo chức năng trong mệnh đề phụ.",
+    formula: "Danh từ tiền ngữ, + Relativpronomen (giống/số theo tiền ngữ; cách theo mệnh đề phụ) + ... + Động từ (cuối)",
+    ruleExplanationVi:
+      "Mệnh đề quan hệ bổ nghĩa cho một danh từ và luôn là mệnh đề phụ (động từ đứng cuối, ngăn cách bởi dấu phẩy). Để chọn đúng đại từ quan hệ, kiểm tra 2 bước: (1) Danh từ đứng trước thuộc giống/số nào? (2) Trong mệnh đề quan hệ, đại từ đó làm Nominativ, Akkusativ, Dativ hay đi kèm giới từ nào?",
+    examples: [
+      {
+        source: "Das ist die Kollegin, mit der ich das Projekt leite.",
+        translationVi: "Đó là người đồng nghiệp nữ mà tôi cùng phụ trách dự án.",
+        note: "die Kollegin (giống cái) + giới từ 'mit' (Dativ) → 'mit der'.",
+      },
+      {
+        source: "Der Kurs, den ich letzte Woche gebucht habe, beginnt am Montag.",
+        translationVi: "Khóa học mà tôi đã đăng ký tuần trước bắt đầu vào thứ Hai.",
+        note: "der Kurs (giống đực) + buchen (+ Akkusativ) → 'den'.",
+      },
+    ],
+    commonErrorsVi:
+      "Học viên hay nhầm cách của tiền ngữ trong mệnh đề chính với cách của đại từ quan hệ trong mệnh đề phụ. Luôn xác định cách dựa vào động từ/giới từ BÊN TRONG mệnh đề quan hệ.",
+    exceptionsVi:
+      "Số nhiều cách Dativ dùng 'denen' (không dùng 'den'); sở hữu Genitiv dùng 'dessen' (đực/trung) và 'deren' (cái/số nhiều).",
+    practiceItem: {
+      title: "Chọn đại từ quan hệ B1",
+      prompt: "Điền đúng đại từ quan hệ: 'Die Freunde, ___ ich gestern geholfen habe, kommen aus Hamburg.'",
+      options: ["die", "den", "denen", "deren"],
+      answer: "denen",
+      explanation: "'Die Freunde' là số nhiều; động từ 'helfen' đòi hỏi Dativ → đại từ quan hệ số nhiều Dativ là 'denen'.",
+    },
+    orderIndex: 18,
+  },
+  {
+    id: "gram_de_b2_verben_praepositionen",
+    languageCode: "de",
+    frameworkId: "cefr",
+    levelCode: "B2",
+    titleVi: "Động từ đi với giới từ cố định & đại từ trạng ngữ (Verben mit Präpositionen & Pronominaladverbien)",
+    summaryVi: "Cách dùng chuẩn các cặp cố định (sich interessieren für + A, teilnehmen an + D, abhängen von + D) và đại từ da(r)- / wo(r)-.",
+    formula: "Vật/Sự việc: da(r) + Präposition / wo(r) + Präposition | Người: Präposition + Đại từ (ihm/ihr/ihn/wen/wem)",
+    ruleExplanationVi:
+      "Ở trình độ B1–B2 Goethe/telc, rất nhiều động từ đòi hỏi giới từ và cách cố định. Khi hỏi hoặc thay thế cho SỰ VẬT/MỆNH ĐỀ, ghép 'wo(r)-' / 'da(r)-' với giới từ (ví dụ: Wofür interessierst du dich? — Dafür, dass...). Khi nói về NGƯỜI, bắt buộc tách riêng giới từ + đại từ (Auf wen wartest du? — Auf ihn).",
+    examples: [
+      {
+        source: "Wir freuen uns sehr darauf, dass das Projekt erfolgreich startet.",
+        translationVi: "Chúng tôi rất mong chờ việc dự án khởi động thành công.",
+        note: "sich freuen auf + Akk (tương lai) → 'darauf, dass...'",
+      },
+      {
+        source: "Die Entscheidung hängt stark von den aktuellen Kosten ab.",
+        translationVi: "Quyết định phụ thuộc mạnh vào chi phí hiện tại.",
+        note: "abhängen von + Dativ.",
+      },
+    ],
+    commonErrorsVi:
+      "Dùng 'darauf / worauf' để chỉ người (sai: 'Worauf wartest du? — Auf meinen Bruder' → đúng phải hỏi 'Auf wen wartest du?').",
+    exceptionsVi:
+      "Phân biệt 'sich freuen auf + A' (mong chờ việc chưa xảy ra) và 'sich freuen über + A' (vui mừng về việc đã/đang xảy ra).",
+    practiceItem: {
+      title: "Pronominaladverbien ở trình độ B2",
+      prompt: "Chọn đáp án chuẩn: 'Er hat sich ___ entschieden, eine Weiterbildung zu machen.'",
+      options: ["dafür", "darüber", "damit", "davon"],
+      answer: "dafür",
+      explanation: "Động từ 'sich entscheiden für + Akkusativ' → khi dẫn mệnh đề Infinitiv/dass dùng 'dafür'.",
+    },
+    orderIndex: 19,
+  },
+  {
+    id: "gram_de_b2_nominalisierung",
+    languageCode: "de",
+    frameworkId: "cefr",
+    levelCode: "B2",
+    titleVi: "Danh từ hóa trong văn phong học thuật B2 (Nominalisierung vs. Verbalisierung)",
+    summaryVi: "Chuyển đổi mệnh đề phụ (weil, obwohl, während, wenn) sang cụm giới từ + danh từ (wegen, trotz, während, bei) chuẩn viết học thuật B2.",
+    formula: "weil → wegen (+ Gen.) | obwohl → trotz (+ Gen.) | wenn → bei (+ Dat.) | bevor → vor (+ Dat.)",
+    ruleExplanationVi:
+      "Bài thi Goethe/telc B2 (đặc biệt phần Schreiben và Lesen) đánh giá rất cao khả năng viết súc tích bằng danh từ hóa (Nominalstil). Việc chuyển động từ/tính từ thành danh từ giúp câu văn trang trọng, khách quan và gọn hơn trong báo cáo, thư công việc và bài luận.",
+    examples: [
+      {
+        source: "Trotz der hohen Kosten investiert das Unternehmen in erneuerbare Energien.",
+        translationVi: "Mặc dù chi phí cao, doanh nghiệp vẫn đầu tư vào năng lượng tái tạo.",
+        note: "Chuyển từ 'Obwohl die Kosten hoch sind...' sang 'Trotz + Genitiv'.",
+      },
+      {
+        source: "Bei der Vorbereitung auf die Prüfung hilft regelmäßiges Üben.",
+        translationVi: "Trong quá trình chuẩn bị cho kỳ thi, việc luyện tập đều đặn rất hữu ích.",
+        note: "Chuyển từ 'Wenn man sich vorbereitet...' sang 'Bei der Vorbereitung...'",
+      },
+    ],
+    commonErrorsVi:
+      "Quên biến đổi cách Genitiv sau 'wegen / trotz / während' (ví dụ: 'trotz dem Regen' chỉ chấp nhận trong khẩu ngữ, văn viết B2 cần 'trotz des Regens').",
+    exceptionsVi:
+      "Danh từ hóa từ động từ nguyên mẫu (das Lernen, das Lesen) luôn mang giống trung 'das'.",
+    practiceItem: {
+      title: "Chuyển đổi sang cụm danh từ hóa B2",
+      prompt: "Câu nào tương đương chuẩn văn viết B2 với 'Weil der Verkehr stark war, kamen wir zu spät'?",
+      options: [
+        "Trotz des starken Verkehrs kamen wir zu spät.",
+        "Wegen des starken Verkehrs kamen wir zu spät.",
+        "Während dem starken Verkehr kamen wir zu spät.",
+        "Bei dem starken Verkehr kamen wir zu spät.",
+      ],
+      answer: "Wegen des starken Verkehrs kamen wir zu spät.",
+      explanation: "Quan hệ nguyên nhân 'weil' chuyển sang Nominalstil dùng 'wegen + Genitiv' (des starken Verkehrs).",
+    },
+    orderIndex: 20,
+  },
+
+  // --- PHASE 1 EXPANDED CHINESE GRAMMAR (HSK 1–6 & TOCFL BAND A–B) ---
+  {
+    id: "gram_zh_hsk2_le_vs_guo",
+    languageCode: "zh",
+    frameworkId: "hsk_3_0",
+    levelCode: "2",
+    titleVi: "Phân biệt trợ từ động thái 了 (le) và 过 (guo)",
+    summaryVi: "了 nhấn mạnh hành động đã hoàn thành hoặc sự thay đổi trạng thái; 过 nhấn mạnh từng có trải nghiệm trong quá khứ (nay đã kết thúc).",
+    formula: "Hoàn thành/Thay đổi: V + 了 / Câu + 了 | Trải nghiệm từng làm: V + 过 (Phủ định: 没 + V + 过)",
+    ruleExplanationVi:
+      "Người học tiếng Trung rất dễ nhầm 了 và 过 vì tiếng Việt đều hay dịch là 'đã'. Tuy nhiên: '我去过北京' (Tôi đã từng đi Bắc Kinh — nhấn mạnh kinh nghiệm, hiện không ở Bắc Kinh nữa), còn '他去北京了' (Anh ấy đi Bắc Kinh rồi — có thể hiện vẫn đang ở đó hoặc đang trên đường đi).",
+    examples: [
+      {
+        source: "我吃过四川菜，非常辣。(Wǒ chīguo Sìchuān cài, fēicháng là.)",
+        translationVi: "Tôi đã từng ăn món Tứ Xuyên rồi, rất cay.",
+        note: "Dùng 过 nhấn mạnh từng có trải nghiệm.",
+      },
+      {
+        source: "下雨了，快带伞吧。(Xiàyǔ le, kuài dài sǎn ba.)",
+        translationVi: "Trời đổ mưa rồi, mau mang ô đi.",
+        note: "了 cuối câu diễn tả sự thay đổi trạng thái (từ không mưa sang mưa).",
+      },
+    ],
+    commonErrorsVi:
+      "Dùng '没 + V + 了' khi phủ định quá khứ (sai: '我没去了' → đúng: '我没去'). Khi phủ định với 没/没有 phải bỏ 了 động thái, nhưng vẫn GIỮ 过 ('我没去过').",
+    exceptionsVi:
+      "Trong câu tường thuật thói quen lặp lại ở quá khứ không dùng 了 (ví dụ: 以前我每天早上跑步).",
+    practiceItem: {
+      title: "Phủ định đúng với 了 và 过",
+      prompt: "Chọn câu nói đúng cho 'Tôi chưa từng học tiếng Đức':",
+      options: [
+        "我没学了德语。",
+        "我没学过德语。",
+        "我不学过德语。",
+        "我没过学德语。",
+      ],
+      answer: "我没学过德语。",
+      explanation: "Phủ định trải nghiệm trong quá khứ dùng cấu trúc cố định: 没(有) + Động từ + 过.",
+    },
+    orderIndex: 21,
+  },
+  {
+    id: "gram_zh_hsk3_shi_de",
+    languageCode: "zh",
+    frameworkId: "hsk_3_0",
+    levelCode: "3",
+    titleVi: "Cấu trúc nhấn mạnh 是……的 (shì... de)",
+    summaryVi: "Dùng để nhấn mạnh thời gian, địa điểm, phương thức hoặc người thực hiện của một sự việc ĐÃ xảy ra.",
+    formula: "Chủ ngữ + 是 + [Thời gian / Địa điểm / Phương thức / Tác nhân] + Động từ + (Tân ngữ) + 的",
+    ruleExplanationVi:
+      "Khi cả người nói và người nghe đều biết hành động đã xảy ra, muốn làm rõ chi tiết 'khi nào / ở đâu / bằng cách nào / ai làm', ta đặt chi tiết cần nhấn mạnh ngay sau 是 và kết thúc câu bằng 的.",
+    examples: [
+      {
+        source: "我是去年开始学中文的。(Wǒ shì qùnián kāishǐ xué Zhōngwén de.)",
+        translationVi: "Tôi bắt đầu học tiếng Trung là vào năm ngoái.",
+        note: "Nhấn mạnh thời điểm '去年' (năm ngoái).",
+      },
+      {
+        source: "我们是坐高铁去上海的。(Wǒmen shì zuò gāotiě qù Shànghǎi de.)",
+        translationVi: "Chúng tôi đi Thượng Hải bằng tàu cao tốc.",
+        note: "Nhấn mạnh phương tiện '坐高铁'.",
+      },
+    ],
+    commonErrorsVi:
+      "Đặt 是 sai vị trí (sai: '我去年是来中国的') hoặc dùng 是……的 cho sự việc chưa xảy ra trong tương lai.",
+    exceptionsVi:
+      "Trong câu khẳng định có thể lược bỏ 是, nhưng trong câu phủ định bắt buộc giữ 不是 (ví dụ: 我不是坐飞机来的).",
+    practiceItem: {
+      title: "Vị trí đặt 是……的",
+      prompt: "Câu nào nhấn mạnh đúng địa điểm mua sách trong quá khứ?",
+      options: [
+        "这本书我在书店是买的。",
+        "这本书是我买的在书店。",
+        "这本书我是在书店买的。",
+        "这本书是在书店我买了的。",
+      ],
+      answer: "这本书我是在书店买的。",
+      explanation: "Đặt '是' ngay trước thành phần cần nhấn mạnh ('在书店') và kết thúc bằng '的' (không dùng kèm 了).",
+    },
+    orderIndex: 22,
+  },
+  {
+    id: "gram_zh_hsk3_result_complement",
+    languageCode: "zh",
+    frameworkId: "hsk_3_0",
+    levelCode: "3",
+    titleVi: "Bổ ngữ kết quả trong tiếng Trung (结果补语: 完, 懂, 见, 到, 好, 错)",
+    summaryVi: "Đặt động từ/tính từ ngay sau động từ chính để diễn đạt kết quả đạt được của hành động.",
+    formula: "Động từ + Bổ ngữ kết quả (完/懂/到/见/好/清楚/错) + (了) + Tân ngữ",
+    ruleExplanationVi:
+      "Tiếng Trung phân biệt rất rõ hành động (看 = nhìn, 听 = nghe, 找 = tìm) và kết quả của hành động đó (看见 = nhìn thấy, 听懂 = nghe hiểu, 找到 = tìm thấy). Giữa động từ và bổ ngữ kết quả KHÔNG được chèn 了 hay tân ngữ.",
+    examples: [
+      {
+        source: "老师讲的语法我都听懂了。(Lǎoshī jiǎng de yǔfǎ wǒ dōu tīngdǒng le.)",
+        translationVi: "Ngữ pháp thầy cô giảng tôi đều nghe hiểu hết rồi.",
+        note: "听 (nghe) + 懂 (hiểu) = nghe hiểu.",
+      },
+      {
+        source: "我还没做完今天的作业。(Wǒ hái méi zuòwán jīntiān de zuòyè.)",
+        translationVi: "Tôi vẫn chưa làm xong bài tập hôm nay.",
+        note: "Phủ định bổ ngữ kết quả dùng 没(有) đứng trước động từ.",
+      },
+    ],
+    commonErrorsVi:
+      "Người Việt dịch từng chữ 'tìm thấy chìa khóa' thành '找钥匙到' (sai!). Bắt buộc ghép liền động từ + kết quả: '找到钥匙'.",
+    exceptionsVi:
+      "Khi kết hợp với bổ ngữ khả năng 得/不, chèn 得 hoặc 不 vào giữa động từ và kết quả: 听得懂 (nghe hiểu nổi) / 听不懂 (nghe không hiểu).",
+    practiceItem: {
+      title: "Ghép bổ ngữ kết quả chuẩn HSK 3",
+      prompt: "Chọn câu đúng cho 'Tôi đã tìm thấy hộ chiếu rồi':",
+      options: [
+        "我找护照到了。",
+        "我找了到护照。",
+        "我找到护照了。",
+        "我到了找护照。",
+      ],
+      answer: "我找到护照了。",
+      explanation: "Động từ 找 và bổ ngữ kết quả 到 phải dính liền nhau ('找到'), sau đó mới đến tân ngữ '护照'.",
+    },
+    orderIndex: 23,
+  },
+  {
+    id: "gram_zh_hsk4_bujin_erqie",
+    languageCode: "zh",
+    frameworkId: "hsk_3_0",
+    levelCode: "4",
+    titleVi: "Cấu trúc tăng tiến 不仅……而且…… (bùjǐn... érqiě...)",
+    summaryVi: "Không những... mà còn... Dùng nối 2 vế câu tăng tiến mức độ trong bài viết và nói HSK 4.",
+    formula: "Cùng chủ ngữ: S + 不仅 + Vế 1, 而且 + Vế 2 | Khác chủ ngữ: 不仅 + S1 + Vế 1, 而且 + S2 + 也/还 + Vế 2",
+    ruleExplanationVi:
+      "Cấu trúc 不仅……而且…… giúp câu nói giàu sắc thái lập luận ở trình độ HSK 4. Cần chú ý vị trí chủ ngữ: nếu hai vế cùng một chủ ngữ, 不仅 đứng SAU chủ ngữ; nếu hai vế khác chủ ngữ, 不仅 đứng TRƯỚC chủ ngữ 1.",
+    examples: [
+      {
+        source: "这个软件不仅免费，而且非常好用。(Zhège ruǎnjiàn bùjǐn miǎnfèi, érqiě fēicháng hǎoyòng.)",
+        translationVi: "Phần mềm này không những miễn phí mà còn rất dễ dùng.",
+        note: "Cùng 1 chủ ngữ '这个软件' nên 不仅 đứng sau chủ ngữ.",
+      },
+      {
+        source: "不仅学生喜欢这位老师，而且家长也很尊重她。(Bùjǐn xuéshēng xǐhuan zhè wèi lǎoshī, érqiě jiāzhǎng yě hěn zūnzhòng tā.)",
+        translationVi: "Không chỉ học sinh quý cô giáo này, mà phụ huynh cũng rất kính trọng cô ấy.",
+        note: "Hai chủ ngữ khác nhau (学生 vs 家长) nên 不仅 đứng đầu câu.",
+      },
+    ],
+    commonErrorsVi:
+      "Đặt 不仅 trước chủ ngữ ngay cả khi hai vế chỉ có một chủ ngữ duy nhất (sai: '不仅他会德语，而且会汉语' → đúng: '他不仅会德语，而且会汉语').",
+    exceptionsVi:
+      "Trong văn nói thường thay 不仅 bằng 不但 (búdàn) với quy tắc vị trí chủ ngữ tương tự.",
+    practiceItem: {
+      title: "Vị trí chủ ngữ trong 不仅……而且……",
+      prompt: "Chọn câu đúng ngữ pháp HSK 4:",
+      options: [
+        "不仅她会说德语，而且会说中文。",
+        "她不仅会说德语，而且会说中文。",
+        "她会不仅说德语，而且会说中文。",
+        "不仅会说德语她，而且会说中文。",
+      ],
+      answer: "她不仅会说德语，而且会说中文。",
+      explanation: "Vì hai vế dùng chung một chủ ngữ '她', liên từ '不仅' phải đặt SAU chủ ngữ.",
+    },
+    orderIndex: 24,
+  },
+  {
+    id: "gram_zh_hsk4_lian_dou",
+    languageCode: "zh",
+    frameworkId: "hsk_3_0",
+    levelCode: "4",
+    titleVi: "Cấu trúc nhấn mạnh cực độ 连……都/也…… (lián... dōu/yě...)",
+    summaryVi: "Đến cả... cũng... Nhấn mạnh một trường hợp cực đoan để suy ra các trường hợp khác đương nhiên đúng.",
+    formula: "Chủ ngữ + 连 + [Đối tượng cực đoan] + 都 / 也 + Vị ngữ",
+    ruleExplanationVi:
+      "连……都/也…… là cấu trúc nhấn mạnh cực kỳ phổ biến trong khẩu ngữ và đề thi HSK 4. Đối tượng đứng sau 连 thường là điều nhỏ nhất, dễ nhất hoặc bất ngờ nhất.",
+    examples: [
+      {
+        source: "他太忙了，连午饭都没时间吃。(Tā tài máng le, lián wǔfàn dōu méi shíjiān chī.)",
+        translationVi: "Anh ấy bận quá, đến cả bữa trưa cũng không có thời gian ăn.",
+        note: "Nhấn mạnh mức độ bận rộn qua chi tiết '午饭'.",
+      },
+      {
+        source: "这道题很简单，连小学生都会做。(Zhè dào tí hěn jiǎndān, lián xiǎoxuéshēng dōu huì zuò.)",
+        translationVi: "Bài này rất dễ, đến cả học sinh tiểu học cũng biết làm.",
+      },
+    ],
+    commonErrorsVi:
+      "Quên dùng 都 hoặc 也 ở vế sau (sai: '连我不知道' → đúng: '连我也不知道').",
+    exceptionsVi:
+      "Có thể dùng '连 + 一 + Lượng từ + Danh từ + 都/也 + 不/没 + V' để nhấn mạnh phủ định hoàn toàn (ví dụ: 他连一句话也没说 — Anh ấy đến một câu cũng không nói).",
+    practiceItem: {
+      title: "Hoàn thiện câu nhấn mạnh 连……都/也……",
+      prompt: "Điền vào chỗ trống: '这几天太冷了，我 ___ 门 ___ 不想出。'",
+      options: ["连 …… 都", "把 …… 都", "被 …… 也", "虽然 …… 但是"],
+      answer: "连 …… 都",
+      explanation: "Cấu trúc '连 + 门 + 都 + 不想出' nhấn mạnh: đến cả ra khỏi cửa cũng chẳng muốn.",
+    },
+    orderIndex: 25,
+  },
+  {
+    id: "gram_zh_tocfl_b_jishi_ye",
+    languageCode: "zh",
+    frameworkId: "tocfl",
+    levelCode: "Band B (Level 3-4)",
+    titleVi: "Cấu trúc nhượng bộ giả định 即使……也…… (jíshǐ... yě...)",
+    summaryVi: "Cho dù / Ngay cả khi (giả định)... cũng vẫn... Phân biệt rõ với 虽然……但是…… (sự thật đã xảy ra).",
+    formula: "即使 + [Tình huống giả định / cực đoan], Chủ ngữ + 也 + [Kết quả không đổi]",
+    ruleExplanationVi:
+      "Trong đề đọc hiểu TOCFL Band B Đài Loan và HSK 4–5, cần phân biệt chặt: 虽然……但是…… dùng cho sự thật ĐÃ/ĐANG xảy ra; còn 即使……也…… (hoặc 就算……也……) dùng cho tình huống GIẢ ĐỊNH hoặc chưa xảy ra, nhấn mạnh ý chí/kết luận không thay đổi.",
+    examples: [
+      {
+        source: "即使遇到困難，我們也不能輕易放棄。(Jíshǐ yùdào kùnnán, wǒmen yě bù néng qīngyì fàngqì.)",
+        translationVi: "Cho dù gặp khó khăn, chúng ta cũng không thể dễ dàng bỏ cuộc.",
+        note: "Vế 1 là giả định, vế 2 bắt buộc phối hợp với 也.",
+      },
+      {
+        source: "即使明天下大雨，這場音樂會也會照常舉行。(Jíshǐ míngtiān xià dàyǔ, zhè chǎng yīnyuèhuì yě huì zhàocháng jǔxíng.)",
+        translationVi: "Cho dù ngày mai trời mưa to, buổi hòa nhạc này cũng vẫn diễn ra như thường lệ.",
+      },
+    ],
+    commonErrorsVi:
+      "Ghép sai 即使 với 但是 (sai: '即使下雨，但是我去' → đúng: '即使下雨，我也去').",
+    exceptionsVi:
+      "Trong khẩu ngữ Đài Loan thường gặp dạng tương đương '就算……也……' (jiùsuàn... yě...) hoặc '哪怕……也……'.",
+    practiceItem: {
+      title: "Phân biệt 即使……也…… và 虽然……但是……",
+      prompt: "Chọn cặp liên từ đúng: '___ 工作再忙，每天 ___ 要抽空複習二十分鐘。'",
+      options: ["即使 …… 也", "雖然 …… 也", "因為 …… 所以", "既然 …… 但是"],
+      answer: "即使 …… 也",
+      explanation: "Nhượng bộ giả định dùng cặp cố định '即使 …… 也 ……'.",
+    },
+    orderIndex: 26,
+  },
 ];
 
 // ==========================================
