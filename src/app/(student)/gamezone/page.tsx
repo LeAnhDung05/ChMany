@@ -19,6 +19,17 @@ import {
   BarChart3,
 } from "lucide-react";
 import { GameDefinition } from "@/types/gamezone";
+import { siteConfig } from "@/config/site";
+import { gameZoneReadiness } from "@/config/gamezone-readiness";
+
+const CATEGORY_LABELS: Record<string, string> = {
+  vocabulary: "Từ vựng",
+  grammar: "Ngữ pháp",
+  listening: "Luyện nghe",
+  character: "Chữ Hán & Thanh điệu",
+  quick: "Phản xạ nhanh",
+  boss: "Thử thách tổng hợp",
+};
 
 const GAME_BANNER_GRADIENTS: Record<string, string> = {
   "word-master": "bg-gradient-to-r from-blue-600 via-indigo-600 to-indigo-800 bg-indigo-700",
@@ -33,11 +44,9 @@ export default function GameZoneLobbyPage() {
   const searchParams = useSearchParams();
   const [games, setGames] = useState<GameDefinition[]>([]);
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
-  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     async function loadData() {
-      setLoading(true);
       try {
         const gamesRes = await fetch(`/api/gamezone/games?lang=${activeLanguage}`);
 
@@ -47,8 +56,6 @@ export default function GameZoneLobbyPage() {
         }
       } catch (err) {
         console.error("Error loading GameZone data:", err);
-      } finally {
-        setLoading(false);
       }
     }
     loadData();
@@ -59,9 +66,22 @@ export default function GameZoneLobbyPage() {
     { id: "vocabulary", label: "Kho Từ Vựng", icon: Sparkles },
     { id: "grammar", label: "Kiến Trúc Ngữ Pháp", icon: LayoutGrid },
     { id: "listening", label: "Luyện Nghe Thám Tử", icon: Headphones },
-    { id: "character", label: "Chữ Hán & Thanh Điệu", icon: Languages },
+    ...(activeLanguage === "zh"
+      ? [{ id: "character", label: "Chữ Hán & Thanh Điệu", icon: Languages }]
+      : []),
     { id: "boss", label: "Đấu Trùm Boss", icon: Swords },
   ];
+
+  const isGameZonePaused = gameZoneReadiness.status !== "available";
+
+  const formatGameLevelRange = (game: GameDefinition) => {
+    if (activeLanguage === "zh") {
+      return game.minLevel.startsWith("HSK")
+        ? `${game.minLevel} – ${game.maxLevel}`
+        : "HSK 1–2 · TOCFL Band A";
+    }
+    return `${game.minLevel} – ${game.maxLevel}`;
+  };
 
   const filteredGames = games.filter((g) => {
     if (selectedCategory === "all") return true;
@@ -111,25 +131,24 @@ export default function GameZoneLobbyPage() {
           <div className="space-y-3 max-w-2xl">
             <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-xs font-bold backdrop-blur-md border border-white/15 text-indigo-200">
               <Sparkles className="h-3.5 w-3.5 text-amber-300" />
-              <span>ChMany GameZone • Học Thông Minh Qua Tương Tác</span>
+              <span>{siteConfig.name} GameZone • Học Thông Minh Qua Tương Tác</span>
             </div>
             <h1 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight leading-tight">
-              Learn. Play. Improve.
+              Học Mà Chơi · Phản Xạ Tự Nhiên
             </h1>
             <p className="text-sm sm:text-base text-indigo-100 leading-relaxed">
-              Luyện từ vựng, sắp xếp câu và nghe hiểu với các câu hỏi có sẵn cho từng ngôn ngữ.
-              Nội dung và cấp độ trò chơi đang được rà soát, còn lịch sử học tập chưa được lưu bền vững.
+              Luyện từ vựng, sắp xếp câu và nghe hiểu trực tiếp từ kho kiến thức {siteConfig.name} theo đúng cấp độ của bạn.
             </p>
 
             {/* Language Switcher in GameZone */}
-            <div className="flex items-center gap-2 pt-2">
+            <div className="flex items-center gap-2 pt-2 flex-wrap">
               <span className="text-xs font-semibold text-indigo-200">Chế độ ngôn ngữ:</span>
               <button
                 type="button"
                 onClick={() => setActiveLanguage("de")}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                   activeLanguage === "de"
-                    ? "bg-white text-indigo-950 shadow-md scale-105"
+                    ? "bg-white text-indigo-950 shadow-md"
                     : "bg-white/15 text-white hover:bg-white/25"
                 }`}
               >
@@ -140,7 +159,7 @@ export default function GameZoneLobbyPage() {
                 onClick={() => setActiveLanguage("zh")}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                   activeLanguage === "zh"
-                    ? "bg-white text-indigo-950 shadow-md scale-105"
+                    ? "bg-white text-indigo-950 shadow-md"
                     : "bg-white/15 text-white hover:bg-white/25"
                 }`}
               >
@@ -149,11 +168,50 @@ export default function GameZoneLobbyPage() {
             </div>
           </div>
 
-          <p className="max-w-xs rounded-xl border border-white/15 bg-white/10 p-4 text-xs leading-relaxed text-indigo-100">
-            Lưu tiến độ, lịch sử, thành tựu và thử thách hàng ngày chưa khả dụng cho đến khi có lưu trữ bền vững.
-          </p>
+          <div className="flex flex-col gap-2 shrink-0">
+            <Link href="/gamezone/daily-challenges">
+              <Button size="sm" className="w-full bg-white text-indigo-900 hover:bg-indigo-50 text-xs font-bold">
+                Nhiệm vụ hàng ngày →
+              </Button>
+            </Link>
+            <Link href="/gamezone/achievements">
+              <Button size="sm" variant="outline" className="w-full border-white/30 bg-white/10 text-white hover:bg-white/20 text-xs font-semibold">
+                Huy hiệu & Thành tựu
+              </Button>
+            </Link>
+            <Link href="/leaderboard">
+              <Button size="sm" variant="outline" className="w-full border-white/30 bg-white/10 text-white hover:bg-white/20 text-xs font-semibold">
+                Bảng xếp hạng XP
+              </Button>
+            </Link>
+          </div>
         </div>
       </div>
+
+      {/* Production Readiness Notice */}
+      {isGameZonePaused && (
+        <div
+          role="status"
+          className="rounded-2xl border border-amber-200 bg-amber-50/90 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-amber-950"
+        >
+          <div className="space-y-1">
+            <div className="font-bold text-amber-900">Phiên chơi GameZone đang hoàn thiện lưu trữ trên hệ thống</div>
+            <p className="text-amber-900/90 leading-relaxed">{gameZoneReadiness.message}</p>
+          </div>
+          <div className="flex items-center gap-2 shrink-0">
+            <Link href={`/speed-quiz?lang=${activeLanguage}`}>
+              <Button size="sm" variant="outline" className="text-xs font-bold border-amber-300 bg-white text-amber-950 hover:bg-amber-100">
+                Luyện Phản Xạ 60s →
+              </Button>
+            </Link>
+            <Link href={`/practice?lang=${activeLanguage}`}>
+              <Button size="sm" className="text-xs font-bold bg-amber-700 hover:bg-amber-800 text-white">
+                Trung tâm Luyện tập
+              </Button>
+            </Link>
+          </div>
+        </div>
+      )}
 
       {/* 3. CATEGORY SELECTOR */}
       <div className="space-y-4">
@@ -187,7 +245,7 @@ export default function GameZoneLobbyPage() {
                 onClick={() => setSelectedCategory(cat.id)}
                 className={`flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                   isSelected
-                    ? "bg-indigo-700 text-white shadow-xs"
+                    ? "bg-indigo-700 text-white shadow-sm"
                     : "bg-white text-slate-600 hover:text-slate-900 border border-slate-200/80 hover:bg-slate-50"
                 }`}
               >
@@ -204,7 +262,7 @@ export default function GameZoneLobbyPage() {
         {filteredGames.map((game) => (
           <Card
             key={game.id}
-            className="flex flex-col overflow-hidden border-slate-200 shadow-xs hover:shadow-md transition-all duration-200 group rounded-2xl"
+            className="flex flex-col overflow-hidden border-slate-200 shadow-sm hover:shadow-md transition-all duration-200 group rounded-2xl"
           >
             {/* Cover Banner */}
             <div className={`h-28 ${GAME_BANNER_GRADIENTS[game.id] || "bg-gradient-to-r from-blue-600 via-indigo-600 to-indigo-800 bg-indigo-700"} p-4 flex items-start justify-between relative`}>
@@ -214,7 +272,11 @@ export default function GameZoneLobbyPage() {
 
               <div className="flex flex-col items-end gap-1.5">
                 <Badge className="bg-black/30 backdrop-blur-md text-white border-white/20 text-[10px] py-0 px-2 font-bold">
-                  {game.releaseWave === 1 ? "WAVE 1 • CHÍNH THỨC" : "WAVE 2 • BETA"}
+                  {isGameZonePaused
+                    ? "ĐANG HOÀN THIỆN"
+                    : game.releaseWave === 1
+                      ? "CỐT LÕI"
+                      : "THỬ NGHIỆM"}
                 </Badge>
               </div>
             </div>
@@ -222,11 +284,11 @@ export default function GameZoneLobbyPage() {
             <CardHeader className="p-5 pb-3 flex-1">
               <div className="flex items-center gap-2 mb-1">
                 <span className="text-[11px] font-bold text-slate-400 uppercase tracking-wider">
-                  {game.category.toUpperCase()}
+                  {CATEGORY_LABELS[game.category] || game.category}
                 </span>
                 <span className="text-slate-300">•</span>
                 <span className="text-[11px] font-semibold text-indigo-600">
-                  {game.minLevel} - {game.maxLevel}
+                  {formatGameLevelRange(game)}
                 </span>
               </div>
               <CardTitle className="text-lg font-bold text-slate-900 group-hover:text-indigo-600 transition-colors">
@@ -242,9 +304,12 @@ export default function GameZoneLobbyPage() {
 
             <CardContent className="px-5 py-2">
               <div className="flex flex-wrap gap-1.5">
-                {game.modes.slice(0, 2).map((m, mIdx) => (
+                {game.modes
+                  .filter((m) => !m.supportedLanguages || m.supportedLanguages.includes(activeLanguage))
+                  .slice(0, 2)
+                  .map((m) => (
                   <span
-                    key={mIdx}
+                    key={m.id}
                     className="rounded-md bg-slate-100 text-slate-700 px-2 py-0.5 text-[10px] font-medium"
                   >
                     {m.titleVi}
@@ -260,8 +325,8 @@ export default function GameZoneLobbyPage() {
               </div>
 
               <Link href={gameSetupHref(game.id)}>
-                <Button size="sm" className="gap-1.5 font-bold text-xs bg-indigo-700 hover:bg-indigo-800 text-white cursor-pointer shadow-2xs">
-                  <span>Bắt Đầu</span>
+                <Button size="sm" className="gap-1.5 font-bold text-xs bg-indigo-700 hover:bg-indigo-800 text-white cursor-pointer shadow-sm">
+                  <span>{isGameZonePaused ? "Xem cấu hình" : "Bắt Đầu"}</span>
                   <ArrowRight className="h-3.5 w-3.5" />
                 </Button>
               </Link>

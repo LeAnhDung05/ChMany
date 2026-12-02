@@ -18,6 +18,22 @@ export interface LanguageMeta {
   }[];
 }
 
+function resolveSiteUrl(): string {
+  const explicit = process.env.NEXT_PUBLIC_SITE_URL || process.env.NEXT_PUBLIC_APP_URL;
+  if (explicit?.trim()) {
+    return explicit.trim().replace(/\/+$/, "");
+  }
+  if (process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim()) {
+    return `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL.trim().replace(/^https?:\/\//, "").replace(/\/+$/, "")}`;
+  }
+  if (process.env.VERCEL_URL?.trim()) {
+    return `https://${process.env.VERCEL_URL.trim().replace(/^https?:\/\//, "").replace(/\/+$/, "")}`;
+  }
+  return process.env.NODE_ENV === "production"
+    ? "https://chmany.vercel.app"
+    : "http://localhost:3000";
+}
+
 export const siteConfig = {
   name: process.env.NEXT_PUBLIC_APP_NAME || "ChMany",
   title: "ChMany - Học tiếng Đức và tiếng Trung",
@@ -25,7 +41,7 @@ export const siteConfig = {
     "Nền tảng học và luyện tập tiếng Đức, tiếng Trung với nội dung hiện có theo từng khóa và cấp độ.",
   logo: "/images/logo.png",
   logoIcon: "/images/logo-icon.png",
-  url: process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000",
+  url: resolveSiteUrl(),
   defaultLocale: "vi",
   languages: [
     {
@@ -80,13 +96,22 @@ export const siteConfig = {
           id: "hsk_legacy",
           name: "Kỳ Thi Năng Lực Hán Ngữ (HSK truyền thống 2.0)",
           levels: ["HSK 1", "HSK 2", "HSK 3", "HSK 4", "HSK 5", "HSK 6"],
-          descriptionVi: "Khung HSK truyền thống; nội dung HSK 3.0 chưa được xuất bản trong ChMany.",
+          descriptionVi:
+            "Khung HSK 2.0 truyền thống với khóa học & bài luyện đã xuất bản cho HSK 1–4.",
+        },
+        {
+          id: "hsk_3_0",
+          name: "HSK 3.0 Chuẩn Mới (Từ vựng đã xuất bản · Bài học xem trước)",
+          levels: ["1", "2", "3", "4", "5", "6", "7-9"],
+          descriptionVi:
+            "Kho từ vựng chuẩn HSK 3.0 đã chuẩn hóa thanh điệu (cấp 1–2) cùng bản xem trước bài học đang thẩm định.",
         },
         {
           id: "tocfl",
           name: "Kỳ Thi Năng Lực Hoa Ngữ (TOCFL)",
           levels: ["Band A (1-2)", "Band B (3-4)", "Band C (5-6)"],
-          descriptionVi: "Kỳ thi chuẩn hóa tiếng Hoa của Đài Loan, hỗ trợ cả Phồn thể và Giản thể.",
+          descriptionVi:
+            "Kỳ thi chuẩn hóa tiếng Hoa của Đài Loan, hỗ trợ cả Phồn thể và Giản thể.",
         },
       ],
       examTracks: [
@@ -116,18 +141,24 @@ export const siteConfig = {
       { title: "Bảng giá", href: "/pricing" },
     ],
     student: [
-      { title: "Tổng quan", href: "/dashboard", icon: "LayoutDashboard" },
+      { title: "Bàn học tổng quan", href: "/dashboard", icon: "LayoutDashboard" },
+      { title: "Nhập môn từ số 0", href: "/beginner", icon: "Compass" },
       { title: "Lộ trình học", href: "/learn", icon: "GraduationCap" },
-      { title: "Khoá học & Bài học", href: "/courses", icon: "BookOpen" },
-      { title: "Từ vựng thông minh", href: "/vocabulary", icon: "Sparkles" },
-      { title: "Thử Thách Phản Xạ 60s", href: "/speed-quiz", icon: "Zap" },
-      { title: "Phòng Luyện Shadowing", href: "/shadowing", icon: "Volume2" },
+      { title: "Khóa học & Bài học", href: "/courses", icon: "BookOpen" },
+      { title: "Từ vựng thông minh (SRS)", href: "/vocabulary", icon: "Sparkles" },
+      { title: "Trung tâm Luyện tập", href: "/practice", icon: "ListChecks" },
+      { title: "Truyện song ngữ", href: "/stories", icon: "BookMarked" },
       { title: "Ngữ pháp chuyên sâu", href: "/grammar", icon: "FileText" },
+      { title: "Công cụ tra cứu", href: "/tools", icon: "Wrench" },
       { title: "Luyện Nghe", href: "/listening", icon: "Headphones" },
       { title: "Luyện Đọc", href: "/reading", icon: "BookMarked" },
       { title: "Luyện Viết", href: "/writing", icon: "PenTool" },
       { title: "Luyện Nói", href: "/speaking", icon: "Mic" },
+      { title: "Phòng luyện Shadowing", href: "/shadowing", icon: "Volume2" },
+      { title: "Phản xạ từ vựng 60s", href: "/speed-quiz", icon: "Zap" },
       { title: "Thi thử Mock Exam", href: "/exams", icon: "Award" },
+      { title: "Kế hoạch học tập", href: "/study-plan", icon: "Target" },
+      { title: "Bảng xếp hạng", href: "/leaderboard", icon: "Trophy" },
       { title: "Lịch sử thi", href: "/exam-history", icon: "History" },
       { title: "Phân tích & Tiến độ", href: "/analytics", icon: "BarChart3" },
       { title: "Thành tích & Streak", href: "/progress", icon: "Flame" },

@@ -38,7 +38,8 @@ export interface SubscriptionPlan {
   tagline: string;
   priceVnd: number;
   originalPriceVnd?: number;
-  billingPeriod: "month" | "year";
+  billingPeriod: "month" | "year" | "lifetime";
+  billingCycle?: BillingCycle;
   discountBadge?: string;
   isPopular?: boolean;
   features: string[];

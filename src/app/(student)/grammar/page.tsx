@@ -3,14 +3,12 @@
 import { useEffect, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useRouteLanguage } from "@/hooks/use-route-language";
-import { repository } from "@/lib/db/repository";
+import { browserCatalogClient } from "@/lib/db/browser-catalog-client";
 import { GrammarTopic } from "@/types";
-import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Layers, Search, BookOpen, AlertTriangle, CheckCircle2, ChevronDown, ChevronUp, Volume2 } from "lucide-react";
-import { playSpeech } from "@/lib/speech";
+import { Search, AlertTriangle, ChevronDown, ChevronUp } from "lucide-react";
 import { AudioPronounceButton } from "@/components/ui/audio-pronounce-button";
 import { resolveVocabularyRouteSelection } from "@/lib/vocabulary-routing";
 
@@ -37,7 +35,11 @@ export default function GrammarPage() {
   useEffect(() => {
     async function load() {
       const frameworkId = activeLanguage === "de" ? "cefr" : selectedFramework;
-      const data = await repository.getGrammarTopics(activeLanguage, selectedLevelCode || undefined, frameworkId);
+      const data = await browserCatalogClient.getGrammarTopics(
+        activeLanguage,
+        selectedLevelCode || undefined,
+        frameworkId
+      );
       setTopics(data);
       if (data.length > 0) {
         setExpandedId(data[0].id); // Expand first topic by default
@@ -157,7 +159,7 @@ export default function GrammarPage() {
             <Card
               key={topic.id}
               className={`border transition-all overflow-hidden ${
-                isExpanded ? "border-primary/50 shadow-xs" : "border-slate-200 shadow-2xs"
+                isExpanded ? "border-primary/50 shadow-sm" : "border-slate-200 shadow-sm"
               }`}
             >
               <CardHeader

@@ -1,11 +1,23 @@
 import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
 import { repository } from "@/lib/db/repository";
-import { getAuthenticatedUser } from "@/lib/auth/server-auth";
+import { authorizeRoute } from "@/lib/auth/server-auth";
+
+const CURRICULUM_ROLES = ["admin", "super_admin", "teacher", "content_editor"] as const;
+
+const UpdatePlanSchema = z
+  .object({
+    status: z.enum(["draft", "submitted", "approved", "in_development", "completed", "rejected"]),
+  })
+  .strict();
 
 export async function GET(
   request: NextRequest,
   { params }: { params: { planId: string } }
 ) {
+  const auth = await authorizeRoute(request, [...CURRICULUM_ROLES]);
+  if (auth.response) return auth.response;
+
   try {
     const plan = repository.getContentPlanById(params.planId);
     if (!plan) {
@@ -19,9 +31,9 @@ export async function GET(
       success: true,
       plan,
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     return NextResponse.json(
-      { success: false, error: error.message || "Lỗi máy chủ" },
+      { success: false, error: error instanceof Error ? error.message : "Lỗi máy chủ" },
       { status: 500 }
     );
   }
@@ -31,32 +43,38 @@ export async function PATCH(
   request: NextRequest,
   { params }: { params: { planId: string } }
 ) {
+  const auth = await authorizeRoute(request, [...CURRICULUM_ROLES]);
+  if (auth.response) return auth.response;
+
   try {
-    const user = await getAuthenticatedUser(request);
-    if (!user) return NextResponse.json({ success: false, error: "Yêu cầu đăng nhập." }, { status: 401 });
-    if (!user.roles.some((role) => ["admin", "super_admin", "teacher", "content_editor"].includes(role))) {
-      return NextResponse.json({ success: false, error: "Yêu cầu quyền quản lý giáo trình." }, { status: 403 });
+    const rawBody = await request.json().catch(() => null);
+    const parsed = UpdatePlanSchema.safeParse(rawBody);
+    if (!parsed.success) {
+      return NextResponse.json(
+        { success: false, error: "Trạng thái kế hoạch không hợp lệ", details: parsed.error.issues },
+        { status: 400 }
+      );
     }
-    const body = await request.json();
-    const { status } = body;
 
     const actor = {
-      id: user.id,
-      name: user.fullName,
+      id: auth.user.id,
+      name: auth.user.fullName,
     };
 
-    const updatedPlan = repository.updateContentPlanStatus(params.planId, status, actor);
+    const updatedPlan = repository.updateContentPlanStatus(params.planId, parsed.data.status, actor);
 
     return NextResponse.json({
       success: true,
       plan: updatedPlan,
-      message: `Cập nhật trạng thái kế hoạch sang: ${status}`,
+      message: `Cập nhật trạng thái kế hoạch sang: ${parsed.data.status}`,
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     return NextResponse.json(
-      { success: false, error: error.message || "Không thể cập nhật kế hoạch" },
+      {
+        success: false,
+        error: error instanceof Error ? error.message : "Không thể cập nhật kế hoạch",
+      },
       { status: 400 }
     );
   }
 }
-

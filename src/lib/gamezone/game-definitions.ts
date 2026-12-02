@@ -22,10 +22,10 @@ export const INITIAL_GAME_DEFINITIONS: GameDefinition[] = [
     isProOnly: false,
     releaseWave: 1,
     modes: [
-      { id: "word_match", titleVi: "Ghép từ & Nghĩa tiếng Việt", descriptionVi: "Chọn nhanh nghĩa tương ứng của từ vựng mục tiêu" },
-      { id: "article_plural", titleVi: "Mạo từ & Số nhiều (Tiếng Đức)", descriptionVi: "Chọn chuẩn xác der / die / das và dạng số nhiều có biến âm" },
-      { id: "hanzi_pinyin", titleVi: "Chữ Hán & Pinyin (Tiếng Trung)", descriptionVi: "Khớp chữ Hán với phiên âm Pinyin kèm dấu thanh điệu" },
-      { id: "fill_blank", titleVi: "Điền từ vào ngữ cảnh câu", descriptionVi: "Vận dụng từ vựng đúng ngữ cảnh trong câu đời sống" },
+      { id: "word_match", titleVi: "Ghép từ & Nghĩa tiếng Việt", descriptionVi: "Chọn nhanh nghĩa tương ứng của từ vựng mục tiêu", supportedLanguages: ["de", "zh"] },
+      { id: "article_plural", titleVi: "Mạo từ & Số nhiều (Tiếng Đức)", descriptionVi: "Chọn chuẩn xác der / die / das và dạng số nhiều có biến âm", supportedLanguages: ["de"] },
+      { id: "hanzi_pinyin", titleVi: "Chữ Hán & Pinyin (Tiếng Trung)", descriptionVi: "Khớp chữ Hán với phiên âm Pinyin kèm dấu thanh điệu", supportedLanguages: ["zh"] },
+      { id: "fill_blank", titleVi: "Điền từ vào ngữ cảnh câu", descriptionVi: "Vận dụng từ vựng đúng ngữ cảnh trong câu đời sống", supportedLanguages: ["de", "zh"] },
     ],
   },
   {
@@ -49,10 +49,10 @@ export const INITIAL_GAME_DEFINITIONS: GameDefinition[] = [
     isProOnly: false,
     releaseWave: 1,
     modes: [
-      { id: "v2_order", titleVi: "Trật tự động từ V2 (Tiếng Đức)", descriptionVi: "Rèn luyện phản xạ đặt động từ ở vị trí thứ 2 trong câu chính" },
-      { id: "cases_order", titleVi: "Phân bổ Cách 3 & 4 (Dativ / Akkusativ)", descriptionVi: "Sắp xếp tân ngữ gián tiếp và tân ngữ trực tiếp chuẩn ngữ pháp" },
-      { id: "zh_time_loc", titleVi: "Thời gian & Địa điểm (Tiếng Trung)", descriptionVi: "Chủ ngữ + Thời gian + Nơi chốn + Động từ + Tân ngữ" },
-      { id: "ba_bei", titleVi: "Câu chữ 把 & Câu chữ 被", descriptionVi: "Nắm vững cấu trúc câu nhấn mạnh sự xử lý và câu bị động" },
+      { id: "v2_order", titleVi: "Trật tự động từ V2 (Tiếng Đức)", descriptionVi: "Rèn luyện phản xạ đặt động từ ở vị trí thứ 2 trong câu chính", supportedLanguages: ["de"] },
+      { id: "cases_order", titleVi: "Phân bổ Cách 3 & 4 (Dativ / Akkusativ)", descriptionVi: "Sắp xếp tân ngữ gián tiếp và tân ngữ trực tiếp chuẩn ngữ pháp", supportedLanguages: ["de"] },
+      { id: "zh_time_loc", titleVi: "Thời gian & Địa điểm (Tiếng Trung)", descriptionVi: "Chủ ngữ + Thời gian + Nơi chốn + Động từ + Tân ngữ", supportedLanguages: ["zh"] },
+      { id: "ba_bei", titleVi: "Câu chữ 把 & Câu chữ 被", descriptionVi: "Nắm vững cấu trúc câu nhấn mạnh sự xử lý và câu bị động", supportedLanguages: ["zh"] },
     ],
   },
   {
@@ -102,9 +102,9 @@ export const INITIAL_GAME_DEFINITIONS: GameDefinition[] = [
     isProOnly: false,
     releaseWave: 2,
     modes: [
-      { id: "artikel_boss", titleVi: "Trùm Mạo Từ der / die / das", descriptionVi: "Chinh phục giống của danh từ tiếng Đức" },
-      { id: "cases_boss", titleVi: "Trùm Cách Nominativ / Akkusativ / Dativ", descriptionVi: "Biến đổi đại từ và mạo từ chuẩn xác không sai sót" },
-      { id: "ba_boss", titleVi: "Trùm Câu Chữ 把 & Trợ Từ Động Thái", descriptionVi: "Khắc phục triệt để lỗi sai trật tự câu chữ 把 và chữ 过/了" },
+      { id: "artikel_boss", titleVi: "Trùm Mạo Từ der / die / das", descriptionVi: "Chinh phục giống của danh từ tiếng Đức", supportedLanguages: ["de"] },
+      { id: "cases_boss", titleVi: "Trùm Cách Nominativ / Akkusativ / Dativ", descriptionVi: "Biến đổi đại từ và mạo từ chuẩn xác không sai sót", supportedLanguages: ["de"] },
+      { id: "ba_boss", titleVi: "Trùm Câu Chữ 把 & Trợ Từ Động Thái", descriptionVi: "Khắc phục triệt để lỗi sai trật tự câu chữ 把 và chữ 过/了", supportedLanguages: ["zh"] },
     ],
   },
   {

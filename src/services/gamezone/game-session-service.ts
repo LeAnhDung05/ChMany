@@ -1,8 +1,11 @@
+import crypto from "crypto";
 import { gameRegistry } from "./game-registry";
 import { gameQuestionService } from "./game-question-service";
 import { gameScoringService } from "./game-scoring-service";
 import { gameRewardService } from "./game-reward-service";
-import { repository } from "@/lib/db/repository";
+import { repository, shouldUseInMemoryRepository } from "@/lib/db/repository";
+import { createClient } from "@/lib/supabase/server";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
 import {
   GameSession,
   GameQuestion,
@@ -13,9 +16,161 @@ import {
 } from "@/types/gamezone";
 import { LanguageCode } from "@/types";
 
+interface PersistedSessionPayload {
+  questions: GameQuestion[];
+  answers: GameAnswerRecord[];
+  currentQuestionHintsUsed: number;
+}
+
+function sanitizeSessionQuestions(session: GameSession): GameSession {
+  const sanitizedQuestions = session.questions.map((q, idx) => {
+    if (idx >= session.currentQuestionIndex) {
+      return {
+        ...q,
+        expectedAnswer: "",
+        acceptableAnswers: undefined,
+        grammarExplanationVi: "",
+        hintAvailable: Boolean(q.hintVi),
+        hintVi: "",
+      };
+    }
+    return q;
+  });
+
+  return {
+    ...session,
+    questions: sanitizedQuestions,
+  };
+}
+
+function mapRowToSession(row: Record<string, unknown>): {
+  session: GameSession;
+  currentQuestionHintsUsed: number;
+} {
+  const payload = (row.session_payload ?? {}) as Partial<PersistedSessionPayload>;
+  const session: GameSession = {
+    id: String(row.id),
+    userId: String(row.user_id),
+    gameId: String(row.game_id),
+    languageCode: (row.language_code === "zh" ? "zh" : "de") as LanguageCode,
+    frameworkId: row.framework_id ? String(row.framework_id) : undefined,
+    targetLevel: String(row.target_level ?? "A1"),
+    difficulty: (row.difficulty as GameDifficulty) || "adaptive",
+    status: (row.status as GameSession["status"]) || "active",
+    totalQuestions: Number(row.total_questions ?? 0),
+    currentQuestionIndex: Number(row.current_question_index ?? 0),
+    score: Number(row.score ?? 0),
+    totalXpAwarded: Number(row.total_xp_awarded ?? 0),
+    accuracyRate: Number(row.accuracy_rate ?? 0),
+    streakCount: Number(row.streak_count ?? 0),
+    maxStreak: Number(row.max_streak ?? 0),
+    hintsUsed: Number(row.hints_used ?? 0),
+    timeSpentSeconds: Number(row.time_spent_seconds ?? 0),
+    questions: Array.isArray(payload.questions) ? payload.questions : [],
+    answers: Array.isArray(payload.answers) ? payload.answers : [],
+    startedAt: String(row.started_at ?? new Date().toISOString()),
+    lastSavedAt: String(row.last_saved_at ?? new Date().toISOString()),
+    completedAt: row.completed_at ? String(row.completed_at) : undefined,
+  };
+
+  return {
+    session,
+    currentQuestionHintsUsed: Number(payload.currentQuestionHintsUsed ?? 0),
+  };
+}
+
 export class GameSessionService {
   private sessions: Map<string, GameSession> = new Map();
   private currentQuestionHintCounts: Map<string, number> = new Map();
+
+  private useSupabasePersistence(): boolean {
+    return !shouldUseInMemoryRepository() && isSupabaseConfigured();
+  }
+
+  private async saveSessionToDb(session: GameSession, currentQuestionHintsUsed: number): Promise<void> {
+    if (!this.useSupabasePersistence()) return;
+    const supabase = createClient();
+    const payload: PersistedSessionPayload = {
+      questions: session.questions,
+      answers: session.answers,
+      currentQuestionHintsUsed,
+    };
+
+    const { error } = await supabase.from("game_sessions").upsert(
+      {
+        id: session.id,
+        user_id: session.userId,
+        game_id: session.gameId,
+        language_code: session.languageCode,
+        framework_id: session.frameworkId ?? (session.languageCode === "de" ? "cefr" : "hsk_legacy"),
+        target_level: session.targetLevel,
+        difficulty: session.difficulty,
+        status: session.status,
+        total_questions: session.totalQuestions,
+        current_question_index: session.currentQuestionIndex,
+        score: session.score,
+        total_xp_awarded: session.totalXpAwarded,
+        accuracy_rate: session.accuracyRate,
+        streak_count: session.streakCount,
+        max_streak: session.maxStreak,
+        hints_used: session.hintsUsed,
+        time_spent_seconds: session.timeSpentSeconds,
+        started_at: session.startedAt,
+        last_saved_at: session.lastSavedAt,
+        completed_at: session.completedAt ?? null,
+        session_payload: payload,
+      },
+      { onConflict: "id" }
+    );
+
+    if (error) {
+      throw new Error(error.message || "Không thể lưu phiên chơi vào cơ sở dữ liệu.");
+    }
+  }
+
+  private async loadSessionFromDb(sessionId: string): Promise<{
+    session: GameSession;
+    currentQuestionHintsUsed: number;
+  } | null> {
+    if (!this.useSupabasePersistence()) return null;
+    const supabase = createClient();
+    const { data, error } = await supabase
+      .from("game_sessions")
+      .select("*")
+      .eq("id", sessionId)
+      .maybeSingle();
+
+    if (error || !data) return null;
+    return mapRowToSession(data as Record<string, unknown>);
+  }
+
+  private async saveResultToDb(session: GameSession, summary: GameSessionSummary): Promise<void> {
+    if (!this.useSupabasePersistence()) return;
+    try {
+      const supabase = createClient();
+      await supabase.from("game_results").upsert(
+        {
+          session_id: session.id,
+          user_id: session.userId,
+          game_id: session.gameId,
+          language_code: session.languageCode,
+          target_level: session.targetLevel,
+          final_score: summary.finalScore,
+          xp_awarded: summary.totalXpAwarded,
+          correct_count: summary.correctCount,
+          total_count: summary.totalCount,
+          accuracy_percentage: summary.accuracyPercentage,
+          max_streak: summary.maxStreak,
+          duration_seconds: summary.durationSeconds,
+          weak_topics: summary.weakTopics,
+          recommended_review_ids: summary.recommendedReviewIds,
+        },
+        { onConflict: "session_id" }
+      );
+    } catch {
+      // Non-fatal if game_results table hasn't been migrated yet; game_sessions already stores completion
+    }
+  }
 
   /**
    * Initializes a new stateful GameSession with an authoritative question queue.
@@ -35,7 +190,7 @@ export class GameSessionService {
       gameId,
       language,
       frameworkId = language === "de" ? "cefr" : "hsk_legacy",
-      level = "A1",
+      level = language === "zh" ? "HSK 1" : "A1",
       difficulty = "adaptive",
       questionCount = 10,
       modeId,
@@ -60,8 +215,11 @@ export class GameSessionService {
       throw new Error("Không thể tạo danh sách câu hỏi cho phiên chơi.");
     }
 
-    const sessionId = `gs_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
+    const sessionId = this.useSupabasePersistence()
+      ? crypto.randomUUID()
+      : `gs_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
 
+    const nowIso = new Date().toISOString();
     const newSession: GameSession = {
       id: sessionId,
       userId,
@@ -82,12 +240,16 @@ export class GameSessionService {
       timeSpentSeconds: 0,
       questions,
       answers: [],
-      startedAt: new Date().toISOString(),
-      lastSavedAt: new Date().toISOString(),
+      startedAt: nowIso,
+      lastSavedAt: nowIso,
     };
 
-    this.sessions.set(sessionId, newSession);
-    this.currentQuestionHintCounts.set(sessionId, 0);
+    if (this.useSupabasePersistence()) {
+      await this.saveSessionToDb(newSession, 0);
+    } else {
+      this.sessions.set(sessionId, newSession);
+      this.currentQuestionHintCounts.set(sessionId, 0);
+    }
     return newSession;
   }
 
@@ -108,37 +270,56 @@ export class GameSessionService {
     return { hintVi: currentQuestion.hintVi, hintsUsed: hintsUsed + 1 };
   }
 
+  async requestHintAsync(
+    sessionId: string,
+    questionId: string
+  ): Promise<{ hintVi: string; hintsUsed: number }> {
+    if (!this.useSupabasePersistence()) {
+      return this.requestHint(sessionId, questionId);
+    }
+
+    const loaded = await this.loadSessionFromDb(sessionId);
+    if (!loaded) {
+      throw new Error("Phiên chơi không tồn tại.");
+    }
+
+    const { session, currentQuestionHintsUsed } = loaded;
+    const currentQuestion = session.questions[session.currentQuestionIndex];
+    if (session.status !== "active" || currentQuestion?.id !== questionId) {
+      throw new Error("Câu hỏi hiện tại không tồn tại.");
+    }
+    if (!currentQuestion.hintVi) {
+      throw new Error("Câu hỏi này chưa có gợi ý.");
+    }
+    if (currentQuestionHintsUsed >= 1) {
+      throw new Error("Gợi ý cho câu hỏi này đã được sử dụng.");
+    }
+
+    const nextHints = currentQuestionHintsUsed + 1;
+    session.lastSavedAt = new Date().toISOString();
+    await this.saveSessionToDb(session, nextHints);
+    return { hintVi: currentQuestion.hintVi, hintsUsed: nextHints };
+  }
+
   /**
-   * Retrieves a session by ID.
-   * If `sanitizeForClient` is true, hides expected answers & solutions for upcoming questions.
+   * Synchronous retrieval for in-memory / test sessions.
    */
   getSession(sessionId: string, sanitizeForClient = false): GameSession | null {
     const session = this.sessions.get(sessionId);
     if (!session) return null;
+    return sanitizeForClient ? sanitizeSessionQuestions(session) : session;
+  }
 
-    if (!sanitizeForClient) {
-      return session;
+  /**
+   * Async retrieval supporting Supabase PostgreSQL persistence in production.
+   */
+  async getSessionAsync(sessionId: string, sanitizeForClient = false): Promise<GameSession | null> {
+    if (!this.useSupabasePersistence()) {
+      return this.getSession(sessionId, sanitizeForClient);
     }
-
-    // Hide answers for every question that has not been submitted yet.
-    const sanitizedQuestions = session.questions.map((q, idx) => {
-      if (idx >= session.currentQuestionIndex) {
-        return {
-          ...q,
-          expectedAnswer: "",
-          acceptableAnswers: undefined,
-          grammarExplanationVi: "",
-          hintAvailable: Boolean(q.hintVi),
-          hintVi: "",
-        };
-      }
-      return q;
-    });
-
-    return {
-      ...session,
-      questions: sanitizedQuestions,
-    };
+    const loaded = await this.loadSessionFromDb(sessionId);
+    if (!loaded) return null;
+    return sanitizeForClient ? sanitizeSessionQuestions(loaded.session) : loaded.session;
   }
 
   /**
@@ -156,7 +337,20 @@ export class GameSessionService {
   }> {
     const { sessionId, questionId, studentAnswer, responseTimeMs = 0 } = params;
 
-    const session = this.sessions.get(sessionId);
+    let session: GameSession | undefined;
+    let hintsUsed = 0;
+
+    if (this.useSupabasePersistence()) {
+      const loaded = await this.loadSessionFromDb(sessionId);
+      if (loaded) {
+        session = loaded.session;
+        hintsUsed = loaded.currentQuestionHintsUsed;
+      }
+    } else {
+      session = this.sessions.get(sessionId);
+      hintsUsed = this.currentQuestionHintCounts.get(sessionId) ?? 0;
+    }
+
     if (!session) {
       throw new Error("Phiên chơi không tồn tại.");
     }
@@ -169,8 +363,6 @@ export class GameSessionService {
     if (!currentQ || currentQ.id !== questionId) {
       throw new Error("Câu hỏi nộp không khớp với lượt chơi hiện tại.");
     }
-
-    const hintsUsed = this.currentQuestionHintCounts.get(sessionId) ?? 0;
 
     // 1. Evaluate with scoring service
     const evalResult = gameScoringService.evaluateAnswer({
@@ -206,14 +398,15 @@ export class GameSessionService {
     };
     session.answers.push(answerRecord);
 
-    // If answer was wrong, register in weak topics / trigger SRS review
     if (!evalResult.isCorrect) {
       await this.registerMistakeToSrs(session.userId, currentQ);
     }
 
     // 3. Advance to next question or complete
     session.currentQuestionIndex += 1;
-    this.currentQuestionHintCounts.set(sessionId, 0);
+    if (!this.useSupabasePersistence()) {
+      this.currentQuestionHintCounts.set(sessionId, 0);
+    }
 
     let summary: GameSessionSummary | undefined;
     if (session.currentQuestionIndex >= session.totalQuestions) {
@@ -223,6 +416,13 @@ export class GameSessionService {
       evalResult.isSessionCompleted = true;
     } else {
       evalResult.nextQuestionIndex = session.currentQuestionIndex;
+    }
+
+    if (this.useSupabasePersistence()) {
+      await this.saveSessionToDb(session, 0);
+      if (summary) {
+        await this.saveResultToDb(session, summary);
+      }
     }
 
     return {
@@ -241,7 +441,6 @@ export class GameSessionService {
     const accuracy = totalCount > 0 ? correctCount / totalCount : 0;
     session.accuracyRate = accuracy;
 
-    // Gather weak topics
     const weakTopicsSet = new Set<string>();
     for (const ans of session.answers) {
       if (!ans.isCorrect) {
@@ -253,7 +452,6 @@ export class GameSessionService {
     }
     const weakTopics = Array.from(weakTopicsSet);
 
-    // Reward XP & Achievements
     const { awardedXp, unlockedAchievements } = await gameRewardService.awardSessionRewards(
       session,
       accuracy
@@ -269,7 +467,6 @@ export class GameSessionService {
     );
     session.timeSpentSeconds = durationSeconds;
 
-    // Pedagogical evaluation statement
     let performanceEvaluationVi = "Bạn đã hoàn thành phiên luyện tập!";
     if (accuracy >= 0.9) {
       performanceEvaluationVi = "Phong độ xuất sắc! Khả năng phản xạ và kiến thức của bạn rất vững vàng.";
@@ -304,7 +501,6 @@ export class GameSessionService {
    */
   private async registerMistakeToSrs(userId: string, question: GameQuestion): Promise<void> {
     try {
-      // Find matching vocabulary item if applicable
       const vocab = await repository.getVocabulary({ language: question.language });
       const match = vocab.find(
         (v) =>
@@ -313,7 +509,6 @@ export class GameSessionService {
           v.translationVi.toLowerCase() === String(question.expectedAnswer).toLowerCase()
       );
       if (match) {
-        // Schedule review with rating "again" to reinforce memory retention
         await repository.recordSrsReview(userId, match.id, "again");
       }
     } catch {
@@ -322,13 +517,33 @@ export class GameSessionService {
   }
 
   /**
-   * Retrieves player's completed sessions history.
+   * Retrieves player's completed sessions history (in-memory / test mode).
    */
   getUserHistory(userId: string, limit = 20): GameSession[] {
     return Array.from(this.sessions.values())
       .filter((s) => s.userId === userId && s.status === "completed")
       .sort((a, b) => new Date(b.completedAt || 0).getTime() - new Date(a.completedAt || 0).getTime())
       .slice(0, limit);
+  }
+
+  /**
+   * Async completed sessions history from Supabase PostgreSQL.
+   */
+  async getUserHistoryAsync(userId: string, limit = 20): Promise<GameSession[]> {
+    if (!this.useSupabasePersistence()) {
+      return this.getUserHistory(userId, limit);
+    }
+    const supabase = createClient();
+    const { data, error } = await supabase
+      .from("game_sessions")
+      .select("*")
+      .eq("user_id", userId)
+      .eq("status", "completed")
+      .order("completed_at", { ascending: false })
+      .limit(limit);
+
+    if (error || !data) return [];
+    return data.map((row) => mapRowToSession(row as Record<string, unknown>).session);
   }
 
   /**

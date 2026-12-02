@@ -1,13 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { repository } from "@/lib/db/repository";
+import { browserAdminClient } from "@/lib/db/browser-admin-client";
 import { GrammarTopic } from "@/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { FileText, Plus, Search, Trash2, Edit2 } from "lucide-react";
+import { Plus, Search, Trash2 } from "lucide-react";
 
 export default function AdminGrammarPage() {
   const [topics, setTopics] = useState<GrammarTopic[]>([]);
@@ -23,10 +23,10 @@ export default function AdminGrammarPage() {
 
   useEffect(() => {
     async function load() {
-      const data = await repository.getGrammarTopics();
+      const { topics: data } = await browserAdminClient.getGrammarTopics();
       setTopics(data);
     }
-    load();
+    void load();
   }, []);
 
   const handleCreate = async (e: React.FormEvent) => {
@@ -43,13 +43,13 @@ export default function AdminGrammarPage() {
       examples: [
         {
           source: formLang === "de" ? "Ich lerne Deutsch." : "我学习中文。",
-          translationVi: "Tôi học tiếng Đức/Trung.",
+          translationVi: formLang === "de" ? "Tôi học tiếng Đức." : "Tôi học tiếng Trung.",
         },
       ],
       orderIndex: topics.length + 1,
     };
 
-    await repository.addGrammarTopic(newTopic);
+    await browserAdminClient.addGrammarTopic(newTopic);
     setTopics([...topics, newTopic]);
     setShowAddModal(false);
     setFormTitle("");
@@ -61,7 +61,7 @@ export default function AdminGrammarPage() {
     e.preventDefault();
     if (!editingTopic) return;
 
-    const updated = await repository.updateGrammarTopic(editingTopic.id, editingTopic);
+    const { topic: updated } = await browserAdminClient.updateGrammarTopic(editingTopic.id, editingTopic);
     if (updated) {
       setTopics(topics.map((t) => (t.id === updated.id ? updated : t)));
       setEditingTopic(null);
@@ -70,7 +70,7 @@ export default function AdminGrammarPage() {
 
   const handleDelete = async (id: string) => {
     if (confirm("Bạn có chắc chắn muốn xóa chuyên đề ngữ pháp này?")) {
-      await repository.deleteGrammarTopic(id);
+      await browserAdminClient.deleteResource("grammar", id);
       setTopics(topics.filter((t) => t.id !== id));
     }
   };
@@ -100,7 +100,7 @@ export default function AdminGrammarPage() {
         </Button>
       </div>
 
-      <Card className="border-slate-200 shadow-2xs">
+      <Card className="border-slate-200 shadow-sm">
         <CardHeader className="p-4 px-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <CardTitle className="text-sm font-bold text-slate-900">
             Danh sách chuyên đề ({filtered.length})

@@ -1,12 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { ShieldCheck, ArrowRight, CheckCircle2 } from "lucide-react";
+import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
+import { ShieldCheck, CheckCircle2 } from "lucide-react";
 
 export default function ResetPasswordPage() {
   const router = useRouter();
@@ -52,7 +51,7 @@ export default function ResetPasswordPage() {
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary mb-3">
             <ShieldCheck className="h-6 w-6" />
           </div>
-          <CardTitle className="text-2xl font-bold text-slate-900">Thiết Lập Mật Khẩu Mới</CardTitle>
+          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Thiết Lập Mật Khẩu Mới</h1>
           <CardDescription className="text-xs">
             Vui lòng nhập mật khẩu an toàn mới cho tài khoản của bạn.
           </CardDescription>

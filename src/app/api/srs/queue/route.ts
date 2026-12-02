@@ -1,37 +1,80 @@
 import { NextRequest, NextResponse } from "next/server";
-import { repository } from "@/lib/db/repository";
+import { z } from "zod";
+import { repository, shouldUseInMemoryRepository } from "@/lib/db/repository";
+import {
+  createRequestLearningAdapter,
+  handlePersistenceRouteError,
+} from "@/lib/db/server-learning-adapter";
 import { LanguageCode } from "@/types";
 import { getAuthenticatedUser, isTeacher } from "@/lib/auth/server-auth";
+
+const LanguageSchema = z.enum(["de", "zh"]).default("de");
 
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
-    const language = (searchParams.get("language") || "de") as LanguageCode;
-    const requestedUserId = searchParams.get("userId");
-    const authUser = await getAuthenticatedUser(request);
+    const langParsed = LanguageSchema.safeParse(searchParams.get("language") || "de");
+    if (!langParsed.success) {
+      return NextResponse.json(
+        { error: "Ngôn ngữ không hợp lệ (chỉ hỗ trợ 'de' hoặc 'zh').", code: "VALIDATION_ERROR" },
+        { status: 400 }
+      );
+    }
 
-    // IDOR protection: standard students can only view their own SRS review queue
-    if (!authUser) return NextResponse.json({ error: "Yêu cầu đăng nhập." }, { status: 401 });
-    const targetUserId = requestedUserId && isTeacher(authUser) ? requestedUserId : authUser.id;
+    const language: LanguageCode = langParsed.data;
+    const frameworkId = searchParams.get("frameworkId") || undefined;
+    const levelCode = searchParams.get("levelCode") || undefined;
+    const requestedUserId = searchParams.get("userId");
+
+    const authUser = await getAuthenticatedUser(request);
+    if (!authUser) {
+      return NextResponse.json(
+        { error: "Yêu cầu đăng nhập để tải hàng đợi ôn tập SRS.", code: "SESSION_EXPIRED" },
+        { status: 401 }
+      );
+    }
+
     if (requestedUserId && requestedUserId !== authUser.id && !isTeacher(authUser)) {
       return NextResponse.json(
-        { error: "Từ chối truy cập: Không được phép xem danh mục ôn tập của học viên khác (Privacy Violation)" },
+        {
+          error: "Từ chối truy cập: Không được phép xem danh mục ôn tập của học viên khác (Privacy Violation)",
+          code: "FORBIDDEN",
+        },
         { status: 403 }
       );
     }
 
-    const queue = await repository.getSrsQueue(targetUserId, language);
+    const targetUserId = requestedUserId && isTeacher(authUser) ? requestedUserId : authUser.id;
+    if (
+      !shouldUseInMemoryRepository() &&
+      targetUserId !== authUser.id
+    ) {
+      return NextResponse.json(
+        {
+          error:
+            "Xem hàng đợi SRS của học viên khác yêu cầu phân công lớp học được cấu hình trên máy chủ.",
+          code: "FORBIDDEN",
+        },
+        { status: 403 }
+      );
+    }
+
+    const queue = shouldUseInMemoryRepository()
+      ? await repository.getSrsQueue(targetUserId, language, frameworkId, levelCode)
+      : await createRequestLearningAdapter().getSrsQueue(
+        targetUserId,
+        language,
+        frameworkId,
+        levelCode
+      );
 
     return NextResponse.json({
       language,
       dueCount: queue.length,
       items: queue,
+      queue,
     });
   } catch (error: unknown) {
-    return NextResponse.json(
-      { error: error instanceof Error ? error.message : "Failed to load SRS queue" },
-      { status: 500 }
-    );
+    return handlePersistenceRouteError(error, "Không thể tải hàng đợi ôn tập SRS.");
   }
 }
-

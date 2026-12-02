@@ -91,19 +91,20 @@ export class ContentImportEngine {
     const lines = csvText.split(/\r?\n/).filter((l) => l.trim().length > 0);
     if (lines.length <= 1) return [];
 
-    const header = lines[0].split(",").map((h) => h.trim().toLowerCase());
-    const rows: Partial<CanonicalVocabulary>[] = [];
-
-    for (let i = 1; i < lines.length; i++) {
-      const line = lines[i];
-      // Basic CSV token parser handling quotes
+    const parseCsvLine = (line: string): string[] => {
       const values: string[] = [];
       let current = "";
       let inQuotes = false;
       for (let c = 0; c < line.length; c++) {
         const char = line[c];
         if (char === '"') {
-          inQuotes = !inQuotes;
+          if (inQuotes && line[c + 1] === '"') {
+            // RFC-4180 escaped double quote inside a quoted field
+            current += '"';
+            c++;
+          } else {
+            inQuotes = !inQuotes;
+          }
         } else if (char === "," && !inQuotes) {
           values.push(current.trim());
           current = "";
@@ -112,6 +113,14 @@ export class ContentImportEngine {
         }
       }
       values.push(current.trim());
+      return values;
+    };
+
+    const header = parseCsvLine(lines[0]).map((h) => h.toLowerCase());
+    const rows: Partial<CanonicalVocabulary>[] = [];
+
+    for (let i = 1; i < lines.length; i++) {
+      const values = parseCsvLine(lines[i]);
 
       const rowMap: Record<string, string> = {};
       header.forEach((key, idx) => {
@@ -272,7 +281,7 @@ export class ContentImportEngine {
     }
 
     const totalProcessed = incomingItems.length;
-    const canSafelyApply = rejectedCount === 0 || options.allowOverwrite === true;
+    const canSafelyApply = rejectedCount === 0;
 
     return {
       timestamp: new Date().toISOString(),
@@ -304,7 +313,7 @@ export class ContentImportEngine {
     let updatedCount = 0;
     let unchangedCount = 0;
     let rejectedCount = 0;
-    let duplicateCount = 0;
+    const duplicateCount = 0;
     let warningsCount = 0;
 
     const courses = curriculumData.courses || [];

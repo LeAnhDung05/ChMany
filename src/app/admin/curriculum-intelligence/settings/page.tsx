@@ -3,21 +3,15 @@
 import { useEffect, useState } from "react";
 import { CurriculumHeader } from "@/components/admin/curriculum/CurriculumHeader";
 import { Card } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
   Settings,
-  ShieldCheck,
   CheckCircle2,
-  Clock,
-  Sparkles,
-  Sliders,
   AlertTriangle,
 } from "lucide-react";
 import { CurriculumIntelligenceSettings } from "@/types";
 
 export default function CurriculumSettingsPage() {
-  const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [feedback, setFeedback] = useState<string | null>(null);
 
@@ -35,7 +29,6 @@ export default function CurriculumSettingsPage() {
   });
 
   const fetchSettings = async () => {
-    setLoading(true);
     try {
       const res = await fetch("/api/curriculum/settings");
       const data = await res.json();
@@ -44,8 +37,6 @@ export default function CurriculumSettingsPage() {
       }
     } catch (e) {
       console.error("Failed to load settings:", e);
-    } finally {
-      setLoading(false);
     }
   };
 
@@ -69,7 +60,7 @@ export default function CurriculumSettingsPage() {
       } else {
         setFeedback("Lỗi: " + (data.error || "Không thể lưu"));
       }
-    } catch (e: any) {
+    } catch {
       setFeedback("Lỗi mạng khi lưu cấu hình");
     } finally {
       setSaving(false);
@@ -80,7 +71,7 @@ export default function CurriculumSettingsPage() {
     <div className="space-y-6">
       <CurriculumHeader />
 
-      <Card className="p-6 bg-white border-slate-200/80 shadow-xs space-y-6 max-w-4xl">
+      <Card className="p-6 bg-white border-slate-200/80 shadow-sm space-y-6 max-w-4xl">
         <div className="pb-4 border-b border-slate-100 flex items-center justify-between">
           <div>
             <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">

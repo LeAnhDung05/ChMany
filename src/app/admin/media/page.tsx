@@ -1,5 +1,5 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { AlertCircle, Image, Upload } from "lucide-react";
+import { AlertCircle, Image as ImageIcon, Upload } from "lucide-react";
 
 export default function AdminMediaPage() {
   return (
@@ -19,7 +19,7 @@ export default function AdminMediaPage() {
           </CardDescription>
         </CardHeader>
         <CardContent className="flex items-center gap-2 text-sm text-slate-500">
-          <Image className="h-4 w-4" />
+          <ImageIcon className="h-4 w-4" />
           <Upload className="h-4 w-4" />
           Cần cấu hình bucket, chính sách RLS và xác minh tải lên trước khi mở tính năng này.
         </CardContent>

@@ -1,105 +1,139 @@
-"use client";
-
 import Link from "next/link";
 import { siteConfig } from "@/config/site";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import {
-  GraduationCap,
-  Sparkles,
-  BookOpen,
   Award,
   ArrowRight,
-  Headphones,
   CheckCircle2,
-  Clock,
-  Layers,
-  HelpCircle,
-  TrendingUp,
   BrainCircuit,
+  BookOpen,
+  PlayCircle,
   Volume2,
-  FileCheck,
+  GraduationCap,
 } from "lucide-react";
 
 export default function HomePage() {
   return (
-    <div className="flex flex-col min-h-screen">
-      {/* 1. HERO SECTION */}
-      <section className="relative overflow-hidden bg-gradient-to-b from-indigo-50/50 via-white to-background py-20 lg:py-28">
+    <div className="flex flex-col min-h-screen bg-white">
+      {/* 1. EDITORIAL HERO SECTION */}
+      <section className="relative overflow-hidden border-b border-slate-200/80 bg-slate-50/60 py-16 lg:py-24">
         <div className="container px-4 sm:px-8">
           <div className="mx-auto max-w-4xl text-center">
-            <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-4 py-1.5 text-xs font-semibold text-primary mb-6 animate-pulse-slow">
-              <Sparkles className="h-3.5 w-3.5" />
-              <span>Học và luyện tập tiếng Đức, tiếng Trung chuẩn hóa</span>
+            <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 shadow-sm mb-6">
+              <GraduationCap className="h-3.5 w-3.5 text-primary" />
+              <span>Nền tảng học thuật Tiếng Đức (CEFR) & Tiếng Trung (HSK / TOCFL)</span>
             </div>
 
-            <h1 className="text-4xl font-extrabold tracking-tight sm:text-5xl lg:text-6xl text-slate-900 leading-tight">
-              Master a New Language. <br />
-              <span className="bg-gradient-to-r from-primary via-indigo-600 to-secondary bg-clip-text text-transparent">
-                Open a New World.
-              </span>
+            <h1 className="text-3xl font-extrabold tracking-tight sm:text-5xl lg:text-[52px] text-slate-900 leading-[1.15]">
+              Làm Chủ Tiếng Đức & Tiếng Trung <br className="hidden sm:inline" />
+              <span className="text-primary">Bài Bản Từ Nền Tảng Đến Khảo Thí</span>
             </h1>
 
-            <p className="mt-6 text-lg text-slate-600 sm:text-xl max-w-2xl mx-auto leading-relaxed">
-              Khám phá các khóa học và bài luyện tập tiếng Đức & tiếng Trung. Nội dung được chuẩn hóa và tách biệt hoàn toàn giữa hai ngôn ngữ.
+            <p className="mt-5 text-base text-slate-600 sm:text-lg max-w-2xl mx-auto leading-relaxed">
+              Hệ thống bài học tương tác 4 chế độ, ôn tập từ vựng ngắt quãng SM-2 và bài luyện chuẩn hóa theo định dạng Goethe, telc, HSK 2.0/3.0 &amp; TOCFL Đài Loan.
             </p>
 
-            <div className="mt-10 flex flex-wrap items-center justify-center gap-4">
-              <Link href="/courses">
-                <Button size="lg" className="gap-2 shadow-lg shadow-primary/25 font-semibold text-base">
-                  <span>Xem toàn bộ khóa học</span>
+            {/* Primary Actions + Instant 1-Click Free Lesson Preview */}
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+              <Link href="/register">
+                <Button size="lg" className="gap-2 shadow-sm font-bold text-sm px-6">
+                  <span>Tạo Tài Khoản Học Viên Miễn Phí</span>
                   <ArrowRight className="h-4 w-4" />
                 </Button>
               </Link>
-              <Link href="/learn">
-                <Button variant="outline" size="lg" className="font-semibold text-base">
-                  Khám phá lộ trình học
+              <Link href="/lessons/lesson_de_hello">
+                <Button
+                  variant="outline"
+                  size="lg"
+                  className="font-semibold text-sm gap-2 bg-white border-slate-300 text-slate-800 hover:bg-slate-100"
+                >
+                  <PlayCircle className="h-4 w-4 text-amber-600" />
+                  <span>Học thử Tiếng Đức A1</span>
+                </Button>
+              </Link>
+              <Link href="/lessons/lesson_zh_pinyin">
+                <Button
+                  variant="outline"
+                  size="lg"
+                  className="font-semibold text-sm gap-2 bg-white border-slate-300 text-slate-800 hover:bg-slate-100"
+                >
+                  <PlayCircle className="h-4 w-4 text-red-600" />
+                  <span>Học thử Tiếng Trung HSK 1</span>
                 </Button>
               </Link>
             </div>
+
+            {/* Key Academic Metrics Bar */}
+            <div className="mt-10 pt-8 border-t border-slate-200/70 grid grid-cols-2 sm:grid-cols-4 gap-4 max-w-3xl mx-auto text-center">
+              <div>
+                <div className="text-2xl font-extrabold text-slate-900">12</div>
+                <div className="text-xs text-slate-500 mt-0.5">Khóa học đã xuất bản (+6 xem trước)</div>
+              </div>
+              <div>
+                <div className="text-2xl font-extrabold text-slate-900">46</div>
+                <div className="text-xs text-slate-500 mt-0.5">Bài học chính thức (+15 xem trước)</div>
+              </div>
+              <div>
+                <div className="text-2xl font-extrabold text-slate-900">4 Chế độ</div>
+                <div className="text-xs text-slate-500 mt-0.5">Lý thuyết · Hội thoại · Thẻ nhớ · Kiểm tra</div>
+              </div>
+              <div>
+                <div className="text-xl sm:text-2xl font-extrabold text-slate-900 whitespace-nowrap">Chuẩn Quốc Tế</div>
+                <div className="text-xs text-slate-500 mt-0.5">Goethe · telc · HSK · TOCFL</div>
+              </div>
+            </div>
           </div>
 
-          {/* TWO PROMINENT LANGUAGE CARDS */}
-          <div className="mt-16 grid grid-cols-1 gap-8 md:grid-cols-2 max-w-5xl mx-auto">
+          {/* TWO DISTINCT LANGUAGE ACADEMY CARDS */}
+          <div className="mt-12 grid grid-cols-1 gap-6 md:grid-cols-2 max-w-5xl mx-auto">
             {/* GERMAN CARD */}
-            <div className="group relative overflow-hidden rounded-2xl border-2 border-amber-200 bg-gradient-to-br from-amber-50/60 via-white to-amber-50/30 p-8 shadow-sm transition-all hover:border-amber-400 hover:shadow-md">
-              <div className="flex items-center justify-between mb-4">
-                <span className="text-4xl">🇩🇪</span>
-                <Badge variant="german" className="font-semibold px-3 py-1 text-xs">
-                  CEFR A1 – A2
-                </Badge>
-              </div>
-              <h3 className="text-2xl font-bold text-slate-900 group-hover:text-amber-800 transition-colors">
-                Tiếng Đức theo CEFR
-              </h3>
-              <p className="mt-2 text-sm text-slate-600 leading-relaxed">
-                Khóa học nền tảng và giao tiếp thực tế theo khung tham chiếu Châu Âu (CEFR A1–A2).
-              </p>
+            <div className="group relative rounded-2xl border border-slate-200 bg-white p-7 shadow-sm transition-all hover:border-amber-400 hover:shadow-md flex flex-col justify-between">
+              <div>
+                <div className="flex items-center justify-between mb-4">
+                  <div className="flex items-center gap-2.5">
+                    <span className="text-3xl">🇩🇪</span>
+                    <div>
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-amber-700 block">
+                        Khung Tham Chiếu Châu Âu
+                      </span>
+                      <h2 className="text-xl font-bold text-slate-900">
+                        Phân Khu Tiếng Đức (CEFR A1 – B2)
+                      </h2>
+                    </div>
+                  </div>
+                  <Badge variant="german" className="font-semibold px-2.5 py-0.5 text-xs">
+                    8 Khóa học
+                  </Badge>
+                </div>
 
-              <div className="mt-6 space-y-2 text-xs text-slate-600">
-                <div className="flex items-center gap-2">
-                  <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
-                  <span>Khóa học đã phát hành: A1.1, A1.2, A2.1, A2.2 (16 bài học thực tế)</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Clock className="h-4 w-4 text-amber-600 shrink-0" />
-                  <span>Bản xem trước Wave 1: Đức A1 (5 bài) & A2 (2 bài) đang hoàn thiện thẩm định</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
-                  <span>Tích hợp quán từ der/die/das, giống danh từ và bài tập trắc nghiệm</span>
+                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                  Lộ trình bài bản dành cho người mới bắt đầu, du học nghề (Ausbildung) và làm việc tại Đức. Làm chủ giống danh từ <code className="text-blue-700 font-bold">der</code> / <code className="text-rose-700 font-bold">die</code> / <code className="text-emerald-700 font-bold">das</code> và 4 cách ngữ pháp.
+                </p>
+
+                <div className="mt-5 space-y-2 text-xs text-slate-700">
+                  <div className="flex items-center gap-2">
+                    <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
+                    <span><strong>Sơ cấp A1.1 – A2.2:</strong> Giao tiếp đời sống, mua sắm, y tế, nhà ở và hành chính</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
+                    <span><strong>Trung cấp B1 – B2:</strong> Tiếng Đức phỏng vấn du học nghề và giao tiếp công sở</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
+                    <span><strong>Luyện thi:</strong> Đề thi thử định dạng Goethe-Zertifikat & telc Deutsch</span>
+                  </div>
                 </div>
               </div>
 
-              <div className="mt-8 flex items-center justify-between border-t border-amber-200/60 pt-4">
-                <Link href="/courses?lang=de">
-                  <span className="text-xs font-semibold text-amber-800 hover:underline">
-                    Xem 8 khóa học tiếng Đức →
-                  </span>
+              <div className="mt-6 flex items-center justify-between border-t border-slate-100 pt-4">
+                <Link href="/courses?lang=de" className="text-xs font-bold text-amber-800 hover:underline">
+                  Danh mục khóa học tiếng Đức →
                 </Link>
                 <Link href="/learn/german">
-                  <Button variant="outline" size="sm" className="border-amber-300 text-amber-900 hover:bg-amber-100 gap-1 text-xs font-semibold">
+                  <Button variant="outline" size="sm" className="border-amber-300 text-amber-950 hover:bg-amber-50 gap-1 text-xs font-semibold">
                     <span>Lộ trình tiếng Đức</span>
                     <ArrowRight className="h-3.5 w-3.5" />
                   </Button>
@@ -108,43 +142,51 @@ export default function HomePage() {
             </div>
 
             {/* CHINESE CARD */}
-            <div className="group relative overflow-hidden rounded-2xl border-2 border-red-200 bg-gradient-to-br from-red-50/60 via-white to-red-50/30 p-8 shadow-sm transition-all hover:border-red-400 hover:shadow-md">
-              <div className="flex items-center justify-between mb-4">
-                <span className="text-4xl">🇨🇳</span>
-                <Badge variant="chinese" className="font-semibold px-3 py-1 text-xs">
-                  HSK 3.0 · TOCFL · HSK Legacy
-                </Badge>
-              </div>
-              <h3 className="text-2xl font-bold text-slate-900 group-hover:text-red-800 transition-colors">
-                Tiếng Trung HSK & TOCFL
-              </h3>
-              <p className="mt-2 text-sm text-slate-600 leading-relaxed">
-                Tách bạch ba chương trình: HSK 3.0 mới, TOCFL Đài Loan (Phồn thể) và HSK 2.0 truyền thống.
-              </p>
+            <div className="group relative rounded-2xl border border-slate-200 bg-white p-7 shadow-sm transition-all hover:border-red-400 hover:shadow-md flex flex-col justify-between">
+              <div>
+                <div className="flex items-center justify-between mb-4">
+                  <div className="flex items-center gap-2.5">
+                    <span className="text-3xl">🇨🇳</span>
+                    <div>
+                      <span className="text-[11px] font-bold uppercase tracking-wider text-red-700 block">
+                        Chuẩn Đại Lục & Đài Loan
+                      </span>
+                      <h2 className="text-xl font-bold text-slate-900">
+                        Phân Khu Tiếng Trung (HSK & TOCFL)
+                      </h2>
+                    </div>
+                  </div>
+                  <Badge variant="chinese" className="font-semibold px-2.5 py-0.5 text-xs">
+                    10 Khóa học
+                  </Badge>
+                </div>
 
-              <div className="mt-6 space-y-2 text-xs text-slate-600">
-                <div className="flex items-center gap-2">
-                  <Clock className="h-4 w-4 text-amber-600 shrink-0" />
-                  <span>HSK 3.0: Cấp 1 & Cấp 2 (Bản xem trước chuẩn mới 2025 · 4 bài học)</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Clock className="h-4 w-4 text-amber-600 shrink-0" />
-                  <span>TOCFL: Level 1 & Level 2 riêng biệt (Bản xem trước · Chữ Phồn thể Đài Loan)</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
-                  <span>HSK Legacy: HSK 1–2 đã phát hành (8 bài học Giản thể cốt lõi)</span>
+                <p className="text-xs sm:text-sm text-slate-600 leading-relaxed">
+                  Tách biệt rõ ràng giữa chương trình <strong>HSK 3.0 & HSK 2.0</strong> (Chữ Hán Giản thể) và <strong>TOCFL Đài Loan</strong> (Chữ Hán Phồn thể), tích hợp Pinyin chuẩn thanh điệu.
+                </p>
+
+                <div className="mt-5 space-y-2 text-xs text-slate-700">
+                  <div className="flex items-center gap-2">
+                    <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
+                    <span><strong>HSK 1 – HSK 4:</strong> Ngữ âm Pinyin, hội thoại thực tế và cấu trúc câu trọng điểm</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
+                    <span><strong>HSK 3.0 (Mới):</strong> Kho từ vựng chuẩn thanh điệu đã xuất bản &amp; 2 khóa bài học xem trước</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
+                    <span><strong>TOCFL Band A & B:</strong> Chữ Phồn thể chuyên biệt cho du học và làm việc tại Đài Loan</span>
+                  </div>
                 </div>
               </div>
 
-              <div className="mt-8 flex items-center justify-between border-t border-red-200/60 pt-4">
-                <Link href="/courses?lang=zh">
-                  <span className="text-xs font-semibold text-red-800 hover:underline">
-                    Xem 10 khóa học tiếng Trung →
-                  </span>
+              <div className="mt-6 flex items-center justify-between border-t border-slate-100 pt-4">
+                <Link href="/courses?lang=zh" className="text-xs font-bold text-red-800 hover:underline">
+                  Danh mục khóa học tiếng Trung →
                 </Link>
                 <Link href="/learn/chinese">
-                  <Button variant="outline" size="sm" className="border-red-300 text-red-900 hover:bg-red-100 gap-1 text-xs font-semibold">
+                  <Button variant="outline" size="sm" className="border-red-300 text-red-950 hover:bg-red-50 gap-1 text-xs font-semibold">
                     <span>Lộ trình tiếng Trung</span>
                     <ArrowRight className="h-3.5 w-3.5" />
                   </Button>
@@ -155,88 +197,87 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 2. CHOOSE YOUR LANGUAGE & PATHWAY HIGHLIGHT */}
-      <section className="py-20 bg-white">
+      {/* 2. CORE LEARNING METHODOLOGY */}
+      <section className="py-16 lg:py-20 bg-white">
         <div className="container px-4 sm:px-8">
-          <div className="text-center max-w-3xl mx-auto mb-16">
-            <h2 className="text-3xl font-bold tracking-tight text-slate-900 sm:text-4xl">
-              Hai Ngôn Ngữ, Nội Dung Được Tách Biệt Rõ Ràng
+          <div className="text-center max-w-3xl mx-auto mb-12">
+            <span className="text-xs font-bold uppercase tracking-wider text-primary">
+              Phương pháp học tập chủ động
+            </span>
+            <h2 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+              Chu Trình Học Tập Khép Kín Trong 15 Phút Mỗi Ngày
             </h2>
-            <p className="mt-4 text-slate-600 text-base leading-relaxed">
-              Các khóa học và bài tập tiếng Đức, tiếng Trung được phân lập tuyệt đối về ngân hàng câu hỏi, từ vựng và tiêu chí đánh giá.
+            <p className="mt-3 text-slate-600 text-sm leading-relaxed">
+              Thay vì học vẹt danh sách từ rời rạc, mỗi bài học tại {siteConfig.name} kết hợp ngữ cảnh hội thoại, phân tích cấu trúc câu và phản xạ kiểm tra tức thì.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            <Card className="border-slate-200 hover:border-primary/50 transition-all">
-              <CardHeader>
-                <div className="h-10 w-10 rounded-lg bg-primary/10 flex items-center justify-center text-primary mb-2">
-                  <BrainCircuit className="h-5 w-5" />
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-5">
+            <Card className="border-slate-200 shadow-sm hover:border-slate-300 transition-all">
+              <CardHeader className="pb-3">
+                <div className="h-9 w-9 rounded-lg bg-indigo-50 flex items-center justify-center text-primary mb-2">
+                  <BookOpen className="h-4 w-4" />
                 </div>
-                <CardTitle className="text-lg">Ôn tập từ vựng SRS</CardTitle>
-                <CardDescription>
-                  Thuật toán Spaced Repetition (SM-2) nhắc lại từ vựng theo chu kỳ tối ưu.
+                <CardTitle className="text-base">1. Bài học 4 chế độ</CardTitle>
+                <CardDescription className="text-xs">
+                  Chuyển đổi linh hoạt giữa Học lý thuyết, Đóng vai hội thoại, Thẻ nhớ nhanh và Kiểm tra cuối bài.
                 </CardDescription>
               </CardHeader>
-              <CardContent>
-                <div className="text-xs text-slate-500 space-y-1">
-                  <p>• Phân loại 4 mức: Again, Hard, Good, Easy</p>
-                  <p>• Tiếng Đức có giống der/die/das & số nhiều</p>
-                  <p>• Tiếng Trung hỗ trợ Giản thể & Phồn thể</p>
-                </div>
-                <div className="mt-4 pt-3 border-t border-slate-100">
-                  <Link href="/vocabulary" className="text-xs font-bold text-primary hover:underline">
-                    Mở kho từ vựng SRS →
-                  </Link>
-                </div>
+              <CardContent className="pt-0">
+                <Link href="/courses" className="text-xs font-bold text-primary hover:underline">
+                  Khám phá khóa học →
+                </Link>
               </CardContent>
             </Card>
 
-            <Card className="border-slate-200 hover:border-primary/50 transition-all">
-              <CardHeader>
-                <div className="h-10 w-10 rounded-lg bg-emerald-500/10 flex items-center justify-center text-emerald-600 mb-2">
-                  <Award className="h-5 w-5" />
+            <Card className="border-slate-200 shadow-sm hover:border-slate-300 transition-all">
+              <CardHeader className="pb-3">
+                <div className="h-9 w-9 rounded-lg bg-emerald-50 flex items-center justify-center text-emerald-600 mb-2">
+                  <BrainCircuit className="h-4 w-4" />
                 </div>
-                <CardTitle className="text-lg">Luyện thi mô phỏng</CardTitle>
-                <CardDescription>
-                  Đề thi thử bám sát cấu trúc khảo thí quốc tế Goethe, telc, HSK và TOCFL.
+                <CardTitle className="text-base">2. Từ vựng ngắt quãng SM-2</CardTitle>
+                <CardDescription className="text-xs">
+                  Tự động tính toán điểm rơi quên lãng để nhắc ôn tập đúng lúc, hỗ trợ đoán nghĩa và điền từ chủ động.
                 </CardDescription>
               </CardHeader>
-              <CardContent>
-                <div className="text-xs text-slate-500 space-y-1">
-                  <p>• Đề luyện trắc nghiệm có đáp án & giải thích</p>
-                  <p>• Đồng hồ đếm ngược theo thời gian thực</p>
-                  <p>• Chấm điểm khách quan trên máy chủ</p>
-                </div>
-                <div className="mt-4 pt-3 border-t border-slate-100">
-                  <Link href="/exams" className="text-xs font-bold text-emerald-700 hover:underline">
-                    Vào phòng thi thử →
-                  </Link>
-                </div>
+              <CardContent className="pt-0">
+                <Link href="/vocabulary" className="text-xs font-bold text-emerald-700 hover:underline">
+                  Mở kho từ vựng SRS →
+                </Link>
               </CardContent>
             </Card>
 
-            <Card className="border-slate-200 hover:border-primary/50 transition-all">
-              <CardHeader>
-                <div className="h-10 w-10 rounded-lg bg-purple-500/10 flex items-center justify-center text-purple-600 mb-2">
-                  <TrendingUp className="h-5 w-5" />
+            <Card className="border-slate-200 shadow-sm hover:border-slate-300 transition-all">
+              <CardHeader className="pb-3">
+                <div className="h-9 w-9 rounded-lg bg-amber-50 flex items-center justify-center text-amber-600 mb-2">
+                  <Volume2 className="h-4 w-4" />
                 </div>
-                <CardTitle className="text-lg">Bài học tương tác</CardTitle>
-                <CardDescription>
-                  Mỗi bài học tích hợp mục tiêu, từ vựng, ngữ pháp, bài đọc/đối thoại và bài tập.
+                <CardTitle className="text-base">3. Luyện phát âm & Viết câu</CardTitle>
+                <CardDescription className="text-xs">
+                  Nghe mẫu phát âm trực tiếp (Web Speech API), thu âm nghe lại cục bộ và hỗ trợ thanh gõ Umlaut (ä, ö, ü, ß).
                 </CardDescription>
               </CardHeader>
-              <CardContent>
-                <div className="text-xs text-slate-500 space-y-1">
-                  <p>• Tương tác chọn đáp án và nhận phản hồi tức thì</p>
-                  <p>• Luyện phát âm cùng công cụ AudioPronounce</p>
-                  <p>• Luyện phản xạ nhanh với GameZone 60s</p>
+              <CardContent className="pt-0">
+                <Link href="/shadowing" className="text-xs font-bold text-amber-700 hover:underline">
+                  Luyện phát âm Shadowing →
+                </Link>
+              </CardContent>
+            </Card>
+
+            <Card className="border-slate-200 shadow-sm hover:border-slate-300 transition-all">
+              <CardHeader className="pb-3">
+                <div className="h-9 w-9 rounded-lg bg-purple-50 flex items-center justify-center text-purple-600 mb-2">
+                  <Award className="h-4 w-4" />
                 </div>
-                <div className="mt-4 pt-3 border-t border-slate-100">
-                  <Link href="/courses" className="text-xs font-bold text-purple-700 hover:underline">
-                    Khám phá bài học →
-                  </Link>
-                </div>
+                <CardTitle className="text-base">4. Phòng thi thử khảo thí</CardTitle>
+                <CardDescription className="text-xs">
+                  Bài luyện theo định dạng khảo thí có đồng hồ đếm ngược, chấm trắc nghiệm tự động và giải thích đáp án từng câu.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="pt-0">
+                <Link href="/exams" className="text-xs font-bold text-purple-700 hover:underline">
+                  Vào phòng thi thử →
+                </Link>
               </CardContent>
             </Card>
           </div>
@@ -244,70 +285,71 @@ export default function HomePage() {
       </section>
 
       {/* 3. GERMAN LEARNING PATHWAY PREVIEW */}
-      <section className="py-20 bg-slate-50 border-t border-border">
+      <section className="py-16 bg-slate-50 border-t border-slate-200/80">
         <div className="container px-4 sm:px-8">
-          <div className="flex flex-col md:flex-row md:items-end justify-between mb-12">
+          <div className="flex flex-col md:flex-row md:items-end justify-between mb-8">
             <div>
-              <div className="flex items-center gap-2 text-amber-700 text-xs font-bold uppercase tracking-wider mb-2">
+              <div className="flex items-center gap-2 text-amber-700 text-xs font-bold uppercase tracking-wider mb-1">
                 <span>🇩🇪 Khung Chuẩn Châu Âu CEFR</span>
               </div>
-              <h2 className="text-3xl font-bold tracking-tight text-slate-900">
-                Chương Trình Tiếng Đức: A1 – A2
+              <h2 className="text-2xl font-bold tracking-tight text-slate-900">
+                Lộ Trình Tiếng Đức Từ A1 Đến B2
               </h2>
             </div>
-            <Link href="/learn/german" className="mt-4 md:mt-0">
-              <Button variant="outline" className="gap-1.5 text-xs font-semibold">
+            <Link href="/learn/german" className="mt-3 md:mt-0">
+              <Button variant="outline" size="sm" className="gap-1.5 text-xs font-semibold bg-white">
                 <span>Xem chi tiết lộ trình tiếng Đức</span>
                 <ArrowRight className="h-3.5 w-3.5" />
               </Button>
             </Link>
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
             {[
               {
                 code: "A1",
-                label: "Mới bắt đầu",
-                status: "Đã phát hành & Xem trước",
-                tag: "A1.1, A1.2 (8 bài) + Wave 1 (5 bài)",
+                label: "Nhập môn & Giao tiếp cơ bản",
+                status: "13 bài học tương tác",
+                tag: "Chào hỏi, gia đình, mua sắm, giờ giấc",
                 href: "/courses?lang=de&level=A1",
               },
               {
                 code: "A2",
-                label: "Sơ cấp",
-                status: "Đã phát hành & Xem trước",
-                tag: "A2.1, A2.2 (8 bài) + Wave 1 (2 bài)",
+                label: "Sinh hoạt & Đời sống tại Đức",
+                status: "10 bài học tương tác",
+                tag: "Khám bệnh, thuê nhà, tàu xe, ngân hàng",
                 href: "/courses?lang=de&level=A2",
               },
               {
                 code: "B1",
-                label: "Trung cấp",
-                status: "Du học nghề",
-                tag: "B1 Ausbildung (2 bài học)",
+                label: "Du học nghề (Ausbildung)",
+                status: "6 bài học chuyên sâu",
+                tag: "Hồ sơ xin việc, phỏng vấn, hợp đồng",
                 href: "/courses?lang=de&level=B1",
               },
               {
                 code: "B2",
-                label: "Trung cao cấp",
-                status: "Chuyên sâu",
-                tag: "B2 Công sở (1 bài học)",
+                label: "Tiếng Đức Công sở & Học thuật",
+                status: "5 bài học chuyên sâu",
+                tag: "Thuyết trình, đàm phán, email thương mại",
                 href: "/courses?lang=de&level=B2",
               },
             ].map((level) => (
               <Link key={level.code} href={level.href} className="group">
-                <div className="h-full rounded-xl border border-amber-200 bg-white p-4 shadow-2xs hover:border-amber-400 hover:shadow-xs transition-all flex flex-col justify-between">
+                <div className="h-full rounded-xl border border-slate-200 bg-white p-5 shadow-sm hover:border-amber-400 hover:shadow-sm transition-all flex flex-col justify-between">
                   <div>
-                    <div className="flex items-center justify-between mb-2">
-                      <span className="font-extrabold text-xl text-amber-700">{level.code}</span>
-                      <Badge variant="outline" className="text-[10px] py-0 border-amber-300 text-amber-800">
+                    <div className="flex items-center justify-between mb-2 gap-2">
+                      <span className="font-extrabold text-xl text-amber-700 whitespace-nowrap">{level.code}</span>
+                      <Badge variant="outline" className="text-[10px] py-0.5 px-2 border-amber-200 bg-amber-50/60 text-amber-800 whitespace-nowrap shrink-0">
                         {level.status}
                       </Badge>
                     </div>
-                    <p className="text-xs font-medium text-slate-700">{level.label}</p>
+                    <p className="text-xs font-bold text-slate-900">{level.label}</p>
+                    <p className="text-[11px] text-slate-500 mt-1 leading-relaxed">{level.tag}</p>
                   </div>
-                  <div className="mt-3 text-[11px] text-slate-500 border-t border-slate-100 pt-2 font-mono flex items-center justify-between">
-                    <span>{level.tag}</span>
-                    <ArrowRight className="h-3 w-3 text-amber-600 opacity-0 group-hover:opacity-100 transition-opacity" />
+                  <div className="mt-4 text-[11px] font-semibold text-amber-800 border-t border-slate-100 pt-2.5 flex items-center justify-between">
+                    <span>Mở khóa học {level.code}</span>
+                    <ArrowRight className="h-3.5 w-3.5 text-amber-600 group-hover:translate-x-0.5 transition-transform" />
                   </div>
                 </div>
               </Link>
@@ -317,84 +359,90 @@ export default function HomePage() {
       </section>
 
       {/* 4. CHINESE LEARNING PATHWAY PREVIEW */}
-      <section className="py-20 bg-white border-t border-border">
+      <section className="py-16 bg-white border-t border-slate-200/80">
         <div className="container px-4 sm:px-8">
-          <div className="flex flex-col md:flex-row md:items-end justify-between mb-12">
+          <div className="flex flex-col md:flex-row md:items-end justify-between mb-8">
             <div>
-              <div className="flex items-center gap-2 text-red-700 text-xs font-bold uppercase tracking-wider mb-2">
-                <span>🇨🇳 HSK 3.0, TOCFL & HSK Legacy</span>
+              <div className="flex items-center gap-2 text-red-700 text-xs font-bold uppercase tracking-wider mb-1">
+                <span>🇨🇳 HSK 3.0 · TOCFL Đài Loan · HSK 2.0</span>
               </div>
-              <h2 className="text-3xl font-bold tracking-tight text-slate-900">
-                Chương Trình Tiếng Trung Chuẩn Quốc Tế
+              <h2 className="text-2xl font-bold tracking-tight text-slate-900">
+                Lộ Trình Tiếng Trung Giản Thể & Phồn Thể
               </h2>
             </div>
-            <Link href="/learn/chinese" className="mt-4 md:mt-0">
-              <Button variant="outline" className="gap-1.5 text-xs font-semibold">
+            <Link href="/learn/chinese" className="mt-3 md:mt-0">
+              <Button variant="outline" size="sm" className="gap-1.5 text-xs font-semibold">
                 <span>Xem chi tiết lộ trình tiếng Trung</span>
                 <ArrowRight className="h-3.5 w-3.5" />
               </Button>
             </Link>
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {[
               {
-                code: "HSK 3.0 L1",
-                label: "Chuẩn mới 2025",
-                badge: "Bản xem trước",
-                tag: "Gặp gỡ đầu tiên (2 bài)",
-                href: "/courses?lang=zh&fw=hsk_3_0&level=1",
-              },
-              {
-                code: "HSK 3.0 L2",
-                label: "Chuẩn mới 2025",
-                badge: "Bản xem trước",
-                tag: "Đi lại & học tập (2 bài)",
-                href: "/courses?lang=zh&fw=hsk_3_0&level=2",
-              },
-              {
-                code: "TOCFL L1",
-                label: "Đài Loan Band A",
-                badge: "Bản xem trước",
-                tag: "Thông tin cá nhân (2 bài)",
-                href: "/courses?lang=zh&fw=tocfl&level=1",
-              },
-              {
-                code: "TOCFL L2",
-                label: "Đài Loan Band A",
-                badge: "Bản xem trước",
-                tag: "Đi lại & sinh hoạt (2 bài)",
-                href: "/courses?lang=zh&fw=tocfl&level=2",
-              },
-              {
-                code: "HSK 1 Legacy",
-                label: "HSK 2.0 Nhập môn",
-                badge: "Đã phát hành",
-                tag: "Pinyin & 150 từ (4 bài)",
+                code: "HSK 1",
+                label: "Nhập môn Giản thể",
+                badge: "Pinyin & 150 từ",
+                tag: "Ngữ âm Pinyin, nét chữ cơ bản & hội thoại chào hỏi",
                 href: "/courses?lang=zh&fw=hsk_legacy&level=HSK+1",
               },
               {
-                code: "HSK 2 Legacy",
-                label: "HSK 2.0 Sơ cấp",
-                badge: "Đã phát hành",
-                tag: "Thời tiết & đi lại (4 bài)",
+                code: "HSK 2",
+                label: "Sơ cấp Giản thể",
+                badge: "300 từ cốt lõi",
+                tag: "Giao tiếp sinh hoạt hàng ngày, thời tiết & đi lại",
                 href: "/courses?lang=zh&fw=hsk_legacy&level=HSK+2",
+              },
+              {
+                code: "HSK 3–4",
+                label: "Trung cấp HSK",
+                badge: "Chữ Hán & Ngữ pháp",
+                tag: "Cấu trúc câu chữ 把/被, thảo luận công việc & xã hội",
+                href: "/courses?lang=zh&fw=hsk_legacy",
+              },
+              {
+                code: "HSK 3.0 L1–2",
+                label: "Khung chuẩn mới",
+                badge: "Đề cương 9 bậc",
+                tag: "Từ vựng và hội thoại ứng dụng theo chuẩn HSK 3.0 mới",
+                href: "/courses?lang=zh&fw=hsk_3_0",
+              },
+              {
+                code: "TOCFL L1–2",
+                label: "Đài Loan Band A",
+                badge: "Chữ Phồn thể",
+                tag: "Tiếng Trung Phồn thể nền tảng cho du học Đài Loan",
+                href: "/courses?lang=zh&fw=tocfl&level=1",
+              },
+              {
+                code: "TOCFL Band B",
+                label: "Đài Loan Trung cấp",
+                badge: "Chữ Phồn thể",
+                tag: "Đọc hiểu học thuật, phỏng vấn & môi trường công sở",
+                href: "/courses?lang=zh&fw=tocfl",
               },
             ].map((level) => (
               <Link key={level.code} href={level.href} className="group">
-                <div className="h-full rounded-xl border border-red-200 bg-white p-4 shadow-2xs hover:border-red-400 hover:shadow-xs transition-all flex flex-col justify-between">
+                <div className="h-full rounded-xl border border-slate-200 bg-white p-5 shadow-sm hover:border-red-400 hover:shadow-sm transition-all flex flex-col justify-between">
                   <div>
-                    <div className="flex items-center justify-between mb-2">
-                      <span className="font-extrabold text-base text-red-700">{level.code}</span>
-                      <Badge variant="outline" className="text-[10px] py-0 border-red-300 text-red-800">
+                    <div className="flex items-center justify-between mb-2 gap-2">
+                      <span className="font-extrabold text-base text-red-700 whitespace-nowrap">
+                        {level.code}
+                      </span>
+                      <Badge
+                        variant="outline"
+                        className="text-[10px] py-0.5 px-2 border-red-200 bg-red-50/60 text-red-800 whitespace-nowrap shrink-0"
+                      >
                         {level.badge}
                       </Badge>
                     </div>
-                    <p className="text-xs font-medium text-slate-700">{level.label}</p>
+                    <p className="text-xs font-bold text-slate-900">{level.label}</p>
+                    <p className="text-[11px] text-slate-500 mt-1 leading-relaxed">{level.tag}</p>
                   </div>
-                  <div className="mt-3 text-[11px] text-slate-500 border-t border-slate-100 pt-2 font-mono flex items-center justify-between">
-                    <span className="truncate">{level.tag}</span>
-                    <ArrowRight className="h-3 w-3 text-red-600 opacity-0 group-hover:opacity-100 transition-opacity shrink-0" />
+                  <div className="mt-4 text-[11px] font-semibold text-red-700 border-t border-slate-100 pt-2.5 flex items-center justify-between">
+                    <span>Xem khóa học {level.code}</span>
+                    <ArrowRight className="h-3.5 w-3.5 text-red-600 group-hover:translate-x-0.5 transition-transform shrink-0" />
                   </div>
                 </div>
               </Link>
@@ -403,71 +451,29 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 5. FAQ SECTION */}
-      <section className="py-20 bg-slate-50 border-t border-border">
-        <div className="container px-4 sm:px-8 max-w-4xl mx-auto">
-          <div className="text-center mb-12">
-            <h2 className="text-3xl font-bold tracking-tight text-slate-900">
-              Câu Hỏi Thường Gặp (FAQ)
-            </h2>
-            <p className="mt-3 text-slate-600 text-sm">
-              Những giải đáp nhanh giúp bạn an tâm bắt đầu hành trình học tập tại {siteConfig.name}.
-            </p>
-          </div>
-
-          <div className="space-y-4">
-            <div className="rounded-xl border border-slate-200 bg-white p-5">
-              <h4 className="font-semibold text-slate-900 text-sm">
-                Những chương trình nào hiện có bài học thực tế?
-              </h4>
-              <p className="mt-2 text-xs text-slate-600 leading-relaxed">
-                Hệ thống hỗ trợ 6 chương trình chính: Tiếng Đức CEFR (A1, A2, B1, B2), Tiếng Trung HSK 3.0 (Level 1 & 2), TOCFL Đài Loan (Level 1 & 2 Band A) và HSK 2.0 Legacy (HSK 1–4). Mỗi thẻ khóa học hiển thị chính xác số module và số bài học có thể mở học ngay.
-              </p>
-            </div>
-
-            <div className="rounded-xl border border-slate-200 bg-white p-5">
-              <h4 className="font-semibold text-slate-900 text-sm">
-                Sự khác biệt giữa HSK 3.0 và HSK 2.0 (Legacy) là gì?
-              </h4>
-              <p className="mt-2 text-xs text-slate-600 leading-relaxed">
-                HSK 3.0 là chuẩn khảo thí mới nhất phân chia thành 9 cấp độ (Level 1–9) với yêu cầu ngữ pháp và vốn từ mở rộng. HSK 2.0 là khung truyền thống 6 cấp độ. Tại ChMany, hai chương trình này được tách riêng biệt trong danh mục và lộ trình.
-              </p>
-            </div>
-
-            <div className="rounded-xl border border-slate-200 bg-white p-5">
-              <h4 className="font-semibold text-slate-900 text-sm">
-                TOCFL Level 1 và Level 2 có bị gộp chung không?
-              </h4>
-              <p className="mt-2 text-xs text-slate-600 leading-relaxed">
-                Không. TOCFL Level 1 (Thông tin cá nhân) và Level 2 (Đi lại và sinh hoạt) được tổ chức thành hai khóa học độc lập, sử dụng chữ Hán Phồn thể và từ vựng thông dụng tại Đài Loan.
-              </p>
-            </div>
-
-            <div className="rounded-xl border border-slate-200 bg-white p-5">
-              <h4 className="font-semibold text-slate-900 text-sm">
-                Các bài học bản xem trước (Preview) có học được không?
-              </h4>
-              <p className="mt-2 text-xs text-slate-600 leading-relaxed">
-                Có. Bạn có thể mở trực tiếp các bài học xem trước để trải nghiệm hội thoại, từ vựng, ngữ pháp và làm bài tập tương tác. Các bài học này được gắn nhãn Preview rõ ràng để ghi nhận nội dung đang tiếp tục hoàn thiện thẩm định.
-              </p>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 6. CALL TO ACTION FOOTER BANNER */}
-      <section className="bg-primary py-16 text-white text-center">
+      {/* 5. CALL TO ACTION FOOTER BANNER */}
+      <section className="bg-slate-900 py-14 text-white text-center">
         <div className="container px-4 sm:px-8 max-w-3xl mx-auto">
-          <h2 className="text-3xl font-extrabold sm:text-4xl">
-            Sẵn Sàng Chinh Phục Ngôn Ngữ Mới Hôm Nay?
+          <h2 className="text-2xl font-extrabold sm:text-3xl">
+            Bắt Đầu Lộ Trình Học Của Bạn Ngay Hôm Nay
           </h2>
-          <p className="mt-4 text-primary-100 text-base leading-relaxed">
-            Khám phá 18 khóa học và hàng trăm bài học tương tác tiếng Đức và tiếng Trung.
+          <p className="mt-3 text-slate-300 text-sm leading-relaxed">
+            Làm bài kiểm tra xếp lớp nhanh (3 câu · ~60 giây) hoặc chọn ngay khóa học Tiếng Đức / Tiếng Trung phù hợp với mục tiêu của bạn.
           </p>
-          <div className="mt-8 flex justify-center gap-4">
+          <div className="mt-6 flex flex-wrap justify-center gap-3">
+            <Link href="/onboarding">
+              <Button size="lg" className="bg-primary hover:bg-primary/90 text-white font-bold px-6">
+                Kiểm tra xếp lớp 60 giây
+              </Button>
+            </Link>
+            <Link href="/register">
+              <Button size="lg" variant="outline" className="border-slate-700 bg-slate-800 text-white hover:bg-slate-700 font-semibold px-6">
+                Đăng ký tài khoản Học viên
+              </Button>
+            </Link>
             <Link href="/courses">
-              <Button size="lg" className="bg-white text-primary hover:bg-slate-100 font-bold px-8 shadow-lg">
-                Xem toàn bộ khóa học
+              <Button size="lg" variant="outline" className="border-slate-700 bg-slate-800 text-white hover:bg-slate-700 font-semibold px-6">
+                Khám phá danh mục khóa học
               </Button>
             </Link>
           </div>

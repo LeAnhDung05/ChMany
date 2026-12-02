@@ -1,15 +1,15 @@
 import Link from "next/link";
 import { siteConfig } from "@/config/site";
-import { GraduationCap, Heart } from "lucide-react";
 
 export function Footer() {
   return (
-    <footer className="border-t border-border bg-slate-50 text-slate-600">
+    <footer className="border-t border-slate-200/80 bg-slate-50 text-slate-600">
       <div className="container px-4 py-12 sm:px-8">
         <div className="grid grid-cols-1 gap-8 md:grid-cols-4 lg:grid-cols-5">
           {/* Col 1: Brand & Bio */}
           <div className="md:col-span-2">
             <Link href="/" className="inline-block mb-3 hover:opacity-90 transition-opacity" title={siteConfig.name}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={siteConfig.logo || "/images/logo.png"}
                 alt={siteConfig.name}
@@ -17,35 +17,29 @@ export function Footer() {
               />
             </Link>
             <p className="text-xs text-slate-500 leading-relaxed max-w-sm">
-              Học và luyện tập tiếng Đức, tiếng Trung với các khóa, từ vựng, ngữ pháp và bài thực hành hiện có.
-              Phạm vi nội dung khác nhau theo cấp độ; kết quả luyện tập không phải chứng chỉ chính thức.
+              Nền tảng học tập và luyện thi Tiếng Đức (CEFR A1–B2) và Tiếng Trung (HSK 3.0, HSK 2.0 & TOCFL Đài Loan) thiết kế chuyên biệt cho người học Việt Nam.
             </p>
-            <div className="mt-4 flex items-center gap-2 text-xs text-slate-400">
-              <span>Được xây dựng với</span>
-              <Heart className="h-3.5 w-3.5 text-red-500 fill-red-500" />
-              <span>dành cho cộng đồng học ngoại ngữ Việt Nam</span>
-            </div>
           </div>
 
           {/* Col 2: Tiếng Đức */}
           <div>
             <h4 className="text-xs font-bold uppercase tracking-wider text-slate-900 mb-3">
-              🇩🇪 Học Tiếng Đức
+              🇩🇪 Phân Khu Tiếng Đức
             </h4>
             <ul className="space-y-2 text-xs">
               <li>
                 <Link href="/learn/german" className="hover:text-primary transition-colors">
-                  Khóa tiếng Đức đang có: A1 - A2
+                  Lộ trình CEFR A1 – B2
                 </Link>
               </li>
               <li>
                 <Link href="/exams?lang=de" className="hover:text-primary transition-colors">
-                  Thi thử Goethe-Zertifikat
+                  Đề thi thử Goethe-Zertifikat
                 </Link>
               </li>
               <li>
                 <Link href="/exams?lang=de&track=telc" className="hover:text-primary transition-colors">
-                  Thi thử telc Deutsch
+                  Đề thi thử telc Deutsch
                 </Link>
               </li>
               <li>
@@ -64,22 +58,22 @@ export function Footer() {
           {/* Col 3: Tiếng Trung */}
           <div>
             <h4 className="text-xs font-bold uppercase tracking-wider text-slate-900 mb-3">
-              🇨🇳 Học Tiếng Trung
+              🇨🇳 Phân Khu Tiếng Trung
             </h4>
             <ul className="space-y-2 text-xs">
               <li>
                 <Link href="/learn/chinese" className="hover:text-primary transition-colors">
-                  Khóa tiếng Trung đang có: HSK 1 - 2
+                  Lộ trình HSK 1 – HSK 4
                 </Link>
               </li>
               <li>
                 <Link href="/learn/chinese?track=tocfl" className="hover:text-primary transition-colors">
-                  Khóa TOCFL Band A đang có
+                  Lộ trình TOCFL Đài Loan (Phồn thể)
                 </Link>
               </li>
               <li>
                 <Link href="/exams?lang=zh" className="hover:text-primary transition-colors">
-                  Thi thử HSK trực tuyến
+                  Phòng thi thử HSK & TOCFL
                 </Link>
               </li>
               <li>
@@ -103,17 +97,17 @@ export function Footer() {
             <ul className="space-y-2 text-xs">
               <li>
                 <Link href="/about" className="hover:text-primary transition-colors">
-                  Về chúng tôi
+                  Giới thiệu nền tảng
                 </Link>
               </li>
               <li>
                 <Link href="/features" className="hover:text-primary transition-colors">
-                  Tính năng nổi bật
+                  Phương pháp học tập
                 </Link>
               </li>
               <li>
-                <Link href="/pricing" className="hover:text-primary transition-colors">
-                  Bảng giá & Gói học
+                <Link href="/learning-resources" className="hover:text-primary transition-colors">
+                  Kho tài liệu tham khảo
                 </Link>
               </li>
               <li>
@@ -138,11 +132,10 @@ export function Footer() {
         <div className="mt-8 border-t border-slate-200/60 pt-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400">
           <p>© {new Date().getFullYear()} {siteConfig.name}. Bảo lưu mọi quyền.</p>
           <p>
-              Bài luyện tập độc lập; không đại diện cho hoặc cấp chứng chỉ của Goethe-Institut, telc, HSK/CLEC hay SC-TOP/TOCFL.
+            Nền tảng học tập và luyện thi độc lập theo khung tham chiếu CEFR, HSK và TOCFL.
           </p>
         </div>
       </div>
     </footer>
   );
 }
-

@@ -1,14 +1,16 @@
 "use client";
 
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState, useRef, useCallback } from "react";
 import Link from "next/link";
 import { useAuthStore } from "@/stores/auth-store";
 import { useRouteLanguage } from "@/hooks/use-route-language";
-import { repository } from "@/lib/db/repository";
+import { browserCatalogClient } from "@/lib/db/browser-catalog-client";
+import { browserLearningClient } from "@/lib/db/browser-learning-client";
+import { studentDataReadiness } from "@/config/student-data-readiness";
 import { VocabularyItem } from "@/types";
-import { playSpeech, cleanTextForSpeech } from "@/lib/speech";
+import { playSpeech } from "@/lib/speech";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
+import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import confetti from "canvas-confetti";
 import {
@@ -19,9 +21,6 @@ import {
   RotateCcw,
   Clock,
   ArrowRight,
-  Sparkles,
-  ChevronRight,
-  ShieldCheck,
 } from "lucide-react";
 
 interface QuestionOption {
@@ -52,14 +51,17 @@ export default function SpeedQuizPage() {
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
   const [isAnswerChecked, setIsAnswerChecked] = useState(false);
   const [autoSpeechEnabled, setAutoSpeechEnabled] = useState(true);
+  const [awardedXpAmount, setAwardedXpAmount] = useState<number | null>(null);
 
-  // Timer Ref
+  // Timer & Session Refs
   const timerRef = useRef<NodeJS.Timeout | null>(null);
+  const sessionIdRef = useRef<string>(`sq_${Date.now()}`);
+  const correctCountRef = useRef<number>(0);
 
   // Load vocabulary for current language
   useEffect(() => {
     async function load() {
-      const data = await repository.getVocabulary({ language: activeLanguage });
+      const data = await browserCatalogClient.getVocabulary({ language: activeLanguage });
       setVocabList(data);
     }
     load();
@@ -72,8 +74,16 @@ export default function SpeedQuizPage() {
     // Shuffle and build questions
     const shuffled = [...vocabList].sort(() => 0.5 - Math.random());
     const generated: SpeedQuestion[] = shuffled.map((target) => {
-      // Pick 3 random wrong answers
-      const otherVocab = vocabList.filter((v) => v.id !== target.id);
+      // Pick 3 random distinct wrong answers (deduplicated by word & meaning)
+      const seenTranslations = new Set<string>([target.translationVi.trim().toLowerCase()]);
+      const otherVocab = vocabList.filter((v) => {
+        if (v.id === target.id) return false;
+        if (v.word.trim().toLowerCase() === target.word.trim().toLowerCase()) return false;
+        const normTrans = v.translationVi.trim().toLowerCase();
+        if (seenTranslations.has(normTrans)) return false;
+        seenTranslations.add(normTrans);
+        return true;
+      });
       const wrongShuffled = otherVocab.sort(() => 0.5 - Math.random()).slice(0, 3);
 
       const opts: QuestionOption[] = [
@@ -98,7 +108,10 @@ export default function SpeedQuizPage() {
     setStreak(0);
     setMaxStreak(0);
     setCorrectCount(0);
+    correctCountRef.current = 0;
     setWrongCount(0);
+    setAwardedXpAmount(null);
+    sessionIdRef.current = `sq_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
     setTimeLeft(60);
     setSelectedAnswer(null);
     setIsAnswerChecked(false);
@@ -109,6 +122,34 @@ export default function SpeedQuizPage() {
       playSpeech(generated[0].vocab.word, activeLanguage);
     }
   };
+
+  const handleGameOver = useCallback(() => {
+    setGameState("game_over");
+    confetti({
+      particleCount: 100,
+      spread: 70,
+      origin: { y: 0.6 },
+    });
+
+    const finalCorrect = correctCountRef.current;
+    if (user && studentDataReadiness.durablePersistence && finalCorrect > 0) {
+      const xpToAward = Math.min(50, Math.max(10, finalCorrect * 5));
+      void browserLearningClient
+        .awardPracticeXp({
+          amount: xpToAward,
+          source: "speed_quiz",
+          descriptionVi: `Hoàn thành Phản Xạ 60s (${finalCorrect} câu đúng)`,
+          idempotencyKey: `speed_quiz:${sessionIdRef.current}`,
+          metadata: { language: activeLanguage, correctCount: finalCorrect },
+        })
+        .then((res) => {
+          if (res.xpResult?.awarded) {
+            setAwardedXpAmount(xpToAward);
+          }
+        })
+        .catch(() => {});
+    }
+  }, [user, activeLanguage]);
 
   // 60-second Countdown Timer
   useEffect(() => {
@@ -130,56 +171,64 @@ export default function SpeedQuizPage() {
     return () => {
       if (timerRef.current) clearInterval(timerRef.current);
     };
-  }, [gameState]);
+  }, [gameState, handleGameOver]);
 
-  const handleGameOver = () => {
-    setGameState("game_over");
-    confetti({
-      particleCount: 100,
-      spread: 70,
-      origin: { y: 0.6 },
-    });
-  };
+  const handleSelectOption = useCallback(
+    (index: number) => {
+      if (isAnswerChecked || gameState !== "playing") return;
 
-  const handleSelectOption = (index: number) => {
-    if (isAnswerChecked || gameState !== "playing") return;
+      setSelectedAnswer(index);
+      setIsAnswerChecked(true);
 
-    setSelectedAnswer(index);
-    setIsAnswerChecked(true);
+      const currentQ = questions[currentIndex];
+      const isCorrect = currentQ.options[index].isCorrect;
 
-    const currentQ = questions[currentIndex];
-    const isCorrect = currentQ.options[index].isCorrect;
+      if (isCorrect) {
+        const newStreak = streak + 1;
+        setStreak(newStreak);
+        if (newStreak > maxStreak) setMaxStreak(newStreak);
+        setCorrectCount((prev) => {
+          const next = prev + 1;
+          correctCountRef.current = next;
+          return next;
+        });
 
-    if (isCorrect) {
-      const newStreak = streak + 1;
-      setStreak(newStreak);
-      if (newStreak > maxStreak) setMaxStreak(newStreak);
-      setCorrectCount((prev) => prev + 1);
-
-      // Score formula: base 100 + streak multiplier bonus
-      const bonus = Math.min(newStreak * 15, 75);
-      setScore((prev) => prev + 100 + bonus);
-    } else {
-      setStreak(0);
-      setWrongCount((prev) => prev + 1);
-    }
-
-    // Move quickly to next question after 400ms
-    setTimeout(() => {
-      if (currentIndex + 1 < questions.length) {
-        const nextIdx = currentIndex + 1;
-        setCurrentIndex(nextIdx);
-        setSelectedAnswer(null);
-        setIsAnswerChecked(false);
-
-        if (autoSpeechEnabled) {
-          playSpeech(questions[nextIdx].vocab.word, activeLanguage);
-        }
+        // Score formula: base 100 + streak multiplier bonus
+        const bonus = Math.min(newStreak * 15, 75);
+        setScore((prev) => prev + 100 + bonus);
       } else {
-        handleGameOver();
+        setStreak(0);
+        setWrongCount((prev) => prev + 1);
       }
-    }, 450);
-  };
+
+      // Move quickly to next question after 400ms
+      setTimeout(() => {
+        if (currentIndex + 1 < questions.length) {
+          const nextIdx = currentIndex + 1;
+          setCurrentIndex(nextIdx);
+          setSelectedAnswer(null);
+          setIsAnswerChecked(false);
+
+          if (autoSpeechEnabled) {
+            playSpeech(questions[nextIdx].vocab.word, activeLanguage);
+          }
+        } else {
+          handleGameOver();
+        }
+      }, 450);
+    },
+    [
+      isAnswerChecked,
+      gameState,
+      questions,
+      currentIndex,
+      streak,
+      maxStreak,
+      autoSpeechEnabled,
+      activeLanguage,
+      handleGameOver,
+    ]
+  );
 
   // Keyboard shortcut listener (1, 2, 3, 4)
   useEffect(() => {
@@ -193,7 +242,7 @@ export default function SpeedQuizPage() {
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [gameState, isAnswerChecked, currentIndex, questions]);
+  }, [gameState, isAnswerChecked, handleSelectOption]);
 
   const currentQ = questions[currentIndex];
 
@@ -220,7 +269,7 @@ export default function SpeedQuizPage() {
           onClick={() => setAutoSpeechEnabled(!autoSpeechEnabled)}
           className={`flex items-center gap-1.5 px-3 py-1.5 rounded-full border text-xs font-semibold transition-all ${
             autoSpeechEnabled
-              ? "bg-indigo-50 border-indigo-200 text-indigo-700 shadow-xs"
+              ? "bg-indigo-50 border-indigo-200 text-indigo-700 shadow-sm"
               : "bg-slate-50 border-slate-200 text-slate-400"
           }`}
           title="Tự động phát âm khi hiện từ mới"
@@ -356,7 +405,7 @@ export default function SpeedQuizPage() {
                   type="button"
                   onClick={() => handleSelectOption(idx)}
                   disabled={isAnswerChecked}
-                  className={`flex items-center justify-between p-4 rounded-xl border-2 text-left font-semibold text-xs sm:text-sm transition-all shadow-xs ${btnStyle}`}
+                  className={`flex items-center justify-between p-4 rounded-xl border-2 text-left font-semibold text-xs sm:text-sm transition-all shadow-sm ${btnStyle}`}
                 >
                   <span className="flex-1 pr-2">{option.text}</span>
                   <span className="px-2 py-0.5 rounded-md bg-black/5 text-[11px] font-mono font-bold text-slate-500">
@@ -388,7 +437,9 @@ export default function SpeedQuizPage() {
               Điểm Số Của Bạn: <span className="text-primary font-mono">{score}</span>
             </h2>
             <p className="text-xs text-slate-500">
-              Phản xạ từ vựng xuất sắc! Bạn đã nhận được +50 XP thành tích.
+              {awardedXpAmount
+                ? `Phản xạ từ vựng xuất sắc! Đã lưu +${awardedXpAmount} XP thành tích lên máy chủ.`
+                : "Phản xạ từ vựng xuất sắc! Hãy tiếp tục luyện tập để nâng cao điểm số."}
             </p>
           </div>
 

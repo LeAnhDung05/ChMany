@@ -1,4 +1,4 @@
-import { LanguageCode, QuestionSkill, QuestionType } from "./index";
+import { LanguageCode, QuestionSkill } from "./index";
 
 export type TrustTier = "TIER_A" | "TIER_B" | "TIER_C" | "TIER_D";
 

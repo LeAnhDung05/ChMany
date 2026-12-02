@@ -1,11 +1,10 @@
-import { LanguageCode, QuestionSkill } from "@/types";
+import { LanguageCode } from "@/types";
 import {
   DiscoveredResource,
   GeneratedLearningContent,
   ContentProvenance,
   ContentValidationScores,
   ContentDeduplicationCheck,
-  GenerationContentType,
 } from "@/types/research";
 
 export interface ContentGenerationOptions {
@@ -136,11 +135,15 @@ YÊU CẦU QUAN TRỌNG:
   ]
 }`;
 
+    const model = process.env.GEMINI_MODEL?.trim() || "gemini-4-hydrogen";
     const res = await fetch(
-      `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${apiKey}`,
+      `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
       {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          "x-goog-api-key": apiKey,
+        },
         body: JSON.stringify({
           contents: [{ role: "user", parts: [{ text: prompt }] }],
           generationConfig: {

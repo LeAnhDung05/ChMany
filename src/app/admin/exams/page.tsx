@@ -2,13 +2,12 @@
 
 import { useEffect, useState } from "react";
 import { siteConfig } from "@/config/site";
-import { repository } from "@/lib/db/repository";
+import { browserAdminClient } from "@/lib/db/browser-admin-client";
 import { Examination } from "@/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Award, Plus, Search, Clock, CheckCircle2, Trash2, Edit2 } from "lucide-react";
+import { Plus, Search, CheckCircle2, Trash2 } from "lucide-react";
 
 export default function AdminExamsPage() {
   const [exams, setExams] = useState<Examination[]>([]);
@@ -24,25 +23,27 @@ export default function AdminExamsPage() {
   const [formDuration, setFormDuration] = useState(60);
   const [formPassing, setFormPassing] = useState(60);
   const [formTotal, setFormTotal] = useState(100);
-  const [formOrigin, setFormOrigin] = useState<"official_specification" | "original_practice">("official_specification");
-  const [formDisclaimer, setFormDisclaimer] = useState(
+  const [formOrigin] = useState<"official_specification" | "original_practice">("official_specification");
+  const [formDisclaimer] = useState(
     `Đề thi mô phỏng chính xác cấu trúc, thời gian và thang điểm chuẩn khảo thí quốc tế. Nội dung bài làm là tài liệu độc quyền của ${siteConfig.name}.`
   );
 
   useEffect(() => {
     async function load() {
-      const data = await repository.getExaminations();
+      const { exams: data } = await browserAdminClient.getExaminations();
       setExams(data);
     }
-    load();
+    void load();
   }, []);
 
   const handleCreate = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!formTitle) return;
 
+    const nowTs = Date.now();
+    const examId = `exam_${nowTs}`;
     const newExam: Examination = {
-      id: `exam_${Date.now()}`,
+      id: examId,
       languageCode: formLang,
       examFramework: formFramework,
       levelCode: formLevel,
@@ -56,8 +57,8 @@ export default function AdminExamsPage() {
       disclaimerVi: formDisclaimer,
       sections: [
         {
-          id: `sec_1_${Date.now()}`,
-          examinationId: `exam_${Date.now()}`,
+          id: `sec_1_${nowTs}`,
+          examinationId: examId,
           titleVi: "Phần 1: Nghe hiểu",
           skill: "listening",
           durationMinutes: 20,
@@ -65,8 +66,8 @@ export default function AdminExamsPage() {
           weightPercentage: 50.0,
         },
         {
-          id: `sec_2_${Date.now()}`,
-          examinationId: `exam_${Date.now()}`,
+          id: `sec_2_${nowTs}`,
+          examinationId: examId,
           titleVi: "Phần 2: Đọc hiểu",
           skill: "reading",
           durationMinutes: 40,
@@ -76,7 +77,7 @@ export default function AdminExamsPage() {
       ],
     };
 
-    await repository.createExamination(newExam);
+    await browserAdminClient.createExamination(newExam);
     setExams([...exams, newExam]);
     setShowAddModal(false);
     setFormTitle("");
@@ -87,7 +88,7 @@ export default function AdminExamsPage() {
     e.preventDefault();
     if (!editingExam) return;
 
-    const updated = await repository.updateExamination(editingExam.id, editingExam);
+    const { exam: updated } = await browserAdminClient.updateExamination(editingExam.id, editingExam);
     if (updated) {
       setExams(exams.map((e) => (e.id === updated.id ? updated : e)));
       setEditingExam(null);
@@ -96,7 +97,7 @@ export default function AdminExamsPage() {
 
   const handleDelete = async (id: string) => {
     if (confirm("Bạn có chắc chắn muốn xóa đề thi thử này khỏi hệ thống?")) {
-      await repository.deleteExamination(id);
+      await browserAdminClient.deleteResource("exam", id);
       setExams(exams.filter((e) => e.id !== id));
     }
   };
@@ -130,7 +131,7 @@ export default function AdminExamsPage() {
       </div>
 
       {/* Exams List */}
-      <Card className="border-slate-200 shadow-2xs">
+      <Card className="border-slate-200 shadow-sm">
         <CardHeader className="p-4 px-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <CardTitle className="text-sm font-bold text-slate-900">
             Danh sách đề thi hiện có ({filtered.length})

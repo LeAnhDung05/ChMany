@@ -8,6 +8,7 @@ interface AuthState {
   enrollments: UserLanguageEnrollment[];
   activeLanguage: "de" | "zh";
   isLoading: boolean;
+  isLoggingOut: boolean;
   setUser: (user: Profile | null) => void;
   setEnrollments: (enrollments: UserLanguageEnrollment[]) => void;
   setActiveLanguage: (lang: "de" | "zh") => void;
@@ -32,6 +33,7 @@ export const useAuthStore = create<AuthState>()(
       enrollments: [],
       activeLanguage: "de",
       isLoading: false,
+      isLoggingOut: false,
 
       setUser: (user) => set({ user }),
       setEnrollments: (enrollments) => set({ enrollments }),
@@ -57,7 +59,11 @@ export const useAuthStore = create<AuthState>()(
           });
           const data = await res.json();
           if (!res.ok || !data.success) {
-            throw new Error(data.error || "Đăng nhập thất bại");
+            const authErr = new Error(data.error || "Đăng nhập thất bại") as Error & {
+              code?: string;
+            };
+            authErr.code = data.code;
+            throw authErr;
           }
 
           set({
@@ -106,13 +112,32 @@ export const useAuthStore = create<AuthState>()(
       },
 
       logout: async () => {
+        const prevUserId = get().user?.id;
+        set({ isLoggingOut: true });
         try {
           if (typeof window !== "undefined") {
             await fetch("/api/auth/logout", { method: "POST" }).catch(() => {});
+            try {
+              const keysToDelete: string[] = [];
+              for (let i = 0; i < window.localStorage.length; i++) {
+                const k = window.localStorage.key(i);
+                if (!k) continue;
+                if (
+                  k.startsWith("lesson_notes_") ||
+                  k.startsWith("exam_draft_") ||
+                  (prevUserId && k.startsWith(`chmany_exam_draft_${prevUserId}_`))
+                ) {
+                  keysToDelete.push(k);
+                }
+              }
+              for (const k of keysToDelete) {
+                window.localStorage.removeItem(k);
+              }
+            } catch {}
           }
         } catch {}
 
-        set({ user: null, enrollments: [] });
+        set({ user: null, enrollments: [], isLoggingOut: false });
       },
 
       checkAuth: async () => {

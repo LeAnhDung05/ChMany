@@ -3,7 +3,8 @@ import { INITIAL_ACHIEVEMENTS } from "@/lib/gamezone/game-definitions";
 import { GameAchievement, GameSession } from "@/types/gamezone";
 
 export class GameRewardService {
-  private userAchievements: Map<string, Set<string>> = new Map(); // userId -> Set of achievementIds
+  // userId -> (achievementId -> unlock ISO timestamp)
+  private userAchievements: Map<string, Map<string, string>> = new Map();
   private processedSessions: Set<string> = new Set(); // Prevent duplicate rewards
 
   /**
@@ -49,20 +50,21 @@ export class GameRewardService {
   ): Promise<GameAchievement[]> {
     const userId = session.userId;
     if (!this.userAchievements.has(userId)) {
-      this.userAchievements.set(userId, new Set());
+      this.userAchievements.set(userId, new Map());
     }
-    const unlockedSet = this.userAchievements.get(userId)!;
+    const unlockedMap = this.userAchievements.get(userId)!;
     const newlyUnlocked: GameAchievement[] = [];
 
     const tryUnlock = (achId: string) => {
-      if (!unlockedSet.has(achId)) {
+      if (!unlockedMap.has(achId)) {
         const def = INITIAL_ACHIEVEMENTS.find((a) => a.id === achId);
         if (def) {
-          unlockedSet.add(achId);
+          const unlockedAt = new Date().toISOString();
+          unlockedMap.set(achId, unlockedAt);
           newlyUnlocked.push({
             ...def,
             isUnlocked: true,
-            unlockedAt: new Date().toISOString(),
+            unlockedAt,
           });
           // Also reward achievement XP
           repository.awardXp(userId, def.rewardXp, `achievement_${achId}`).catch(() => {});
@@ -79,17 +81,31 @@ export class GameRewardService {
     }
 
     // 3. Sentence Architect: 100% Accuracy in Sentence Builder
-    if (session.gameId === "sentence-builder" && accuracyRate >= 1.0) {
+    if (
+      session.gameId === "sentence-builder" &&
+      accuracyRate >= 1.0 &&
+      (session.totalQuestions ?? 1) > 0
+    ) {
       tryUnlock("ach_sentence_architect");
     }
 
     // 4. Golden Ear: 0 hints used with >= 80% accuracy in Listening Detective
-    if (session.gameId === "listening-detective" && session.hintsUsed === 0 && accuracyRate >= 0.8) {
+    if (
+      session.gameId === "listening-detective" &&
+      session.hintsUsed === 0 &&
+      accuracyRate >= 0.8 &&
+      (session.totalQuestions ?? 1) > 0
+    ) {
       tryUnlock("ach_golden_ear");
     }
 
-    // 5. German Article Expert: German Word Master with 0 mistakes
-    if (session.gameId === "word-master" && session.languageCode === "de" && accuracyRate >= 0.9) {
+    // 5. German Article Expert: German Word Master with 0 mistakes (100% accuracy)
+    if (
+      session.gameId === "word-master" &&
+      session.languageCode === "de" &&
+      accuracyRate >= 1.0 &&
+      (session.totalQuestions ?? 1) > 0
+    ) {
       tryUnlock("ach_german_article_expert");
     }
 
@@ -97,12 +113,15 @@ export class GameRewardService {
   }
 
   getUserAchievements(userId: string): GameAchievement[] {
-    const unlockedSet = this.userAchievements.get(userId) || new Set();
-    return INITIAL_ACHIEVEMENTS.map((ach) => ({
-      ...ach,
-      isUnlocked: unlockedSet.has(ach.id),
-      unlockedAt: unlockedSet.has(ach.id) ? new Date().toISOString() : undefined,
-    }));
+    const unlockedMap = this.userAchievements.get(userId) || new Map<string, string>();
+    return INITIAL_ACHIEVEMENTS.map((ach) => {
+      const unlockedAt = unlockedMap.get(ach.id);
+      return {
+        ...ach,
+        isUnlocked: Boolean(unlockedAt),
+        unlockedAt,
+      };
+    });
   }
 }
 

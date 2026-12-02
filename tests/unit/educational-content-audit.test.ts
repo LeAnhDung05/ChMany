@@ -183,6 +183,36 @@ describe("Educational Content Audit: German A1-A2, Chinese HSK 1-2, and TOCFL Le
         });
       });
     });
+
+    it("includes expanded high-density lessons across German (A1-B2) and Chinese (HSK 1-3 & TOCFL) with multi-mode blocks", () => {
+      const expectedNewLessonIds = [
+        "lesson_de_familie_berufe",
+        "lesson_de_freizeit_trennbare",
+        "lesson_de_kleidung_einkaufen",
+        "lesson_de_reisen_bahnhof",
+        "lesson_de_nachbarn_reflexiv",
+        "lesson_de_medien_obwohl",
+        "lesson_de_b1_konjunktiv2",
+        "lesson_de_b2_verhandlungen",
+        "lesson_zh_daily_schedule_hui",
+        "lesson_zh_doctor_yinwei",
+        "lesson_zh_hsk3_travel_guo",
+        "lesson_zh_tocfl_renting_house",
+      ];
+
+      const allLessonIds = new Set(SEED_LESSONS.map((l) => l.id));
+      for (const id of expectedNewLessonIds) {
+        expect(allLessonIds.has(id), `Expected expanded lesson ${id} to exist`).toBe(true);
+      }
+
+      // Every lesson in SEED_LESSONS must have dialogue + exercise_embed blocks for multi-mode learning
+      SEED_LESSONS.forEach((lesson) => {
+        const blockTypes = new Set((lesson.blocks ?? []).map((b) => b.blockType));
+        expect(blockTypes.has("dialogue"), `${lesson.id} must include a dialogue block for Roleplay mode`).toBe(true);
+        expect(blockTypes.has("exercise_embed"), `${lesson.id} must include an exercise_embed block for Mastery mode`).toBe(true);
+        expect((lesson.blocks ?? []).length, `${lesson.id} must have at least 3 blocks`).toBeGreaterThanOrEqual(3);
+      });
+    });
   });
 
   // 5. EXAM SPECIFICATIONS VS ORIGINAL PRACTICE MATERIAL

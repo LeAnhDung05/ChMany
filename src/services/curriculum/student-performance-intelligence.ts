@@ -25,7 +25,7 @@ export interface AggregatedTopicPerformance {
 export class StudentPerformanceIntelligenceService {
   /**
    * Aggregates real student performance across exam attempts, question results,
-   * and SRS vocabulary reviews, strictly preserving student privacy.
+   * and SRS vocabulary reviews, strictly preserving student privacy and DE/ZH separation.
    */
   static analyzeObjectivePerformance(
     objective: CurriculumObjective,
@@ -45,10 +45,14 @@ export class StudentPerformanceIntelligenceService {
       if (q.languageCode !== objective.language || q.levelCode !== objective.level) return false;
       const lowerTopic = objective.topic.toLowerCase();
       const inPrompt = q.promptVi.toLowerCase().includes(lowerTopic);
-      const inTags = q.tags?.some((t) => lowerTopic.includes(t.toLowerCase()) || t.toLowerCase().includes(lowerTopic));
-      const inKeywords = objective.keywords.some((k) =>
-        q.promptVi.toLowerCase().includes(k.toLowerCase()) ||
-        q.explanationVi?.toLowerCase().includes(k.toLowerCase())
+      const inTags = q.tags?.some(
+        (t) =>
+          lowerTopic.includes(t.toLowerCase()) || t.toLowerCase().includes(lowerTopic)
+      );
+      const inKeywords = objective.keywords.some(
+        (k) =>
+          q.promptVi.toLowerCase().includes(k.toLowerCase()) ||
+          q.explanationVi?.toLowerCase().includes(k.toLowerCase())
       );
       return inPrompt || inTags || inKeywords;
     });
@@ -81,50 +85,37 @@ export class StudentPerformanceIntelligenceService {
         return (
           srs.vocabulary.languageCode === objective.language &&
           (srs.vocabulary.levelCode === objective.level ||
-            objective.keywords.some((k) => srs.vocabulary?.word.toLowerCase().includes(k.toLowerCase())))
+            objective.keywords.some((k) =>
+              srs.vocabulary?.word.toLowerCase().includes(k.toLowerCase())
+            ))
         );
       });
 
       if (relevantSrs.length > 0) {
         totalAttempts += relevantSrs.length;
         relevantSrs.forEach((srs) => {
-          // If status is still learning or repetition count is low after many attempts, flag mistake
           if (srs.status === "learning" || srs.intervalDays <= 1) {
             failedAttempts++;
             if (srs.vocabulary) {
-              errorsSet.add(`Nhầm lẫn từ vựng: ${srs.vocabulary.word} (${srs.vocabulary.translationVi})`);
+              errorsSet.add(
+                `Nhầm lẫn từ vựng: ${srs.vocabulary.word} (${srs.vocabulary.translationVi})`
+              );
             }
           }
         });
       }
     }
 
-    // Default baseline if no attempts yet in system
-    if (totalAttempts === 0) {
-      // Mock historical baseline for seeded demonstration
-      const isDifficultTopic =
-        objective.objectiveCode.includes("KONJ2") ||
-        objective.objectiveCode.includes("NEBENSATZ") ||
-        objective.objectiveCode.includes("BA");
+    // Honest zero-attempt reporting: never fabricate synthetic attempts or mix DE/ZH errors
+    const averageScore = totalAttempts > 0 ? Math.round(totalScoreSum / totalAttempts) : 0;
+    const failureRate = totalAttempts > 0 ? Math.round((failedAttempts / totalAttempts) * 100) : 0;
 
-      totalAttempts = isDifficultTopic ? 45 : 20;
-      failedAttempts = isDifficultTopic ? 22 : 4;
-      totalScoreSum = isDifficultTopic ? 2475 : 1700; // ~55% avg vs ~85% avg
-      if (isDifficultTopic) {
-        errorsSet.add("Sai trật tự vị trí động từ trong mệnh đề phụ");
-        errorsSet.add("Chia sai động từ trợ động từ wäre / hätte / würde");
-        errorsSet.add("Đặt sai vị trí tân ngữ sau trợ từ 把");
-      }
-    }
-
-    const averageScore = Math.round(totalScoreSum / totalAttempts);
-    const failureRate = Math.round((failedAttempts / totalAttempts) * 100);
-
-    // Calculate abandonment rate from exam attempts (status === "abandoned" or "timed_out")
-    const levelAttempts = attempts.filter((a) => a.status === "abandoned" || a.status === "timed_out");
-    const abandonmentRate = attempts.length > 0
-      ? Math.round((levelAttempts.length / attempts.length) * 100)
-      : (failureRate > 40 ? 15 : 5);
+    // Calculate abandonment rate from real exam attempts only
+    const levelAttempts = attempts.filter(
+      (a) => a.status === "abandoned" || a.status === "timed_out"
+    );
+    const abandonmentRate =
+      attempts.length > 0 ? Math.round((levelAttempts.length / attempts.length) * 100) : 0;
 
     // 3. CRUCIAL DISTINCTION: CURRICULUM GAP vs LEARNER PERFORMANCE GAP
     let diagnosis: GapClassification = "curriculum_gap";
@@ -134,13 +125,16 @@ export class StudentPerformanceIntelligenceService {
 
     if (!contentIsSufficient) {
       diagnosis = "curriculum_gap";
-      diagnosticExplanation = `Chưa đủ học liệu chính thức: ChMany chưa cung cấp đủ bài giảng, giải thích hoặc bài tập đạt chuẩn cho mục tiêu '${objective.topic}'.`;
+      diagnosticExplanation = `Chưa đủ học liệu chính thức: hệ thống chưa cung cấp đủ bài giảng, giải thích hoặc bài tập đạt chuẩn cho mục tiêu '${objective.topic}'.`;
+    } else if (totalAttempts === 0) {
+      diagnosis = "curriculum_gap";
+      diagnosticExplanation = `Học liệu đã xuất bản (${matchedQuestions.length} câu hỏi/bài tập) nhưng chưa có dữ liệu lượt làm bài thật của học viên để đánh giá tỷ lệ sai sót.`;
     } else {
       if (failureRate >= 35 || averageScore < 65) {
         diagnosis = "learner_performance_gap";
         diagnosticExplanation = `Học liệu đã được biên soạn và xuất bản đầy đủ (${matchedQuestions.length} bài tập/câu hỏi), nhưng học viên vẫn gặp tỷ lệ sai cao (${failureRate}% trượt). Vấn đề nằm ở độ khó bài tập, cách diễn giải chưa trực quan hoặc thiếu bài tập tăng cường/hướng dẫn khắc phục lỗi sai.`;
       } else {
-        diagnosis = "curriculum_gap"; // Not an issue, but default classification
+        diagnosis = "curriculum_gap";
         diagnosticExplanation = `Chương trình và kết quả học viên đạt yêu cầu (tỷ lệ đạt ${100 - failureRate}%).`;
       }
     }
@@ -168,17 +162,20 @@ export class StudentPerformanceIntelligenceService {
     objectives: CurriculumObjective[],
     performanceMap: Map<string, AggregatedTopicPerformance>
   ): SkillPerformanceMetric[] {
-    const skillGroups = new Map<string, {
-      skill: CurriculumSkill;
-      language: LanguageCode;
-      level: string;
-      attempts: number;
-      scoreSum: number;
-      failSum: number;
-      abandonSum: number;
-      count: number;
-      problems: AggregatedTopicPerformance[];
-    }>();
+    const skillGroups = new Map<
+      string,
+      {
+        skill: CurriculumSkill;
+        language: LanguageCode;
+        level: string;
+        attempts: number;
+        scoreSum: number;
+        failSum: number;
+        abandonSum: number;
+        count: number;
+        problems: AggregatedTopicPerformance[];
+      }
+    >();
 
     objectives.forEach((obj) => {
       const perf = performanceMap.get(obj.id);
@@ -233,4 +230,3 @@ export class StudentPerformanceIntelligenceService {
     return results;
   }
 }
-

@@ -5,13 +5,12 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useAuthStore } from "@/stores/auth-store";
 import { useRouteLanguage } from "@/hooks/use-route-language";
-import { repository } from "@/lib/db/repository";
+import { browserCatalogClient } from "@/lib/db/browser-catalog-client";
 import { Examination } from "@/types";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
-  Award,
   Clock,
   ArrowRight,
   ShieldCheck,
@@ -19,38 +18,53 @@ import {
   Lock,
   Crown,
   BookOpen,
-  HelpCircle,
   ChevronDown,
   ChevronUp,
-  CheckCircle2,
-  Layers,
 } from "lucide-react";
-import { isUserPro } from "@/lib/subscription";
+import { formatVnd, isUserPro, LIFETIME_PRO_PRICE_VND } from "@/lib/subscription";
+import { UpgradeModal } from "@/components/subscription/UpgradeModal";
 import { studentDataReadiness } from "@/config/student-data-readiness";
+
+const SKILL_LABELS: Record<string, string> = {
+  listening: "Nghe",
+  reading: "Đọc",
+  writing: "Viết",
+  speaking: "Nói",
+  grammar: "Ngữ pháp",
+  vocabulary: "Từ vựng",
+};
 
 export default function ExamsCatalogPage() {
   const { user } = useAuthStore();
   const { activeLanguage, setActiveLanguage } = useRouteLanguage();
   const searchParams = useSearchParams();
   const paramLevel = searchParams.get("level") ?? "";
+  const paramTrack = searchParams.get("track") ?? "";
   const [selectedLevel, setSelectedLevel] = useState<string>(paramLevel || "all");
+  const [selectedTrack, setSelectedTrack] = useState<string>(paramTrack || "all");
   const [exams, setExams] = useState<Examination[]>([]);
   const [showExamGuide, setShowExamGuide] = useState(false);
+  const [upgradePrompt, setUpgradePrompt] = useState<{
+    open: boolean;
+    reason?: string;
+    level?: string;
+  }>({ open: false });
 
   const hasPro = isUserPro(user);
 
   useEffect(() => {
     async function load() {
-      const data = await repository.getPublishedExaminations(activeLanguage);
+      const data = await browserCatalogClient.getPublishedExaminations(activeLanguage);
       setExams(data);
     }
-    load();
+    void load();
   }, [activeLanguage]);
 
-  // Sync selectedLevel when query param changes or language switches
+  // Sync selectedLevel & selectedTrack with URL query params without clobbering deep links on mount
   useEffect(() => {
-    setSelectedLevel("all");
-  }, [activeLanguage]);
+    setSelectedLevel(paramLevel || "all");
+    setSelectedTrack(paramTrack || "all");
+  }, [activeLanguage, paramLevel, paramTrack]);
 
   // Available level filter tabs based on active language
   const levelFilterOptions = useMemo(() => {
@@ -67,15 +81,28 @@ export default function ExamsCatalogPage() {
       { label: "Tất cả đề thi (HSK & TOCFL)", value: "all" },
       { label: "HSK 1", value: "HSK 1" },
       { label: "HSK 2", value: "HSK 2" },
+      { label: "HSK 3", value: "HSK 3" },
+      { label: "HSK 4", value: "HSK 4" },
       { label: "TOCFL Band A", value: "Band A (Level 1-2)" },
       { label: "TOCFL Band B", value: "Band B (Level 3-4)" },
     ];
   }, [activeLanguage]);
 
   const filteredExams = useMemo(() => {
-    if (selectedLevel === "all") return exams;
-    return exams.filter((e) => e.levelCode === selectedLevel);
-  }, [exams, selectedLevel]);
+    return exams.filter((e) => {
+      if (selectedTrack !== "all") {
+        const trackNorm = selectedTrack.toLowerCase();
+        const fwNorm = e.examFramework.toLowerCase();
+        if (!fwNorm.includes(trackNorm)) return false;
+      }
+      if (selectedLevel !== "all") {
+        const lvlNorm = selectedLevel.toLowerCase();
+        const examLvlNorm = e.levelCode.toLowerCase();
+        if (examLvlNorm !== lvlNorm && !examLvlNorm.includes(lvlNorm)) return false;
+      }
+      return true;
+    });
+  }, [exams, selectedLevel, selectedTrack]);
 
   return (
     <div className="space-y-8">
@@ -88,7 +115,7 @@ export default function ExamsCatalogPage() {
               : "Kho Đề Thi Thử Tiếng Trung (HSK / TOCFL)"}
           </h1>
           <p className="mt-1 text-xs text-slate-600">
-            Hệ thống đề thi thử bám sát quy cách khảo thí quốc tế, có phân bổ thời gian và chấm điểm tự động.
+            Hệ thống bài luyện theo định dạng khảo thí quốc tế, có phân bổ thời gian, chấm trắc nghiệm tự động và giải thích đáp án.
           </p>
         </div>
 
@@ -100,7 +127,7 @@ export default function ExamsCatalogPage() {
             </Button>
           </Link>
 
-          <div className="flex rounded-lg border border-slate-200 bg-slate-50 p-1 text-xs">
+          <div className="flex lg:hidden rounded-lg border border-slate-200 bg-slate-50 p-1 text-xs">
             <button
               onClick={() => setActiveLanguage("de")}
               className={`px-3 py-1 rounded-md font-semibold transition-all ${
@@ -133,7 +160,7 @@ export default function ExamsCatalogPage() {
       </div>
 
       {/* EDUCATIONAL GUIDE ACCORDION: Cẩm Nang Khung Đề Thi Qua Các Năm */}
-      <div className="rounded-2xl border border-amber-200/80 bg-gradient-to-r from-amber-50/50 via-white to-amber-50/30 p-5 shadow-2xs space-y-3">
+      <div className="rounded-2xl border border-amber-200/80 bg-gradient-to-r from-amber-50/50 via-white to-amber-50/30 p-5 shadow-sm space-y-3">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <BookOpen className="h-4 w-4 text-amber-600" />
@@ -156,7 +183,7 @@ export default function ExamsCatalogPage() {
             {activeLanguage === "de" ? (
               <div className="space-y-3">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  <div className="rounded-xl bg-white p-4 border border-slate-200 space-y-1.5 shadow-2xs">
+                  <div className="rounded-xl bg-white p-4 border border-slate-200 space-y-1.5 shadow-sm">
                     <div className="flex items-center gap-2 text-slate-900 font-bold">
                       <span className="text-base">🏛️</span>
                       <span>Kỳ thi Goethe-Zertifikat (Viện Goethe)</span>
@@ -172,7 +199,7 @@ export default function ExamsCatalogPage() {
                     </p>
                   </div>
 
-                  <div className="rounded-xl bg-white p-4 border border-slate-200 space-y-1.5 shadow-2xs">
+                  <div className="rounded-xl bg-white p-4 border border-slate-200 space-y-1.5 shadow-sm">
                     <div className="flex items-center gap-2 text-slate-900 font-bold">
                       <span className="text-base">📋</span>
                       <span>Kỳ thi telc Deutsch (telc gGmbH)</span>
@@ -196,7 +223,7 @@ export default function ExamsCatalogPage() {
             ) : (
               <div className="space-y-3">
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
-                  <div className="rounded-xl bg-white p-4 border border-slate-200 space-y-1.5 shadow-2xs">
+                  <div className="rounded-xl bg-white p-4 border border-slate-200 space-y-1.5 shadow-sm">
                     <div className="flex items-center gap-2 text-slate-900 font-bold">
                       <span className="text-base">🇨🇳</span>
                       <span>HSK 2.0 (Khung 6 cấp truyền thống)</span>
@@ -212,7 +239,7 @@ export default function ExamsCatalogPage() {
                     </p>
                   </div>
 
-                  <div className="rounded-xl bg-white p-4 border border-slate-200 space-y-1.5 shadow-2xs">
+                  <div className="rounded-xl bg-white p-4 border border-slate-200 space-y-1.5 shadow-sm">
                     <div className="flex items-center gap-2 text-slate-900 font-bold">
                       <span className="text-base">🚀</span>
                       <span>HSK 3.0 (Chuẩn mới 9 cấp)</span>
@@ -228,7 +255,7 @@ export default function ExamsCatalogPage() {
                     </p>
                   </div>
 
-                  <div className="rounded-xl bg-white p-4 border border-slate-200 space-y-1.5 shadow-2xs">
+                  <div className="rounded-xl bg-white p-4 border border-slate-200 space-y-1.5 shadow-sm">
                     <div className="flex items-center gap-2 text-slate-900 font-bold">
                       <span className="text-base">🇹🇼</span>
                       <span>TOCFL (Đài Loan - SC-TOP)</span>
@@ -267,7 +294,7 @@ export default function ExamsCatalogPage() {
               onClick={() => setSelectedLevel(opt.value)}
               className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
                 selectedLevel === opt.value
-                  ? "bg-primary text-white shadow-xs ring-1 ring-primary"
+                  ? "bg-primary text-white shadow-sm ring-1 ring-primary"
                   : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300"
               }`}
             >
@@ -291,20 +318,20 @@ export default function ExamsCatalogPage() {
           return (
             <Card
               key={exam.id}
-              className={`border-slate-200 shadow-2xs hover:shadow-md transition-all flex flex-col justify-between ${
+              className={`border-slate-200 shadow-sm hover:shadow-md transition-all flex flex-col justify-between ${
                 isLocked ? "bg-slate-50/60" : "bg-white"
               }`}
             >
               <CardHeader className="p-6 pb-3">
-                <div className="flex items-center justify-between mb-2">
+                <div className="flex items-start justify-between gap-2 mb-2">
                   <div className="flex items-center gap-1.5 flex-wrap">
                     <Badge variant={exam.languageCode === "de" ? "german" : "chinese"}>
                       {exam.examFramework === "hsk_legacy" ? "HSK 2.0" : exam.examFramework.toUpperCase()} • {exam.levelCode}
                     </Badge>
                     {exam.isPro && (
-                      <Badge className="bg-gradient-to-r from-amber-500 to-amber-600 text-white font-extrabold text-[10px] px-2 py-0.5 gap-1 shadow-xs border-amber-300">
+                      <Badge className="bg-gradient-to-r from-amber-500 to-amber-600 text-white font-extrabold text-[10px] px-2 py-0.5 gap-1 shadow-sm border-amber-300">
                         <Crown className="h-3 w-3 fill-white" />
-                        <span>Chuyên Sâu Pro</span>
+                        <span>Pro Vĩnh Viễn</span>
                       </Badge>
                     )}
                     {exam.materialOrigin === "official_specification" ? (
@@ -317,8 +344,8 @@ export default function ExamsCatalogPage() {
                       </Badge>
                     )}
                   </div>
-                  <div className="flex items-center gap-1 text-xs text-slate-500 font-medium">
-                    <Clock className="h-3.5 w-3.5" />
+                  <div className="flex items-center gap-1 text-xs text-slate-500 font-medium whitespace-nowrap shrink-0">
+                    <Clock className="h-3.5 w-3.5 shrink-0" />
                     <span>{exam.durationMinutes} phút</span>
                   </div>
                 </div>
@@ -343,7 +370,9 @@ export default function ExamsCatalogPage() {
                   </div>
                   <div className="flex justify-between">
                     <span className="text-slate-500">Số phần thi:</span>
-                    <span className="font-bold text-slate-900">{exam.sections?.length || 2} phần ({exam.sections?.map(s => s.skill).join(", ")})</span>
+                    <span className="font-bold text-slate-900">
+                      {exam.sections?.length || 2} phần ({exam.sections?.map((s) => SKILL_LABELS[s.skill] || s.skill).join(", ")})
+                    </span>
                   </div>
                 </div>
 
@@ -363,13 +392,19 @@ export default function ExamsCatalogPage() {
                   {isLocked ? (
                     <Button
                       size="sm"
-                      disabled
+                      type="button"
                       variant="outline"
-                      className="gap-1.5 text-xs"
-                      title="Gói trả phí chưa mở bán"
+                      onClick={() =>
+                        setUpgradePrompt({
+                          open: true,
+                          level: exam.levelCode,
+                          reason: `Nâng cấp gói Pro Vĩnh Viễn (${formatVnd(LIFETIME_PRO_PRICE_VND)}) để mở khóa đề thi "${exam.title}" và toàn bộ kho đề thi nâng cao.`,
+                        })
+                      }
+                      className="gap-1.5 text-xs font-bold border-amber-300 bg-amber-50 text-amber-900 hover:bg-amber-100"
                     >
                       <Lock className="h-3.5 w-3.5" />
-                      <span>Gói Pro chưa mở bán</span>
+                      <span>Mở khóa Pro ({formatVnd(LIFETIME_PRO_PRICE_VND)})</span>
                     </Button>
                   ) : studentDataReadiness.durablePersistence ? (
                     <Link href={`/exams/${exam.id}`}>
@@ -392,6 +427,13 @@ export default function ExamsCatalogPage() {
           );
         })}
       </div>
+
+      <UpgradeModal
+        open={upgradePrompt.open}
+        onOpenChange={(open) => setUpgradePrompt((prev) => ({ ...prev, open }))}
+        reasonMessage={upgradePrompt.reason}
+        suggestedLevel={upgradePrompt.level}
+      />
     </div>
   );
 }

@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { repository } from "@/lib/db/repository";
+import { browserAdminClient } from "@/lib/db/browser-admin-client";
 import { Lesson, LessonBlock, ContentEditorialStatus } from "@/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -14,15 +14,12 @@ import {
   ArrowLeft,
   BookOpen,
   CheckCircle2,
-  Clock,
-  Eye,
   FileText,
   Layers,
   MessageSquare,
   HelpCircle,
   Save,
   ShieldCheck,
-  AlertCircle,
   ExternalLink,
 } from "lucide-react";
 import { ContentQualityValidator } from "@/services/content/content-quality-validator";
@@ -55,40 +52,45 @@ export default function AdminLessonEditorPage() {
   useEffect(() => {
     async function load() {
       setLoading(true);
-      const data = await repository.getLessonById(lessonId);
-      if (data) {
-        setLesson(data);
-        setTitleVi(data.titleVi);
-        setEstimatedMinutes(data.estimatedMinutes);
-        setObjectivesText((data.objectives || []).join("\n"));
-        setEditorialStatus(data.editorialStatus || "pending_review");
-        setIsPublished(data.isPublished);
+      try {
+        const { lesson: data } = await browserAdminClient.getLessonById(lessonId);
+        if (data) {
+          setLesson(data);
+          setTitleVi(data.titleVi);
+          setEstimatedMinutes(data.estimatedMinutes);
+          setObjectivesText((data.objectives || []).join("\n"));
+          setEditorialStatus(data.editorialStatus || "pending_review");
+          setIsPublished(data.isPublished);
 
-        // Extract from blocks
-        const introBlock = data.blocks?.find((b) => b.orderIndex === 1);
-        if (introBlock?.content?.body) setIntroText(introBlock.content.body);
+          // Extract from blocks
+          const introBlock = data.blocks?.find((b) => b.orderIndex === 1);
+          if (introBlock?.content?.body) setIntroText(introBlock.content.body);
 
-        const dialogueBlock = data.blocks?.find((b) => b.blockType === "dialogue");
-        if (dialogueBlock?.content) {
-          setDialogueTitle(dialogueBlock.content.title || "");
-          setDialogueLines(dialogueBlock.content.lines || []);
+          const dialogueBlock = data.blocks?.find((b) => b.blockType === "dialogue");
+          if (dialogueBlock?.content) {
+            setDialogueTitle(dialogueBlock.content.title || "");
+            setDialogueLines(dialogueBlock.content.lines || []);
+          }
+
+          const readingBlock = data.blocks?.find((b) => b.orderIndex === 6 || b.content?.body?.length > 150);
+          if (readingBlock?.content) {
+            setReadingTitle(readingBlock.content.title || "Đọc hiểu");
+            setReadingBody(readingBlock.content.body || "");
+          }
+
+          const grammarBlock = data.blocks?.find((b) => b.blockType === "grammar_breakdown");
+          if (grammarBlock?.content) {
+            setGrammarTitle(grammarBlock.content.title || "");
+            setGrammarExplanation(grammarBlock.content.explanation || "");
+          }
         }
-
-        const readingBlock = data.blocks?.find((b) => b.orderIndex === 6 || b.content?.body?.length > 150);
-        if (readingBlock?.content) {
-          setReadingTitle(readingBlock.content.title || "Đọc hiểu");
-          setReadingBody(readingBlock.content.body || "");
-        }
-
-        const grammarBlock = data.blocks?.find((b) => b.blockType === "grammar_breakdown");
-        if (grammarBlock?.content) {
-          setGrammarTitle(grammarBlock.content.title || "");
-          setGrammarExplanation(grammarBlock.content.explanation || "");
-        }
+      } catch {
+        setLesson(null);
+      } finally {
+        setLoading(false);
       }
-      setLoading(false);
     }
-    load();
+    void load();
   }, [lessonId]);
 
   const handleSave = async (e: React.FormEvent) => {
@@ -142,7 +144,7 @@ export default function AdminLessonEditorPage() {
       return;
     }
 
-    await repository.updateLesson(lesson.id, updatedLesson);
+    await browserAdminClient.updateLesson(lesson.id, updatedLesson);
     setNotice("Đã lưu bài học và các khối nội dung thành công!");
     setLesson(updatedLesson);
     setTimeout(() => setNotice(null), 5000);
@@ -151,12 +153,12 @@ export default function AdminLessonEditorPage() {
   const handleStatusChange = async (newStatus: ContentEditorialStatus) => {
     if (!lesson) return;
     try {
-      await repository.updateContentEditorialStatus("lesson", lesson.id, newStatus, "admin");
+      await browserAdminClient.updateEditorialStatus("lesson", lesson.id, newStatus);
       setEditorialStatus(newStatus);
       setIsPublished(newStatus === "published");
       setNotice(`Đã chuyển trạng thái biên tập thành '${newStatus}'.`);
-    } catch (err: any) {
-      alert(`Lỗi phân quyền: ${err.message}`);
+    } catch (err: unknown) {
+      alert(`Lỗi phân quyền: ${err instanceof Error ? err.message : "Không thể đổi trạng thái"}`);
     }
   };
 
@@ -244,7 +246,7 @@ export default function AdminLessonEditorPage() {
       )}
 
       {/* EDITORIAL WORKFLOW ACTION BAR */}
-      <Card className="border-slate-200 bg-slate-50/70 shadow-2xs">
+      <Card className="border-slate-200 bg-slate-50/70 shadow-sm">
         <CardContent className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
           <div className="flex items-center gap-2">
             <ShieldCheck className="h-4 w-4 text-indigo-600" />
@@ -316,7 +318,7 @@ export default function AdminLessonEditorPage() {
 
         {/* TAB 1: METADATA & INTRO */}
         <TabsContent value="meta">
-          <Card className="border-slate-200 bg-white shadow-2xs">
+          <Card className="border-slate-200 bg-white shadow-sm">
             <CardHeader className="p-4 px-6 border-b border-slate-100">
               <CardTitle className="text-sm font-bold text-slate-900">Thông Tin Tổng Quan Bài Học</CardTitle>
             </CardHeader>
@@ -372,7 +374,7 @@ export default function AdminLessonEditorPage() {
 
         {/* TAB 2: DIALOGUE */}
         <TabsContent value="dialogue">
-          <Card className="border-slate-200 bg-white shadow-2xs">
+          <Card className="border-slate-200 bg-white shadow-sm">
             <CardHeader className="p-4 px-6 border-b border-slate-100">
               <CardTitle className="text-sm font-bold text-slate-900">Nội Dung Hội Thoại Gốc</CardTitle>
             </CardHeader>
@@ -448,7 +450,7 @@ export default function AdminLessonEditorPage() {
 
         {/* TAB 3: READING */}
         <TabsContent value="reading">
-          <Card className="border-slate-200 bg-white shadow-2xs">
+          <Card className="border-slate-200 bg-white shadow-sm">
             <CardHeader className="p-4 px-6 border-b border-slate-100">
               <CardTitle className="text-sm font-bold text-slate-900">Đoạn Văn Đọc Hiểu</CardTitle>
             </CardHeader>
@@ -477,7 +479,7 @@ export default function AdminLessonEditorPage() {
 
         {/* TAB 4: GRAMMAR */}
         <TabsContent value="grammar">
-          <Card className="border-slate-200 bg-white shadow-2xs">
+          <Card className="border-slate-200 bg-white shadow-sm">
             <CardHeader className="p-4 px-6 border-b border-slate-100">
               <CardTitle className="text-sm font-bold text-slate-900">Chủ Điểm Ngữ Pháp Bài Học</CardTitle>
             </CardHeader>
@@ -506,7 +508,7 @@ export default function AdminLessonEditorPage() {
 
         {/* TAB 5: BLOCKS */}
         <TabsContent value="blocks">
-          <Card className="border-slate-200 bg-white shadow-2xs">
+          <Card className="border-slate-200 bg-white shadow-sm">
             <CardHeader className="p-4 px-6 border-b border-slate-100">
               <CardTitle className="text-sm font-bold text-slate-900">
                 Cấu Trúc Các Khối Khảo Thí & Nội Dung ({lesson.blocks?.length || 0} blocks)

@@ -2,7 +2,6 @@ import {
   CurriculumCoverage,
   CurriculumGap,
   CurriculumObjective,
-  CurriculumRequirement,
   CurriculumIntelligenceSettings,
   GapPriority,
   GapType,
@@ -60,11 +59,44 @@ export class CurriculumIntelligenceEngine {
     hasOutdatedContent: boolean;
     duplicateContentDetected: boolean;
   } {
-    const { lessons, grammar, vocabulary, questions, examinations } = snapshot;
+    const { courses, lessons, grammar, vocabulary, questions, examinations } = snapshot;
 
-    // 1. Inspect Lessons & Internal Lesson Blocks
+    // Build lookup from course / unit IDs to languageCode so German and Chinese lessons are NEVER mixed
+    const unitToLanguage = new Map<string, string>();
+    for (const course of courses) {
+      const courseUnits = (course as Course & { units?: Array<{ id: string }> }).units;
+      if (courseUnits) {
+        for (const unit of courseUnits) {
+          unitToLanguage.set(unit.id, course.languageCode);
+        }
+      }
+    }
+
+    const inferLessonLanguage = (lesson: Lesson): string | null => {
+      const explicitLang = (lesson as Lesson & { languageCode?: string }).languageCode;
+      if (explicitLang === "de" || explicitLang === "zh") return explicitLang;
+
+      const mapped = unitToLanguage.get(lesson.unitId);
+      if (mapped) return mapped;
+
+      const combined = `${lesson.id} ${lesson.unitId}`.toLowerCase();
+      if (/(^|[_-])de([_-]|$)/.test(combined) || /cefr|goethe|telc|german/.test(combined)) {
+        return "de";
+      }
+      if (/(^|[_-])zh([_-]|$)/.test(combined) || /hsk|tocfl|chinese|hanzi/.test(combined)) {
+        return "zh";
+      }
+      return null;
+    };
+
+    // 1. Inspect Lessons & Internal Lesson Blocks (strictly excluding opposite-language lessons)
     const matchedLessons: Lesson[] = [];
     lessons.forEach((lesson) => {
+      const inferredLang = inferLessonLanguage(lesson);
+      if (inferredLang && inferredLang !== objective.language) {
+        return;
+      }
+
       let isMatch = false;
 
       // Check title
@@ -120,9 +152,12 @@ export class CurriculumIntelligenceEngine {
       return topicMatch || keywordMatch || structMatch;
     });
 
-    // 3. Inspect Vocabulary
+    // 3. Inspect Vocabulary (strict language + level matching)
+    const normalizeLevel = (lvl: string) => lvl.trim().toLowerCase().replace(/^hsk\s*/i, "hsk ");
+    const targetLevelNorm = normalizeLevel(objective.level);
     const matchedVocabulary = vocabulary.filter((v) => {
       if (v.languageCode !== objective.language) return false;
+      if (v.levelCode && normalizeLevel(v.levelCode) !== targetLevelNorm) return false;
       const wordLower = v.word.toLowerCase();
       const transLower = v.translationVi.toLowerCase();
       const topicLower = (v.topic || "").toLowerCase();

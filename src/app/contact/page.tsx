@@ -1,10 +1,16 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { siteConfig } from "@/config/site";
 import { AlertTriangle, Mail } from "lucide-react";
 
+export const metadata: Metadata = {
+  title: "Liên hệ & Hỗ trợ",
+  description: `Trạng thái kênh liên hệ và hỗ trợ người học của ${siteConfig.name}.`,
+};
+
 export default function ContactPage() {
   return (
-    <main className="container max-w-3xl space-y-8 px-4 py-16 sm:px-8">
+    <div className="container max-w-3xl space-y-8 px-4 py-16 sm:px-8">
       <header className="space-y-3">
         <h1 className="text-3xl font-extrabold text-slate-900 sm:text-4xl">Liên hệ và hỗ trợ</h1>
         <p className="text-sm leading-relaxed text-slate-600">
@@ -31,6 +37,6 @@ export default function ContactPage() {
         <Link className="font-semibold text-primary underline" href="/privacy">Thông báo dữ liệu cá nhân</Link>
         <Link className="font-semibold text-primary underline" href="/pricing">Trạng thái giá và thanh toán</Link>
       </nav>
-    </main>
+    </div>
   );
 }

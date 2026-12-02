@@ -1,13 +1,24 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback, useMemo } from "react";
 import Link from "next/link";
 import { useAuthStore } from "@/stores/auth-store";
 import { useRouteLanguage } from "@/hooks/use-route-language";
 import { repository } from "@/lib/db/repository";
-import { Course, ExamResult, VocabularyReview } from "@/types";
+import {
+  browserLearningClient,
+  type LearningSummaryResponse,
+} from "@/lib/db/browser-learning-client";
+import { summarizeExamSkills } from "@/lib/analytics-summary";
+import type { Course, VocabularyItem, VocabularyReview } from "@/types";
+import {
+  classifyPersistenceError,
+  PersistenceStatusBanner,
+  type PersistenceStatusInfo,
+} from "@/components/shared/PersistenceStatusBanner";
+import { AudioPronounceButton } from "@/components/ui/audio-pronounce-button";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import {
@@ -20,363 +31,953 @@ import {
   Calendar,
   BrainCircuit,
   Layers,
-  Zap,
-  Volume2,
+  Mic,
+  PenTool,
+  BookMarked,
+  CheckCircle2,
+  PlayCircle,
+  Bookmark,
+  Compass,
+  Target,
+  Trophy,
+  Clock,
+  Wrench,
 } from "lucide-react";
 import { studentDataReadiness } from "@/config/student-data-readiness";
+
+interface DailyChallengeItem {
+  id: string;
+  titleVi: string;
+  descriptionVi: string;
+  targetCount: number;
+  currentCount: number;
+  isCompleted: boolean;
+  isClaimed: boolean;
+  rewardXp: number;
+  href: string;
+}
+
+interface StudyPlanState {
+  currentLevel: string;
+  targetLevel: string;
+  dailyMinutes: number;
+  learningPurpose: string;
+}
+
+const GOAL_MINUTES_OPTIONS = [10, 15, 20, 30] as const;
+
+const PURPOSE_LABELS: Record<string, string> = {
+  communication: "Giao tiếp thực tế",
+  study_abroad: "Du học & Hội nhập",
+  exam_prep: "Luyện thi chứng chỉ",
+  work: "Công việc & Sự nghiệp",
+  travel: "Du lịch & Khám phá",
+};
 
 export default function StudentDashboardPage() {
   const { user } = useAuthStore();
   const { activeLanguage, setActiveLanguage } = useRouteLanguage();
+
   const [courses, setCourses] = useState<Course[]>([]);
+  const [summary, setSummary] = useState<LearningSummaryResponse | null>(null);
   const [srsQueue, setSrsQueue] = useState<VocabularyReview[]>([]);
-  const [examResults, setExamResults] = useState<ExamResult[]>([]);
-  const [totalXp, setTotalXp] = useState(0);
-  const [streakDays, setStreakDays] = useState(0);
-  const [completedLessonsCount, setCompletedLessonsCount] = useState(0);
+  const [dailyVocab, setDailyVocab] = useState<VocabularyItem[]>([]);
+  const [bookmarkedIds, setBookmarkedIds] = useState<Set<string>>(new Set());
+  const [challenges, setChallenges] = useState<DailyChallengeItem[]>([]);
+  const [claimingId, setClaimingId] = useState<string | null>(null);
+
+  const [studyPlan, setStudyPlan] = useState<StudyPlanState>({
+    currentLevel: activeLanguage === "de" ? "A1" : "HSK 1",
+    targetLevel: activeLanguage === "de" ? "A2" : "HSK 2",
+    dailyMinutes: 15,
+    learningPurpose: "communication",
+  });
+  const [savingGoal, setSavingGoal] = useState(false);
+
+  const [nextLessonInfo, setNextLessonInfo] = useState<{
+    href: string;
+    title: string;
+    estimatedMinutes: number;
+    vocabCount: number;
+    grammarCount: number;
+    completedCount: number;
+    totalCount: number;
+    courseTitle: string;
+    levelLabel: string;
+    isResumed: boolean;
+  }>({
+    href: "/lessons/lesson_de_hello",
+    title: "Chào hỏi & Giới thiệu bản thân",
+    estimatedMinutes: 10,
+    vocabCount: 8,
+    grammarCount: 2,
+    completedCount: 0,
+    totalCount: 4,
+    courseTitle: "Tiếng Đức A1.1",
+    levelLabel: "A1",
+    isResumed: false,
+  });
+
+  const [persistenceStatus, setPersistenceStatus] = useState<PersistenceStatusInfo>({
+    state: "idle",
+  });
+
   const metricsAvailable = Boolean(user) && studentDataReadiness.durablePersistence;
+  const isGerman = activeLanguage === "de";
 
-  useEffect(() => {
-    async function loadData() {
-      const loadedCourses = await repository.getCourses(activeLanguage);
-      setCourses(loadedCourses);
+  const loadData = useCallback(async () => {
+    const [loadedCourses, vocabPool] = await Promise.all([
+      repository.getCourses(activeLanguage),
+      repository.getVocabulary({
+        language: activeLanguage,
+        frameworkId: activeLanguage === "de" ? "cefr" : "hsk_legacy",
+      }),
+    ]);
+    setCourses(loadedCourses);
 
-      if (user && studentDataReadiness.durablePersistence) {
-        const [queue, results, streak, xp, progress] = await Promise.all([
-          repository.getSrsQueue(user.id, activeLanguage),
-          repository.getExamResultsByUserId(user.id),
-          repository.getUserStreak(user.id),
-          repository.getUserTotalXp(user.id),
-          repository.getUserLessonProgress(user.id),
+    // Pick 4 deterministic daily vocabulary items based on today's date
+    const daySeed = Math.floor(Date.now() / 86_400_000);
+    const offset = vocabPool.length > 4 ? (daySeed * 3) % Math.max(1, vocabPool.length - 4) : 0;
+    setDailyVocab(vocabPool.slice(offset, offset + 4));
+
+    const primaryCourse = loadedCourses[0];
+    const courseDetail = primaryCourse ? await repository.getCourseById(primaryCourse.id) : null;
+    const courseLessons = courseDetail?.units.flatMap((u) => u.lessons ?? []) ?? [];
+    const defaultLesson = courseLessons[0];
+
+    // Load daily challenges
+    fetch("/api/gamezone/daily-challenge", { credentials: "include", cache: "no-store" })
+      .then((r) => (r.ok ? r.json() : null))
+      .then((json: { challenges?: DailyChallengeItem[] } | null) => {
+        if (json?.challenges) setChallenges(json.challenges);
+      })
+      .catch(() => {});
+
+    if (user && studentDataReadiness.durablePersistence) {
+      setPersistenceStatus({ state: "syncing", message: "Đang đồng bộ dữ liệu học tập..." });
+      try {
+        const [queue, summaryData, planRes] = await Promise.all([
+          browserLearningClient.getSrsQueue(activeLanguage),
+          browserLearningClient.getLearningSummary(),
+          fetch(`/api/study-plan?language=${activeLanguage}`, {
+            credentials: "include",
+            cache: "no-store",
+          })
+            .then((r) => (r.ok ? r.json() : null))
+            .catch(() => null),
         ]);
+
         setSrsQueue(queue);
-        setExamResults(results.filter((r: ExamResult) => r.languageCode === activeLanguage));
-        setStreakDays(streak.currentStreak);
-        setTotalXp(xp);
-        const count = Object.values(progress).filter(Boolean).length;
-        setCompletedLessonsCount(count);
-      } else {
-        setSrsQueue([]);
-        setStreakDays(0);
-        setTotalXp(0);
-        setCompletedLessonsCount(0);
+        setSummary(summaryData);
+        setBookmarkedIds(
+          new Set(summaryData.bookmarks.filter((b) => b.isBookmarked).map((b) => b.vocabularyId))
+        );
+
+        if (planRes?.plan) {
+          setStudyPlan({
+            currentLevel: planRes.plan.currentLevel || (activeLanguage === "de" ? "A1" : "HSK 1"),
+            targetLevel: planRes.plan.targetLevel || (activeLanguage === "de" ? "A2" : "HSK 2"),
+            dailyMinutes: planRes.plan.dailyMinutes || 15,
+            learningPurpose: planRes.plan.learningPurpose || "communication",
+          });
+        }
+
+        // Determine exact Continue Learning lesson (resume in-progress or next uncompleted)
+        const progressMap = summaryData.lessonProgress || {};
+        const inProgressDetail = summaryData.lessonProgressDetails.find(
+          (d) =>
+            !d.isCompleted &&
+            d.completionPercent > 0 &&
+            (d.lessonSlug ?? d.lessonId).includes(activeLanguage === "de" ? "_de_" : "_zh_")
+        );
+
+        const completedInCourse = courseLessons.filter((l) => Boolean(progressMap[l.id])).length;
+        const targetLesson =
+          (inProgressDetail
+            ? courseLessons.find(
+                (l) => l.id === inProgressDetail.lessonId || l.id === inProgressDetail.lessonSlug
+              )
+            : null) ??
+          courseLessons.find((l) => !progressMap[l.id]) ??
+          defaultLesson;
+
+        const vocabBlocks =
+          targetLesson?.blocks?.filter((b) => b.blockType === "vocabulary_spotlight") ?? [];
+        const vocabCount = vocabBlocks.reduce((acc, b) => {
+          const words = (b.content?.words as unknown[] | undefined) ?? [];
+          return acc + words.length;
+        }, 0);
+        const grammarCount =
+          targetLesson?.blocks?.filter((b) => b.blockType === "grammar_breakdown").length ?? 0;
+
+        setNextLessonInfo({
+          href: `/lessons/${targetLesson?.id ?? (activeLanguage === "de" ? "lesson_de_hello" : "lesson_zh_pinyin")}`,
+          title: targetLesson?.titleVi ?? "Bài học tiếp theo",
+          estimatedMinutes: targetLesson?.estimatedMinutes ?? 10,
+          vocabCount,
+          grammarCount,
+          completedCount: completedInCourse,
+          totalCount: courseLessons.length || primaryCourse?.totalLessons || 4,
+          courseTitle: primaryCourse?.titleVi ?? (activeLanguage === "de" ? "Tiếng Đức A1.1" : "Tiếng Trung HSK 1"),
+          levelLabel: primaryCourse?.levelCode ?? (activeLanguage === "de" ? "A1" : "HSK 1"),
+          isResumed: Boolean(inProgressDetail),
+        });
+
+        setPersistenceStatus({ state: "idle" });
+      } catch (err) {
+        setPersistenceStatus(classifyPersistenceError(err));
       }
+    } else {
+      setSummary(null);
+      setSrsQueue([]);
+      const defaultVocabBlocks =
+        defaultLesson?.blocks?.filter((b) => b.blockType === "vocabulary_spotlight") ?? [];
+      const defaultVocabCount = defaultVocabBlocks.reduce((acc, b) => {
+        const words = (b.content?.words as unknown[] | undefined) ?? [];
+        return acc + words.length;
+      }, 0);
+      const defaultGrammarCount =
+        defaultLesson?.blocks?.filter((b) => b.blockType === "grammar_breakdown").length ?? 0;
+
+      setNextLessonInfo({
+        href: `/lessons/${defaultLesson?.id ?? (activeLanguage === "de" ? "lesson_de_hello" : "lesson_zh_pinyin")}`,
+        title: defaultLesson?.titleVi ?? "Bài học mở đầu",
+        estimatedMinutes: defaultLesson?.estimatedMinutes ?? 10,
+        vocabCount: defaultVocabCount,
+        grammarCount: defaultGrammarCount,
+        completedCount: 0,
+        totalCount: courseLessons.length || primaryCourse?.totalLessons || 4,
+        courseTitle: primaryCourse?.titleVi ?? (activeLanguage === "de" ? "Tiếng Đức A1.1" : "Tiếng Trung HSK 1"),
+        levelLabel: primaryCourse?.levelCode ?? (activeLanguage === "de" ? "A1" : "HSK 1"),
+        isResumed: false,
+      });
+      setPersistenceStatus({ state: "idle" });
     }
-    loadData();
   }, [user, activeLanguage]);
 
-  const activeCourse = courses[0];
-  const totalCourseLessons = activeCourse?.totalLessons ?? 0;
-  const progressPercent = Math.min(100, Math.round((completedLessonsCount / Math.max(1, totalCourseLessons)) * 100));
+  useEffect(() => {
+    void loadData();
+  }, [loadData]);
+
+  // Compute real 7-day weekly learning calendar from XP transactions & SRS history
+  const weeklyCalendar = useMemo(() => {
+    const days: { dateKey: string; dayLabel: string; xp: number; activities: number; isToday: boolean }[] = [];
+    const today = new Date();
+    const txs = summary?.recentXpTransactions ?? [];
+
+    for (let i = 6; i >= 0; i--) {
+      const d = new Date(today.getTime() - i * 86_400_000);
+      const dateKey = d.toISOString().slice(0, 10);
+      const dayLabel = new Intl.DateTimeFormat("vi-VN", { weekday: "short" }).format(d);
+      const dayTxs = txs.filter((tx) => tx.createdAt.slice(0, 10) === dateKey);
+      const xp = dayTxs.reduce((sum, tx) => sum + tx.amount, 0);
+      days.push({
+        dateKey,
+        dayLabel,
+        xp,
+        activities: dayTxs.length,
+        isToday: i === 0,
+      });
+    }
+    return days;
+  }, [summary]);
+
+  // Real statistics filtered by active language
+  const stats = useMemo(() => {
+    const langPrefix = activeLanguage === "de" ? "_de_" : "_zh_";
+    const completedLessons = (summary?.lessonProgressDetails ?? []).filter(
+      (d) => d.isCompleted && (d.lessonSlug ?? d.lessonId).includes(langPrefix)
+    ).length;
+    const langSrs = (summary?.srsReviews ?? []).filter(
+      (r) => r.vocabulary?.languageCode === activeLanguage || r.vocabularyId.includes(langPrefix)
+    );
+    const masteredWords = langSrs.filter((r) => r.status === "mastered").length;
+    const langExams = (summary?.examResults ?? []).filter((r) => r.languageCode === activeLanguage);
+    const avgExamScore =
+      langExams.length > 0
+        ? Math.round(langExams.reduce((sum, r) => sum + r.percentage, 0) / langExams.length)
+        : null;
+    const skillSummaries = summarizeExamSkills(langExams, activeLanguage);
+    const weakestSkill = skillSummaries.reduce<(typeof skillSummaries)[number] | null>(
+      (w, c) => (!w || c.percentage < w.percentage ? c : w),
+      null
+    );
+
+    return {
+      completedLessons,
+      studiedWords: langSrs.length,
+      masteredWords,
+      dueWords: srsQueue.length,
+      totalXp: summary?.totalXp ?? 0,
+      streakDays: summary?.streak.currentStreak ?? 0,
+      avgExamScore,
+      weakestSkill,
+    };
+  }, [summary, srsQueue, activeLanguage]);
+
+  const handleToggleBookmark = async (vocabId: string) => {
+    const nextVal = !bookmarkedIds.has(vocabId);
+    setBookmarkedIds((prev) => {
+      const next = new Set(prev);
+      if (nextVal) next.add(vocabId);
+      else next.delete(vocabId);
+      return next;
+    });
+    if (!user) return;
+    try {
+      await browserLearningClient.toggleVocabularyBookmark(vocabId, { isBookmarked: nextVal });
+    } catch {
+      // Revert on error
+      setBookmarkedIds((prev) => {
+        const next = new Set(prev);
+        if (nextVal) next.delete(vocabId);
+        else next.add(vocabId);
+        return next;
+      });
+    }
+  };
+
+  const handleChangeDailyGoal = async (minutes: number) => {
+    setStudyPlan((prev) => ({ ...prev, dailyMinutes: minutes }));
+    if (!user) return;
+    setSavingGoal(true);
+    try {
+      await fetch("/api/study-plan", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          languageCode: activeLanguage,
+          targetFramework: activeLanguage === "de" ? "cefr" : "hsk_legacy",
+          currentLevel: studyPlan.currentLevel,
+          targetLevel: studyPlan.targetLevel,
+          dailyMinutes: minutes,
+          learningPurpose: studyPlan.learningPurpose,
+        }),
+      });
+    } finally {
+      setSavingGoal(false);
+    }
+  };
+
+  const handleClaimChallenge = async (challenge: DailyChallengeItem) => {
+    if (!user || !challenge.isCompleted || challenge.isClaimed) return;
+    setClaimingId(challenge.id);
+    try {
+      const todayKey = new Date().toISOString().slice(0, 10);
+      await browserLearningClient.awardPracticeXp({
+        amount: challenge.rewardXp,
+        source: "daily_challenge",
+        descriptionVi: `Thưởng nhiệm vụ ngày (${challenge.id}): ${challenge.titleVi}`,
+        idempotencyKey: `daily_challenge:${user.id}:${todayKey}:${challenge.id}`,
+      });
+      setChallenges((prev) =>
+        prev.map((c) => (c.id === challenge.id ? { ...c, isClaimed: true } : c))
+      );
+      void loadData();
+    } finally {
+      setClaimingId(null);
+    }
+  };
+
+  const coursePercent = Math.min(
+    100,
+    Math.round((nextLessonInfo.completedCount / Math.max(1, nextLessonInfo.totalCount)) * 100)
+  );
 
   const formattedDate = new Intl.DateTimeFormat("vi-VN", {
     weekday: "long",
-    year: "numeric",
-    month: "long",
     day: "numeric",
+    month: "long",
+    year: "numeric",
   }).format(new Date());
 
-  const recommendationText = !metricsAvailable
-    ? "Tiến độ, lịch ôn tập và thành tích chưa khả dụng vì chưa có lưu trữ học tập bền vững."
-    : activeLanguage === "de"
-    ? srsQueue.length > 0
-      ? `Hôm nay bạn có ${srsQueue.length} từ vựng tiếng Đức cần ôn tập và bài học A1 sẵn sàng.`
-      : "Chưa có từ vựng nào đến hạn ôn tập. Tiến độ ôn tập cần tài khoản và chưa được lưu bền vững."
-    : srsQueue.length > 0
-      ? `Hôm nay bạn có ${srsQueue.length} chữ Hán HSK cần ôn tập và bài luyện nghe thanh điệu.`
-      : "Chưa có từ vựng nào đến hạn ôn tập. Tiến độ ôn tập cần tài khoản và chưa được lưu bền vững.";
+  const recommendedSkills = [
+    {
+      key: "vocabulary",
+      title: "Từ vựng SRS",
+      subtitle: stats.dueWords > 0 ? `${stats.dueWords} từ đến hạn` : "Củng cố vốn từ",
+      href: `/vocabulary?lang=${activeLanguage}`,
+      icon: BrainCircuit,
+      color: "text-emerald-600 bg-emerald-50",
+    },
+    {
+      key: "grammar",
+      title: "Ngữ pháp",
+      subtitle: `Trọng điểm ${studyPlan.currentLevel}`,
+      href: `/grammar?lang=${activeLanguage}`,
+      icon: Layers,
+      color: "text-indigo-600 bg-indigo-50",
+    },
+    {
+      key: "listening",
+      title: "Luyện Nghe",
+      subtitle: "Nghe hội thoại chuẩn",
+      href: `/listening?lang=${activeLanguage}`,
+      icon: Headphones,
+      color: "text-blue-600 bg-blue-50",
+    },
+    {
+      key: "speaking",
+      title: "Luyện Nói",
+      subtitle: "Thu âm & luyện phát âm",
+      href: `/speaking?lang=${activeLanguage}`,
+      icon: Mic,
+      color: "text-purple-600 bg-purple-50",
+    },
+    {
+      key: "reading",
+      title: "Truyện Song Ngữ",
+      subtitle: `Đọc hiểu ${studyPlan.currentLevel}`,
+      href: `/stories?lang=${activeLanguage}`,
+      icon: BookMarked,
+      color: "text-amber-600 bg-amber-50",
+    },
+    {
+      key: "writing",
+      title: "Luyện Viết",
+      subtitle: "Viết câu & chấm Rubric",
+      href: `/writing?lang=${activeLanguage}`,
+      icon: PenTool,
+      color: "text-rose-600 bg-rose-50",
+    },
+  ];
 
   return (
-    <div className="space-y-8">
-      {/* 1. WELCOME HEADER */}
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 rounded-2xl border border-slate-200/80 bg-white p-6 shadow-xs">
-        <div>
-          <div className="flex items-center gap-2 text-xs font-semibold text-slate-500 mb-1">
-            <Calendar className="h-3.5 w-3.5" />
-            <span className="capitalize">{formattedDate}</span>
+    <div className="space-y-6 pb-8">
+      {persistenceStatus.state !== "idle" && (
+        <PersistenceStatusBanner status={persistenceStatus} onRetry={() => void loadData()} />
+      )}
+
+      {/* A. WELCOME SECTION + LANGUAGE SWITCHER + STATS STRIP */}
+      <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs space-y-5">
+        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div className="space-y-1.5">
+            <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+              <span className="inline-flex items-center gap-1 capitalize">
+                <Calendar className="h-3.5 w-3.5" />
+                {formattedDate}
+              </span>
+              <span className="hidden sm:inline" aria-hidden="true">•</span>
+              <Badge variant={isGerman ? "german" : "chinese"} className="text-[10px]">
+                {isGerman ? "🇩🇪 Tiếng Đức" : "🇨🇳 Tiếng Trung"} · {studyPlan.currentLevel} → {studyPlan.targetLevel}
+              </Badge>
+              <Badge variant="outline" className="text-[10px] text-slate-600">
+                Mục tiêu: {PURPOSE_LABELS[studyPlan.learningPurpose] ?? "Giao tiếp"} ({studyPlan.dailyMinutes} phút/ngày)
+              </Badge>
+            </div>
+            <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+              Xin chào, {user?.fullName || "Học viên ChMany"}
+            </h1>
+            <p className="text-xs text-slate-600">
+              {stats.dueWords > 0
+                ? `Hôm nay bạn có ${stats.dueWords} từ vựng đến hạn ôn tập và bài học "${nextLessonInfo.title}" đang chờ.`
+                : `Bước tiếp theo của bạn: học bài "${nextLessonInfo.title}" hoặc luyện tập củng cố kỹ năng.`}
+            </p>
           </div>
-          <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-            Chào mừng trở lại, {user?.fullName || "Học viên"}! 👋
-          </h1>
-          <p className="mt-1 text-xs text-slate-600">
-            {recommendationText}
-          </p>
+
+          <div className="flex flex-wrap items-center gap-2.5 self-start lg:self-auto">
+            <div className="flex lg:hidden items-center rounded-xl border border-slate-200 bg-slate-50 p-1">
+              <button
+                type="button"
+                onClick={() => setActiveLanguage("de")}
+                className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-all ${
+                  isGerman ? "bg-amber-600 text-white shadow-2xs" : "text-slate-600 hover:text-slate-900"
+                }`}
+              >
+                <span>🇩🇪</span>
+                <span>Tiếng Đức</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveLanguage("zh")}
+                className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-all ${
+                  !isGerman ? "bg-red-600 text-white shadow-2xs" : "text-slate-600 hover:text-slate-900"
+                }`}
+              >
+                <span>🇨🇳</span>
+                <span>Tiếng Trung</span>
+              </button>
+            </div>
+
+            <Link href={nextLessonInfo.href}>
+              <Button size="sm" className="gap-1.5 text-xs font-bold h-9 px-4">
+                <PlayCircle className="h-4 w-4" />
+                <span>Tiếp tục học</span>
+              </Button>
+            </Link>
+          </div>
         </div>
 
-        {/* Distinct Language Switcher Pill */}
-        <div className="flex items-center rounded-xl border border-slate-200 bg-slate-50 p-1.5 self-start md:self-auto shadow-inner">
-          <button
-            onClick={() => setActiveLanguage("de")}
-            className={`flex items-center gap-2 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
-              activeLanguage === "de"
-                ? "bg-amber-500 text-white shadow-xs"
-                : "text-slate-600 hover:text-slate-900"
-            }`}
+        {/* F. REAL STATISTICS STRIP */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 pt-4 border-t border-slate-100">
+          <div className="rounded-xl bg-slate-50/80 border border-slate-200/60 p-3">
+            <div className="flex items-center justify-between text-[11px] text-slate-500">
+              <span>Chuỗi ngày</span>
+              <Flame className="h-3.5 w-3.5 text-amber-500 fill-amber-500" />
+            </div>
+            <div className="text-lg font-extrabold text-slate-900 mt-1">{stats.streakDays} ngày</div>
+          </div>
+
+          <div className="rounded-xl bg-slate-50/80 border border-slate-200/60 p-3">
+            <div className="flex items-center justify-between text-[11px] text-slate-500">
+              <span>Tổng XP</span>
+              <Sparkles className="h-3.5 w-3.5 text-primary" />
+            </div>
+            <div className="text-lg font-extrabold text-slate-900 mt-1">{stats.totalXp} XP</div>
+          </div>
+
+          <div className="rounded-xl bg-slate-50/80 border border-slate-200/60 p-3">
+            <div className="flex items-center justify-between text-[11px] text-slate-500">
+              <span>Bài đã học</span>
+              <BookOpen className="h-3.5 w-3.5 text-indigo-600" />
+            </div>
+            <div className="text-lg font-extrabold text-slate-900 mt-1">{stats.completedLessons} bài</div>
+          </div>
+
+          <div className="rounded-xl bg-slate-50/80 border border-slate-200/60 p-3">
+            <div className="flex items-center justify-between text-[11px] text-slate-500">
+              <span>Từ đã học</span>
+              <BrainCircuit className="h-3.5 w-3.5 text-emerald-600" />
+            </div>
+            <div className="text-lg font-extrabold text-slate-900 mt-1">
+              {stats.studiedWords}{" "}
+              <span className="text-[10px] font-medium text-emerald-700">
+                ({stats.masteredWords} vững)
+              </span>
+            </div>
+          </div>
+
+          <Link
+            href={`/vocabulary?lang=${activeLanguage}`}
+            className="rounded-xl bg-slate-50/80 border border-slate-200/60 p-3 hover:border-emerald-300 transition-colors"
           >
-            <span>🇩🇪</span>
-            <span>Tiếng Đức (A1-C2)</span>
-          </button>
-          <button
-            onClick={() => setActiveLanguage("zh")}
-            className={`flex items-center gap-2 rounded-lg px-3 py-1.5 text-xs font-semibold transition-all ${
-              activeLanguage === "zh"
-                ? "bg-red-600 text-white shadow-xs"
-                : "text-slate-600 hover:text-slate-900"
-            }`}
+            <div className="flex items-center justify-between text-[11px] text-slate-500">
+              <span>Cần ôn SRS</span>
+              <Clock className="h-3.5 w-3.5 text-amber-600" />
+            </div>
+            <div className="text-lg font-extrabold text-emerald-700 mt-1">{stats.dueWords} từ →</div>
+          </Link>
+
+          <Link
+            href="/analytics"
+            className="rounded-xl bg-slate-50/80 border border-slate-200/60 p-3 hover:border-primary/40 transition-colors"
           >
-            <span>🇨🇳</span>
-            <span>Tiếng Trung (HSK/TOCFL)</span>
-          </button>
+            <div className="flex items-center justify-between text-[11px] text-slate-500">
+              <span>Điểm thi TB</span>
+              <Award className="h-3.5 w-3.5 text-purple-600" />
+            </div>
+            <div className="text-lg font-extrabold text-slate-900 mt-1">
+              {stats.avgExamScore !== null ? `${stats.avgExamScore}%` : "Chưa thi"}
+            </div>
+          </Link>
         </div>
       </div>
 
-      {/* 2. STATS & GAMIFICATION METRICS */}
-      {metricsAvailable ? (
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        {/* Streak */}
-        <Card className="border-amber-200/80 bg-gradient-to-br from-amber-50/50 to-white shadow-2xs">
-          <CardHeader className="p-4 pb-2">
-            <div className="flex items-center justify-between text-xs text-amber-800 font-semibold">
-              <span>Chuỗi học (Streak)</span>
-              <Flame className="h-4 w-4 text-amber-500 fill-amber-500" />
+      {/* START FROM ZERO CALLOUT FOR BEGINNERS */}
+      {stats.completedLessons < 3 && (
+        <div className="rounded-2xl border border-indigo-200 bg-indigo-50/50 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="flex items-start gap-3">
+            <div className="h-10 w-10 rounded-xl bg-primary text-white flex items-center justify-center shrink-0">
+              <Compass className="h-5 w-5" />
             </div>
-          </CardHeader>
-          <CardContent className="p-4 pt-0">
-            <div className="text-2xl font-extrabold text-slate-900">{streakDays} Ngày</div>
-            <p className="text-[11px] text-slate-500 mt-1">Đạt mục tiêu học 5 ngày liên tiếp!</p>
-          </CardContent>
-        </Card>
-
-        {/* Total XP */}
-        <Card className="border-indigo-200/80 bg-gradient-to-br from-indigo-50/50 to-white shadow-2xs">
-          <CardHeader className="p-4 pb-2">
-            <div className="flex items-center justify-between text-xs text-indigo-800 font-semibold">
-              <span>Điểm kinh nghiệm</span>
-              <Sparkles className="h-4 w-4 text-indigo-600" />
+            <div>
+              <h2 className="text-sm font-bold text-slate-900">
+                Mới bắt đầu học {isGerman ? "Tiếng Đức" : "Tiếng Trung"} từ con số 0?
+              </h2>
+              <p className="text-xs text-slate-600 mt-0.5 leading-relaxed">
+                {isGerman
+                  ? "Khởi động với Lộ trình 12 bước Nền tảng: Bảng chữ cái, Umlaut, Quán từ der/die/das và Quy tắc V2."
+                  : "Khởi động với Lộ trình 12 bước Nền tảng: Pinyin, 4 Thanh điệu, Quy tắc bút thuận và 10 Bộ thủ phổ biến."}
+              </p>
             </div>
-          </CardHeader>
-          <CardContent className="p-4 pt-0">
-            <div className="text-2xl font-extrabold text-slate-900">{totalXp} XP</div>
-            <p className="text-[11px] text-slate-500 mt-1">Hạng Bạc • Cần 120 XP để lên Hạng Vàng</p>
-          </CardContent>
-        </Card>
-
-        {/* Due SRS Words */}
-        <Card className="border-emerald-200/80 bg-gradient-to-br from-emerald-50/50 to-white shadow-2xs">
-          <CardHeader className="p-4 pb-2">
-            <div className="flex items-center justify-between text-xs text-emerald-800 font-semibold">
-              <span>Từ vựng đến hạn (SRS)</span>
-              <BrainCircuit className="h-4 w-4 text-emerald-600" />
-            </div>
-          </CardHeader>
-          <CardContent className="p-4 pt-0">
-            <div className="text-2xl font-extrabold text-slate-900">{srsQueue.length} Từ</div>
-            <Link href={`/vocabulary?lang=${activeLanguage}`} className="text-[11px] text-emerald-700 font-semibold hover:underline mt-1 inline-block">
-              Ôn tập ngay →
-            </Link>
-          </CardContent>
-        </Card>
-
-        {/* Exams Taken */}
-        <Card className="border-purple-200/80 bg-gradient-to-br from-purple-50/50 to-white shadow-2xs">
-          <CardHeader className="p-4 pb-2">
-            <div className="flex items-center justify-between text-xs text-purple-800 font-semibold">
-              <span>Đề thi đã thử sức</span>
-              <Award className="h-4 w-4 text-purple-600" />
-            </div>
-          </CardHeader>
-          <CardContent className="p-4 pt-0">
-            <div className="text-2xl font-extrabold text-slate-900">{examResults.length} Đề</div>
-            <Link href="/exam-history" className="text-[11px] text-purple-700 font-semibold hover:underline mt-1 inline-block">
-              Xem lịch sử thi →
-            </Link>
-          </CardContent>
-        </Card>
-      </div>
-      ) : (
-        <div role="status" className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">
-          Tiến độ học tập, XP, chuỗi ngày, số từ đến hạn và kết quả thi sẽ hiển thị khi có tài khoản đã xác thực và lưu trữ bền vững.
+          </div>
+          <Link href={`/beginner?lang=${activeLanguage}`} className="shrink-0">
+            <Button size="sm" className="gap-1.5 text-xs font-bold">
+              <span>Mở Lộ Trình Từ Số 0</span>
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Button>
+          </Link>
         </div>
       )}
 
-      {/* 3. CONTINUE LEARNING & DAILY GOALS */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* CONTINUE LEARNING BANNER (2 COLS) */}
-        <div className="lg:col-span-2 space-y-6">
-          <Card className="border-slate-200 shadow-xs overflow-hidden">
-            <CardHeader className="bg-slate-50/70 border-b border-slate-100 py-3.5 px-6">
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-bold uppercase tracking-wider text-primary">
-                  Khóa học đang có
+      {/* MAIN 2-COLUMN WORKSPACE */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        {/* LEFT 8 COLS */}
+        <div className="lg:col-span-8 space-y-6">
+          {/* B. CONTINUE LEARNING CARD */}
+          <Card className="border-slate-200 shadow-xs bg-white overflow-hidden">
+            <CardHeader className="bg-slate-50/80 border-b border-slate-100 py-3.5 px-6 flex flex-row items-center justify-between">
+              <div className="flex items-center gap-2">
+                <BookOpen className="h-4 w-4 text-primary" />
+                <span className="text-xs font-bold uppercase tracking-wider text-slate-800">
+                  {nextLessonInfo.isResumed ? "Tiếp tục bài đang học dở" : "Bài học tiếp theo của bạn"}
                 </span>
-                <Badge variant={activeLanguage === "de" ? "german" : "chinese"}>
-                  {activeLanguage === "de" ? "Tiếng Đức A1.1" : "Tiếng Trung HSK 1"}
-                </Badge>
               </div>
+              <Badge variant={isGerman ? "german" : "chinese"}>
+                Cấp độ {nextLessonInfo.levelLabel}
+              </Badge>
             </CardHeader>
-            <CardContent className="p-6">
-              {activeCourse ? (
-                <div>
-                  <h3 className="text-lg font-bold text-slate-900">{activeCourse.titleVi}</h3>
-                  <p className="mt-1 text-xs text-slate-600 leading-relaxed">
-                    {activeCourse.descriptionVi}
-                  </p>
-
-                  {metricsAvailable && <div className="mt-4">
-                    <div className="flex items-center justify-between text-xs text-slate-500 mb-1.5">
-                      <span>Tiến độ khóa học</span>
-                      <span className="font-semibold text-slate-700">{progressPercent}% ({completedLessonsCount}/{totalCourseLessons} bài học)</span>
-                    </div>
-                    <Progress value={progressPercent} className="h-2" />
-                  </div>}
-
-                  <div className="mt-6 flex flex-wrap items-center gap-3">
-                    <Link
-                      href={activeLanguage === "de" ? "/lessons/lesson_de_hello" : "/lessons/lesson_zh_pinyin"}
-                    >
-                      <Button size="sm" className="gap-2 text-xs font-semibold">
-                        <BookOpen className="h-3.5 w-3.5" />
-                        <span>Mở bài học</span>
-                        <ArrowRight className="h-3.5 w-3.5" />
-                      </Button>
-                    </Link>
-                    <Link href={`/courses?lang=${activeLanguage}`}>
-                      <Button variant="outline" size="sm" className="text-xs">
-                        Xem danh sách bài học
-                      </Button>
-                    </Link>
+            <CardContent className="p-6 space-y-5">
+              <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4">
+                <div className="space-y-1.5">
+                  <div className="text-xs font-semibold text-primary">{nextLessonInfo.courseTitle}</div>
+                  <h2 className="text-xl font-extrabold text-slate-900">{nextLessonInfo.title}</h2>
+                  <div className="flex flex-wrap items-center gap-3 text-xs text-slate-500 pt-1">
+                    <span className="inline-flex items-center gap-1">
+                      <Sparkles className="h-3.5 w-3.5 text-amber-500" />
+                      {nextLessonInfo.vocabCount} từ vựng mới
+                    </span>
+                    <span className="inline-flex items-center gap-1">
+                      <Layers className="h-3.5 w-3.5 text-indigo-500" />
+                      {nextLessonInfo.grammarCount} điểm ngữ pháp
+                    </span>
+                    <span className="inline-flex items-center gap-1">
+                      <Clock className="h-3.5 w-3.5 text-slate-400" />
+                      ~{nextLessonInfo.estimatedMinutes} phút
+                    </span>
                   </div>
                 </div>
-              ) : (
-                <div className="py-8 text-center text-xs text-slate-500">
-                  Chưa có khóa học nào. Vui lòng vào mục Lộ trình để chọn khóa học.
+                <Link href={nextLessonInfo.href} className="shrink-0">
+                  <Button className="gap-2 text-xs font-bold px-5">
+                    <PlayCircle className="h-4 w-4" />
+                    <span>Vào bài học ngay</span>
+                    <ArrowRight className="h-3.5 w-3.5" />
+                  </Button>
+                </Link>
+              </div>
+
+              {metricsAvailable && (
+                <div className="space-y-1.5 pt-2 border-t border-slate-100">
+                  <div className="flex items-center justify-between text-xs text-slate-500">
+                    <span>Tiến độ khóa học hiện tại</span>
+                    <span className="font-bold text-slate-800">
+                      {coursePercent}% ({nextLessonInfo.completedCount}/{nextLessonInfo.totalCount} bài)
+                    </span>
+                  </div>
+                  <Progress value={coursePercent} className="h-2" />
                 </div>
               )}
+
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
+                <Link href={`/courses?lang=${activeLanguage}`} className="text-slate-600 hover:text-primary font-semibold">
+                  Xem toàn bộ {courses.length} khóa học {isGerman ? "Tiếng Đức" : "Tiếng Trung"} →
+                </Link>
+                <Link href={`/practice?lang=${activeLanguage}`} className="text-primary hover:underline font-bold">
+                  Mở Trung tâm Luyện tập (10 dạng bài) →
+                </Link>
+              </div>
             </CardContent>
           </Card>
 
-          {/* QUICK PRACTICE MODULES SHORTCUT (6 INNOVATIVE HUBS) */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
-            <Link
-              href={`/vocabulary?lang=${activeLanguage}`}
-              className="flex flex-col items-center justify-center rounded-xl border border-slate-200 bg-white p-4 text-center hover:border-primary/60 hover:shadow-2xs transition-all group"
-            >
-              <div className="h-10 w-10 rounded-xl bg-primary/10 text-primary flex items-center justify-center mb-2 group-hover:scale-110 transition-transform">
-                <BrainCircuit className="h-5 w-5" />
+          {/* C. DAILY VOCABULARY SPOTLIGHT */}
+          <Card className="border-slate-200 shadow-2xs bg-white">
+            <CardHeader className="p-5 pb-3 border-b border-slate-100 flex flex-row items-center justify-between">
+              <div>
+                <CardTitle className="text-sm font-bold text-slate-900">
+                  Từ vựng hôm nay ({isGerman ? "Tiếng Đức" : "Tiếng Trung"})
+                </CardTitle>
+                <CardDescription className="text-[11px]">
+                  Nghe phát âm, lưu vào sổ từ cá nhân hoặc luyện ngay bằng thẻ SRS SM-2.
+                </CardDescription>
               </div>
-              <span className="font-bold text-xs text-slate-900">Từ Vựng SRS</span>
-              <span className="text-[10px] text-slate-500 mt-0.5">Lặp lại ngắt quãng</span>
-            </Link>
-
-            <Link
-              href="/speed-quiz"
-              className="flex flex-col items-center justify-center rounded-xl border border-amber-200/80 bg-gradient-to-b from-amber-50/40 to-white p-4 text-center hover:border-amber-400 hover:shadow-2xs transition-all group relative overflow-hidden"
-            >
-              <span className="absolute top-1.5 right-1.5 bg-red-600 text-[9px] font-black text-white px-1.5 py-0.2 rounded-full">
-                HOT
-              </span>
-              <div className="h-10 w-10 rounded-xl bg-amber-500/10 text-amber-600 flex items-center justify-center mb-2 group-hover:scale-110 transition-transform">
-                <Zap className="h-5 w-5 fill-amber-500" />
-              </div>
-              <span className="font-bold text-xs text-slate-900">Phản Xạ 60s</span>
-              <span className="text-[10px] text-slate-500 mt-0.5">Tốc độ & Combo</span>
-            </Link>
-
-            <Link
-              href="/shadowing"
-              className="flex flex-col items-center justify-center rounded-xl border border-indigo-200/80 bg-gradient-to-b from-indigo-50/40 to-white p-4 text-center hover:border-indigo-400 hover:shadow-2xs transition-all group relative overflow-hidden"
-            >
-              <span className="absolute top-1.5 right-1.5 bg-primary text-[9px] font-black text-white px-1.5 py-0.2 rounded-full">
-                MỚI
-              </span>
-              <div className="h-10 w-10 rounded-xl bg-indigo-500/10 text-indigo-600 flex items-center justify-center mb-2 group-hover:scale-110 transition-transform">
-                <Volume2 className="h-5 w-5" />
-              </div>
-              <span className="font-bold text-xs text-slate-900">Shadowing Lab</span>
-              <span className="text-[10px] text-slate-500 mt-0.5">Luyện âm & Thu giọng</span>
-            </Link>
-
-            <Link
-              href={`/grammar?lang=${activeLanguage}`}
-              className="flex flex-col items-center justify-center rounded-xl border border-slate-200 bg-white p-4 text-center hover:border-primary/60 hover:shadow-2xs transition-all group"
-            >
-              <div className="h-10 w-10 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center mb-2 group-hover:scale-110 transition-transform">
-                <Layers className="h-5 w-5" />
-              </div>
-              <span className="font-bold text-xs text-slate-900">Ngữ Pháp</span>
-              <span className="text-[10px] text-slate-500 mt-0.5">Quy tắc & Ví dụ</span>
-            </Link>
-
-            <Link
-              href={`/listening?lang=${activeLanguage}`}
-              className="flex flex-col items-center justify-center rounded-xl border border-slate-200 bg-white p-4 text-center hover:border-primary/60 hover:shadow-2xs transition-all group"
-            >
-              <div className="h-10 w-10 rounded-xl bg-emerald-500/10 text-emerald-600 flex items-center justify-center mb-2 group-hover:scale-110 transition-transform">
-                <Headphones className="h-5 w-5" />
-              </div>
-              <span className="font-bold text-xs text-slate-900">Luyện Nghe</span>
-              <span className="text-[10px] text-slate-500 mt-0.5">Audio 0.75x - 1.2x</span>
-            </Link>
-
-            <Link
-              href={`/exams?lang=${activeLanguage}`}
-              className="flex flex-col items-center justify-center rounded-xl border border-slate-200 bg-white p-4 text-center hover:border-primary/60 hover:shadow-2xs transition-all group"
-            >
-              <div className="h-10 w-10 rounded-xl bg-purple-500/10 text-purple-600 flex items-center justify-center mb-2 group-hover:scale-110 transition-transform">
-                <Award className="h-5 w-5" />
-              </div>
-              <span className="font-bold text-xs text-slate-900">Đề thi thực hành</span>
-              <span className="text-[10px] text-slate-500 mt-0.5">Phiên thi chưa khả dụng</span>
-            </Link>
-          </div>
-
-          <div role="status" className="rounded-xl border border-slate-200 bg-slate-50 p-4 text-xs text-slate-700">
-            Gói trả phí chưa khả dụng. Hiện chưa nhận thanh toán hoặc kích hoạt quyền lợi Pro.
-          </div>
-        </div>
-
-        {/* TODAY'S LEARNING GOALS & RECENT ACTIVITY (1 COL) */}
-        <div className="space-y-6">
-          {/* Daily Goals */}
-          <Card className="border-slate-200 shadow-xs">
-            <CardHeader className="py-4 px-5 border-b border-slate-100">
-              <CardTitle className="text-sm font-bold text-slate-900">Mục tiêu hôm nay</CardTitle>
-            </CardHeader>
-            <CardContent className="p-5">
-              <p role="status" className="text-xs leading-relaxed text-slate-600">
-                Mục tiêu và hoạt động trong ngày chưa khả dụng khi tiến độ chưa được lưu bền vững.
-              </p>
-            </CardContent>
-          </Card>
-
-          {/* Quick Exam Shortcut Card */}
-          <Card className="border-purple-200 bg-gradient-to-br from-purple-50/40 via-white to-purple-50/20 shadow-xs">
-            <CardHeader className="p-5 pb-2">
-              <span className="text-[10px] font-bold text-purple-700 uppercase tracking-wider">
-                Danh mục đề thi
-              </span>
-              <CardTitle className="text-sm font-bold text-slate-900 mt-1">
-                {activeLanguage === "de"
-                  ? "Luyện tập tiếng Đức A1"
-                  : "Luyện tập tiếng Trung HSK 1"}
-              </CardTitle>
-              <CardDescription className="text-xs">
-                Đề luyện tập độc lập. Phiên thi, tự lưu bài và điểm hiện chưa khả dụng.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="p-5 pt-3">
-              <Link href={`/exams?lang=${activeLanguage}`}>
-                <Button size="sm" className="w-full bg-purple-700 hover:bg-purple-800 text-xs font-semibold gap-1.5">
-                  <Award className="h-3.5 w-3.5" />
-                  <span>Xem danh mục đề</span>
+              <Link href={`/vocabulary?lang=${activeLanguage}`}>
+                <Button variant="outline" size="sm" className="text-xs h-8 font-semibold">
+                  Luyện tập SRS →
                 </Button>
               </Link>
+            </CardHeader>
+            <CardContent className="p-5 grid grid-cols-1 sm:grid-cols-2 gap-3">
+              {dailyVocab.map((item) => {
+                const isSaved = bookmarkedIds.has(item.id);
+                return (
+                  <div
+                    key={item.id}
+                    className="rounded-xl border border-slate-200 bg-slate-50/50 p-3.5 flex flex-col justify-between gap-2"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          {item.deArticle && (
+                            <span
+                              className={`text-[10px] font-extrabold uppercase px-1.5 py-0.5 rounded ${
+                                item.deArticle === "der"
+                                  ? "bg-blue-100 text-blue-800"
+                                  : item.deArticle === "die"
+                                    ? "bg-rose-100 text-rose-800"
+                                    : "bg-emerald-100 text-emerald-800"
+                              }`}
+                            >
+                              {item.deArticle}
+                            </span>
+                          )}
+                          <span className={`font-bold text-slate-900 ${!isGerman ? "text-lg font-chinese" : "text-sm"}`}>
+                            {item.word}
+                          </span>
+                        </div>
+                        {(item.zhPinyin || item.pronunciation) && (
+                          <div className="text-[11px] font-mono text-primary mt-0.5">
+                            {item.zhPinyin || item.pronunciation}
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="flex items-center gap-1 shrink-0">
+                        <AudioPronounceButton
+                          text={item.word}
+                          language={activeLanguage}
+                          size="sm"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => void handleToggleBookmark(item.id)}
+                          title={isSaved ? "Đã lưu vào sổ từ" : "Lưu từ vào sổ cá nhân"}
+                          className={`p-1.5 rounded-lg border transition-colors ${
+                            isSaved
+                              ? "border-amber-300 bg-amber-50 text-amber-700"
+                              : "border-slate-200 bg-white text-slate-400 hover:text-slate-700"
+                          }`}
+                        >
+                          <Bookmark className={`h-3.5 w-3.5 ${isSaved ? "fill-amber-500" : ""}`} />
+                        </button>
+                      </div>
+                    </div>
+
+                    <div className="text-xs font-semibold text-slate-800">{item.translationVi}</div>
+                    {item.exampleSentence && (
+                      <div className="text-[11px] text-slate-500 border-t border-slate-200/70 pt-1.5 line-clamp-2">
+                        {item.exampleSentence}
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </CardContent>
+          </Card>
+
+          {/* D. RECOMMENDED LEARNING BY 6 SKILLS */}
+          <div className="space-y-3">
+            <div className="flex items-center justify-between">
+              <h3 className="text-sm font-bold text-slate-900">
+                Đề xuất rèn luyện 6 kỹ năng (Phù hợp trình độ {studyPlan.currentLevel})
+              </h3>
+              {stats.weakestSkill && (
+                <Badge variant="warning" className="text-[10px]">
+                  Nên ưu tiên: {stats.weakestSkill.skill} ({stats.weakestSkill.percentage}%)
+                </Badge>
+              )}
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+              {recommendedSkills.map((sk) => {
+                const Icon = sk.icon;
+                const isWeak = stats.weakestSkill?.skill.toLowerCase() === sk.key;
+                return (
+                  <Link
+                    key={sk.key}
+                    href={sk.href}
+                    className={`rounded-xl border bg-white p-4 hover:shadow-xs transition-all flex items-center gap-3 ${
+                      isWeak ? "border-amber-400 ring-1 ring-amber-200" : "border-slate-200 hover:border-slate-300"
+                    }`}
+                  >
+                    <div className={`h-9 w-9 rounded-lg flex items-center justify-center shrink-0 ${sk.color}`}>
+                      <Icon className="h-4 w-4" />
+                    </div>
+                    <div className="min-w-0">
+                      <div className="font-bold text-xs text-slate-900 truncate">{sk.title}</div>
+                      <div className="text-[11px] text-slate-500 truncate">{sk.subtitle}</div>
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* G. 7-DAY WEEKLY LEARNING CALENDAR */}
+          <Card className="border-slate-200 shadow-2xs bg-white">
+            <CardHeader className="p-5 pb-3 border-b border-slate-100 flex flex-row items-center justify-between">
+              <div>
+                <CardTitle className="text-sm font-bold text-slate-900">
+                  Lịch học 7 ngày gần nhất
+                </CardTitle>
+                <CardDescription className="text-[11px]">
+                  Ghi nhận trực tiếp từ các phiên học, ôn tập SRS và bài luyện tập thực tế.
+                </CardDescription>
+              </div>
+              <Link href="/progress" className="text-xs font-semibold text-primary hover:underline">
+                Xem chi tiết →
+              </Link>
+            </CardHeader>
+            <CardContent className="p-5">
+              <div className="grid grid-cols-7 gap-2">
+                {weeklyCalendar.map((day) => {
+                  const hasActivity = day.xp > 0;
+                  return (
+                    <div
+                      key={day.dateKey}
+                      className={`rounded-xl border p-2.5 text-center transition-all ${
+                        day.isToday
+                          ? "border-primary bg-indigo-50/70"
+                          : hasActivity
+                            ? "border-emerald-200 bg-emerald-50/60"
+                            : "border-slate-200/80 bg-slate-50/50"
+                      }`}
+                    >
+                      <div className="text-[10px] font-bold uppercase text-slate-500">
+                        {day.isToday ? "Hôm nay" : day.dayLabel}
+                      </div>
+                      <div className="my-2 flex justify-center">
+                        {hasActivity ? (
+                          <CheckCircle2 className="h-5 w-5 text-emerald-600" />
+                        ) : (
+                          <div className="h-5 w-5 rounded-full border-2 border-dashed border-slate-300" />
+                        )}
+                      </div>
+                      <div className={`text-[11px] font-extrabold ${hasActivity ? "text-emerald-700" : "text-slate-400"}`}>
+                        {day.xp > 0 ? `+${day.xp} XP` : "0 XP"}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
             </CardContent>
           </Card>
         </div>
-      </div>
 
+        {/* RIGHT 4 COLS: E. DAILY GOALS + H. DAILY CHALLENGES + TOOLS/LEADERBOARD */}
+        <div className="lg:col-span-4 space-y-6">
+          {/* E. DAILY LEARNING GOALS */}
+          <Card className="border-slate-200 shadow-2xs bg-white">
+            <CardHeader className="p-5 pb-3 border-b border-slate-100">
+              <div className="flex items-center justify-between">
+                <CardTitle className="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+                  <Target className="h-4 w-4 text-primary" />
+                  <span>Mục tiêu học mỗi ngày</span>
+                </CardTitle>
+                <Link href="/study-plan" className="text-[11px] font-semibold text-primary hover:underline">
+                  Kế hoạch học →
+                </Link>
+              </div>
+            </CardHeader>
+            <CardContent className="p-5 space-y-4">
+              <div>
+                <span className="text-[11px] font-semibold text-slate-500 block mb-2">
+                  Chọn thời lượng mỗi ngày {savingGoal ? "(Đang lưu...)" : ""}:
+                </span>
+                <div className="grid grid-cols-4 gap-1.5">
+                  {GOAL_MINUTES_OPTIONS.map((mins) => (
+                    <button
+                      key={mins}
+                      type="button"
+                      onClick={() => void handleChangeDailyGoal(mins)}
+                      className={`rounded-lg py-1.5 text-xs font-bold border transition-all ${
+                        studyPlan.dailyMinutes === mins
+                          ? "bg-primary text-white border-primary shadow-2xs"
+                          : "bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100"
+                      }`}
+                    >
+                      {mins}p
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="space-y-2.5 text-xs pt-2 border-t border-slate-100">
+                <div className="flex items-center justify-between text-slate-700">
+                  <span>Bài học đề xuất</span>
+                  <span className="font-bold text-slate-900">
+                    {studyPlan.dailyMinutes >= 20 ? "2 bài / ngày" : "1 bài / ngày"}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-slate-700">
+                  <span>Từ vựng SRS cần ôn</span>
+                  <span className="font-bold text-slate-900">
+                    {studyPlan.dailyMinutes >= 20 ? "20 từ / ngày" : "10 từ / ngày"}
+                  </span>
+                </div>
+                <div className="flex items-center justify-between text-slate-700">
+                  <span>Luyện Nghe / Thực hành</span>
+                  <span className="font-bold text-slate-900">1 phiên / ngày</span>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* H. DAILY CHALLENGES */}
+          <Card className="border-slate-200 shadow-2xs bg-white">
+            <CardHeader className="p-5 pb-3 border-b border-slate-100 flex flex-row items-center justify-between">
+              <CardTitle className="text-sm font-bold text-slate-900 flex items-center gap-1.5">
+                <Trophy className="h-4 w-4 text-amber-500" />
+                <span>Nhiệm vụ hôm nay</span>
+              </CardTitle>
+              <Link href="/gamezone/daily-challenges" className="text-[11px] font-semibold text-primary hover:underline">
+                Tất cả →
+              </Link>
+            </CardHeader>
+            <CardContent className="p-4 space-y-3">
+              {challenges.map((ch) => {
+                const pct = Math.min(100, Math.round((ch.currentCount / Math.max(1, ch.targetCount)) * 100));
+                return (
+                  <div
+                    key={ch.id}
+                    className="rounded-xl border border-slate-200/80 bg-slate-50/50 p-3 space-y-2"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <div className="text-xs font-bold text-slate-900">{ch.titleVi}</div>
+                        <div className="text-[11px] text-slate-500">
+                          {ch.currentCount}/{ch.targetCount} · Thưởng +{ch.rewardXp} XP
+                        </div>
+                      </div>
+                      {ch.isClaimed ? (
+                        <Badge variant="success" className="text-[10px]">Đã nhận</Badge>
+                      ) : ch.isCompleted && user ? (
+                        <Button
+                          size="sm"
+                          onClick={() => void handleClaimChallenge(ch)}
+                          disabled={claimingId === ch.id}
+                          className="h-6 text-[10px] px-2 font-bold bg-emerald-600 hover:bg-emerald-700 text-white"
+                        >
+                          {claimingId === ch.id ? "..." : `Nhận +${ch.rewardXp} XP`}
+                        </Button>
+                      ) : (
+                        <Link href={ch.href} className="text-[11px] font-bold text-primary hover:underline shrink-0">
+                          Làm →
+                        </Link>
+                      )}
+                    </div>
+                    <Progress value={pct} className="h-1.5" />
+                  </div>
+                );
+              })}
+            </CardContent>
+          </Card>
+
+          {/* QUICK ECOSYSTEM LINKS: TOOLS & LEADERBOARD */}
+          <div className="grid grid-cols-2 gap-3">
+            <Link
+              href={`/tools?lang=${activeLanguage}`}
+              className="rounded-xl border border-slate-200 bg-white p-4 hover:border-primary/50 transition-all space-y-1.5"
+            >
+              <Wrench className="h-4 w-4 text-primary" />
+              <div className="text-xs font-bold text-slate-900">Công cụ học</div>
+              <div className="text-[11px] text-slate-500">
+                {isGerman ? "der/die/das & Chia động từ" : "Từ điển, Pinyin & Thanh điệu"}
+              </div>
+            </Link>
+
+            <Link
+              href="/leaderboard"
+              className="rounded-xl border border-slate-200 bg-white p-4 hover:border-amber-400 transition-all space-y-1.5"
+            >
+              <Trophy className="h-4 w-4 text-amber-500" />
+              <div className="text-xs font-bold text-slate-900">Bảng xếp hạng</div>
+              <div className="text-[11px] text-slate-500">
+                Xếp hạng XP tuần & tổng
+              </div>
+            </Link>
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
-

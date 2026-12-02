@@ -1,9 +1,11 @@
 import { describe, it, expect } from "vitest";
 import {
   isUserPro,
+  isUserLifetimePro,
   canAccessCourse,
   canAccessExam,
   SUBSCRIPTION_PLANS,
+  LIFETIME_PRO_PRICE_VND,
 } from "@/lib/subscription";
 import { repository } from "@/lib/db/repository";
 import { Course, Examination, Profile } from "@/types";
@@ -112,14 +114,20 @@ describe("Subscription System & Content Gating Audit", () => {
   };
 
   describe("Subscription Plans & Matrix", () => {
-    it("lists the current free access only and does not offer unavailable paid plans", () => {
-      expect(SUBSCRIPTION_PLANS).toHaveLength(1);
+    it("lists the free plan and the 259k VND permanent lifetime Pro upgrade plan", () => {
+      expect(SUBSCRIPTION_PLANS).toHaveLength(2);
 
       const freePlan = SUBSCRIPTION_PLANS.find((p) => p.tier === "free");
       expect(freePlan).toBeDefined();
       expect(freePlan?.priceVnd).toBe(0);
 
-      expect(SUBSCRIPTION_PLANS.some((p) => p.tier === "pro" || p.tier === "vip")).toBe(false);
+      const lifetimePlan = SUBSCRIPTION_PLANS.find((p) => p.id === "plan_pro_lifetime");
+      expect(lifetimePlan).toBeDefined();
+      expect(lifetimePlan?.tier).toBe("pro");
+      expect(lifetimePlan?.priceVnd).toBe(259000);
+      expect(lifetimePlan?.priceVnd).toBe(LIFETIME_PRO_PRICE_VND);
+      expect(lifetimePlan?.billingPeriod).toBe("lifetime");
+      expect(lifetimePlan?.billingCycle).toBe("lifetime");
     });
   });
 
@@ -206,6 +214,22 @@ describe("Subscription System & Content Gating Audit", () => {
       const expectedMin = Date.now() + 360 * 24 * 60 * 60 * 1000;
       expect(expiration).toBeGreaterThan(expectedMin);
     });
+
+    it("successfully upgrades a student to permanent lifetime Pro without expiration", async () => {
+      const studentId = "student_upgrade_lifetime_test";
+      await repository.createProfile({
+        ...freeStudent,
+        id: studentId,
+      });
+
+      const upgraded = await repository.upgradeUserSubscription(studentId, "pro", "lifetime");
+      expect(upgraded.isPremium).toBe(true);
+      expect(upgraded.subscriptionTier).toBe("pro");
+      expect(upgraded.billingCycle).toBe("lifetime");
+      expect(upgraded.subscriptionExpiresAt).toBeUndefined();
+      expect(isUserPro(upgraded)).toBe(true);
+      expect(isUserLifetimePro(upgraded)).toBe(true);
+    });
   });
 
   describe("Expanded Educational Content Verification", () => {
@@ -235,7 +259,7 @@ describe("Subscription System & Content Gating Audit", () => {
       const goetheB1 = SEED_EXAMINATIONS.find((e) => e.id === "exam_goethe_b1_mock");
       expect(goetheB1).toBeDefined();
       expect(goetheB1?.isPro).toBe(true);
-      expect(goetheB1?.durationMinutes).toBe(90);
+      expect(goetheB1?.durationMinutes).toBe(25);
 
       const telcB2 = SEED_EXAMINATIONS.find((e) => e.id === "exam_telc_b2_mock");
       expect(telcB2).toBeDefined();

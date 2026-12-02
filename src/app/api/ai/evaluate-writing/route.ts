@@ -1,26 +1,59 @@
 import { NextRequest, NextResponse } from "next/server";
-import { aiService } from "@/services/ai/ai-service";
 import { z } from "zod";
+import { aiService } from "@/services/ai/ai-service";
+import { getAuthenticatedUser } from "@/lib/auth/server-auth";
+import { enforceRateLimit } from "@/lib/security/rate-limit";
 
-const EvaluateWritingSchema = z.object({
-  language: z.enum(["de", "zh"]).default("de"),
-  targetLevel: z.string().min(1).max(20).default("A1"),
-  prompt: z.string().max(5000).default(""),
-  content: z.string().trim().min(10).max(12000),
-});
+export const maxDuration = 60;
+
+const EvaluateWritingSchema = z
+  .object({
+    language: z.enum(["de", "zh"]).default("de"),
+    targetLevel: z.string().trim().min(1).max(80).default("A1"),
+    prompt: z.string().max(5000).default(""),
+    content: z.string().trim().min(10).max(12000),
+  })
+  .strict();
 
 export async function GET() {
-  return NextResponse.json({ available: aiService.getProviderStatus().isConfigured });
+  const status = await aiService.getProviderStatusAsync();
+  return NextResponse.json({
+    available: status.isConfigured,
+    provider: status.provider,
+  });
 }
 
 export async function POST(request: NextRequest) {
   try {
-    const parsed = EvaluateWritingSchema.safeParse(await request.json());
-    if (!parsed.success) {
-      return NextResponse.json({ error: "Bài viết chưa hợp lệ hoặc vượt quá giới hạn." }, { status: 400 });
+    const authUser = await getAuthenticatedUser(request);
+    if (!authUser) {
+      return NextResponse.json(
+        { error: "Vui lòng đăng nhập để sử dụng tính năng chấm bài viết AI." },
+        { status: 401 }
+      );
     }
 
-    if (!aiService.getProviderStatus().isConfigured) {
+    const rateLimited = enforceRateLimit(
+      request,
+      {
+        namespace: "ai:evaluate-writing",
+        limit: 15,
+        windowMs: 15 * 60_000,
+      },
+      authUser.id
+    );
+    if (rateLimited) return rateLimited;
+
+    const parsed = EvaluateWritingSchema.safeParse(await request.json());
+    if (!parsed.success) {
+      return NextResponse.json(
+        { error: "Bài viết chưa hợp lệ hoặc vượt quá giới hạn." },
+        { status: 400 }
+      );
+    }
+
+    const providerStatus = await aiService.getProviderStatusAsync();
+    if (!providerStatus.isConfigured) {
       return NextResponse.json(
         { error: "Đánh giá bài viết hiện chưa khả dụng vì chưa cấu hình nhà cung cấp AI." },
         { status: 503 }
@@ -35,11 +68,9 @@ export async function POST(request: NextRequest) {
     });
 
     return NextResponse.json(evaluation);
-  } catch (error: any) {
-    return NextResponse.json(
-      { error: error.message || "Nhà cung cấp AI chưa thể đánh giá bài viết." },
-      { status: 502 }
-    );
+  } catch (error: unknown) {
+    const message =
+      error instanceof Error ? error.message : "Nhà cung cấp AI chưa thể đánh giá bài viết.";
+    return NextResponse.json({ error: message }, { status: 502 });
   }
 }
-

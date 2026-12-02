@@ -8,22 +8,24 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import {
-  Gamepad2,
-  Sparkles,
   ArrowLeft,
   Play,
-  Clock,
   ShieldCheck,
-  CheckCircle2,
-  HelpCircle,
-  Zap,
   Target,
   Loader2,
-  Layers,
 } from "lucide-react";
 import { GameDefinition, GameDifficulty } from "@/types/gamezone";
 import { gameZoneReadiness } from "@/config/gamezone-readiness";
 import { resolveGameRouteSelection } from "@/lib/vocabulary-routing";
+
+const CATEGORY_LABELS: Record<string, string> = {
+  vocabulary: "Từ vựng",
+  grammar: "Ngữ pháp",
+  listening: "Luyện nghe",
+  character: "Chữ Hán & Thanh điệu",
+  quick: "Phản xạ nhanh",
+  boss: "Thử thách tổng hợp",
+};
 
 const GAME_BANNER_GRADIENTS: Record<string, string> = {
   "word-master": "bg-gradient-to-r from-blue-600 via-indigo-600 to-indigo-800 bg-indigo-700",
@@ -88,7 +90,12 @@ export default function GameDetailPage() {
           const found = (json.data as GameDefinition[]).find((g) => g.id === gameId || g.slug === gameId);
           if (found) {
             setGame(found);
-            if (found.modes.length > 0) {
+            const compatibleModes = found.modes.filter(
+              (m) => !m.supportedLanguages || m.supportedLanguages.includes(activeLanguage)
+            );
+            if (compatibleModes.length > 0) {
+              setSelectedMode(compatibleModes[0].id);
+            } else if (found.modes.length > 0) {
               setSelectedMode(found.modes[0].id);
             }
           }
@@ -202,7 +209,7 @@ export default function GameDetailPage() {
       <div className={`rounded-3xl ${GAME_BANNER_GRADIENTS[game.id] || "bg-gradient-to-r from-blue-600 via-indigo-600 to-indigo-800 bg-indigo-700"} p-6 sm:p-8 text-white shadow-lg space-y-4`}>
         <div className="flex flex-wrap items-center gap-2">
           <Badge className="bg-white/20 text-white border-white/20 text-xs font-bold py-0.5 px-2.5">
-            {game.category.toUpperCase()}
+            {CATEGORY_LABELS[game.category] || game.category}
           </Badge>
           <Badge className="bg-white/20 text-white border-white/20 text-xs font-bold py-0.5 px-2.5">
             {selectedFrameworkLabel}
@@ -218,7 +225,7 @@ export default function GameDetailPage() {
       </div>
 
       {/* Configuration & Launch Card */}
-      <Card className="border-slate-200 shadow-xs">
+      <Card className="border-slate-200 shadow-sm">
         <CardHeader className="p-6 pb-4">
           <CardTitle className="text-base font-bold text-slate-900 flex items-center gap-2">
             <Target className="h-4 w-4 text-indigo-600" />
@@ -231,28 +238,34 @@ export default function GameDetailPage() {
 
         <CardContent className="p-6 pt-0 space-y-6">
           {/* Mode Selector */}
-          {game.modes.length > 0 && (
-            <div className="space-y-2">
-              <label className="text-xs font-bold text-slate-700 block">Chế độ chơi (Game Mode):</label>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                {game.modes.map((m) => (
-                  <button
-                    key={m.id}
-                    type="button"
-                    onClick={() => setSelectedMode(m.id)}
-                    className={`p-3.5 rounded-xl border text-left transition-all cursor-pointer ${
-                      selectedMode === m.id
-                        ? "border-indigo-600 bg-indigo-50/70 shadow-xs"
-                        : "border-slate-200 hover:border-slate-300 hover:bg-slate-50"
-                    }`}
-                  >
-                    <div className="font-bold text-xs text-slate-900">{m.titleVi}</div>
-                    <div className="text-[11px] text-slate-500 mt-0.5 leading-snug">{m.descriptionVi}</div>
-                  </button>
-                ))}
+          {(() => {
+            const visibleModes = game.modes.filter(
+              (m) => !m.supportedLanguages || m.supportedLanguages.includes(activeLanguage)
+            );
+            if (visibleModes.length === 0) return null;
+            return (
+              <div className="space-y-2">
+                <label className="text-xs font-bold text-slate-700 block">Chế độ chơi:</label>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  {visibleModes.map((m) => (
+                    <button
+                      key={m.id}
+                      type="button"
+                      onClick={() => setSelectedMode(m.id)}
+                      className={`p-3.5 rounded-xl border text-left transition-all cursor-pointer ${
+                        selectedMode === m.id
+                          ? "border-indigo-600 bg-indigo-50/70 shadow-sm"
+                          : "border-slate-200 hover:border-slate-300 hover:bg-slate-50"
+                      }`}
+                    >
+                      <div className="font-bold text-xs text-slate-900">{m.titleVi}</div>
+                      <div className="text-[11px] text-slate-500 mt-0.5 leading-snug">{m.descriptionVi}</div>
+                    </button>
+                  ))}
+                </div>
               </div>
-            </div>
-          )}
+            );
+          })()}
 
           {/* Difficulty Selection */}
           <div className="space-y-2">
@@ -312,7 +325,7 @@ export default function GameDetailPage() {
                   onClick={() => setSelectedDifficulty(d.id as GameDifficulty)}
                   className={`py-2 px-3 rounded-lg text-xs font-bold transition-all text-center border cursor-pointer ${
                     selectedDifficulty === d.id
-                      ? "bg-indigo-700 text-white border-indigo-700 shadow-2xs"
+                      ? "bg-indigo-700 text-white border-indigo-700 shadow-sm"
                       : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
                   }`}
                 >
@@ -333,7 +346,7 @@ export default function GameDetailPage() {
                   onClick={() => setQuestionCount(cnt)}
                   className={`py-1.5 px-4 rounded-lg text-xs font-bold transition-all border cursor-pointer ${
                     questionCount === cnt
-                      ? "bg-indigo-700 text-white border-indigo-700 shadow-2xs"
+                      ? "bg-indigo-700 text-white border-indigo-700 shadow-sm"
                       : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
                   }`}
                 >
@@ -352,7 +365,7 @@ export default function GameDetailPage() {
             </p>
           </div>
 
-          {process.env.NODE_ENV === "production" && (
+          {gameZoneReadiness.status !== "available" && (
             <div role="status" className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-950">
               {gameZoneReadiness.message}
             </div>
@@ -368,12 +381,12 @@ export default function GameDetailPage() {
           <div className="pt-4 border-t border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center gap-2 text-xs text-slate-500">
               <ShieldCheck className="h-4 w-4 text-emerald-600" />
-              <span>Điểm được tính trong phiên. Lịch sử và XP chưa được lưu bền vững.</span>
+              <span>Điểm số, chuỗi đúng và kết quả phiên chơi được chấm trên máy chủ và lưu vào tài khoản.</span>
             </div>
 
             <Button
               onClick={handleStartSession}
-              disabled={isStarting || process.env.NODE_ENV === "production" || isAvailabilityLoading || questionCount < 3 || availableQuestionCount === null}
+              disabled={isStarting || gameZoneReadiness.status !== "available" || isAvailabilityLoading || questionCount < 3 || availableQuestionCount === null}
               className="h-11 px-6 bg-indigo-700 hover:bg-indigo-800 text-white font-bold text-sm shadow-md gap-2 cursor-pointer"
             >
               {isStarting ? (

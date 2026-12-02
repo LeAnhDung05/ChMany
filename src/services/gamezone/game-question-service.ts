@@ -1,6 +1,6 @@
 import { repository } from "@/lib/db/repository";
 import { GameQuestion, GameDifficulty } from "@/types/gamezone";
-import { LanguageCode, VocabularyItem, GrammarTopic, QuestionBankItem } from "@/types";
+import { LanguageCode, GrammarTopic } from "@/types";
 
 export class GameQuestionService {
   private async getDialogueSentenceQuestions(
@@ -158,8 +158,9 @@ export class GameQuestionService {
     frameworkId?: string,
     topic?: string,
     officialOnly?: boolean,
-    difficulty?: GameDifficulty
+    _difficulty?: GameDifficulty
   ): Promise<GameQuestion[]> {
+    void _difficulty;
     const allVocab = await repository.getVocabulary({ language, frameworkId });
     // Keep practice within the requested level; never mix another level to fill a count.
     const normalizeLevel = (value: string) => value.toLowerCase().replace(/\s+/g, "");
@@ -771,30 +772,62 @@ export class GameQuestionService {
     language: LanguageCode,
     level: string,
     count: number,
-    modeId?: string
+    _modeId?: string
   ): Promise<GameQuestion[]> {
+    void _modeId;
     const allGrammar = await repository.getGrammarTopics(language);
-    return allGrammar.slice(0, count).map((g: GrammarTopic, idx: number) => ({
-      id: `q_gb_${language}_${g.id}_${idx}`,
-      questionId: g.id,
-      orderIndex: idx,
-      questionType: "boss_challenge",
-      prompt: `Chiến Đấu Với Trùm Ngữ Pháp: "${g.titleVi}"`,
-      promptVi: `Chủ điểm: ${g.summaryVi}`,
-      options: [
-        g.ruleExplanationVi.slice(0, 80) + "...",
-        "Đáp án bẫy trật tự từ",
-        "Đáp án biến đổi cách sai",
-        "Đáp án chia động từ không theo quy tắc",
-      ].sort(() => 0.5 - Math.random()),
-      expectedAnswer: g.ruleExplanationVi.slice(0, 80) + "...",
-      topic: g.titleVi,
-      level: g.levelCode,
-      language,
-      hintVi: g.summaryVi,
-      grammarExplanationVi: g.ruleExplanationVi,
-      points: 25,
-    }));
+    const levelMatched = allGrammar.filter(
+      (g) => g.levelCode.toLowerCase() === level.toLowerCase()
+    );
+    const pool = levelMatched.length > 0 ? levelMatched : allGrammar;
+    const formatRuleOption = (rule: string) => {
+      const clean = rule.trim().replace(/\s+/g, " ");
+      return clean.length > 110 ? `${clean.slice(0, 107).trimEnd()}...` : clean;
+    };
+
+    return pool.slice(0, count).map((g: GrammarTopic, idx: number) => {
+      const correctOption = formatRuleOption(g.ruleExplanationVi);
+      const otherRules = allGrammar
+        .filter((other) => other.id !== g.id)
+        .map((other) => formatRuleOption(other.ruleExplanationVi))
+        .filter((opt, i, arr) => opt !== correctOption && arr.indexOf(opt) === i);
+
+      const fallbackDistractors =
+        language === "de"
+          ? [
+              "Động từ chia luôn đứng ở vị trí cuối cùng trong mọi câu trần thuật chính.",
+              "Tất cả danh từ tiếng Đức đều dùng mạo từ 'die' ở số ít và không đổi theo cách.",
+              "Tính từ tiếng Đức không bao giờ thay đổi đuôi khi đứng trước danh từ.",
+            ]
+          : [
+              "Trong tiếng Trung, động từ luôn biến đổi đuôi theo ngôi thứ nhất, thứ hai và số nhiều.",
+              "Trợ từ nghi vấn '吗' luôn đứng ở đầu câu trước chủ ngữ để đặt câu hỏi.",
+              "Phó từ phủ định '不' chỉ được phép đứng sau danh từ và không đứng trước động từ.",
+            ];
+
+      const distractors = [...otherRules, ...fallbackDistractors]
+        .filter((opt, i, arr) => opt !== correctOption && arr.indexOf(opt) === i)
+        .slice(0, 3);
+
+      const options = [correctOption, ...distractors].sort(() => 0.5 - Math.random());
+
+      return {
+        id: `q_gb_${language}_${g.id}_${idx}`,
+        questionId: g.id,
+        orderIndex: idx,
+        questionType: "boss_challenge",
+        prompt: `Chiến Đấu Với Trùm Ngữ Pháp: "${g.titleVi}"`,
+        promptVi: `Chọn quy tắc ngữ pháp đúng cho chủ điểm: ${g.summaryVi || g.titleVi}`,
+        options,
+        expectedAnswer: correctOption,
+        topic: g.titleVi,
+        level: g.levelCode,
+        language,
+        hintVi: g.summaryVi,
+        grammarExplanationVi: g.ruleExplanationVi,
+        points: 25,
+      };
+    });
   }
 
   // =========================================================================
@@ -803,8 +836,9 @@ export class GameQuestionService {
   private async generateHanziToneQuestions(
     level: string,
     count: number,
-    modeId?: string
+    _modeId?: string
   ): Promise<GameQuestion[]> {
+    void _modeId;
     const toneChallenges = [
       {
         character: "妈 (mā)",

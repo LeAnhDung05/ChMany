@@ -1,33 +1,26 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
-import { repository } from "@/lib/db/repository";
+import { browserAdminClient } from "@/lib/db/browser-admin-client";
 import { Course, CourseUnit, Lesson, LanguageCode, ContentEditorialStatus } from "@/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import {
-  BookOpen,
   Plus,
   Search,
   Edit2,
   CheckCircle2,
-  Eye,
-  Trash2,
   ChevronDown,
   ChevronRight,
   ArrowUp,
   ArrowDown,
-  Layers,
   FileText,
   Clock,
   ExternalLink,
-  ShieldAlert,
-  AlertCircle,
 } from "lucide-react";
-import { ContentQualityValidator } from "@/services/content/content-quality-validator";
 
 export default function AdminCoursesPage() {
   const [courses, setCourses] = useState<Course[]>([]);
@@ -42,7 +35,6 @@ export default function AdminCoursesPage() {
   const [editingCourse, setEditingCourse] = useState<Course | null>(null);
   const [showAddUnitModal, setShowAddUnitModal] = useState(false);
   const [showAddLessonModal, setShowAddLessonModal] = useState<string | null>(null); // unitId
-  const [editingLesson, setEditingLesson] = useState<Lesson | null>(null);
 
   // Form states
   const [newTitle, setNewTitle] = useState("");
@@ -56,18 +48,18 @@ export default function AdminCoursesPage() {
   const [lessonMinutes, setLessonMinutes] = useState(25);
   const [lessonObjectives, setLessonObjectives] = useState("");
 
-  const loadCourses = async () => {
-    const data = await repository.getCourses();
+  const loadCourses = useCallback(async () => {
+    const { courses: data } = await browserAdminClient.getCourses();
     setCourses(data);
     if (selectedCourseId) {
-      const details = await repository.getCourseById(selectedCourseId);
-      setActiveCourseData(details);
+      const details = await browserAdminClient.getCourseById(selectedCourseId);
+      setActiveCourseData({ course: details.course, units: details.units });
     }
-  };
+  }, [selectedCourseId]);
 
   useEffect(() => {
-    loadCourses();
-  }, [selectedCourseId]);
+    void loadCourses();
+  }, [loadCourses]);
 
   const selectCourse = async (courseId: string) => {
     if (selectedCourseId === courseId) {
@@ -75,8 +67,8 @@ export default function AdminCoursesPage() {
       setActiveCourseData(null);
     } else {
       setSelectedCourseId(courseId);
-      const details = await repository.getCourseById(courseId);
-      setActiveCourseData(details);
+      const details = await browserAdminClient.getCourseById(courseId);
+      setActiveCourseData({ course: details.course, units: details.units });
     }
   };
 
@@ -102,7 +94,7 @@ export default function AdminCoursesPage() {
       completedLessons: 0,
     };
 
-    await repository.createCourse(newC);
+    await browserAdminClient.createCourse(newC);
     setShowAddCourseModal(false);
     setNewTitle("");
     setNewDesc("");
@@ -115,7 +107,7 @@ export default function AdminCoursesPage() {
     e.preventDefault();
     if (!editingCourse) return;
 
-    await repository.updateCourse(editingCourse.id, editingCourse);
+    await browserAdminClient.updateCourse(editingCourse.id, editingCourse);
     setEditingCourse(null);
     setActionNotice("Đã cập nhật thông tin khóa học thành công.");
     await loadCourses();
@@ -127,17 +119,17 @@ export default function AdminCoursesPage() {
       const nextStatus: ContentEditorialStatus = course.isPublished ? "approved" : "published";
       // If course is not yet approved, approve it first when admin triggers publish
       if (!course.isPublished && course.editorialStatus !== "approved") {
-        await repository.updateContentEditorialStatus("course", course.id, "approved", "admin");
+        await browserAdminClient.updateEditorialStatus("course", course.id, "approved");
       }
-      await repository.updateContentEditorialStatus("course", course.id, nextStatus, "admin");
+      await browserAdminClient.updateEditorialStatus("course", course.id, nextStatus);
       setActionNotice(
         nextStatus === "published"
           ? `Đã xuất bản khóa học '${course.titleVi}' cho học viên!`
           : `Đã chuyển khóa học '${course.titleVi}' về chế độ kiểm duyệt (chưa xuất bản).`
       );
       await loadCourses();
-    } catch (err: any) {
-      setActionNotice(`Lỗi: ${err.message}`);
+    } catch (err: unknown) {
+      setActionNotice(`Lỗi: ${err instanceof Error ? err.message : "Không thể cập nhật trạng thái"}`);
     }
   };
 
@@ -155,7 +147,7 @@ export default function AdminCoursesPage() {
       editorialStatus: "pending_review",
     };
 
-    await repository.createUnit(newUnit);
+    await browserAdminClient.createUnit(newUnit);
     setShowAddUnitModal(false);
     setUnitTitle("");
     setActionNotice(`Đã thêm module '${newUnit.titleVi}' vào khóa học.`);
@@ -173,7 +165,7 @@ export default function AdminCoursesPage() {
     units[unitIndex] = units[targetIndex];
     units[targetIndex] = temp;
 
-    await repository.reorderUnits(activeCourseData.course.id, units.map((u) => u.id));
+    await browserAdminClient.reorderUnits(activeCourseData.course.id, units.map((u) => u.id));
     await loadCourses();
   };
 
@@ -189,8 +181,10 @@ export default function AdminCoursesPage() {
       .map((o) => o.trim())
       .filter(Boolean);
 
+    const createdAtTs = Date.now();
+    const newLessonId = `les_${createdAtTs}`;
     const newLesson: Lesson = {
-      id: `les_${Date.now()}`,
+      id: newLessonId,
       unitId,
       languageCode: activeCourseData?.course.languageCode,
       frameworkId: activeCourseData?.course.frameworkId,
@@ -203,8 +197,8 @@ export default function AdminCoursesPage() {
       isPublished: false,
       blocks: [
         {
-          id: `blk_${Date.now()}_1`,
-          lessonId: `les_${Date.now()}`,
+          id: `blk_${createdAtTs}_1`,
+          lessonId: newLessonId,
           blockType: "rich_text",
           content: { title: "Nhập đề bài học", body: `Nội dung giới thiệu bài học ${lessonTitle}.` },
           orderIndex: 1,
@@ -212,7 +206,7 @@ export default function AdminCoursesPage() {
       ],
     };
 
-    await repository.createLesson(newLesson);
+    await browserAdminClient.createLesson(newLesson);
     setShowAddLessonModal(null);
     setLessonTitle("");
     setLessonObjectives("");
@@ -233,7 +227,7 @@ export default function AdminCoursesPage() {
     lessons[lessonIndex] = lessons[targetIndex];
     lessons[targetIndex] = temp;
 
-    await repository.reorderLessons(unitId, lessons.map((l) => l.id));
+    await browserAdminClient.reorderLessons(unitId, lessons.map((l) => l.id));
     await loadCourses();
   };
 
@@ -321,7 +315,7 @@ export default function AdminCoursesPage() {
       </div>
 
       {/* COURSES TABLE */}
-      <Card className="border-slate-200 shadow-2xs">
+      <Card className="border-slate-200 shadow-sm">
         <CardHeader className="p-4 px-6 border-b border-slate-100 flex flex-row items-center justify-between">
           <CardTitle className="text-sm font-bold text-slate-900">
             Danh sách khóa học ({filtered.length})
@@ -434,7 +428,7 @@ export default function AdminCoursesPage() {
                       ) : (
                         <div className="space-y-4">
                           {activeCourseData.units.map((unit, unitIdx) => (
-                            <Card key={unit.id} className="border-slate-200 bg-white shadow-2xs">
+                            <Card key={unit.id} className="border-slate-200 bg-white shadow-sm">
                               <CardHeader className="p-4 bg-slate-50/70 border-b border-slate-100 flex flex-row items-center justify-between">
                                 <div className="flex items-center gap-2">
                                   <span className="h-6 w-6 rounded-md bg-indigo-100 text-indigo-800 font-bold text-xs flex items-center justify-center">

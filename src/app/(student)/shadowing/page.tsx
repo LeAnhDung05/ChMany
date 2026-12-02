@@ -3,9 +3,11 @@
 import { useState, useRef, useEffect } from "react";
 import { useAuthStore } from "@/stores/auth-store";
 import { useRouteLanguage } from "@/hooks/use-route-language";
+import { browserLearningClient } from "@/lib/db/browser-learning-client";
+import { studentDataReadiness } from "@/config/student-data-readiness";
 import { playSpeech } from "@/lib/speech";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import confetti from "canvas-confetti";
 import {
@@ -13,15 +15,12 @@ import {
   Mic,
   Square,
   Play,
-  RotateCcw,
   Sparkles,
   CheckCircle2,
   ChevronRight,
   ChevronLeft,
   Star,
   Repeat,
-  Flame,
-  Award,
 } from "lucide-react";
 
 interface ShadowingItem {
@@ -136,7 +135,9 @@ const SHADOWING_ITEMS: ShadowingItem[] = [
 export default function ShadowingPage() {
   const { user } = useAuthStore();
   const { activeLanguage } = useRouteLanguage();
-  const [selectedScript, setSelectedScript] = useState<"simplified" | "traditional">("simplified");
+  const [selectedScript, setSelectedScript] = useState<"simplified" | "traditional">(
+    user?.preferredChineseScript === "traditional" ? "traditional" : "simplified"
+  );
   const [currentIndex, setCurrentIndex] = useState(0);
   const [speechRate, setSpeechRate] = useState<0.75 | 1.0>(1.0);
   const [isLooping, setIsLooping] = useState(false);
@@ -153,22 +154,63 @@ export default function ShadowingPage() {
   const audioChunksRef = useRef<Blob[]>([]);
   const recordTimerRef = useRef<NodeJS.Timeout | null>(null);
   const userAudioRef = useRef<HTMLAudioElement | null>(null);
+  const audioUrlRef = useRef<string | null>(null);
+  const loopTimerRef = useRef<NodeJS.Timeout | null>(null);
+
+  // Sync preferred Chinese script from user profile
+  useEffect(() => {
+    if (user?.preferredChineseScript) {
+      setSelectedScript(user.preferredChineseScript);
+    }
+  }, [user?.preferredChineseScript]);
+
+  // Reset sentence index when switching language
+  useEffect(() => {
+    setCurrentIndex(0);
+  }, [activeLanguage]);
 
   // Filter items matching active language
   const items = SHADOWING_ITEMS.filter((item) => item.languageCode === activeLanguage);
   const currentItem = items[currentIndex] || items[0];
 
-  // Reset recording when changing sentence
-  useEffect(() => {
+  const clearRecordedAudio = () => {
+    if (audioUrlRef.current) {
+      URL.revokeObjectURL(audioUrlRef.current);
+      audioUrlRef.current = null;
+    }
     setAudioUrl(null);
+  };
+
+  // Reset recording when changing sentence or language, and clean up timers/URLs on unmount
+  useEffect(() => {
+    clearRecordedAudio();
     setIsRecording(false);
     setEvaluationFeedback(null);
     setRecordingSeconds(0);
+    if (loopTimerRef.current) {
+      clearTimeout(loopTimerRef.current);
+      loopTimerRef.current = null;
+    }
+    setIsPlayingModel(false);
   }, [currentIndex, activeLanguage]);
 
-  // Model audio playback with loop support
+  useEffect(() => {
+    return () => {
+      if (audioUrlRef.current) {
+        URL.revokeObjectURL(audioUrlRef.current);
+      }
+      if (recordTimerRef.current) clearInterval(recordTimerRef.current);
+      if (loopTimerRef.current) clearTimeout(loopTimerRef.current);
+    };
+  }, []);
+
+  // Model audio playback using genuine playSpeech onEnd callback with loop support
   const handlePlayModel = () => {
     if (!currentItem) return;
+    if (loopTimerRef.current) {
+      clearTimeout(loopTimerRef.current);
+      loopTimerRef.current = null;
+    }
     setIsPlayingModel(true);
 
     const textToSpeak =
@@ -176,23 +218,36 @@ export default function ShadowingPage() {
         ? currentItem.traditionalText
         : currentItem.text;
 
-    playSpeech(textToSpeak, activeLanguage, speechRate);
+    const variant =
+      activeLanguage === "zh" && selectedScript === "traditional" ? "taiwan" : "standard";
 
-    // If looping, play again after a short pause
-    if (isLooping) {
-      setTimeout(() => {
-        playSpeech(textToSpeak, activeLanguage, speechRate);
-      }, 3500);
-    }
-
-    setTimeout(() => {
-      setIsPlayingModel(false);
-    }, 3000);
+    playSpeech(
+      textToSpeak,
+      activeLanguage,
+      speechRate,
+      () => {
+        if (isLooping) {
+          loopTimerRef.current = setTimeout(() => {
+            playSpeech(
+              textToSpeak,
+              activeLanguage,
+              speechRate,
+              () => setIsPlayingModel(false),
+              { variant }
+            );
+          }, 500);
+        } else {
+          setIsPlayingModel(false);
+        }
+      },
+      { variant }
+    );
   };
 
   // Start Mic Recording
   const handleStartRecording = async () => {
     try {
+      clearRecordedAudio();
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       const recorder = new MediaRecorder(stream);
       mediaRecorderRef.current = recorder;
@@ -205,6 +260,7 @@ export default function ShadowingPage() {
       recorder.onstop = () => {
         const audioBlob = new Blob(audioChunksRef.current, { type: "audio/webm" });
         const url = URL.createObjectURL(audioBlob);
+        audioUrlRef.current = url;
         setAudioUrl(url);
         stream.getTracks().forEach((track) => track.stop());
       };
@@ -251,10 +307,31 @@ export default function ShadowingPage() {
     } else {
       setEvaluationFeedback("Đừng nản lòng! Hãy bật tốc độ 0.75x nghe lại từng âm và nhại lại theo nhịp.");
     }
+
+    if (user && studentDataReadiness.durablePersistence && currentItem && rating !== "practice") {
+      const xpAmount = rating === "perfect" ? 15 : 10;
+      const todayKey = new Date().toISOString().slice(0, 10);
+      void browserLearningClient
+        .awardPracticeXp({
+          amount: xpAmount,
+          source: "shadowing",
+          descriptionVi: `Luyện phát âm Shadowing (${currentItem.level})`,
+          idempotencyKey: `shadowing:${currentItem.id}:${todayKey}`,
+          metadata: { itemId: currentItem.id, rating, language: activeLanguage },
+        })
+        .then((res) => {
+          if (res.xpResult?.awarded) {
+            setEvaluationFeedback((prev) =>
+              prev ? `${prev} (Đã cộng +${xpAmount} XP lên máy chủ)` : `Đã cộng +${xpAmount} XP!`
+            );
+          }
+        })
+        .catch(() => {});
+    }
   };
 
   return (
-    <div className="max-w-3xl mx-auto space-y-6 pb-12 select-none">
+    <div className="max-w-3xl mx-auto space-y-6 pb-12">
       {/* HEADER */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
@@ -268,7 +345,7 @@ export default function ShadowingPage() {
             </Badge>
           </div>
           <p className="text-xs text-slate-500 mt-0.5">
-            Kỹ thuật nhại âm bản xứ (Shadowing) giúp làm chủ phát âm chuẩn, nhịp điệu và ngữ điệu tự nhiên.
+            Kỹ thuật nhại âm (Shadowing) kết hợp phát âm trình duyệt Web Speech API giúp luyện nhịp điệu, ngữ điệu và phản xạ nói.
           </p>
         </div>
 
@@ -278,7 +355,7 @@ export default function ShadowingPage() {
             <button
               onClick={() => setSelectedScript("simplified")}
               className={`px-3 py-1 rounded-lg font-semibold transition-all ${
-                selectedScript === "simplified" ? "bg-white text-primary shadow-xs" : "text-slate-600"
+                selectedScript === "simplified" ? "bg-white text-primary shadow-sm" : "text-slate-600"
               }`}
             >
               Giản thể (简体)
@@ -286,7 +363,7 @@ export default function ShadowingPage() {
             <button
               onClick={() => setSelectedScript("traditional")}
               className={`px-3 py-1 rounded-lg font-semibold transition-all ${
-                selectedScript === "traditional" ? "bg-white text-primary shadow-xs" : "text-slate-600"
+                selectedScript === "traditional" ? "bg-white text-primary shadow-sm" : "text-slate-600"
               }`}
             >
               Phồn thể (繁體)
@@ -314,7 +391,7 @@ export default function ShadowingPage() {
               onClick={() => setSpeechRate(speechRate === 1.0 ? 0.75 : 1.0)}
               className={`px-2.5 py-1 rounded-lg text-xs font-bold transition-all border ${
                 speechRate === 0.75
-                  ? "bg-amber-100 border-amber-300 text-amber-900 shadow-xs"
+                  ? "bg-amber-100 border-amber-300 text-amber-900 shadow-sm"
                   : "bg-white border-slate-200 text-slate-600 hover:bg-slate-50"
               }`}
               title="Chỉnh tốc độ giọng đọc mẫu"
@@ -326,7 +403,7 @@ export default function ShadowingPage() {
               onClick={() => setIsLooping(!isLooping)}
               className={`p-1.5 rounded-lg border text-xs font-bold transition-all ${
                 isLooping
-                  ? "bg-indigo-100 border-indigo-300 text-indigo-900 shadow-xs"
+                  ? "bg-indigo-100 border-indigo-300 text-indigo-900 shadow-sm"
                   : "bg-white border-slate-200 text-slate-400 hover:bg-slate-50"
               }`}
               title="Lặp lại tự động 2 lần"
@@ -374,7 +451,7 @@ export default function ShadowingPage() {
             {/* MODEL VOICE BUTTON */}
             <div className="p-4 rounded-xl border-2 border-primary/20 bg-gradient-to-b from-indigo-50/30 to-white flex flex-col justify-between items-center text-center space-y-3">
               <span className="text-[11px] font-bold text-primary uppercase tracking-wider">
-                Giọng Đọc Chuẩn Bản Xứ
+                Phát Âm Mẫu (Trình Duyệt)
               </span>
               <Button
                 onClick={handlePlayModel}
@@ -407,7 +484,7 @@ export default function ShadowingPage() {
                 <Button
                   onClick={handleStartRecording}
                   variant="outline"
-                  className="w-full h-11 border-rose-300 text-rose-700 hover:bg-rose-50 font-bold text-xs gap-2 rounded-xl shadow-xs"
+                  className="w-full h-11 border-rose-300 text-rose-700 hover:bg-rose-50 font-bold text-xs gap-2 rounded-xl shadow-sm"
                 >
                   <Mic className="h-4 w-4 text-rose-600" />
                   <span>{audioUrl ? "Thu âm lại giọng bạn" : "Bắt đầu thu âm giọng bạn"}</span>

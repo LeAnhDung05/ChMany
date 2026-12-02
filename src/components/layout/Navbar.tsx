@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter } from "next/navigation";
+import { usePathname } from "next/navigation";
 import { siteConfig } from "@/config/site";
 import { useAuthStore } from "@/stores/auth-store";
 import { useRouteLanguage } from "@/hooks/use-route-language";
@@ -11,7 +11,6 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
@@ -27,8 +26,6 @@ import {
   ChevronDown,
   Sparkles,
   BookOpen,
-  Award,
-  PenTool,
   Crown,
   Zap,
   Volume2,
@@ -38,11 +35,10 @@ import {
 } from "lucide-react";
 import { useState, useEffect } from "react";
 import { AIPersonalTutorDrawer } from "@/components/ai/AIPersonalTutorDrawer";
-import { isUserPro } from "@/lib/subscription";
+import { isUserLifetimePro, isUserPro } from "@/lib/subscription";
 
 export function Navbar() {
   const pathname = usePathname();
-  const router = useRouter();
   const { user: rawUser, logout } = useAuthStore();
   const { activeLanguage, setActiveLanguage } = useRouteLanguage();
   const [mounted, setMounted] = useState(false);
@@ -62,11 +58,20 @@ export function Navbar() {
     return null;
   }
 
+  const handleLogout = async () => {
+    setMobileMenuOpen(false);
+    await logout();
+    if (typeof window !== "undefined") {
+      window.location.assign("/");
+    }
+  };
+
   // Determine primary role
   const isSuperAdmin = user?.roles.includes("super_admin") || user?.roles.includes("admin");
   const isTeacher = user?.roles.includes("teacher");
   const isStudent = !isSuperAdmin && !isTeacher;
   const isProUser = isUserPro(user);
+  const isLifetimeProUser = isUserLifetimePro(user);
 
   // Grouped active check for practice tools
   const isPracticeActive =
@@ -78,7 +83,7 @@ export function Navbar() {
 
   return (
     <header className="sticky top-0 z-40 w-full border-b border-border/80 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/80 select-none">
-      <div className="max-w-7xl mx-auto w-full flex h-16 items-center justify-between px-4 sm:px-6 flex-nowrap">
+      <div className="max-w-7xl mx-auto w-full flex h-16 items-center justify-between gap-3 px-4 sm:px-6 flex-nowrap">
         {/* LEFT: BRAND LOGO */}
         <div className="flex items-center shrink-0">
           <Link
@@ -86,6 +91,7 @@ export function Navbar() {
             className="flex items-center shrink-0 transition-opacity hover:opacity-90 py-1"
             title={siteConfig.name}
           >
+            {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={siteConfig.logo || "/images/logo.png"}
               alt={siteConfig.name}
@@ -98,28 +104,35 @@ export function Navbar() {
         {/* CENTER: STREAMLINED DESKTOP NAVIGATION */}
         <nav className="hidden lg:flex items-center gap-3 xl:gap-5 text-xs xl:text-[13px] font-semibold whitespace-nowrap">
           <Link
-            href="/learn"
+            href="/beginner"
             className={`transition-colors hover:text-primary ${
-              pathname.startsWith("/learn") ? "text-primary font-bold" : "text-slate-600"
+              pathname.startsWith("/beginner") ? "text-primary font-bold" : "text-slate-600"
             }`}
           >
-            Lộ trình học
+            Từ số 0
           </Link>
           <Link
             href="/courses"
             className={`transition-colors hover:text-primary ${
-              pathname.startsWith("/courses") ? "text-primary font-bold" : "text-slate-600"
+              pathname.startsWith("/courses") || pathname.startsWith("/learn")
+                ? "text-primary font-bold"
+                : "text-slate-600"
             }`}
           >
-            Khóa học
+            Giáo trình
           </Link>
 
-          {/* Dropdown: Luyện tập (SRS, Ngữ pháp, Phản xạ 60s, Shadowing, Kho học liệu) */}
+          {/* Dropdown: Luyện tập (Practice, SRS, Ngữ pháp, Truyện, Công cụ, Shadowing) */}
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <button
                 className={`flex items-center gap-1 transition-colors hover:text-primary outline-none focus:outline-none cursor-pointer ${
-                  isPracticeActive ? "text-primary font-bold" : "text-slate-600"
+                  isPracticeActive ||
+                  pathname.startsWith("/practice") ||
+                  pathname.startsWith("/stories") ||
+                  pathname.startsWith("/tools")
+                    ? "text-primary font-bold"
+                    : "text-slate-600"
                 }`}
               >
                 <span>Luyện tập</span>
@@ -128,8 +141,23 @@ export function Navbar() {
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start" className="w-80 bg-white p-2 shadow-xl rounded-xl border border-slate-200">
               <div className="px-2 py-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                Công cụ rèn luyện kỹ năng
+                Công cụ rèn luyện & Tra cứu
               </div>
+
+              <DropdownMenuItem asChild>
+                <Link
+                  href="/practice"
+                  className="flex items-start gap-3 p-2 rounded-lg cursor-pointer hover:bg-slate-50 transition-colors"
+                >
+                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary/10 text-primary shrink-0 mt-0.5">
+                    <Zap className="h-4 w-4" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="font-bold text-xs text-slate-900">Trung tâm Luyện tập (10 dạng bài)</div>
+                    <div className="text-[11px] text-slate-500 line-clamp-1">Sắp xếp câu, điền từ, nghe chép & dịch câu</div>
+                  </div>
+                </Link>
+              </DropdownMenuItem>
               
               <DropdownMenuItem asChild>
                 <Link
@@ -148,11 +176,26 @@ export function Navbar() {
 
               <DropdownMenuItem asChild>
                 <Link
+                  href="/stories"
+                  className="flex items-start gap-3 p-2 rounded-lg cursor-pointer hover:bg-slate-50 transition-colors"
+                >
+                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-50 text-amber-600 shrink-0 mt-0.5">
+                    <BookOpen className="h-4 w-4" />
+                  </div>
+                  <div className="flex-1 min-w-0">
+                    <div className="font-bold text-xs text-slate-900">Truyện song ngữ tương tác</div>
+                    <div className="text-[11px] text-slate-500 line-clamp-1">Đọc truyện Đức/Trung kèm audio & lưu từ mới</div>
+                  </div>
+                </Link>
+              </DropdownMenuItem>
+
+              <DropdownMenuItem asChild>
+                <Link
                   href="/grammar"
                   className="flex items-start gap-3 p-2 rounded-lg cursor-pointer hover:bg-slate-50 transition-colors"
                 >
                   <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600 shrink-0 mt-0.5">
-                    <BookOpen className="h-4 w-4" />
+                    <Library className="h-4 w-4" />
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="font-bold text-xs text-slate-900">Ngữ pháp chuyên sâu</div>
@@ -163,20 +206,15 @@ export function Navbar() {
 
               <DropdownMenuItem asChild>
                 <Link
-                  href="/speed-quiz"
-                  className="flex items-start gap-3 p-2 rounded-lg cursor-pointer hover:bg-amber-50/60 transition-colors"
+                  href="/tools"
+                  className="flex items-start gap-3 p-2 rounded-lg cursor-pointer hover:bg-slate-50 transition-colors"
                 >
-                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-amber-50 text-amber-600 shrink-0 mt-0.5">
-                    <Zap className="h-4 w-4 fill-amber-400" />
+                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-100 text-slate-700 shrink-0 mt-0.5">
+                    <Sparkles className="h-4 w-4" />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-1.5">
-                      <span className="font-bold text-xs text-slate-900">Thử thách Phản xạ 60s</span>
-                      <span className="px-1.5 py-0.2 text-[9px] font-black uppercase tracking-wider bg-amber-100 text-amber-800 rounded">
-                        HOT
-                      </span>
-                    </div>
-                    <div className="text-[11px] text-slate-500 line-clamp-1">Đấu trí tốc độ & tích lũy combo</div>
+                    <div className="font-bold text-xs text-slate-900">Công cụ học (Từ điển · Pinyin · der/die/das)</div>
+                    <div className="text-[11px] text-slate-500 line-clamp-1">Chia động từ Đức, chuyển Giản/Phồn & thanh điệu</div>
                   </div>
                 </Link>
               </DropdownMenuItem>
@@ -184,34 +222,14 @@ export function Navbar() {
               <DropdownMenuItem asChild>
                 <Link
                   href="/shadowing"
-                  className="flex items-start gap-3 p-2 rounded-lg cursor-pointer hover:bg-purple-50/60 transition-colors"
+                  className="flex items-start gap-3 p-2 rounded-lg cursor-pointer hover:bg-slate-50 transition-colors"
                 >
                   <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-purple-50 text-purple-600 shrink-0 mt-0.5">
                     <Volume2 className="h-4 w-4" />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-1.5">
-                      <span className="font-bold text-xs text-slate-900">Phòng luyện Shadowing</span>
-                      <span className="px-1.5 py-0.2 text-[9px] font-black uppercase tracking-wider bg-purple-100 text-purple-800 rounded">
-                        MỚI
-                      </span>
-                    </div>
-                    <div className="text-[11px] text-slate-500 line-clamp-1">Nhại âm chuẩn bản xứ & đối chiếu</div>
-                  </div>
-                </Link>
-              </DropdownMenuItem>
-
-              <DropdownMenuItem asChild>
-                <Link
-                  href="/learning-resources"
-                  className="flex items-start gap-3 p-2 rounded-lg cursor-pointer hover:bg-blue-50/60 transition-colors"
-                >
-                  <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-blue-50 text-blue-600 shrink-0 mt-0.5">
-                    <Library className="h-4 w-4" />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="font-bold text-xs text-slate-900">Kho tài liệu & PDF</div>
-                    <div className="text-[11px] text-slate-500 line-clamp-1">Giáo trình, audio mẫu & cẩm nang thi</div>
+                    <div className="font-bold text-xs text-slate-900">Phòng luyện phát âm Shadowing</div>
+                    <div className="text-[11px] text-slate-500 line-clamp-1">Nghe mẫu bản xứ & đối chiếu ngữ điệu</div>
                   </div>
                 </Link>
               </DropdownMenuItem>
@@ -222,14 +240,11 @@ export function Navbar() {
           <Link
             href="/gamezone"
             className={`flex items-center gap-1.5 transition-colors hover:text-primary ${
-              pathname.startsWith("/gamezone") ? "text-primary font-black" : "text-slate-600 font-semibold"
+              pathname.startsWith("/gamezone") ? "text-primary font-bold" : "text-slate-600 font-semibold"
             }`}
           >
-            <Gamepad2 className="h-4 w-4 text-indigo-600" />
-            <span>GameZone</span>
-            <span className="px-1.5 py-0.2 text-[9px] font-black uppercase tracking-wider bg-gradient-to-r from-purple-600 to-indigo-600 text-white rounded-full shadow-2xs">
-              MỚI
-            </span>
+            <Gamepad2 className="h-4 w-4 text-slate-500" />
+            <span>Trò chơi</span>
           </Link>
 
           <Link
@@ -238,16 +253,16 @@ export function Navbar() {
               pathname.startsWith("/exams") ? "text-primary font-bold" : "text-slate-600"
             }`}
           >
-            Đề thi thử
+            Thi thử
           </Link>
 
           <Link
-            href="/pricing"
+            href="/leaderboard"
             className={`transition-colors hover:text-primary ${
-              pathname === "/pricing" ? "text-primary font-bold" : "text-slate-600"
+              pathname.startsWith("/leaderboard") ? "text-primary font-bold" : "text-slate-600"
             }`}
           >
-            Bảng giá
+            Xếp hạng
           </Link>
 
           {user && (
@@ -265,38 +280,8 @@ export function Navbar() {
           )}
         </nav>
 
-        {/* RIGHT: VIP PRO & ROLE-AWARE USER MENU (PHƯƠNG ÁN 3) */}
-        <div className="flex items-center gap-2 sm:gap-2.5 shrink-0 whitespace-nowrap">
-          {/* PERSISTENT DESKTOP LANGUAGE SWITCHER */}
-          <div className="hidden md:flex items-center rounded-full border border-slate-200 bg-slate-100/90 p-0.5 text-xs shadow-2xs">
-            <button
-              type="button"
-              onClick={() => setActiveLanguage("de")}
-              className={`flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold transition-all ${
-                activeLanguage === "de"
-                  ? "bg-white text-slate-900 shadow-xs"
-                  : "text-slate-600 hover:text-slate-900"
-              }`}
-              title="Chuyển sang Tiếng Đức (CEFR A1-C2)"
-            >
-              <span>🇩🇪</span>
-              <span className="hidden xl:inline">Đức</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveLanguage("zh")}
-              className={`flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-bold transition-all ${
-                activeLanguage === "zh"
-                  ? "bg-white text-slate-900 shadow-xs"
-                  : "text-slate-600 hover:text-slate-900"
-              }`}
-              title="Chuyển sang Tiếng Trung (HSK / TOCFL)"
-            >
-              <span>🇨🇳</span>
-              <span className="hidden xl:inline">Trung</span>
-            </button>
-          </div>
-
+        {/* RIGHT: VIP PRO & ROLE-AWARE USER MENU */}
+        <div className="flex items-center gap-2 shrink-0 whitespace-nowrap">
           {user ? (
             <div className="flex items-center gap-2">
               {/* AI PERSONAL TUTOR LAUNCHER */}
@@ -304,37 +289,37 @@ export function Navbar() {
                 size="sm"
                 variant="outline"
                 onClick={() => setShowAITutor(true)}
-                className="h-8 border-indigo-200 bg-indigo-50/70 hover:bg-indigo-100 text-indigo-700 font-bold text-xs px-2.5 rounded-full shadow-2xs gap-1.5 shrink-0"
+                className="h-8 border-indigo-200 bg-indigo-50/70 hover:bg-indigo-100 text-indigo-700 font-bold text-xs px-2.5 rounded-full shadow-sm gap-1.5 shrink-0"
                 title="Mở Gia Sư AI ChMany"
               >
                 <Bot className="h-3.5 w-3.5 text-indigo-600" />
                 <span className="hidden xl:inline">Gia Sư AI</span>
               </Button>
 
-              {/* VIP PRO BADGE OR UPGRADE BUTTON */}
+              {/* VIP PRO BADGE OR LIFETIME UPGRADE CTA */}
               {isProUser ? (
-                <Badge className="bg-gradient-to-r from-amber-500 via-amber-600 to-amber-700 text-white font-extrabold text-[10px] px-2.5 py-0.5 gap-1 shadow-xs border border-amber-300 shrink-0">
-                  <Crown className="h-3 w-3 fill-amber-200 text-amber-100" />
-                  <span>Quyền mở rộng</span>
+                <Badge className="bg-amber-50 text-amber-800 font-bold text-[10px] px-2.5 py-0.5 gap-1 border border-amber-200 shrink-0">
+                  <Crown className="h-3 w-3 text-amber-600" />
+                  <span>{isLifetimeProUser ? "Pro Vĩnh Viễn" : "Toàn quyền"}</span>
                 </Badge>
               ) : (
-                <Button
-                  size="sm"
-                  variant="outline"
-                  disabled
-                  className="h-8 text-xs font-semibold px-3 py-1 rounded-full shrink-0"
-                  title="Gói trả phí chưa mở bán"
-                >
-                  <Zap className="h-3.5 w-3.5 fill-amber-200" />
-                  <span className="hidden sm:inline">Pro chưa khả dụng</span>
-                </Button>
+                <Link href="/pricing" className="hidden sm:inline-flex shrink-0">
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="h-8 border-amber-300 bg-amber-50/90 hover:bg-amber-100 text-amber-900 font-extrabold text-xs px-2.5 rounded-full gap-1 shadow-sm"
+                  >
+                    <Crown className="h-3.5 w-3.5 text-amber-600" />
+                    <span>Nâng cấp 259k</span>
+                  </Button>
+                </Link>
               )}
 
               {/* User Avatar & Compact Role Trigger */}
               <DropdownMenu>
                 <DropdownMenuTrigger asChild>
                   <button
-                    className={`flex items-center gap-2 rounded-full p-1 pl-1.5 pr-2.5 border transition-all duration-200 focus:outline-none hover:shadow-xs cursor-pointer ${
+                    className={`flex items-center gap-2 rounded-full p-1 pl-1.5 pr-2.5 border transition-all duration-200 focus:outline-none hover:shadow-sm cursor-pointer ${
                       isSuperAdmin
                         ? "border-purple-200 bg-purple-50/70 hover:bg-purple-100/70"
                         : isTeacher
@@ -406,7 +391,7 @@ export function Navbar() {
                     }`}
                   >
                     <div className="flex items-center gap-3">
-                      <Avatar className="h-10 w-10 text-sm shadow-xs">
+                      <Avatar className="h-10 w-10 text-sm shadow-sm">
                         <AvatarFallback
                           className={`font-bold text-sm ${
                             isSuperAdmin
@@ -426,7 +411,7 @@ export function Navbar() {
                           </p>
                           {isProUser ? (
                             <Badge className="bg-amber-500 text-white font-black text-[9px] px-1.5 py-0 shrink-0">
-                              Quyền mở rộng
+                              {isLifetimeProUser ? "Pro Vĩnh Viễn" : "Quyền mở rộng"}
                             </Badge>
                           ) : (
                             <Badge
@@ -515,22 +500,12 @@ export function Navbar() {
                         <span>Hồ sơ & Tuỳ chọn học tập</span>
                       </Link>
                     </DropdownMenuItem>
-
-                    <DropdownMenuItem disabled className="flex items-center justify-between px-3 py-2 text-xs rounded-lg my-1 border border-slate-200">
-                      <span className="flex items-center gap-2">
-                        <Crown className="h-4 w-4 text-slate-500" />
-                        <span>{isProUser ? "Quyền truy cập tài khoản" : "Gói Pro/VIP chưa mở bán"}</span>
-                      </span>
-                      <span className="text-[9px] px-1.5 py-0.5 bg-slate-100 text-slate-600 rounded font-black">
-                        {isProUser ? "ĐƯỢC CẤP" : "CHƯA CÓ"}
-                      </span>
-                    </DropdownMenuItem>
                   </div>
 
                   <DropdownMenuSeparator className="my-1.5" />
 
                   <DropdownMenuItem
-                    onClick={logout}
+                    onClick={handleLogout}
                     className="flex items-center gap-2 px-3 py-1.5 text-xs text-rose-600 hover:bg-rose-50 hover:text-rose-700 font-semibold cursor-pointer rounded-lg transition-colors"
                   >
                     <LogOut className="h-4 w-4" />
@@ -553,7 +528,7 @@ export function Navbar() {
               <Link href="/register">
                 <Button
                   size="sm"
-                  className="text-xs font-bold h-8 px-3.5 shadow-xs bg-primary hover:bg-primary/90 text-white rounded-lg"
+                  className="text-xs font-bold h-8 px-3.5 shadow-sm bg-primary hover:bg-primary/90 text-white rounded-lg"
                 >
                   Đăng ký
                 </Button>
@@ -684,12 +659,10 @@ export function Navbar() {
                 }`}
               >
                 <span className="flex items-center gap-2">
-                  <Zap className="h-3.5 w-3.5 text-amber-500 fill-amber-400" />
-                  <span>Thử thách Phản xạ 60s</span>
+                  <Zap className="h-3.5 w-3.5 text-amber-500" />
+                  <span>Phản xạ từ vựng 60s</span>
                 </span>
-                <span className="px-1.5 py-0.5 text-[9px] font-bold uppercase bg-amber-100 text-amber-800 rounded">
-                  HOT
-                </span>
+                <span className="text-[10px] text-slate-400">Tốc độ</span>
               </Link>
               <Link
                 href="/shadowing"
@@ -700,11 +673,9 @@ export function Navbar() {
               >
                 <span className="flex items-center gap-2">
                   <Volume2 className="h-3.5 w-3.5 text-purple-500" />
-                  <span>Phòng luyện Shadowing</span>
+                  <span>Phòng luyện phát âm Shadowing</span>
                 </span>
-                <span className="px-1.5 py-0.5 text-[9px] font-bold uppercase bg-purple-100 text-purple-800 rounded">
-                  MỚI
-                </span>
+                <span className="text-[10px] text-slate-400">Ngữ điệu</span>
               </Link>
               <button
                 type="button"
@@ -712,32 +683,28 @@ export function Navbar() {
                   setMobileMenuOpen(false);
                   setShowAITutor(true);
                 }}
-                className="flex items-center justify-between py-2 px-3 rounded-lg font-bold text-indigo-700 bg-indigo-50/80 hover:bg-indigo-100 transition-colors w-full text-left"
+                className="flex items-center justify-between py-2 px-3 rounded-lg font-semibold text-indigo-700 bg-indigo-50/70 hover:bg-indigo-100 transition-colors w-full text-left"
               >
                 <span className="flex items-center gap-2">
                   <Bot className="h-3.5 w-3.5 text-indigo-600" />
-                  <span>Gia Sư Cá Nhân AI</span>
+                  <span>Trợ lý Học thuật AI</span>
                 </span>
-                <span className="px-1.5 py-0.5 text-[9px] font-bold uppercase bg-indigo-200 text-indigo-900 rounded">
-                  AI PRO
-                </span>
+                <span className="text-[10px] text-indigo-600 font-medium">Hỏi đáp</span>
               </button>
               <Link
                 href="/gamezone"
                 onClick={() => setMobileMenuOpen(false)}
-                className={`flex items-center justify-between py-2 px-3 rounded-lg font-bold transition-colors ${
+                className={`flex items-center justify-between py-2 px-3 rounded-lg font-semibold transition-colors ${
                   pathname.startsWith("/gamezone")
-                    ? "bg-indigo-100 text-indigo-900"
-                    : "text-indigo-700 bg-indigo-50/70 hover:bg-indigo-100"
+                    ? "bg-primary/10 text-primary font-bold"
+                    : "text-slate-700 hover:bg-slate-50"
                 }`}
               >
                 <span className="flex items-center gap-2">
                   <Gamepad2 className="h-4 w-4 text-indigo-600" />
-                  <span>ChMany GameZone</span>
+                  <span>Trò chơi học tập (GameZone)</span>
                 </span>
-                <span className="px-1.5 py-0.5 text-[9px] font-black uppercase bg-gradient-to-r from-purple-600 to-indigo-600 text-white rounded-full">
-                  MỚI
-                </span>
+                <span className="text-[10px] text-slate-400">Tương tác</span>
               </Link>
             </div>
           </div>
@@ -775,7 +742,9 @@ export function Navbar() {
               >
                 Giá và trạng thái dịch vụ
               </Link>
-              {user?.roles.includes("admin") && (
+              {user?.roles.some((r) =>
+                ["admin", "super_admin", "teacher", "content_editor"].includes(r)
+              ) && (
                 <Link
                   href="/admin/dashboard"
                   onClick={() => setMobileMenuOpen(false)}
@@ -783,6 +752,16 @@ export function Navbar() {
                 >
                   Hệ thống Quản trị (CMS)
                 </Link>
+              )}
+              {user && (
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="flex items-center gap-2 py-2 px-3 rounded-lg font-semibold text-rose-600 hover:bg-rose-50 transition-colors w-full text-left"
+                >
+                  <LogOut className="h-3.5 w-3.5" />
+                  <span>Đăng xuất về trang chủ</span>
+                </button>
               )}
             </div>
           </div>

@@ -96,13 +96,14 @@ export class GameScoringService {
 
   /**
    * Normalizes sentence text for comparison:
-   * Strips extra spaces, trailing punctuation (. ! ? 。), and lowercases for Latin text.
+   * Strips extra spaces, internal/trailing punctuation (. , ! ? ; 。 ， ！ ？ ； 、), and lowercases for Latin text.
    */
   private normalizeSentence(str: string, language: GameQuestion["language"]): string {
     const normalized = str
       .trim()
-      .replace(/[.!?。！？\s]+$/g, "")
+      .replace(/[.,!?;:。，！？；：、]+/g, " ")
       .replace(/\s+/g, " ")
+      .trim()
       .toLowerCase();
     return language === "zh" ? normalized.replace(/\s+/g, "") : normalized;
   }

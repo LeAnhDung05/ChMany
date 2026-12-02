@@ -15,7 +15,7 @@ const CreateSessionSchema = z.object({
 });
 
 export async function POST(req: NextRequest) {
-  if (process.env.NODE_ENV === "production") {
+  if (gameZoneReadiness.status !== "available") {
     return NextResponse.json(
       { success: false, error: gameZoneReadiness.message, code: "GAME_SESSIONS_NOT_PERSISTED" },
       { status: 503 }
@@ -56,7 +56,7 @@ export async function POST(req: NextRequest) {
     });
 
     // Return sanitized session for client
-    const sanitized = gameSessionService.getSession(session.id, true);
+    const sanitized = await gameSessionService.getSessionAsync(session.id, true);
 
     return NextResponse.json({
       success: true,

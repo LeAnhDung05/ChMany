@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
 import { CurriculumHeader } from "@/components/admin/curriculum/CurriculumHeader";
 import { Card } from "@/components/ui/card";
@@ -9,13 +9,6 @@ import { Button } from "@/components/ui/button";
 import {
   Lightbulb,
   Sparkles,
-  ArrowRight,
-  Clock,
-  UserCheck,
-  CheckCircle2,
-  AlertTriangle,
-  Brain,
-  Layers,
 } from "lucide-react";
 import { CurriculumGap, LanguageCode } from "@/types";
 
@@ -24,7 +17,7 @@ export default function CurriculumRecommendationsPage() {
   const [gaps, setGaps] = useState<CurriculumGap[]>([]);
   const [language, setLanguage] = useState<LanguageCode | "all">("all");
 
-  const fetchRecommendations = async () => {
+  const fetchRecommendations = useCallback(async () => {
     setLoading(true);
     try {
       const url = `/api/curriculum/gaps?status=new,confirmed,proposed${language !== "all" ? `&language=${language}` : ""}`;
@@ -38,11 +31,11 @@ export default function CurriculumRecommendationsPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [language]);
 
   useEffect(() => {
-    fetchRecommendations();
-  }, [language]);
+    void fetchRecommendations();
+  }, [fetchRecommendations]);
 
   return (
     <div className="space-y-6">
@@ -95,7 +88,7 @@ export default function CurriculumRecommendationsPage() {
         {gaps.map((gap) => (
           <Card
             key={gap.id}
-            className="p-5 bg-white border-slate-200/80 shadow-xs hover:border-indigo-300 transition-all space-y-3"
+            className="p-5 bg-white border-slate-200/80 shadow-sm hover:border-indigo-300 transition-all space-y-3"
           >
             <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 pb-3 border-b border-slate-100">
               <div className="space-y-1">

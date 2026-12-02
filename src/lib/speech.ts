@@ -53,7 +53,7 @@ export function getAudioPreferences(): AudioPreferences {
       const stored = JSON.parse(raw) as Partial<AudioPreferences>;
       return { ...DEFAULT_AUDIO_PREFERENCES, ...stored, voiceEngine: "browser_speech" };
     }
-  } catch (e) {
+  } catch {
     // Ignore storage parse errors
   }
   return { ...DEFAULT_AUDIO_PREFERENCES };
@@ -69,7 +69,7 @@ export function setAudioPreferences(updates: Partial<AudioPreferences>): AudioPr
     try {
       localStorage.setItem(PREFERENCES_STORAGE_KEY, JSON.stringify(updated));
       window.dispatchEvent(new CustomEvent("chmany_audio_preferences_changed", { detail: updated }));
-    } catch (e) {
+    } catch {
       // Ignore storage write errors
     }
   }
@@ -88,7 +88,7 @@ export function stopSpeech(): void {
     if ("speechSynthesis" in window) {
       try {
         window.speechSynthesis.cancel();
-      } catch (e) {
+      } catch {
         // Ignore
       }
     }

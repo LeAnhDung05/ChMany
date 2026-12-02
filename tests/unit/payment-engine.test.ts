@@ -34,6 +34,42 @@ describe("Commercial Payment Engine (PayOS / VietQR Napas)", () => {
     expect(res.qrImageUrl).toContain("199000");
   });
 
+  it("should create a 259,000 VND permanent lifetime Pro order and activate permanently on webhook", async () => {
+    const res = await paymentService.createSubscriptionOrder(testUserId, {
+      tier: "pro",
+      billingCycle: "lifetime",
+      paymentMethod: "vietqr_payos",
+    });
+
+    expect(res.success).toBe(true);
+    expect(res.order.tier).toBe("pro");
+    expect(res.order.billingCycle).toBe("lifetime");
+    expect(res.order.amountVnd).toBe(259000);
+    expect(res.order.originalAmountVnd).toBe(259000);
+    expect(res.qrImageUrl).toContain("259000");
+
+    const webhookResult = await paymentService.processPaymentWebhook({
+      code: "00",
+      desc: "Success",
+      data: {
+        orderCode: res.order.orderCode,
+        amount: 259000,
+        description: res.order.paymentMemo,
+        reference: "TX_LIFETIME_259K",
+        transactionDateTime: new Date().toISOString(),
+      },
+    });
+
+    expect(webhookResult.success).toBe(true);
+    expect(webhookResult.order?.status).toBe("completed");
+
+    const profile = await repository.getProfile(testUserId);
+    expect(profile?.isPremium).toBe(true);
+    expect(profile?.subscriptionTier).toBe("pro");
+    expect(profile?.billingCycle).toBe("lifetime");
+    expect(profile?.subscriptionExpiresAt).toBeUndefined();
+  });
+
   it("should calculate correct discount and amount for Yearly Pro plan", async () => {
     const res = await paymentService.createSubscriptionOrder(
       testUserId,
@@ -58,30 +94,36 @@ describe("Commercial Payment Engine (PayOS / VietQR Napas)", () => {
   });
 
   it("should correctly verify HMAC SHA256 webhook signatures", () => {
+    const prevKey = process.env.PAYOS_CHECKSUM_KEY;
     const secretKey = "test_secret_key_12345";
     process.env.PAYOS_CHECKSUM_KEY = secretKey;
-    const customService = new CommercialPaymentService();
+    try {
+      const customService = new CommercialPaymentService();
 
-    const payloadData = {
-      orderCode: 123456,
-      amount: 199000,
-      description: "CHMANY 123456",
-    };
+      const payloadData = {
+        orderCode: 123456,
+        amount: 199000,
+        description: "CHMANY 123456",
+      };
 
-    // Construct valid signature
-    const sortedKeys = Object.keys(payloadData).sort();
-    const dataString = sortedKeys.map((k) => `${k}=${(payloadData as any)[k]}`).join("&");
-    const validSignature = crypto.createHmac("sha256", secretKey).update(dataString).digest("hex");
+      // Construct valid signature
+      const sortedKeys = Object.keys(payloadData).sort();
+      const dataString = sortedKeys.map((k) => `${k}=${(payloadData as Record<string, unknown>)[k]}`).join("&");
+      const validSignature = crypto.createHmac("sha256", secretKey).update(dataString).digest("hex");
 
-    expect(customService.verifyWebhookSignature(payloadData, validSignature)).toBe(true);
+      expect(customService.verifyWebhookSignature(payloadData, validSignature)).toBe(true);
 
-    // Tampered payload
-    expect(
-      customService.verifyWebhookSignature(
-        { ...payloadData, amount: 99999 },
-        validSignature
-      )
-    ).toBe(false);
+      // Tampered payload
+      expect(
+        customService.verifyWebhookSignature(
+          { ...payloadData, amount: 99999 },
+          validSignature
+        )
+      ).toBe(false);
+    } finally {
+      if (prevKey === undefined) delete process.env.PAYOS_CHECKSUM_KEY;
+      else process.env.PAYOS_CHECKSUM_KEY = prevKey;
+    }
   });
 
   it("should process payment webhook and authoritatively upgrade user subscription", async () => {

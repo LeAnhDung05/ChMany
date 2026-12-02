@@ -1,7 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
-import Link from "next/link";
+import React, { useState, useEffect, useCallback } from "react";
 import {
   Compass,
   Search,
@@ -9,37 +8,27 @@ import {
   ShieldCheck,
   CheckCircle2,
   AlertTriangle,
-  XCircle,
   Play,
   RotateCw,
   ExternalLink,
   BookOpen,
-  Filter,
   Plus,
-  ArrowRight,
   Layers,
   HelpCircle,
   FileText,
   Clock,
   Globe,
-  Award,
   Zap,
   Info,
-  Send,
   Eye,
-  Trash2,
   Check,
   X,
   Target,
   BarChart3,
-  ListChecks,
   Database,
-  Calendar,
   DollarSign,
   Cpu,
   BookmarkCheck,
-  ChevronRight,
-  TrendingUp,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -52,8 +41,6 @@ import {
   ResearchJob,
   DiscoveredResource,
   GeneratedLearningContent,
-  TrustTier,
-  LicenseType,
 } from "@/types/research";
 import { LanguageCode } from "@/types";
 
@@ -80,8 +67,7 @@ export default function CurriculumResearchAdminPage() {
   // Modals & drawers
   const [showCreateJob, setShowCreateJob] = useState(false);
   const [showImportUrl, setShowImportUrl] = useState(false);
-  const [showAddSource, setShowAddSource] = useState(false);
-  const [viewLogsJobId, setViewLogsJobId] = useState<string | null>(null);
+  const [, setShowAddSource] = useState(false);
   const [manualUrl, setManualUrl] = useState("");
 
   // Job creation form
@@ -100,23 +86,7 @@ export default function CurriculumResearchAdminPage() {
     autoStart: true,
   });
 
-  // New source form
-  const [newSourceForm, setNewSourceForm] = useState({
-    name: "",
-    domain: "",
-    baseUrl: "",
-    language: "de" as LanguageCode,
-    institution: "",
-    country: "Germany",
-    description: "",
-    sourceType: "official_authority",
-    trustTier: "TIER_A" as TrustTier,
-    licenseType: "all_rights_reserved" as LicenseType,
-    targetFrameworks: "cefr",
-    targetLevels: "A1, A2, B1",
-  });
-
-  const fetchData = async () => {
+  const fetchData = useCallback(async () => {
     setLoading(true);
     try {
       const [sourcesRes, jobsRes, discoveriesRes, contentRes, searchStatusRes, gapsRes, coverageRes] = await Promise.all([
@@ -134,9 +104,9 @@ export default function CurriculumResearchAdminPage() {
       if (discoveriesRes.success) setDiscoveries(discoveriesRes.discoveries || []);
       if (contentRes.success) {
         setGeneratedContent(contentRes.content || []);
-        if (contentRes.content?.length > 0 && !reviewItem) {
+        if (contentRes.content?.length > 0) {
           const pending = contentRes.content.find((c: any) => c.generationStatus === "awaiting_approval") || contentRes.content[0];
-          setReviewItem(pending);
+          setReviewItem((prev) => prev ?? pending);
         }
       }
       if (searchStatusRes.success) setProviderStatus(searchStatusRes.providerStatus);
@@ -148,11 +118,11 @@ export default function CurriculumResearchAdminPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, []);
 
   useEffect(() => {
-    fetchData();
-  }, []);
+    void fetchData();
+  }, [fetchData]);
 
   const handleCreateJob = async (e: React.FormEvent) => {
     e.preventDefault();

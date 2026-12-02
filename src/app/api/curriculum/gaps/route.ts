@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
 import { repository } from "@/lib/db/repository";
-import { getAuthenticatedUser } from "@/lib/auth/server-auth";
+import { authorizeRoute } from "@/lib/auth/server-auth";
 import {
   LanguageCode,
   CurriculumFramework,
@@ -10,7 +11,25 @@ import {
   GapClassification,
 } from "@/types";
 
+const CURRICULUM_ROLES = ["admin", "super_admin", "teacher", "content_editor"] as const;
+
+const CreateGapSchema = z.object({
+  objectiveId: z.string().trim().max(120).optional(),
+  language: z.enum(["de", "zh"]),
+  framework: z.enum(["cefr", "goethe", "telc", "osd", "testdaf", "hsk_legacy", "hsk_3_0", "tocfl"]),
+  level: z.string().trim().min(1).max(40),
+  skill: z.enum(["vocabulary", "grammar", "listening", "reading", "writing", "speaking", "exam"]),
+  classification: z.enum(["curriculum_gap", "learner_performance_gap", "quality_gap", "exam_alignment_gap"]).default("curriculum_gap"),
+  priority: z.enum(["critical", "high", "medium", "low"]).default("medium"),
+  titleVi: z.string().trim().min(3).max(240),
+  descriptionVi: z.string().trim().min(3).max(2000),
+  recommendedActionVi: z.string().trim().max(2000).optional(),
+});
+
 export async function GET(request: NextRequest) {
+  const auth = await authorizeRoute(request, [...CURRICULUM_ROLES]);
+  if (auth.response) return auth.response;
+
   try {
     const searchParams = request.nextUrl.searchParams;
     const language = (searchParams.get("language") as LanguageCode) || undefined;
@@ -44,40 +63,53 @@ export async function GET(request: NextRequest) {
         learnerGaps: gaps.filter((g) => g.classification === "learner_performance_gap").length,
       },
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     return NextResponse.json(
-      { success: false, error: error.message || "Lỗi máy chủ khi lấy danh sách lỗ hổng" },
+      {
+        success: false,
+        error: error instanceof Error ? error.message : "Lỗi máy chủ khi lấy danh sách lỗ hổng",
+      },
       { status: 500 }
     );
   }
 }
 
 export async function POST(request: NextRequest) {
+  const auth = await authorizeRoute(request, [...CURRICULUM_ROLES]);
+  if (auth.response) return auth.response;
+
   try {
-    const user = await getAuthenticatedUser(request);
-    if (!user) return NextResponse.json({ success: false, error: "Yêu cầu đăng nhập." }, { status: 401 });
-    if (!user.roles.some((role) => ["admin", "super_admin", "teacher", "content_editor"].includes(role))) {
-      return NextResponse.json({ success: false, error: "Yêu cầu quyền quản lý giáo trình." }, { status: 403 });
+    const rawBody = await request.json().catch(() => null);
+    const parsed = CreateGapSchema.safeParse(rawBody);
+    if (!parsed.success) {
+      return NextResponse.json(
+        { success: false, error: "Dữ liệu lỗ hổng giáo trình không hợp lệ", details: parsed.error.issues },
+        { status: 400 }
+      );
     }
-    const body = await request.json();
 
     const actor = {
-      id: user.id,
-      name: user.fullName,
+      id: auth.user.id,
+      name: auth.user.fullName,
     };
 
-    const newGap = repository.createCurriculumGap(body, actor);
+    const newGap = repository.createCurriculumGap(
+      parsed.data as unknown as Parameters<typeof repository.createCurriculumGap>[0],
+      actor
+    );
 
     return NextResponse.json({
       success: true,
       gap: newGap,
       message: "Tạo mới lỗ hổng giáo trình thành công",
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     return NextResponse.json(
-      { success: false, error: error.message || "Không thể tạo mới lỗ hổng giáo trình" },
+      {
+        success: false,
+        error: error instanceof Error ? error.message : "Không thể tạo mới lỗ hổng giáo trình",
+      },
       { status: 400 }
     );
   }
 }
-

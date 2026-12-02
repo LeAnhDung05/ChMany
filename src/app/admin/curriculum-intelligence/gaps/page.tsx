@@ -1,32 +1,20 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { CurriculumHeader } from "@/components/admin/curriculum/CurriculumHeader";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
-  AlertTriangle,
   CheckCircle2,
-  XCircle,
-  HelpCircle,
   Sparkles,
   Search,
-  Filter,
-  UserCheck,
   Eye,
   History,
-  FileSpreadsheet,
-  Clock,
-  ShieldCheck,
   ChevronRight,
-  TrendingUp,
 } from "lucide-react";
 import {
   CurriculumGap,
-  GapWorkflowStatus,
-  GapPriority,
-  GapClassification,
   LanguageCode,
 } from "@/types";
 
@@ -44,7 +32,7 @@ export default function CurriculumGapsPage() {
   const [actionLoading, setActionLoading] = useState(false);
   const [actionFeedback, setActionFeedback] = useState<{ success: boolean; message: string } | null>(null);
 
-  const fetchGaps = async () => {
+  const fetchGaps = useCallback(async () => {
     setLoading(true);
     try {
       const params = new URLSearchParams();
@@ -57,17 +45,18 @@ export default function CurriculumGapsPage() {
       const data = await res.json();
       if (data.success) {
         setGaps(data.gaps || []);
-        if (selectedGap) {
-          const updated = data.gaps.find((g: CurriculumGap) => g.id === selectedGap.id);
-          if (updated) setSelectedGap(updated);
-        }
+        setSelectedGap((prev) => {
+          if (!prev) return null;
+          const updated = data.gaps.find((g: CurriculumGap) => g.id === prev.id);
+          return updated || prev;
+        });
       }
     } catch (e) {
       console.error("Failed to load gaps:", e);
     } finally {
       setLoading(false);
     }
-  };
+  }, [language, priorityFilter, statusFilter, classificationFilter]);
 
   const loadGapDetails = async (gap: CurriculumGap) => {
     setSelectedGap(gap);
@@ -84,8 +73,8 @@ export default function CurriculumGapsPage() {
   };
 
   useEffect(() => {
-    fetchGaps();
-  }, [language, priorityFilter, statusFilter, classificationFilter]);
+    void fetchGaps();
+  }, [fetchGaps]);
 
   // Execute Workflow Action
   const handleWorkflowAction = async (action: string, payload: any = {}) => {
@@ -140,7 +129,7 @@ export default function CurriculumGapsPage() {
       <CurriculumHeader onRefresh={fetchGaps} isRefreshing={loading} />
 
       {/* Filter Toolbar */}
-      <Card className="p-4 bg-white border-slate-200/80 shadow-xs space-y-3">
+      <Card className="p-4 bg-white border-slate-200/80 shadow-sm space-y-3">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div className="flex-1 relative">
             <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
@@ -227,7 +216,7 @@ export default function CurriculumGapsPage() {
                   className={`p-4 rounded-xl border transition-all cursor-pointer bg-white ${
                     isSelected
                       ? "border-indigo-500 ring-2 ring-indigo-500/10 shadow-sm"
-                      : "border-slate-200/80 hover:border-indigo-200 shadow-xs"
+                      : "border-slate-200/80 hover:border-indigo-200 shadow-sm"
                   }`}
                 >
                   <div className="flex items-start justify-between gap-3 mb-2">
@@ -319,7 +308,7 @@ export default function CurriculumGapsPage() {
         {/* Right Column (1 Col): Detail & Workflow Action Center */}
         <div>
           {selectedGap ? (
-            <Card className="p-5 bg-white border-slate-200/80 shadow-xs space-y-4 sticky top-6">
+            <Card className="p-5 bg-white border-slate-200/80 shadow-sm space-y-4 sticky top-6">
               {/* Header */}
               <div className="pb-3 border-b border-slate-100 space-y-1">
                 <div className="flex items-center justify-between">

@@ -1,27 +1,18 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState, useCallback } from "react";
 import { useSearchParams } from "next/navigation";
 import { CurriculumHeader } from "@/components/admin/curriculum/CurriculumHeader";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import {
-  FileSpreadsheet,
-  Sparkles,
   CheckCircle2,
-  Clock,
-  Layers,
-  BookOpen,
-  HelpCircle,
-  ExternalLink,
-  ShieldCheck,
-  ChevronRight,
   ListOrdered,
 } from "lucide-react";
 import { CurriculumContentPlan } from "@/types";
 
-export default function CurriculumContentPlansPage() {
+function CurriculumContentPlansInner() {
   const searchParams = useSearchParams();
   const selectedParam = searchParams.get("selected");
   const gapIdParam = searchParams.get("gapId");
@@ -31,7 +22,7 @@ export default function CurriculumContentPlansPage() {
   const [selectedPlan, setSelectedPlan] = useState<CurriculumContentPlan | null>(null);
   const [actionFeedback, setActionFeedback] = useState<string | null>(null);
 
-  const fetchPlans = async () => {
+  const fetchPlans = useCallback(async () => {
     setLoading(true);
     try {
       const url = `/api/curriculum/content-plans${gapIdParam ? `?gapId=${gapIdParam}` : ""}`;
@@ -53,11 +44,11 @@ export default function CurriculumContentPlansPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [gapIdParam, selectedParam]);
 
   useEffect(() => {
-    fetchPlans();
-  }, [gapIdParam, selectedParam]);
+    void fetchPlans();
+  }, [fetchPlans]);
 
   const handleUpdateStatus = async (planId: string, status: string) => {
     try {
@@ -75,7 +66,7 @@ export default function CurriculumContentPlansPage() {
         }
         setTimeout(() => setActionFeedback(null), 4000);
       }
-    } catch (e: any) {
+    } catch {
       setActionFeedback("Lỗi khi cập nhật kế hoạch");
     }
   };
@@ -103,7 +94,7 @@ export default function CurriculumContentPlansPage() {
                   className={`p-4 rounded-xl border transition-all cursor-pointer bg-white ${
                     isSelected
                       ? "border-indigo-500 ring-2 ring-indigo-500/10 shadow-sm"
-                      : "border-slate-200/80 hover:border-indigo-200 shadow-xs"
+                      : "border-slate-200/80 hover:border-indigo-200 shadow-sm"
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2 mb-1.5">
@@ -143,7 +134,7 @@ export default function CurriculumContentPlansPage() {
         {/* Right Column (2 Cols): Detailed Content Plan Proposal */}
         <div className="lg:col-span-2">
           {selectedPlan ? (
-            <Card className="p-6 bg-white border-slate-200/80 shadow-xs space-y-6">
+            <Card className="p-6 bg-white border-slate-200/80 shadow-sm space-y-6">
               {/* Header */}
               <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 pb-4 border-b border-slate-100">
                 <div className="space-y-1.5">
@@ -353,6 +344,20 @@ export default function CurriculumContentPlansPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+export default function CurriculumContentPlansPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="p-8 text-center text-xs text-slate-500">
+          Đang tải kế hoạch biên soạn học liệu...
+        </div>
+      }
+    >
+      <CurriculumContentPlansInner />
+    </Suspense>
   );
 }
 

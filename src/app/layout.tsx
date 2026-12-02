@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { Be_Vietnam_Pro, Inter } from "next/font/google";
+import { Be_Vietnam_Pro, Inter, Noto_Sans_SC } from "next/font/google";
 import { siteConfig } from "@/config/site";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
@@ -19,6 +19,14 @@ const inter = Inter({
   display: "swap",
 });
 
+const notoSansSc = Noto_Sans_SC({
+  weight: ["400", "500", "700"],
+  subsets: ["latin"],
+  variable: "--font-noto-sans-sc",
+  display: "swap",
+  preload: false,
+});
+
 export const metadata: Metadata = {
   title: {
     default: siteConfig.title,
@@ -26,6 +34,26 @@ export const metadata: Metadata = {
   },
   description: siteConfig.description,
   metadataBase: new URL(siteConfig.url),
+  openGraph: {
+    type: "website",
+    locale: "vi_VN",
+    url: siteConfig.url,
+    siteName: siteConfig.name,
+    title: siteConfig.title,
+    description: siteConfig.description,
+    images: [
+      {
+        url: siteConfig.logo,
+        alt: siteConfig.title,
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: siteConfig.title,
+    description: siteConfig.description,
+    images: [siteConfig.logo],
+  },
 };
 
 export default function RootLayout({
@@ -34,10 +62,15 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="vi" className={`scroll-smooth ${beVietnamPro.variable} ${inter.variable}`}>
+    <html
+      lang="vi"
+      className={`scroll-smooth ${beVietnamPro.variable} ${inter.variable} ${notoSansSc.variable}`}
+    >
       <body className="min-h-screen bg-background font-sans text-foreground antialiased flex flex-col justify-between">
         <div className="flex-1 flex flex-col">
-          <Suspense fallback={<div className="h-16 border-b border-border bg-white" aria-hidden="true" />}>
+          <Suspense
+            fallback={<div className="h-16 border-b border-border bg-white" aria-hidden="true" />}
+          >
             <Navbar />
           </Suspense>
           <main className="flex-1">{children}</main>
@@ -47,4 +80,3 @@ export default function RootLayout({
     </html>
   );
 }
-

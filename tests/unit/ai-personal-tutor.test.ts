@@ -67,11 +67,22 @@ describe("AI Personal Tutor Service (Step 7)", () => {
     expect(res.detailedAnalysisVi).toMatch(/phó từ|mức độ/i);
   });
 
-  it("confirms correct German sentences without false positives", async () => {
+  it("flags mixed German-Vietnamese sentences instead of falsely approving them", async () => {
     const res = await aiPersonalTutorService.correctSentence({
       language: "de",
       level: "A1",
       sentence: "Guten Tag, ich heiße Nam và tôi học tiếng Đức.",
+    });
+
+    expect(res.isCorrect).toBe(false);
+    expect(res.detailedAnalysisVi).toContain("tiếng Việt");
+  });
+
+  it("confirms valid German sentences without false positives", async () => {
+    const res = await aiPersonalTutorService.correctSentence({
+      language: "de",
+      level: "A1",
+      sentence: "Guten Tag, ich heiße Nam und ich lerne Deutsch.",
     });
 
     expect(res.isCorrect).toBe(true);

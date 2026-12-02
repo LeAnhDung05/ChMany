@@ -4,7 +4,12 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useAuthStore } from "@/stores/auth-store";
 import { useRouteLanguage } from "@/hooks/use-route-language";
-import { repository } from "@/lib/db/repository";
+import { browserLearningClient } from "@/lib/db/browser-learning-client";
+import {
+  classifyPersistenceError,
+  PersistenceStatusBanner,
+  type PersistenceStatusInfo,
+} from "@/components/shared/PersistenceStatusBanner";
 import { summarizeExamSkills } from "@/lib/analytics-summary";
 import { ExamResult } from "@/types";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -21,6 +26,7 @@ export default function AnalyticsPage() {
   const { activeLanguage, setActiveLanguage } = useRouteLanguage();
   const [results, setResults] = useState<ExamResult[]>([]);
   const [isLoadingResults, setIsLoadingResults] = useState(true);
+  const [statusInfo, setStatusInfo] = useState<PersistenceStatusInfo>({ state: "idle" });
   const skillSummaries = summarizeExamSkills(results);
   const weakestSkill = skillSummaries.reduce<(typeof skillSummaries)[number] | null>(
     (weakest, current) => !weakest || current.percentage < weakest.percentage ? current : weakest,
@@ -49,11 +55,18 @@ export default function AnalyticsPage() {
         return;
       }
       setIsLoadingResults(true);
+      setStatusInfo({ state: "syncing", message: "Đang tải phân tích bài thi..." });
       try {
-        const data = await repository.getExamResultsByUserId(user.id);
-        if (isCurrent) setResults(data.filter((r) => r.languageCode === activeLanguage));
-      } catch {
-        if (isCurrent) setResults([]);
+        const data = await browserLearningClient.getExamResultsByUser();
+        if (isCurrent) {
+          setResults(data.filter((r) => r.languageCode === activeLanguage));
+          setStatusInfo({ state: "idle" });
+        }
+      } catch (err) {
+        if (isCurrent) {
+          setResults([]);
+          setStatusInfo(classifyPersistenceError(err));
+        }
       } finally {
         if (isCurrent) setIsLoadingResults(false);
       }
@@ -67,6 +80,9 @@ export default function AnalyticsPage() {
 
   return (
     <div className="space-y-8">
+      {statusInfo.state !== "idle" && statusInfo.state !== "syncing" && (
+        <PersistenceStatusBanner status={statusInfo} />
+      )}
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
@@ -82,17 +98,15 @@ export default function AnalyticsPage() {
         <div className="flex rounded-lg border border-slate-200 bg-slate-50 p-1 text-xs">
           <button
             onClick={() => setActiveLanguage("de")}
-            className={`px-3 py-1 rounded-md font-semibold transition-all ${
-              activeLanguage === "de" ? "bg-amber-500 text-white" : "text-slate-600"
-            }`}
+            className={`px-3 py-1 rounded-md font-semibold transition-all ${activeLanguage === "de" ? "bg-amber-500 text-white" : "text-slate-600"
+              }`}
           >
             🇩🇪 Tiếng Đức
           </button>
           <button
             onClick={() => setActiveLanguage("zh")}
-            className={`px-3 py-1 rounded-md font-semibold transition-all ${
-              activeLanguage === "zh" ? "bg-red-600 text-white" : "text-slate-600"
-            }`}
+            className={`px-3 py-1 rounded-md font-semibold transition-all ${activeLanguage === "zh" ? "bg-red-600 text-white" : "text-slate-600"
+              }`}
           >
             🇨🇳 Tiếng Trung
           </button>
@@ -101,7 +115,7 @@ export default function AnalyticsPage() {
 
       {/* Evidence-based skill summary */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <Card className="border-slate-200 shadow-2xs">
+        <Card className="border-slate-200 shadow-sm">
           <CardHeader className="p-6 pb-2">
             <CardTitle className="text-base font-bold text-slate-900 flex items-center justify-between">
               <span>Kết quả theo kỹ năng đã chấm</span>
@@ -137,7 +151,7 @@ export default function AnalyticsPage() {
         </Card>
 
         {/* Data-derived weak area */}
-        <Card className="border-amber-200 bg-amber-50/20 shadow-2xs">
+        <Card className="border-amber-200 bg-amber-50/20 shadow-sm">
           <CardHeader className="p-6 pb-2">
             <div className="flex items-center gap-2 text-amber-800 font-bold text-base">
               <AlertTriangle className="h-4 w-4 text-amber-600" />
@@ -174,7 +188,7 @@ export default function AnalyticsPage() {
       </div>
 
       {/* RECENT EXAMS TREND */}
-      <Card className="border-slate-200 shadow-2xs">
+      <Card className="border-slate-200 shadow-sm">
         <CardHeader className="p-6 pb-2">
           <CardTitle className="text-base font-bold text-slate-900 flex items-center justify-between">
             <span>Tiến trình điểm thi thử theo thời gian</span>

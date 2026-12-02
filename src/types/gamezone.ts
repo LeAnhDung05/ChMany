@@ -35,6 +35,7 @@ export interface GameDefinition {
     id: string;
     titleVi: string;
     descriptionVi: string;
+    supportedLanguages?: LanguageCode[];
   }[];
 }
 

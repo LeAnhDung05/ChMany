@@ -3,9 +3,9 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useAuthStore } from "@/stores/auth-store";
-import { repository } from "@/lib/db/repository";
-import { Course, CourseUnit, Lesson, LanguageCode } from "@/types";
+import { useRouteLanguage } from "@/hooks/use-route-language";
+import { browserCatalogClient } from "@/lib/db/browser-catalog-client";
+import { Course } from "@/types";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -15,15 +15,11 @@ import {
   Clock,
   CheckCircle2,
   Search,
-  Lock,
   Crown,
-  Layers,
   Filter,
   AlertCircle,
-  Sparkles,
 } from "lucide-react";
 import { Input } from "@/components/ui/input";
-import { isUserPro } from "@/lib/subscription";
 
 interface CourseWithMetrics {
   course: Course;
@@ -36,36 +32,51 @@ interface CourseWithMetrics {
 }
 
 export default function CoursesPage() {
-  const { user } = useAuthStore();
   const searchParams = useSearchParams();
+  const { activeLanguage, setActiveLanguage } = useRouteLanguage();
 
   const [coursesData, setCoursesData] = useState<CourseWithMetrics[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<string | null>(null);
 
-  // Filters
-  const [selectedLanguage, setSelectedLanguage] = useState<"all" | "de" | "zh">("all");
+  // Filters: default to global active language unless ?lang=all is explicitly requested
+  const [selectedLanguage, setSelectedLanguage] = useState<"all" | "de" | "zh">(activeLanguage);
+  const [userChoseAll, setUserChoseAll] = useState(false);
   const [selectedFramework, setSelectedFramework] = useState<string>("all");
+  const [selectedLevel, setSelectedLevel] = useState<string>("all");
   const [statusFilter, setStatusFilter] = useState<"all" | "published" | "preview">("all");
   const [searchTerm, setSearchTerm] = useState("");
 
-  const hasPro = isUserPro(user);
-
-  // Read URL query parameters on initial load
+  // Sync with URL query params and global active language switcher
   useEffect(() => {
     const qLang = searchParams.get("lang");
-    if (qLang === "de" || qLang === "zh") {
+    if (qLang === "all") {
+      setSelectedLanguage("all");
+      setUserChoseAll(true);
+    } else if (qLang === "de" || qLang === "zh") {
       setSelectedLanguage(qLang);
+      setUserChoseAll(false);
+    } else if (!userChoseAll) {
+      setSelectedLanguage(activeLanguage);
+      setSelectedFramework((prev) => {
+        if (activeLanguage === "de" && prev !== "all" && prev !== "cefr") return "all";
+        if (activeLanguage === "zh" && prev === "cefr") return "all";
+        return prev;
+      });
     }
     const qFw = searchParams.get("fw") || searchParams.get("track");
     if (qFw && ["cefr", "hsk_3_0", "tocfl", "hsk_legacy"].includes(qFw)) {
       setSelectedFramework(qFw);
     }
+    const qLevel = searchParams.get("level");
+    if (qLevel) {
+      setSelectedLevel(qLevel);
+    }
     const qStatus = searchParams.get("status");
     if (qStatus === "published" || qStatus === "preview") {
       setStatusFilter(qStatus);
     }
-  }, [searchParams]);
+  }, [searchParams, activeLanguage, userChoseAll]);
 
   useEffect(() => {
     let isCurrent = true;
@@ -74,9 +85,8 @@ export default function CoursesPage() {
       setLoading(true);
       setLoadError(null);
       try {
-        const rawCourses = await repository.getCourses();
-        const allUnits = repository.getAllUnits();
-        const allLessons = repository.getAllLessons();
+        const { courses: rawCourses, units: allUnits, lessons: allLessons } =
+          await browserCatalogClient.getCoursesWithStructure(undefined, true);
 
         if (!isCurrent) return;
 
@@ -110,7 +120,7 @@ export default function CoursesPage() {
           });
 
         setCoursesData(enriched);
-      } catch (err) {
+      } catch {
         if (!isCurrent) return;
         setLoadError("Không thể tải danh sách khóa học lúc này. Vui lòng thử lại.");
       } finally {
@@ -134,6 +144,14 @@ export default function CoursesPage() {
       // Framework filter
       if (selectedFramework !== "all" && course.frameworkId !== selectedFramework) return false;
 
+      // Level filter (from ?level= query param)
+      if (selectedLevel !== "all") {
+        const target = selectedLevel.toLowerCase();
+        const code = (course.levelCode || "").toLowerCase();
+        const lid = (course.levelId || "").toLowerCase();
+        if (code !== target && !code.includes(target) && !lid.includes(target)) return false;
+      }
+
       // Status filter
       if (statusFilter === "published" && !course.isPublished) return false;
       if (statusFilter === "preview" && course.isPublished) return false;
@@ -149,7 +167,7 @@ export default function CoursesPage() {
 
       return true;
     });
-  }, [coursesData, selectedLanguage, selectedFramework, statusFilter, searchTerm]);
+  }, [coursesData, selectedLanguage, selectedFramework, selectedLevel, statusFilter, searchTerm]);
 
   // Statistics
   const totalCount = coursesData.length;
@@ -165,8 +183,7 @@ export default function CoursesPage() {
             Danh Mục Khóa Học Toàn Diện
           </h1>
           <p className="mt-1 text-xs text-slate-600 max-w-2xl leading-relaxed">
-            Học theo đơn vị bài học tích hợp đối thoại, từ vựng, ngữ pháp và bài tập tương tác. 
-            Hỗ trợ 6 chương trình: German A1–A2, HSK 3.0 Level 1–2 và TOCFL Level 1–2 (Band A).
+            Học theo đơn vị bài học tích hợp đối thoại, từ vựng, ngữ pháp và bài tập tương tác theo chuẩn Tiếng Đức (CEFR A1–B2) và Tiếng Trung (HSK 2.0, HSK 3.0 &amp; TOCFL Đài Loan).
           </p>
         </div>
 
@@ -183,7 +200,7 @@ export default function CoursesPage() {
       </div>
 
       {/* Filter Toolbar */}
-      <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-2xs space-y-3">
+      <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm space-y-3">
         {/* Row 1: Language and Program Tabs */}
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 pb-3">
           {/* Language Selector */}
@@ -195,12 +212,13 @@ export default function CoursesPage() {
             <button
               data-testid="filter-lang-all"
               onClick={() => {
+                setUserChoseAll(true);
                 setSelectedLanguage("all");
                 setSelectedFramework("all");
               }}
               className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                 selectedLanguage === "all"
-                  ? "bg-slate-900 text-white shadow-xs"
+                  ? "bg-slate-900 text-white shadow-sm"
                   : "bg-slate-100 text-slate-600 hover:bg-slate-200"
               }`}
             >
@@ -209,14 +227,16 @@ export default function CoursesPage() {
             <button
               data-testid="filter-lang-de"
               onClick={() => {
+                setUserChoseAll(false);
                 setSelectedLanguage("de");
+                setActiveLanguage("de");
                 if (selectedFramework !== "all" && selectedFramework !== "cefr") {
                   setSelectedFramework("all");
                 }
               }}
               className={`flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                 selectedLanguage === "de"
-                  ? "bg-amber-600 text-white shadow-xs"
+                  ? "bg-amber-600 text-white shadow-sm"
                   : "bg-amber-50 text-amber-800 hover:bg-amber-100 border border-amber-200"
               }`}
             >
@@ -226,14 +246,16 @@ export default function CoursesPage() {
             <button
               data-testid="filter-lang-zh"
               onClick={() => {
+                setUserChoseAll(false);
                 setSelectedLanguage("zh");
+                setActiveLanguage("zh");
                 if (selectedFramework === "cefr") {
                   setSelectedFramework("all");
                 }
               }}
               className={`flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold transition-all ${
                 selectedLanguage === "zh"
-                  ? "bg-red-600 text-white shadow-xs"
+                  ? "bg-red-600 text-white shadow-sm"
                   : "bg-red-50 text-red-800 hover:bg-red-100 border border-red-200"
               }`}
             >
@@ -275,7 +297,7 @@ export default function CoursesPage() {
               onClick={() => setStatusFilter("all")}
               className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all ${
                 statusFilter === "all"
-                  ? "bg-slate-900 text-white shadow-xs"
+                  ? "bg-slate-900 text-white shadow-sm"
                   : "bg-slate-100 text-slate-600 hover:bg-slate-200"
               }`}
             >
@@ -286,7 +308,7 @@ export default function CoursesPage() {
               onClick={() => setStatusFilter("published")}
               className={`flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold transition-all ${
                 statusFilter === "published"
-                  ? "bg-emerald-700 text-white shadow-xs"
+                  ? "bg-emerald-700 text-white shadow-sm"
                   : "bg-emerald-50 text-emerald-800 hover:bg-emerald-100 border border-emerald-200"
               }`}
             >
@@ -298,7 +320,7 @@ export default function CoursesPage() {
               onClick={() => setStatusFilter("preview")}
               className={`flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold transition-all ${
                 statusFilter === "preview"
-                  ? "bg-amber-700 text-white shadow-xs"
+                  ? "bg-amber-700 text-white shadow-sm"
                   : "bg-amber-50 text-amber-900 hover:bg-amber-100 border border-amber-200"
               }`}
             >
@@ -366,21 +388,16 @@ export default function CoursesPage() {
           {filteredCourses.map(
             ({
               course,
-              modulesCount,
               totalLessonsCount,
               accessibleLessonsCount,
               frameworkLabel,
             }) => {
-              const isLocked = course.isPro && !hasPro;
-
               return (
                 <Card
                   key={course.id}
                   data-testid="course-card"
                   data-course-id={course.id}
-                  className={`border-slate-200 shadow-2xs hover:shadow-sm transition-all flex flex-col justify-between ${
-                    isLocked ? "bg-slate-50/60" : "bg-white"
-                  }`}
+                  className="border-slate-200 shadow-sm hover:shadow-sm transition-all flex flex-col justify-between bg-white"
                 >
                   <CardHeader className="p-6 pb-3">
                     {/* Header Badges */}
@@ -415,7 +432,7 @@ export default function CoursesPage() {
                         )}
 
                         {course.isPro && (
-                          <Badge className="bg-gradient-to-r from-amber-500 to-amber-600 text-white font-extrabold text-[10px] px-2 py-0.5 gap-1 shadow-xs border-amber-300">
+                          <Badge className="bg-gradient-to-r from-amber-500 to-amber-600 text-white font-extrabold text-[10px] px-2 py-0.5 gap-1 shadow-sm border-amber-300">
                             <Crown className="h-3 w-3 fill-white" />
                             <span>Nâng cao</span>
                           </Badge>
@@ -469,47 +486,27 @@ export default function CoursesPage() {
 
                   <CardContent className="p-6 pt-0">
                     <div className="border-t border-slate-100 pt-4 flex items-center justify-between">
-                      {isLocked ? (
-                        <span className="text-xs font-semibold text-amber-700 flex items-center gap-1">
-                          <Lock className="h-3.5 w-3.5 text-amber-600" />
-                          <span>Gói Pro chưa mở bán</span>
+                      <span
+                        className={`text-xs font-semibold flex items-center gap-1 ${
+                          course.isPublished ? "text-emerald-700" : "text-amber-700"
+                        }`}
+                      >
+                        <CheckCircle2 className="h-3.5 w-3.5" />
+                        <span>
+                          {course.isPublished
+                            ? "Mở học miễn phí"
+                            : "Mở học bản xem trước"}
                         </span>
-                      ) : (
-                        <span
-                          className={`text-xs font-semibold flex items-center gap-1 ${
-                            course.isPublished ? "text-emerald-700" : "text-amber-700"
-                          }`}
-                        >
-                          <CheckCircle2 className="h-3.5 w-3.5" />
-                          <span>
-                            {course.isPublished
-                              ? "Nội dung chính thức"
-                              : "Mở học bản thử nghiệm"}
-                          </span>
-                        </span>
-                      )}
+                      </span>
 
-                      {isLocked ? (
-                        <Button
-                          size="sm"
-                          disabled
-                          variant="outline"
-                          className="gap-1.5 text-xs"
-                          title="Gói trả phí chưa mở bán"
-                        >
-                          <Lock className="h-3.5 w-3.5" />
-                          <span>Pro chưa khả dụng</span>
+                      <Link href={`/courses/${course.id}`}>
+                        <Button size="sm" className="gap-1.5 text-xs font-semibold">
+                          <span>
+                            {course.isPublished ? "Vào học ngay" : "Mở bài học"}
+                          </span>
+                          <ArrowRight className="h-3.5 w-3.5" />
                         </Button>
-                      ) : (
-                        <Link href={`/courses/${course.id}`}>
-                          <Button size="sm" className="gap-1.5 text-xs font-semibold">
-                            <span>
-                              {course.isPublished ? "Vào học chính thức" : "Mở bản xem trước"}
-                            </span>
-                            <ArrowRight className="h-3.5 w-3.5" />
-                          </Button>
-                        </Link>
-                      )}
+                      </Link>
                     </div>
                   </CardContent>
                 </Card>

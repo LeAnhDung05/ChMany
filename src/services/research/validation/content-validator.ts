@@ -48,16 +48,18 @@ export class ContentValidator {
             issues.push("Từ vựng thiếu chữ Hán.");
             linguisticAccuracy -= 10;
           }
-          const pinyin = (item.pinyin || item.zhPinyin || item.pronunciation || "").toLowerCase();
+          const pinyin = (item.pinyin || item.zhPinyin || item.pronunciation || "").trim().toLowerCase();
           if (!pinyin) {
             issues.push(`Từ Hán '${item.word || item.zhSimplified}' thiếu phiên âm Pinyin kèm thanh điệu.`);
             linguisticAccuracy -= 20;
           } else {
-            // Verify Pinyin has proper tone marks or neutral tone
-            const hasToneOrNeutral = /[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜa-z]/.test(pinyin);
-            if (!hasToneOrNeutral) {
+            // Verify Pinyin has proper tone diacritics, numeric tone marks (1-5), or known neutral-tone particles
+            const hasToneMark = /[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/.test(pinyin);
+            const hasNumericTone = /[a-züv]+[1-5]\b/.test(pinyin);
+            const isKnownNeutralParticle = /^(de|le|ma|ne|ba|me|zhe|guo|men|zi|a|ya|wa|na|la)$/.test(pinyin);
+            if (!hasToneMark && !hasNumericTone && !isKnownNeutralParticle) {
               issues.push(`Phiên âm Pinyin '${pinyin}' của từ '${item.word || item.zhSimplified}' không đạt chuẩn thanh điệu.`);
-              linguisticAccuracy -= 10;
+              linguisticAccuracy -= 15;
             }
           }
           if (!item.translationVi) {
@@ -68,28 +70,37 @@ export class ContentValidator {
       }
     }
 
-    // 2. Educational & Practice Exercises Checks
-    if (structured.interactivePracticeQuestions && Array.isArray(structured.interactivePracticeQuestions)) {
-      for (const [idx, q] of structured.interactivePracticeQuestions.entries()) {
-        if (!q.promptVi || q.promptVi.length < 5) {
-          issues.push(`Câu hỏi số ${idx + 1} thiếu câu hỏi dẫn.`);
-          educationalQuality -= 10;
-        }
-        if (!q.options || !Array.isArray(q.options) || q.options.length < 2) {
-          issues.push(`Câu hỏi số ${idx + 1} phải có ít nhất 2 đáp án lựa chọn.`);
-          educationalQuality -= 15;
-        } else {
-          // Check that correctAnswer is in options
-          if (!q.options.includes(q.correctAnswer)) {
-            issues.push(`Câu hỏi số ${idx + 1}: Đáp án đúng '${q.correctAnswer}' không nằm trong danh sách các lựa chọn.`);
-            educationalQuality -= 25;
-            linguisticAccuracy -= 15;
-          }
-        }
-        if (!q.explanationVi) {
-          issues.push(`Câu hỏi số ${idx + 1} thiếu lời giải thích đáp án chi tiết.`);
-          educationalQuality -= 5;
-        }
+    // 2. Educational & Practice Exercises Checks (supports both interactivePracticeQuestions and exerciseItems)
+    const practiceLists: unknown[] = [
+      ...(Array.isArray(structured.interactivePracticeQuestions)
+        ? structured.interactivePracticeQuestions
+        : []),
+      ...(Array.isArray(structured.exerciseItems) ? structured.exerciseItems : []),
+    ];
+    for (const [idx, rawQ] of practiceLists.entries()) {
+      const q = rawQ as {
+        promptVi?: string;
+        questionText?: string;
+        options?: unknown[];
+        correctAnswer?: unknown;
+        explanationVi?: string;
+      };
+      const prompt = (q.promptVi || q.questionText || "").trim();
+      if (prompt.length < 5) {
+        issues.push(`Câu hỏi số ${idx + 1} thiếu câu hỏi dẫn.`);
+        educationalQuality -= 10;
+      }
+      if (!q.options || !Array.isArray(q.options) || q.options.length < 2) {
+        issues.push(`Câu hỏi số ${idx + 1} phải có ít nhất 2 đáp án lựa chọn.`);
+        educationalQuality -= 15;
+      } else if (!q.options.includes(q.correctAnswer)) {
+        issues.push(`Câu hỏi số ${idx + 1}: Đáp án đúng '${String(q.correctAnswer ?? "")}' không nằm trong danh sách các lựa chọn.`);
+        educationalQuality -= 25;
+        linguisticAccuracy -= 15;
+      }
+      if (!q.explanationVi) {
+        issues.push(`Câu hỏi số ${idx + 1} thiếu lời giải thích đáp án chi tiết.`);
+        educationalQuality -= 5;
       }
     }
 

@@ -1,21 +1,27 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
+import { useAuthStore } from "@/stores/auth-store";
 import { useRouteLanguage } from "@/hooks/use-route-language";
+import { browserLearningClient } from "@/lib/db/browser-learning-client";
+import { studentDataReadiness } from "@/config/student-data-readiness";
+import confetti from "canvas-confetti";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { AudioPronounceButton } from "@/components/ui/audio-pronounce-button";
 import {
   Mic,
   Square,
   Clock,
   AlertCircle,
   Lightbulb,
-  Sparkles,
-  BookOpen,
-  CheckCircle2,
   ChevronDown,
   ChevronUp,
+  CheckCircle2,
+  Sparkles,
+  Trophy,
+  Check,
 } from "lucide-react";
 
 interface SpeakingTopic {
@@ -28,25 +34,50 @@ interface SpeakingTopic {
   steps: string[];
 }
 
+interface BrowserSpeechRecognitionAlternative {
+  transcript: string;
+}
+
+interface BrowserSpeechRecognitionResult {
+  isFinal: boolean;
+  0: BrowserSpeechRecognitionAlternative;
+}
+
+interface BrowserSpeechRecognitionEvent {
+  resultIndex: number;
+  results: ArrayLike<BrowserSpeechRecognitionResult>;
+}
+
+interface BrowserSpeechRecognitionInstance {
+  lang: string;
+  continuous: boolean;
+  interimResults: boolean;
+  onresult: ((event: BrowserSpeechRecognitionEvent) => void) | null;
+  onerror: (() => void) | null;
+  start: () => void;
+  stop: () => void;
+}
+
 const GERMAN_SPEAKING_TOPICS: SpeakingTopic[] = [
   {
     id: "de_sp_1",
     title: "Bài 1: Giới thiệu bản thân & Nghề nghiệp (Goethe A1 Sprechen Teil 1)",
     level: "A1",
-    instructions: "Giới thiệu bản thân trong 60 giây:\n- Tên, tuổi, quê quán\n- Nơi sinh sống hiện tại và nghề nghiệp\n- Sở thích và ngôn ngữ bạn có thể nói",
+    instructions:
+      "Giới thiệu bản thân trong 60 giây:\n- Tên, tuổi, quê quán\n- Nơi sinh sống hiện tại và nghề nghiệp\n- Sở thích và ngôn ngữ bạn có thể nói",
     starters: [
-      "Mein Name ist... / Ich heiße... (Tên tôi là...)",
-      "Ich bin ... Jahre alt und komme aus Vietnam. (Tôi ... tuổi và đến từ Việt Nam)",
-      "Zurzeit wohne ich in Hanoi und arbeite als... (Hiện tại tôi sống ở Hà Nội và làm việc là...)",
-      "In meiner Freizeit spiele ich gerne... / höre ich gerne Musik. (Trong thời gian rảnh tôi thích chơi... / nghe nhạc)",
-      "Ich lerne Deutsch, weil ich in Deutschland studieren / arbeiten möchte. (Tôi học tiếng Đức vì muốn học tập/làm việc tại Đức)"
+      "Mein Name ist Nam. Ich heiße Nam. (Tên tôi là Nam)",
+      "Ich bin zwanzig Jahre alt und komme aus Vietnam. (Tôi 20 tuổi và đến từ Việt Nam)",
+      "Zurzeit wohne ich in Hanoi und arbeite als Ingenieur. (Hiện tại tôi sống ở Hà Nội và làm kỹ sư)",
+      "In meiner Freizeit spiele ich gerne Fußball und höre Musik. (Trong thời gian rảnh tôi thích đá bóng và nghe nhạc)",
+      "Ich lerne Deutsch, weil ich in Deutschland arbeiten möchte. (Tôi học tiếng Đức vì muốn làm việc tại Đức)",
     ],
     vocabBank: [
       { word: "heißen", meaning: "tên là" },
-      { word: "wohnen in", meaning: "sinh sống tại" },
-      { word: "der Beruf", meaning: "nghề nghiệp" },
-      { word: "das Hobby", meaning: "sở thích" },
-      { word: "fließend sprechen", meaning: "nói lưu loát" },
+      { word: "wohnen", meaning: "sinh sống" },
+      { word: "Beruf", meaning: "nghề nghiệp" },
+      { word: "Freizeit", meaning: "thời gian rảnh" },
+      { word: "Deutsch", meaning: "tiếng Đức" },
     ],
     steps: [
       "Chào hỏi lịch sự: 'Guten Tag / Hallo zusammen!'.",
@@ -58,19 +89,20 @@ const GERMAN_SPEAKING_TOPICS: SpeakingTopic[] = [
     id: "de_sp_2",
     title: "Bài 2: Kế hoạch cuối tuần & Thời gian rảnh (Goethe A2 Sprechen Teil 2)",
     level: "A2",
-    instructions: "Nói trong khoảng 60-90 giây về chủ đề: 'Was machen Sie am Wochenende?':\n- Bạn dự định đi đâu và đi với ai?\n- Bạn sẽ làm những hoạt động gì?\n- Thời tiết dự kiến ra sao?",
+    instructions:
+      "Nói trong khoảng 60-90 giây về chủ đề: 'Was machen Sie am Wochenende?':\n- Bạn dự định đi đâu và đi với ai?\n- Bạn sẽ làm những hoạt động gì?\n- Thời tiết dự kiến ra sao?",
     starters: [
-      "Am kommenden Wochenende habe ich vor, ... zu machen. (Cuối tuần tới tôi có dự định làm...)",
-      "Am Samstagmorgen fahre ich mit meinen Freunden nach... (Sáng thứ Bảy tôi đi cùng bạn bè đến...)",
+      "Am kommenden Wochenende habe ich vor, meine Freunde zu treffen. (Cuối tuần tới tôi dự định gặp bạn bè)",
+      "Am Samstagmorgen fahre ich mit dem Zug aufs Land. (Sáng thứ Bảy tôi đi tàu về vùng ngoại ô)",
       "Wenn das Wetter schön ist, machen wir ein Picknick im Park. (Nếu thời tiết đẹp, chúng tôi sẽ dã ngoại ở công viên)",
-      "Am Sonntagabend bleibe ich zu Hause und ruhe mich aus. (Tối Chủ nhật tôi ở nhà nghỉ ngơi)"
+      "Am Sonntagabend bleibe ich zu Hause und ruhe mich aus. (Tối Chủ nhật tôi ở nhà nghỉ ngơi)",
     ],
     vocabBank: [
-      { word: "vorhaben", meaning: "dự định" },
-      { word: "unternehmen", meaning: "tổ chức hoạt động" },
-      { word: "das Picknick", meaning: "buổi dã ngoại" },
-      { word: "sich erholen", meaning: "nghỉ ngơi, thư giãn" },
-      { word: "sonnig", meaning: "có nắng, thời tiết đẹp" },
+      { word: "Wochenende", meaning: "cuối tuần" },
+      { word: "Freunde", meaning: "bạn bè" },
+      { word: "Picknick", meaning: "buổi dã ngoại" },
+      { word: "Wetter", meaning: "thời tiết" },
+      { word: "Hause", meaning: "ở nhà" },
     ],
     steps: [
       "Nêu tổng quan kế hoạch cuối tuần.",
@@ -82,20 +114,21 @@ const GERMAN_SPEAKING_TOPICS: SpeakingTopic[] = [
     id: "de_sp_3",
     title: "Bài 3: Thuyết trình mua sắm Online vs Cửa hàng (Goethe B1 Sprechen Teil 2)",
     level: "B1",
-    instructions: "Thuyết trình ngắn (khoảng 90 giây) về chủ đề: 'Soll man online einkaufen?':\n- Giới thiệu chủ đề và trải nghiệm cá nhân của bạn\n- Tình hình mua sắm online tại Việt Nam\n- Ưu điểm và nhược điểm\n- Quan điểm cá nhân của bạn",
+    instructions:
+      "Thuyết trình ngắn (khoảng 90 giây) về chủ đề: 'Soll man online einkaufen?':\n- Giới thiệu chủ đề và trải nghiệm cá nhân của bạn\n- Tình hình mua sắm online tại Việt Nam\n- Ưu điểm và nhược điểm\n- Quan điểm cá nhân của bạn",
     starters: [
       "Das Thema meiner Präsentation lautet: Einkaufen im Internet.",
       "Meine persönlichen Erfahrungen zeigen, dass Online-Shopping sehr bequem ist.",
       "In Vietnam kaufen immer mehr junge Leute online ein.",
       "Ein großer Vorteil ist die Zeitersparnis, aber ein Nachteil ist die Qualität.",
-      "Meiner Meinung nach sollte man wichtige Dinge im Geschäft kaufen."
+      "Meiner Meinung nach sollte man wichtige Dinge im Geschäft kaufen.",
     ],
     vocabBank: [
-      { word: "die Bequemlichkeit", meaning: "sự tiện lợi" },
-      { word: "die Zeitersparnis", meaning: "sự tiết kiệm thời gian" },
-      { word: "der Vorteil / Nachteil", meaning: "ưu điểm / nhược điểm" },
-      { word: "meiner Meinung nach", meaning: "theo quan điểm của tôi" },
-      { word: "zusammenfassend", meaning: "tóm lại" },
+      { word: "Internet", meaning: "mạng Internet" },
+      { word: "bequem", meaning: "tiện lợi" },
+      { word: "Vorteil", meaning: "ưu điểm" },
+      { word: "Nachteil", meaning: "nhược điểm" },
+      { word: "Meinung", meaning: "quan điểm" },
     ],
     steps: [
       "Cấu trúc bài thuyết trình 5 phần chuẩn Viện Goethe: Mở bài, Kinh nghiệm, Tình hình thực tế, Ưu/Nhược điểm, Kết luận.",
@@ -110,15 +143,16 @@ const CHINESE_SPEAKING_TOPICS: SpeakingTopic[] = [
     id: "zh_sp_1",
     title: "Bài 1: Tự giới thiệu bản thân & Gia đình (HSK 1 / TOCFL Level 1)",
     level: "HSK 1",
-    instructions: "Giới thiệu bản thân bằng tiếng Trung trong khoảng 60 giây:\n- Tên, quốc tịch và công việc\n- Gia đình có bao nhiêu người\n- Bạn thích học tiếng Trung vì lý do gì",
+    instructions:
+      "Giới thiệu bản thân bằng tiếng Trung trong khoảng 60 giây:\n- Tên, quốc tịch và công việc\n- Gia đình có bao nhiêu người\n- Bạn thích học tiếng Trung vì lý do gì",
     starters: [
-      "你好！我叫...，我是越南人。(Nǐ hǎo! Wǒ jiào..., wǒ shì Yuènán rén.)",
-      "我今年...岁，我是学生 / 职员。(Wǒ jīnnián... suì, wǒ shì xuésheng / zhíyuán.)",
-      "我家有...口人：爸爸、妈妈和我。(Wǒ jiā yǒu... kǒu rén: bàba, māma hé wǒ.)",
-      "我很喜欢学中文，因为中文很有意思。(Wǒ hěn xǐhuan xué Zhōngwén, yīnwèi Zhōngwén hěn yǒu yìsi.)"
+      "你好！我叫小安，我是越南人。(Nǐ hǎo! Wǒ jiào Xiǎo Ān, wǒ shì Yuènán rén.)",
+      "我今年二十岁，我是大学生。(Wǒ jīnnián èrshí suì, wǒ shì dàxuéshēng.)",
+      "我家有四口人：爸爸、妈妈、姐姐和我。(Wǒ jiā yǒu sì kǒu rén: bàba, māma, jiějie hé wǒ.)",
+      "我很喜欢学中文，因为中文很有意思。(Wǒ hěn xǐhuan xué Zhōngwén, yīnwèi Zhōngwén hěn yǒu yìsi.)",
     ],
     vocabBank: [
-      { word: "介绍 (jièshào)", meaning: "giới thiệu" },
+      { word: "越南人 (Yuènán rén)", meaning: "người Việt Nam" },
       { word: "今年 (jīnnián)", meaning: "năm nay" },
       { word: "口人 (kǒu rén)", meaning: "người (trong nhà)" },
       { word: "喜欢 (xǐhuan)", meaning: "thích thú" },
@@ -134,19 +168,20 @@ const CHINESE_SPEAKING_TOPICS: SpeakingTopic[] = [
     id: "zh_sp_2",
     title: "Bài 2: Giới thiệu món ăn bạn yêu thích (HSK 2 / TOCFL Level 2)",
     level: "HSK 2",
-    instructions: "Hãy nói trong khoảng 60-90 giây về chủ đề món ăn bạn yêu thích:\n- Tên món ăn là gì?\n- Món ăn có hương vị như thế nào (cay, ngọt, mặn)?\n- Bạn thường ăn cùng ai và ở đâu?",
+    instructions:
+      "Hãy nói trong khoảng 60-90 giây về chủ đề món ăn bạn yêu thích:\n- Tên món ăn là gì?\n- Món ăn có hương vị như thế nào (cay, ngọt, mặn)?\n- Bạn thường ăn cùng ai và ở đâu?",
     starters: [
       "今天我想介绍一下我最喜欢的一道菜。(Jīntiān wǒ xiǎng jièshào yíxià wǒ zuì xǐhuan de yí dào cài.)",
-      "这道菜的名字是...，它是很有名的传统菜。(Zhè dào cài de míngzi shì..., tā shì hěn yǒumíng de chuántǒng cài.)",
-      "它的味道很好，有点儿辣，也很香。(Tā de wèidao hěn hǎo, yǒudiǎnr là, yě hěn xiāng.)",
-      "每到周末，我都和家人一起去饭馆吃。(Měi dào zhōumò, wǒ dōu hé jiārén yìqǐ qù fànguǎn chī.)"
+      "这道菜是北京烤鸭，它是很有名的传统菜。(Zhè dào cài shì Běijīng kǎoyā, tā shì hěn yǒumíng de chuántǒng cài.)",
+      "它的味道很好，有点儿甜，也很香。(Tā de wèidao hěn hǎo, yǒudiǎnr tián, yě hěn xiāng.)",
+      "每到周末，我都和家人一起去饭馆吃。(Měi dào zhōumò, wǒ dōu hé jiārén yìqǐ qù fànguǎn chī.)",
     ],
     vocabBank: [
       { word: "味道 (wèidao)", meaning: "hương vị" },
       { word: "有点儿 (yǒudiǎnr)", meaning: "hơi hơi" },
       { word: "传统 (chuántǒng)", meaning: "truyền thống" },
       { word: "饭馆 (fànguǎn)", meaning: "quán ăn / nhà hàng" },
-      { word: "健康 (jiànkāng)", meaning: "bổ dưỡng / lành mạnh" },
+      { word: "周末 (zhōumò)", meaning: "cuối tuần" },
     ],
     steps: [
       "Nêu rõ tên món ăn và bạn biết đến nó từ khi nào.",
@@ -158,19 +193,20 @@ const CHINESE_SPEAKING_TOPICS: SpeakingTopic[] = [
     id: "zh_sp_3",
     title: "Bài 3: Miêu tả một chuyến du lịch đáng nhớ (HSK 3 / TOCFL Band A-B)",
     level: "HSK 3",
-    instructions: "Nói trong khoảng 90 giây về một chuyến đi du lịch của bạn:\n- Bạn đã đi đâu và đi bằng phương tiện gì?\n- Cảnh quan và con người ở đó ra sao?\n- Điều gì làm bạn ấn tượng nhất trong chuyến đi?",
+    instructions:
+      "Nói trong khoảng 90 giây về một chuyến đi du lịch của bạn:\n- Bạn đã đi đâu và đi bằng phương tiện gì?\n- Cảnh quan và con người ở đó ra sao?\n- Điều gì làm bạn ấn tượng nhất trong chuyến đi?",
     starters: [
-      "去年夏天，我和好朋友一起去了...旅行。(Qùnián xiàtiān, wǒ hé hǎo péngyou yìqǐ qùle... lǚxíng.)",
-      "我们坐火车 / 飞机去的，路上的风景非常美丽。(Wǒmen zuò huǒchē / fēijī qù de, lùshang de fēngjǐng fēicháng měilì.)",
+      "去年夏天，我和好朋友一起去了北京旅行。(Qùnián xiàtiān, wǒ hé hǎo péngyou yìqǐ qùle Běijīng lǚxíng.)",
+      "我们坐飞机去的，路上的风景非常美丽。(Wǒmen zuò fēijī qù de, lùshang de fēngjǐng fēicháng měilì.)",
       "那里的天气很舒服，当地人也非常热情。(Nàlǐ de tiānqì hěn shūfu, dāngdì rén yě fēicháng rèqíng.)",
-      "这次旅行让我学到了很多新东西，我永远不会忘记。(Zhè cì lǚxíng ràng wǒ xué dàole hěn duō xīn dōngxi, wǒ yǒngyuǎn bú huì wàngjì.)"
+      "这次旅行让我学到了很多新东西，我永远不会忘记。(Zhè cì lǚxíng ràng wǒ xué dàole hěn duō xīn dōngxi, wǒ yǒngyuǎn bú huì wàngjì.)",
     ],
     vocabBank: [
       { word: "旅行 (lǚxíng)", meaning: "du lịch" },
       { word: "风景 (fēngjǐng)", meaning: "phong cảnh" },
       { word: "热情 (rèqíng)", meaning: "nhiệt tình" },
-      { word: "难忘 (nánwàng)", meaning: "khó quên" },
-      { word: "印象深刻 (yìnxiàng shēnkè)", meaning: "ấn tượng sâu sắc" },
+      { word: "天气 (tiānqì)", meaning: "thời tiết" },
+      { word: "忘记 (wàngjì)", meaning: "quên" },
     ],
     steps: [
       "Mở bài nêu thời gian, địa điểm và bạn đồng hành.",
@@ -180,7 +216,12 @@ const CHINESE_SPEAKING_TOPICS: SpeakingTopic[] = [
   },
 ];
 
+function cleanSpeechWord(raw: string): string {
+  return raw.replace(/\s*\([^)]*\)/g, "").trim();
+}
+
 export default function SpeakingPage() {
+  const { user } = useAuthStore();
   const { activeLanguage, setActiveLanguage } = useRouteLanguage();
   const [isRecording, setIsRecording] = useState(false);
   const [recordedAudioUrl, setRecordedAudioUrl] = useState<string | null>(null);
@@ -189,17 +230,54 @@ export default function SpeakingPage() {
   const [currentTopicIdx, setCurrentTopicIdx] = useState(0);
   const [showBeginnerHelp, setShowBeginnerHelp] = useState(true);
 
+  // Speech-to-Text & Rubric Self-Check State
+  const [transcript, setTranscript] = useState("");
+  const [speechSupported, setSpeechSupported] = useState(true);
+  const [checkedSteps, setCheckedSteps] = useState<Record<number, boolean>>({});
+  const [practiceCompleted, setPracticeCompleted] = useState(false);
+  const [xpAwardedMsg, setXpAwardedMsg] = useState<string | null>(null);
+  const [validationNotice, setValidationNotice] = useState<string | null>(null);
+
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const recognitionRef = useRef<BrowserSpeechRecognitionInstance | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
 
   const topics = activeLanguage === "de" ? GERMAN_SPEAKING_TOPICS : CHINESE_SPEAKING_TOPICS;
   const activeTopic = topics[currentTopicIdx] || topics[0];
 
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const win = window as unknown as Record<string, unknown>;
+      const hasSpeechRec = Boolean(win.SpeechRecognition || win.webkitSpeechRecognition);
+      setSpeechSupported(hasSpeechRec);
+    }
+  }, []);
+
+  const matchedVocabList = activeTopic.vocabBank.filter((v) => {
+    const cleanTarget = cleanSpeechWord(v.word).toLowerCase();
+    return cleanTarget.length > 0 && transcript.toLowerCase().includes(cleanTarget);
+  });
+
+  const resetTopicState = () => {
+    if (recordedAudioUrl) URL.revokeObjectURL(recordedAudioUrl);
+    setRecordedAudioUrl(null);
+    setIsRecording(false);
+    setRecordingSeconds(0);
+    setTranscript("");
+    setCheckedSteps({});
+    setPracticeCompleted(false);
+    setValidationNotice(null);
+    setXpAwardedMsg(null);
+  };
+
   const startRecording = async () => {
     setPermissionError("");
     if (recordedAudioUrl) URL.revokeObjectURL(recordedAudioUrl);
     setRecordedAudioUrl(null);
+    setPracticeCompleted(false);
+    setValidationNotice(null);
+    setXpAwardedMsg(null);
     audioChunksRef.current = [];
 
     try {
@@ -228,11 +306,44 @@ export default function SpeakingPage() {
       setIsRecording(true);
       setRecordingSeconds(0);
 
+      // Start Web Speech Recognition if supported
+      if (typeof window !== "undefined") {
+        const win = window as unknown as {
+          SpeechRecognition?: new () => BrowserSpeechRecognitionInstance;
+          webkitSpeechRecognition?: new () => BrowserSpeechRecognitionInstance;
+        };
+        const SpeechRecConstructor = win.SpeechRecognition || win.webkitSpeechRecognition;
+        if (SpeechRecConstructor) {
+          try {
+            const rec = new SpeechRecConstructor();
+            rec.lang = activeLanguage === "de" ? "de-DE" : "zh-CN";
+            rec.continuous = true;
+            rec.interimResults = true;
+            rec.onresult = (event: BrowserSpeechRecognitionEvent) => {
+              let fullText = "";
+              for (let i = 0; i < event.results.length; i++) {
+                fullText += event.results[i][0].transcript + " ";
+              }
+              setTranscript(fullText.trim());
+            };
+            rec.onerror = () => {
+              // Ignore silent speech recognition errors
+            };
+            rec.start();
+            recognitionRef.current = rec;
+          } catch {
+            // Continue recording audio even if speech recognition fails
+          }
+        }
+      }
+
       timerRef.current = setInterval(() => {
         setRecordingSeconds((prev) => prev + 1);
       }, 1000);
-    } catch (err) {
-      setPermissionError("Không thể truy cập microphone. Vui lòng cấp quyền micro trong cài đặt trình duyệt.");
+    } catch {
+      setPermissionError(
+        "Không thể truy cập microphone. Vui lòng cấp quyền micro trong cài đặt trình duyệt."
+      );
     }
   };
 
@@ -241,10 +352,63 @@ export default function SpeakingPage() {
       mediaRecorderRef.current.stop();
       mediaRecorderRef.current.stream.getTracks().forEach((track) => track.stop());
     }
+    if (recognitionRef.current) {
+      try {
+        recognitionRef.current.stop();
+      } catch {}
+      recognitionRef.current = null;
+    }
     if (timerRef.current) {
       clearInterval(timerRef.current);
     }
     setIsRecording(false);
+  };
+
+  const handleCompleteSelfCheck = async () => {
+    const trimmedTranscript = transcript.trim();
+    const hasEnoughAudio = Boolean(recordedAudioUrl) && recordingSeconds >= 5;
+    const hasEnoughTranscript =
+      activeLanguage === "zh"
+        ? Array.from(trimmedTranscript).filter((c) => /\p{Script=Han}/u.test(c)).length >= 6
+        : trimmedTranscript.split(/\s+/).filter(Boolean).length >= 6;
+
+    if (!hasEnoughAudio && !hasEnoughTranscript) {
+      setValidationNotice(
+        "Hãy ghi âm tối thiểu 5 giây hoặc nhập/nhận diện tối thiểu 6 từ/chữ Hán đúng ngôn ngữ trước khi xác nhận hoàn thành bài luyện nói."
+      );
+      return;
+    }
+
+    setValidationNotice(null);
+    setPracticeCompleted(true);
+
+    if (user && studentDataReadiness.durablePersistence) {
+      try {
+        const todayIso = new Date().toISOString().slice(0, 10);
+        const checkedCount = Object.values(checkedSteps).filter(Boolean).length;
+        const res = await browserLearningClient.awardPracticeXp({
+          amount: 20,
+          source: "practice_activity",
+          descriptionVi: `Hoàn thành bài luyện nói: ${activeTopic.title}`,
+          idempotencyKey: `speaking:${activeTopic.id}:${todayIso}`,
+          metadata: {
+            topicId: activeTopic.id,
+            language: activeLanguage,
+            durationSeconds: recordingSeconds,
+            matchedVocabCount: matchedVocabList.length,
+            checkedStepsCount: checkedCount,
+          },
+        });
+        if (res.xpResult?.awarded) {
+          setXpAwardedMsg("Đã ghi nhận phiên tự luyện nói (+20 XP) vào hồ sơ học tập của bạn!");
+          confetti({ particleCount: 55, spread: 60, origin: { y: 0.75 } });
+        } else {
+          setXpAwardedMsg("Đã lưu bảng tự kiểm tra (Bạn đã nhận XP cho chủ đề này hôm nay).");
+        }
+      } catch {
+        // Non-blocking XP sync
+      }
+    }
   };
 
   return (
@@ -253,21 +417,23 @@ export default function SpeakingPage() {
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-            {activeLanguage === "de" ? "Phòng Luyện Nói Tiếng Đức (Sprechen)" : "Phòng Luyện Nói Tiếng Trung (口语)"}
+            {activeLanguage === "de"
+              ? "Phòng Luyện Nói Tiếng Đức (Sprechen)"
+              : "Phòng Luyện Nói Tiếng Trung (口语)"}
           </h1>
           <p className="mt-1 text-xs text-slate-600">
-            Có sẵn khung câu mẫu, từ vựng và dàn ý gợi ý dành riêng cho người mới bắt đầu.
+            Nghe phát âm mẫu, thu âm kèm nhận diện giọng nói trực tiếp và đối chiếu từ khóa mục tiêu (+20 XP).
           </p>
         </div>
 
         {/* Language switch */}
         <div className="flex rounded-lg border border-slate-200 bg-slate-50 p-1 text-xs">
           <button
+            type="button"
             onClick={() => {
               setActiveLanguage("de");
               setCurrentTopicIdx(0);
-              if (recordedAudioUrl) URL.revokeObjectURL(recordedAudioUrl);
-              setRecordedAudioUrl(null);
+              resetTopicState();
             }}
             className={`px-3 py-1 rounded-md font-semibold transition-all ${
               activeLanguage === "de" ? "bg-amber-500 text-white" : "text-slate-600"
@@ -276,11 +442,11 @@ export default function SpeakingPage() {
             🇩🇪 Tiếng Đức
           </button>
           <button
+            type="button"
             onClick={() => {
               setActiveLanguage("zh");
               setCurrentTopicIdx(0);
-              if (recordedAudioUrl) URL.revokeObjectURL(recordedAudioUrl);
-              setRecordedAudioUrl(null);
+              resetTopicState();
             }}
             className={`px-3 py-1 rounded-md font-semibold transition-all ${
               activeLanguage === "zh" ? "bg-red-600 text-white" : "text-slate-600"
@@ -297,15 +463,14 @@ export default function SpeakingPage() {
         {topics.map((t, idx) => (
           <button
             key={t.id}
+            type="button"
             onClick={() => {
               setCurrentTopicIdx(idx);
-              if (recordedAudioUrl) URL.revokeObjectURL(recordedAudioUrl);
-              setRecordedAudioUrl(null);
-              setIsRecording(false);
+              resetTopicState();
             }}
             className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all shrink-0 ${
               currentTopicIdx === idx
-                ? "bg-primary text-white shadow-xs"
+                ? "bg-primary text-white shadow-sm"
                 : "bg-slate-100 text-slate-700 hover:bg-slate-200"
             }`}
           >
@@ -324,9 +489,9 @@ export default function SpeakingPage() {
       )}
 
       {/* Speaking Prompt Card */}
-      <Card className="border-slate-200 shadow-2xs">
+      <Card className="border-slate-200 shadow-sm">
         <CardHeader className="bg-slate-50/70 p-5 border-b border-slate-100">
-          <div className="flex items-center justify-between">
+          <div className="flex items-center justify-between flex-wrap gap-2">
             <div className="flex items-center gap-2">
               <Mic className="h-4 w-4 text-primary" />
               <CardTitle className="text-sm font-bold text-slate-800">
@@ -349,19 +514,28 @@ export default function SpeakingPage() {
         </CardContent>
       </Card>
 
-      {/* BEGINNER SCAFFOLDING ACCORDION */}
-      <Card className="border-indigo-200 bg-gradient-to-r from-indigo-50/40 via-white to-blue-50/40 shadow-xs">
+      {/* BEGINNER SCAFFOLDING ACCORDION WITH AUDIO PRONUNCIATION */}
+      <Card className="border-indigo-200 bg-gradient-to-r from-indigo-50/40 via-white to-blue-50/40 shadow-sm">
         <CardHeader
+          role="button"
+          tabIndex={0}
+          aria-expanded={showBeginnerHelp}
           onClick={() => setShowBeginnerHelp(!showBeginnerHelp)}
-          className="p-4 px-6 cursor-pointer flex flex-row items-center justify-between select-none hover:bg-indigo-50/30 transition-colors"
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              setShowBeginnerHelp((prev) => !prev);
+            }
+          }}
+          className="p-4 px-6 cursor-pointer flex flex-row items-center justify-between select-none hover:bg-indigo-50/30 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary rounded-t-xl"
         >
           <div className="flex items-center gap-2">
             <Lightbulb className="h-4 w-4 text-amber-500 fill-amber-400" />
             <span className="text-xs font-bold text-indigo-950">
-              Góc Hỗ Trợ Người Mới Bắt Đầu (Gợi ý câu mẫu & Từ vựng)
+              Góc Hỗ Trợ Người Mới Bắt Đầu (Nghe câu mẫu & Từ vựng trọng tâm)
             </span>
             <Badge className="bg-indigo-100 text-indigo-800 border-indigo-200 text-[10px] py-0 px-1.5 font-bold">
-              Dành cho bạn
+              Có phát âm mẫu
             </Badge>
           </div>
           <button
@@ -369,59 +543,103 @@ export default function SpeakingPage() {
             aria-label={showBeginnerHelp ? "Thu gọn gợi ý câu mẫu" : "Mở rộng gợi ý câu mẫu"}
             className="text-slate-400 hover:text-slate-600"
           >
-            {showBeginnerHelp ? <ChevronUp className="h-4 w-4" /> : <ChevronDown className="h-4 w-4" />}
+            {showBeginnerHelp ? (
+              <ChevronUp className="h-4 w-4" />
+            ) : (
+              <ChevronDown className="h-4 w-4" />
+            )}
           </button>
         </CardHeader>
 
         {showBeginnerHelp && (
           <CardContent className="p-6 pt-0 space-y-4 text-xs border-t border-indigo-100/60 mt-2 animate-in fade-in">
-            {/* 1. Sentence Starters */}
+            {/* 1. Sentence Starters with Audio Button */}
             <div>
               <span className="font-bold text-slate-900 block mb-1.5 flex items-center gap-1.5 text-xs">
-                <span>💬</span> Mẫu câu mở đầu & Khung cấu trúc nói:
+                <span>💬</span> Mẫu câu mở đầu & Khung cấu trúc nói (Bấm loa để nghe mẫu):
               </span>
-              <div className="space-y-1.5 pl-2">
+              <div className="space-y-1.5 pl-1">
                 {activeTopic.starters.map((s, idx) => (
-                  <div key={idx} className="flex items-start gap-2 bg-white/80 p-2 rounded-lg border border-indigo-100/80 font-medium text-slate-800">
-                    <span className="text-indigo-600 font-bold">•</span>
-                    <span>{s}</span>
+                  <div
+                    key={idx}
+                    className="flex items-center justify-between gap-2 bg-white/90 p-2.5 rounded-lg border border-indigo-100/80 font-medium text-slate-800"
+                  >
+                    <div className="flex items-start gap-2">
+                      <span className="text-indigo-600 font-bold">•</span>
+                      <span>{s}</span>
+                    </div>
+                    <AudioPronounceButton
+                      text={cleanSpeechWord(s)}
+                      language={activeLanguage}
+                      size="xs"
+                    />
                   </div>
                 ))}
               </div>
             </div>
 
-            {/* 2. Key Vocab Bank */}
+            {/* 2. Key Vocab Bank with Live Speech Match Indicator */}
             <div>
               <span className="font-bold text-slate-900 block mb-1.5 flex items-center gap-1.5 text-xs">
-                <span>📚</span> Từ vựng gợi ý nên dùng:
+                <span>📚</span> Từ vựng gợi ý nên phát âm trong bài ({matchedVocabList.length}/
+                {activeTopic.vocabBank.length} từ đã nhận diện):
               </span>
               <div className="flex flex-wrap gap-2">
-                {activeTopic.vocabBank.map((v, idx) => (
-                  <div key={idx} className="inline-flex items-center gap-1.5 bg-white border border-slate-200 rounded-lg px-2.5 py-1 text-xs">
-                    <span className="font-bold text-primary">{v.word}</span>
-                    <span className="text-slate-400">:</span>
-                    <span className="text-slate-600">{v.meaning}</span>
-                  </div>
-                ))}
+                {activeTopic.vocabBank.map((v, idx) => {
+                  const isMatched = matchedVocabList.some((m) => m.word === v.word);
+                  return (
+                    <div
+                      key={idx}
+                      className={`inline-flex items-center gap-1.5 border rounded-lg px-2.5 py-1 text-xs transition-colors ${
+                        isMatched
+                          ? "bg-emerald-50 border-emerald-300 text-emerald-900"
+                          : "bg-white border-slate-200"
+                      }`}
+                    >
+                      {isMatched && <Check className="h-3.5 w-3.5 text-emerald-600" />}
+                      <span className="font-bold text-primary">{v.word}</span>
+                      <span className="text-slate-400">:</span>
+                      <span className="text-slate-600">{v.meaning}</span>
+                      <AudioPronounceButton
+                        text={cleanSpeechWord(v.word)}
+                        language={activeLanguage}
+                        size="xs"
+                      />
+                    </div>
+                  );
+                })}
               </div>
             </div>
 
-            {/* 3. Steps outline */}
-            <div className="bg-white/90 p-3 rounded-xl border border-indigo-100">
-              <span className="font-bold text-slate-900 block mb-1 text-xs">
-                🎯 Hướng dẫn các bước hoàn thành bài nói:
+            {/* 3. Interactive Self-Check Steps */}
+            <div className="bg-white/90 p-3.5 rounded-xl border border-indigo-100 space-y-2">
+              <span className="font-bold text-slate-900 block text-xs">
+                🎯 Checklist các bước hoàn thành bài nói (Tích chọn các ý bạn đã trình bày):
               </span>
-              <ul className="space-y-1 text-slate-600 pl-4 list-decimal">
+              <div className="space-y-1.5">
                 {activeTopic.steps.map((st, idx) => (
-                  <li key={idx}>{st}</li>
+                  <label
+                    key={idx}
+                    className="flex items-start gap-2 text-xs text-slate-700 cursor-pointer hover:text-slate-900"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={Boolean(checkedSteps[idx])}
+                      onChange={() =>
+                        setCheckedSteps((prev) => ({ ...prev, [idx]: !prev[idx] }))
+                      }
+                      className="mt-0.5 rounded border-slate-300"
+                    />
+                    <span>{st}</span>
+                  </label>
                 ))}
-              </ul>
+              </div>
             </div>
           </CardContent>
         )}
       </Card>
 
-      {/* Recording Console */}
+      {/* Recording & Live Speech Recognition Console */}
       <Card className="border-slate-200 shadow-sm p-8 text-center space-y-6">
         <div className="flex flex-col items-center justify-center space-y-3">
           {isRecording ? (
@@ -444,19 +662,20 @@ export default function SpeakingPage() {
             </div>
             <p className="text-xs text-slate-500 mt-1">
               {isRecording
-                ? "Đang ghi âm bài nói... Hãy bình tĩnh phát âm to, rõ ràng theo gợi ý trên"
+                ? "Đang ghi âm & nhận diện giọng nói... Hãy phát âm to, rõ ràng theo gợi ý trên"
                 : recordedAudioUrl
-                ? "Đã thu âm xong! Bấm phát bên dưới để tự nghe lại và đối chiếu với mẫu câu."
-                : "Nhấn nút bên dưới để bắt đầu thu âm"}
+                  ? "Đã thu âm xong! Nghe lại bản thu và bấm Chấm điểm bài nói bên dưới."
+                  : "Nhấn nút bên dưới để bắt đầu thu âm & nhận diện giọng nói"}
             </p>
           </div>
         </div>
 
         {/* Recording Controls */}
-        <div className="flex items-center justify-center gap-3">
+        <div className="flex items-center justify-center gap-3 flex-wrap">
           {!isRecording ? (
             <Button
-              onClick={startRecording}
+              type="button"
+              onClick={() => void startRecording()}
               className="gap-2 font-semibold text-xs px-6 py-5 bg-primary hover:bg-primary/90 shadow-md"
             >
               <Mic className="h-4 w-4" />
@@ -464,6 +683,7 @@ export default function SpeakingPage() {
             </Button>
           ) : (
             <Button
+              type="button"
               onClick={stopRecording}
               variant="destructive"
               className="gap-2 font-semibold text-xs px-6 py-5 shadow-md animate-pulse"
@@ -472,16 +692,100 @@ export default function SpeakingPage() {
               <span>Dừng thu âm</span>
             </Button>
           )}
+
+          {(recordedAudioUrl || transcript.trim().length > 5) && !isRecording && (
+            <Button
+              type="button"
+              variant="success"
+              onClick={() => void handleCompleteSelfCheck()}
+              className="gap-2 font-semibold text-xs px-6 py-5 shadow-md"
+            >
+              <Sparkles className="h-4 w-4" />
+              <span>Xác nhận hoàn thành tự luyện (+20 XP)</span>
+            </Button>
+          )}
+        </div>
+
+        {validationNotice && (
+          <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900 max-w-xl mx-auto">
+            {validationNotice}
+          </div>
+        )}
+
+        {/* Live Speech-to-Text Transcript Box */}
+        <div className="max-w-xl mx-auto text-left space-y-2">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-bold text-slate-700">
+              📝 Văn bản nhận diện giọng nói ({activeLanguage === "de" ? "de-DE" : "zh-CN"}):
+            </span>
+            {!speechSupported && (
+              <span className="text-[11px] text-amber-700">
+                Trình duyệt chưa hỗ trợ Speech-to-Text tự động — bạn có thể nhập lại nội dung vừa nói
+              </span>
+            )}
+          </div>
+          <textarea
+            rows={3}
+            value={transcript}
+            onChange={(e) => setTranscript(e.target.value)}
+            placeholder={
+              activeLanguage === "de"
+                ? "Nội dung bạn nói bằng tiếng Đức sẽ hiển thị trực tiếp tại đây (hoặc bạn có thể tự gõ lại để đối chiếu từ vựng)..."
+                : "您说的中文内容将实时显示在这里（或者您也可以手动输入以核对词汇）..."
+            }
+            className="w-full rounded-xl border border-slate-200 bg-slate-50/70 p-3 text-xs text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-primary/20"
+          />
         </div>
 
         {/* Audio playback */}
         {recordedAudioUrl && !isRecording && (
-          <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 max-w-md mx-auto space-y-3 mt-6">
-            <span className="text-xs font-semibold text-slate-600 block">Nghe lại bản ghi âm của bạn:</span>
+          <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 max-w-md mx-auto space-y-2 mt-4">
+            <span className="text-xs font-semibold text-slate-700 block">
+              🎧 Nghe lại bản ghi âm của bạn:
+            </span>
             <audio src={recordedAudioUrl} controls className="w-full h-10" />
-            <p className="text-left text-[11px] leading-relaxed text-slate-500">
-              Bản ghi không được tải lên máy chủ và sẽ mất khi bạn rời trang. Nhận diện giọng nói,
-              chấm điểm và lưu bài nói chưa được tích hợp.
+          </div>
+        )}
+
+        {xpAwardedMsg && (
+          <div className="rounded-xl border border-amber-200 bg-amber-50/80 p-3 text-xs font-semibold text-amber-900 flex items-center justify-center gap-2 max-w-md mx-auto">
+            <Trophy className="h-4 w-4 text-amber-600 shrink-0" />
+            <span>{xpAwardedMsg}</span>
+          </div>
+        )}
+
+        {/* Honest Speaking Self-Check Summary Card */}
+        {practiceCompleted && (
+          <div className="rounded-2xl border border-emerald-200 bg-emerald-50/50 p-5 max-w-xl mx-auto text-left space-y-3 animate-in fade-in">
+            <div className="flex items-center justify-between flex-wrap gap-2">
+              <div className="flex items-center gap-2 font-bold text-sm text-emerald-900">
+                <CheckCircle2 className="h-5 w-5 text-emerald-600" />
+                <span>Tổng Kết Phiên Tự Luyện Nói</span>
+              </div>
+              <Badge className="bg-emerald-600 text-white text-xs">
+                Đã hoàn thành tự kiểm tra
+              </Badge>
+            </div>
+            <p className="text-xs text-slate-700 leading-relaxed">
+              • Thời lượng ghi âm thực tế:{" "}
+              <strong>
+                {recordingSeconds > 0 ? `${recordingSeconds} giây` : "Thực hành qua văn bản"}
+              </strong>{" "}
+              (Mục tiêu khuyến nghị: 45–90 giây).
+              <br />• Từ vựng trọng tâm đã sử dụng:{" "}
+              <strong>
+                {matchedVocabList.length} / {activeTopic.vocabBank.length} từ
+              </strong>
+              {matchedVocabList.length > 0
+                ? ` (${matchedVocabList.map((m) => m.word).join(", ")})`
+                : " — Hãy thử chèn thêm các từ vựng gợi ý phía trên vào lần nói tiếp theo!"}
+              <br />• Checklist nội dung đã tích:{" "}
+              <strong>
+                {Object.values(checkedSteps).filter(Boolean).length} / {activeTopic.steps.length} ý
+              </strong>
+            </p>
+            <p className="text-[11px] text-slate-500 border-t border-emerald-200/70 pt-2">
+              Lưu ý minh bạch: Hệ thống chưa bật bộ chấm điểm phát âm AI trên máy chủ, nên không chấm điểm số ảo; bạn hãy nghe lại bản ghi âm ở trên để tự đối chiếu với phát âm mẫu.
             </p>
           </div>
         )}
@@ -489,4 +793,3 @@ export default function SpeakingPage() {
     </div>
   );
 }
-

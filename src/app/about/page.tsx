@@ -1,10 +1,16 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { siteConfig } from "@/config/site";
 import { BookOpen, Languages, Target } from "lucide-react";
 
+export const metadata: Metadata = {
+  title: "Giới thiệu",
+  description: `Giới thiệu nền tảng học tiếng Đức CEFR và tiếng Trung HSK/TOCFL tại ${siteConfig.name}.`,
+};
+
 export default function AboutPage() {
   return (
-    <main className="container max-w-4xl space-y-10 px-4 py-16 sm:px-8">
+    <div className="container max-w-4xl space-y-10 px-4 py-16 sm:px-8">
       <header className="space-y-4 text-center">
         <h1 className="text-3xl font-extrabold text-slate-900 sm:text-4xl">Về {siteConfig.name}</h1>
         <p className="mx-auto max-w-2xl text-base leading-relaxed text-slate-600">
@@ -46,6 +52,6 @@ export default function AboutPage() {
           <Link className="font-semibold text-primary underline" href="/privacy">Thông báo dữ liệu cá nhân</Link>
         </div>
       </section>
-    </main>
+    </div>
   );
 }

@@ -1,10 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { paymentService } from "@/services/payment/payment-service";
-import { paymentReadiness } from "@/config/payment-readiness";
+import { getEffectivePaymentConfig } from "@/lib/settings/platform-settings";
 
 export async function POST(request: NextRequest) {
-  if (paymentReadiness.status !== "available") {
-    return NextResponse.json({ error: paymentReadiness.message }, { status: 503 });
+  const paymentConfig = await getEffectivePaymentConfig();
+  if (paymentConfig.status !== "available") {
+    return NextResponse.json({ error: paymentConfig.message }, { status: 503 });
   }
 
   try {

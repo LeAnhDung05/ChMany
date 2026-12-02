@@ -1,3 +1,4 @@
+import "@/lib/db/server-learning-adapter";
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { gameSessionService } from "@/services/gamezone/game-session-service";
@@ -14,7 +15,7 @@ export async function POST(
   req: NextRequest,
   { params }: { params: { id: string } }
 ) {
-  if (process.env.NODE_ENV === "production") {
+  if (gameZoneReadiness.status !== "available") {
     return NextResponse.json(
       { success: false, error: gameZoneReadiness.message, code: "GAME_SESSIONS_NOT_PERSISTED" },
       { status: 503 }
@@ -27,7 +28,7 @@ export async function POST(
       return NextResponse.json({ success: false, error: "Đăng nhập để nộp câu trả lời." }, { status: 401 });
     }
     const sessionId = params.id;
-    const session = gameSessionService.getSession(sessionId);
+    const session = await gameSessionService.getSessionAsync(sessionId);
     if (!session || session.userId !== user.id) {
       return NextResponse.json({ success: false, error: "Phiên chơi không tồn tại." }, { status: 404 });
     }

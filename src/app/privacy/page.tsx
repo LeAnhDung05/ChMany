@@ -1,9 +1,15 @@
+import type { Metadata } from "next";
 import { siteConfig } from "@/config/site";
 import { AlertTriangle, Eye, FileText, Lock, ShieldCheck } from "lucide-react";
 
+export const metadata: Metadata = {
+  title: "Chính sách bảo mật",
+  description: `Thông báo về bảo vệ dữ liệu cá nhân và quyền riêng tư của người học trên ${siteConfig.name}.`,
+};
+
 export default function PrivacyPage() {
   return (
-    <main className="container max-w-4xl space-y-8 px-4 py-12 sm:px-8">
+    <div className="container max-w-4xl space-y-8 px-4 py-12 sm:px-8">
       <header className="space-y-3 border-b border-slate-200 pb-6">
         <div className="inline-flex items-center gap-2 rounded-full border border-amber-200 bg-amber-50 px-3 py-1 text-xs font-bold text-amber-900">
           <AlertTriangle className="h-4 w-4" />
@@ -82,6 +88,6 @@ export default function PrivacyPage() {
           </p>
         </section>
       </div>
-    </main>
+    </div>
   );
 }

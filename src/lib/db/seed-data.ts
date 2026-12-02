@@ -165,10 +165,10 @@ export const SEED_COURSES: Course[] = [
     levelId: "de_a1",
     languageCode: "de",
     titleVi: "Tiếng Đức A1.1: Bắt Đầu Chinh Phục Ngôn Ngữ Đức",
-    descriptionVi: "Học phát âm chuẩn bảng chữ cái, quy tắc danh từ der/die/das, số đếm và chào hỏi tự tin.",
+    descriptionVi: "Học phát âm chuẩn bảng chữ cái, quy tắc danh từ der/die/das, số đếm, gia đình, sở thích và động từ tách.",
     orderIndex: 1,
     isPublished: true,
-    totalLessons: 4,
+    totalLessons: 6,
     completedLessons: 0,
   },
   {
@@ -176,10 +176,10 @@ export const SEED_COURSES: Course[] = [
     levelId: "de_a1",
     languageCode: "de",
     titleVi: "Tiếng Đức A1.2: Đời Sống Hàng Ngày & Mua Sắm",
-    descriptionVi: "Giao dịch tại siêu thị, gọi món tại nhà hàng Đức, hỏi giờ, cuộc hẹn và chỉ đường cơ bản.",
+    descriptionVi: "Giao dịch tại siêu thị, mua sắm quần áo (Dativ), gọi món tại nhà hàng Đức, hỏi giờ, lịch hẹn và mua vé tàu DB.",
     orderIndex: 2,
     isPublished: true,
-    totalLessons: 4,
+    totalLessons: 6,
     completedLessons: 0,
   },
   // German A2
@@ -188,10 +188,10 @@ export const SEED_COURSES: Course[] = [
     levelId: "de_a2",
     languageCode: "de",
     titleVi: "Tiếng Đức A2.1: Nhà Ở, Giới Từ 2 Cách & Sức Khỏe",
-    descriptionVi: "Khám phá từ vựng nội thất, làm chủ Wechselpräpositionen (Akkusativ/Dativ), khám bệnh và lời khuyên với Modalverben.",
+    descriptionVi: "Khám phá từ vựng nội thất, làm chủ Wechselpräpositionen (Akkusativ/Dativ), động từ phản thân, khám bệnh và lời khuyên với Modalverben.",
     orderIndex: 3,
     isPublished: true,
-    totalLessons: 4,
+    totalLessons: 5,
     completedLessons: 0,
   },
   {
@@ -199,10 +199,10 @@ export const SEED_COURSES: Course[] = [
     levelId: "de_a2",
     languageCode: "de",
     titleVi: "Tiếng Đức A2.2: Công Việc, Thì Quá Khứ & Kỷ Niệm",
-    descriptionVi: "Sử dụng thành thạo thì quá khứ hoàn thành Perfekt, mệnh đề nguyên nhân với weil và giao tiếp công sở.",
+    descriptionVi: "Sử dụng thành thạo thì quá khứ hoàn thành Perfekt, mệnh đề nguyên nhân với weil, nhượng bộ với obwohl và giao tiếp công sở.",
     orderIndex: 4,
     isPublished: true,
-    totalLessons: 4,
+    totalLessons: 5,
     completedLessons: 0,
   },
 
@@ -212,10 +212,10 @@ export const SEED_COURSES: Course[] = [
     levelId: "zh_hsk1",
     languageCode: "zh",
     titleVi: "Hán Ngữ HSK 1: Nhập Môn Phát Âm, Pinyin & 150 Từ Vựng Cốt Lõi",
-    descriptionVi: "Pinyin, 4 thanh điệu chuẩn Bắc Kinh, nét bút, chào hỏi, chữ số và lượng từ cơ bản theo khung HSK truyền thống.",
+    descriptionVi: "Pinyin, 4 thanh điệu chuẩn Bắc Kinh, nét bút, chào hỏi, chữ số, giờ giấc, động từ năng nguyện 会/能 và lượng từ cơ bản.",
     orderIndex: 1,
     isPublished: true,
-    totalLessons: 4,
+    totalLessons: 5,
     completedLessons: 0,
   },
   // Chinese HSK 2
@@ -224,10 +224,10 @@ export const SEED_COURSES: Course[] = [
     levelId: "zh_hsk2",
     languageCode: "zh",
     titleVi: "Hán Ngữ HSK 2: Giao Tiếp Đời Sống, Thời Tiết & Đi Lại",
-    descriptionVi: "Cấu trúc câu so sánh chữ 比, liên từ 因为...所以, trợ từ động thái 过 và 300 từ vựng thực tế.",
+    descriptionVi: "Cấu trúc câu so sánh chữ 比, liên từ 因为...所以, khám bệnh, trợ từ động thái 过 và 300 từ vựng thực tế.",
     orderIndex: 2,
     isPublished: true,
-    totalLessons: 4,
+    totalLessons: 5,
     completedLessons: 0,
   },
 
@@ -237,10 +237,10 @@ export const SEED_COURSES: Course[] = [
     levelId: "zh_tocfl1",
     languageCode: "zh",
     titleVi: "TOCFL Band A (Level 1): Tiếng Hoa Đời Sống & Du Học Đài Loan",
-    descriptionVi: "Luyện nghe đọc chuẩn giọng Đài Loan, hệ thống chữ Phồn thể, xe điện ngầm MRT (捷運), thẻ EasyCard (悠遊卡) và chợ đêm.",
+    descriptionVi: "Luyện nghe đọc chuẩn giọng Đài Loan, hệ thống chữ Phồn thể, xe điện ngầm MRT (捷運), thẻ EasyCard (悠遊卡), chợ đêm và thuê nhà.",
     orderIndex: 1,
     isPublished: true,
-    totalLessons: 4,
+    totalLessons: 5,
     completedLessons: 0,
   },
 
@@ -257,7 +257,7 @@ export const SEED_COURSES: Course[] = [
     orderIndex: 5,
     isPublished: true,
     isPro: true,
-    totalLessons: 2,
+    totalLessons: 3,
     completedLessons: 0,
   },
   // German B2 (Pro)
@@ -296,7 +296,7 @@ export const SEED_COURSES: Course[] = [
     orderIndex: 4,
     isPublished: true,
     isPro: true,
-    totalLessons: 2,
+    totalLessons: 1,
     completedLessons: 0,
   },
   // Chinese TOCFL Band B (Pro)
@@ -309,7 +309,7 @@ export const SEED_COURSES: Course[] = [
     orderIndex: 2,
     isPublished: true,
     isPro: true,
-    totalLessons: 2,
+    totalLessons: 1,
     completedLessons: 0,
   },
 ];
@@ -590,17 +590,73 @@ const SEED_LESSONS_BASE: Lesson[] = [
         },
       },
       {
+        id: "b5_dlg",
+        lessonId: "lesson_de_articles",
+        blockType: "dialogue",
+        orderIndex: 2,
+        content: {
+          title: "Hội thoại: Tìm đồ vật trong phòng học",
+          lines: [
+            { speaker: "Lehrerin", text: "Was ist das hier auf dem Tisch?", translationVi: "Đây là cái gì ở trên bàn?" },
+            { speaker: "Minh", text: "Das ist das Kursbuch. Und dort steht die Lampe.", translationVi: "Đó là cuốn giáo trình. Và đằng kia là cây đèn." },
+            { speaker: "Lehrerin", text: "Sehr gut! Und wie heißt der Artikel von 'Tisch'?", translationVi: "Rất tốt! Thế quán từ của 'Tisch' là gì?" },
+            { speaker: "Minh", text: "Der Tisch! Und im Plural sagt man 'die Tische'.", translationVi: "Der Tisch! Và ở dạng số nhiều người ta nói là 'die Tische'." },
+          ],
+        },
+      },
+      {
+        id: "b5_voc",
+        lessonId: "lesson_de_articles",
+        blockType: "vocabulary_spotlight",
+        orderIndex: 3,
+        content: {
+          title: "Từ vựng danh từ kèm quán từ & số nhiều",
+          words: [
+            { word: "der Tisch", pronunciation: "[tɪʃ]", translation: "cái bàn (số nhiều: die Tische)", example: "Der Tisch ist neu." },
+            { word: "die Lampe", pronunciation: "[ˈlampə]", translation: "cây đèn (số nhiều: die Lampen)", example: "Die Lampe ist sehr hell." },
+            { word: "das Buch", pronunciation: "[buːx]", translation: "cuốn sách (số nhiều: die Bücher)", example: "Wo ist das Buch?" },
+            { word: "die Zeitung", pronunciation: "[ˈt͡saɪ̯tʊŋ]", translation: "tờ báo (đuôi -ung luôn là die)", example: "Ich lese die Zeitung." },
+            { word: "das Mädchen", pronunciation: "[ˈmɛːtçən]", translation: "cô bé (đuôi -chen luôn là das)", example: "Das Mädchen lernt Deutsch." },
+            { word: "der Schlüssel", pronunciation: "[ˈʃlʏsl̩]", translation: "chìa khóa (số nhiều: die Schlüssel)", example: "Hier ist der Schlüssel." },
+          ],
+        },
+      },
+      {
+        id: "b5_tip",
+        lessonId: "lesson_de_articles",
+        blockType: "tip",
+        orderIndex: 4,
+        content: {
+          title: "Mẹo nhận diện nhanh giống danh từ theo hậu tố (Suffix-Regel)",
+          text: "100% danh từ tận cùng bằng -ung, -heit, -keit, -schaft, -tion, -tät mang giống cái (die). 100% danh từ giảm nhẹ tận cùng bằng -chen, -lein mang giống trung (das). Danh từ tận cùng bằng -ling, -ismus, -ig mang giống đực (der).",
+        },
+      },
+      {
         id: "b5_ex",
         lessonId: "lesson_de_articles",
         blockType: "exercise_embed",
-        orderIndex: 2,
+        orderIndex: 5,
         content: {
-          title: "Thực hành: Xác định quán từ đúng",
+          title: "Thực hành 1: Xác định quán từ đúng",
           prompt: "Chọn quán từ xác định đúng cho danh từ 'Buch' (cuốn sách): 'Wo ist ___ Buch?'",
           questionType: "single_choice",
           options: ["das", "der", "die", "den"],
           correctAnswer: "das",
           explanationVi: "Danh từ 'Buch' trong tiếng Đức thuộc giống trung (neutral), do đó quán từ xác định cách Nominativ là 'das'.",
+        },
+      },
+      {
+        id: "b5_ex2",
+        lessonId: "lesson_de_articles",
+        blockType: "exercise_embed",
+        orderIndex: 6,
+        content: {
+          title: "Thực hành 2: Quy tắc hậu tố danh từ",
+          prompt: "Dựa vào quy tắc hậu tố '-ung', danh từ 'Wohnung' (căn hộ) đi với quán từ nào?",
+          questionType: "single_choice",
+          options: ["die Wohnung", "der Wohnung", "das Wohnung", "den Wohnung"],
+          correctAnswer: "die Wohnung",
+          explanationVi: "Mọi danh từ tiếng Đức có hậu tố '-ung' (die Wohnung, die Zeitung, die Übung) đều thuộc giống cái (die).",
         },
       },
     ],
@@ -626,7 +682,22 @@ const SEED_LESSONS_BASE: Lesson[] = [
             { speaker: "Kellner", text: "Guten Abend! Was möchten Sie bestellen?", translationVi: "Chào buổi tối! Quý khách muốn gọi món gì ạ?" },
             { speaker: "Lukas", text: "Ich möchte ein Wiener Schnitzel mit Kartoffelsalat, bitte.", translationVi: "Tôi muốn một phần Schnitzel phong cách Vienna với salad khoai tây, xin cảm ơn." },
             { speaker: "Kellner", text: "Und zu trinken?", translationVi: "Còn đồ uống thì sao ạ?" },
-            { speaker: "Lukas", text: "Ein Glas Mineralwasser, bitte.", translationVi: "Cho tôi một ly nước khoáng, xin cảm ơn." },
+            { speaker: "Lukas", text: "Ein Glas Mineralwasser, bitte. Zahlen bitte, zusammen!", translationVi: "Cho tôi một ly nước khoáng. Làm ơn tính tiền chung nhé!" },
+          ],
+        },
+      },
+      {
+        id: "b_de_3_voc",
+        lessonId: "lesson_de_essen",
+        blockType: "vocabulary_spotlight",
+        orderIndex: 2,
+        content: {
+          title: "Từ vựng gọi món & thanh toán tại nhà hàng",
+          words: [
+            { word: "die Speisekarte", pronunciation: "[ˈʃpaɪ̯zəˌkaʁtə]", translation: "thực đơn (menu)", example: "Bringen Sie mir bitte die Speisekarte!" },
+            { word: "bestellen", pronunciation: "[bəˈʃtɛlən]", translation: "gọi món, đặt hàng", example: "Was möchten Sie bestellen?" },
+            { word: "das Mineralwasser", pronunciation: "[minəˈʁaːlˌvasɐ]", translation: "nước khoáng", example: "Ich trinke gern ein Glas Mineralwasser." },
+            { word: "die Rechnung", pronunciation: "[ˈʁɛçnʊŋ]", translation: "hóa đơn thanh toán", example: "Die Rechnung, bitte!" },
           ],
         },
       },
@@ -634,17 +705,32 @@ const SEED_LESSONS_BASE: Lesson[] = [
         id: "b_de_3_2",
         lessonId: "lesson_de_essen",
         blockType: "grammar_breakdown",
-        orderIndex: 2,
+        orderIndex: 3,
         content: {
           title: "Cách 4 trực tiếp (Akkusativ) với đồ ăn thức uống",
           explanation: "Khi gọi món hoặc mua đồ, tân ngữ trực tiếp chịu tác động của động từ (nehmen, bestellen, kaufen, haben, essen) sẽ biến đổi ở giống đực: der -> den, ein -> einen, kein -> keinen. Giống cái và giống trung giữ nguyên dạng.",
+          table: [
+            { gender: "Giống đực (der Salat)", article: "den / einen / keinen", example: "Ich nehme einen Salat.", plural: "Biến đổi der -> den" },
+            { gender: "Giống cái (die Suppe)", article: "die / eine / keine", example: "Ich bestelle eine Suppe.", plural: "Giữ nguyên như Nominativ" },
+            { gender: "Giống trung (das Wasser)", article: "das / ein / kein", example: "Ich möchte ein Glas Wasser.", plural: "Giữ nguyên như Nominativ" },
+          ],
+        },
+      },
+      {
+        id: "b_de_3_tip",
+        lessonId: "lesson_de_essen",
+        blockType: "tip",
+        orderIndex: 4,
+        content: {
+          title: "Văn hóa thanh toán tại Đức: Zusammen oder getrennt?",
+          text: "Khi bạn nói 'Zahlen, bitte!' (Tính tiền!), bồi bàn ở Đức luôn hỏi: 'Zusammen oder getrennt?' (Tính chung hay tính riêng từng người?). Việc chia hóa đơn trả riêng ('Getrennt, bitte!') rất phổ biến và lịch sự ở Đức.",
         },
       },
       {
         id: "b_de_3_ex",
         lessonId: "lesson_de_essen",
         blockType: "exercise_embed",
-        orderIndex: 3,
+        orderIndex: 5,
         content: {
           title: "Thực hành: Gọi món và dùng Akkusativ",
           prompt: "Chọn câu gọi một ly nước khoáng đúng ngữ pháp.",
@@ -662,7 +748,7 @@ const SEED_LESSONS_BASE: Lesson[] = [
     id: "lesson_de_uhrzeit",
     unitId: "unit_de_4",
     titleVi: "Bài 4: Wie viel Uhr ist es? (Hỏi giờ & Lên lịch hẹn)",
-    estimatedMinutes: 20,
+    estimatedMinutes: 25,
     orderIndex: 1,
     isPublished: true,
     blocks: [
@@ -677,10 +763,54 @@ const SEED_LESSONS_BASE: Lesson[] = [
         },
       },
       {
+        id: "b_de_4_dlg",
+        lessonId: "lesson_de_uhrzeit",
+        blockType: "dialogue",
+        orderIndex: 2,
+        content: {
+          title: "Hội thoại: Hỏi giờ và hẹn xem phim",
+          lines: [
+            { speaker: "Julia", text: "Entschuldigung, wie spät ist es jetzt?", translationVi: "Xin lỗi, bây giờ là mấy giờ rồi?" },
+            { speaker: "Markus", text: "Es ist Viertel vor sieben. Wann beginnt der Film?", translationVi: "Bây giờ là 7 giờ kém 15 (6:45). Khi nào bộ phim bắt đầu?" },
+            { speaker: "Julia", text: "Um halb acht! Wir haben noch fünfundvierzig Minuten Zeit.", translationVi: "Lúc 7 giờ rưỡi (7:30)! Chúng ta vẫn còn 45 phút nữa." },
+          ],
+        },
+      },
+      {
+        id: "b_de_4_voc",
+        lessonId: "lesson_de_uhrzeit",
+        blockType: "vocabulary_spotlight",
+        orderIndex: 3,
+        content: {
+          title: "Từ vựng hỏi giờ & cuộc hẹn",
+          words: [
+            { word: "Viertel nach", pronunciation: "[ˈfɪʁtl̩ nax]", translation: "hơn 15 phút (VD: Viertel nach drei = 3:15)", example: "Es ist Viertel nach acht." },
+            { word: "Viertel vor", pronunciation: "[ˈfɪʁtl̩ foːɐ̯]", translation: "kém 15 phút (VD: Viertel vor vier = 3:45)", example: "Wir treffen uns um Viertel vor sieben." },
+            { word: "halb", pronunciation: "[halp]", translation: "rưỡi (tính hướng tới giờ tiếp theo)", example: "Um halb drei (lúc 2:30)." },
+            { word: "pünktlich", pronunciation: "[ˈpʏŋktlɪç]", translation: "đúng giờ", example: "Bitte komm morgen pünktlich!" },
+          ],
+        },
+      },
+      {
+        id: "b_de_4_gram",
+        lessonId: "lesson_de_uhrzeit",
+        blockType: "grammar_breakdown",
+        orderIndex: 4,
+        content: {
+          title: "So sánh Giờ hành chính (24h) và Giờ giao tiếp (12h)",
+          explanation: "Giờ hành chính đọc: Giờ + Uhr + Phút. Giờ giao tiếp dùng nach (hơn), vor (kém) và halb (rưỡi - cộng thêm 1 đơn vị giờ).",
+          table: [
+            { gender: "14:15", article: "vierzehn Uhr fünfzehn", example: "Es ist Viertel nach zwei.", plural: "2 giờ 15 chiều" },
+            { gender: "14:30", article: "vierzehn Uhr dreißig", example: "Es ist halb drei.", plural: "2 giờ 30 chiều" },
+            { gender: "14:45", article: "vierzehn Uhr fünfundvierzig", example: "Es ist Viertel vor drei.", plural: "3 giờ kém 15 chiều" },
+          ],
+        },
+      },
+      {
         id: "b_de_4_ex",
         lessonId: "lesson_de_uhrzeit",
         blockType: "exercise_embed",
-        orderIndex: 2,
+        orderIndex: 5,
         content: {
           title: "Thực hành: Xem giờ thân mật",
           prompt: "Trong tiếng Đức giao tiếp hàng ngày, 'halb vier' có nghĩa là mấy giờ?",
@@ -717,10 +847,39 @@ const SEED_LESSONS_BASE: Lesson[] = [
         },
       },
       {
+        id: "b_de_5_dlg",
+        lessonId: "lesson_de_wohnen",
+        blockType: "dialogue",
+        orderIndex: 2,
+        content: {
+          title: "Hội thoại: Sắp xếp căn hộ mới",
+          lines: [
+            { speaker: "Clara", text: "Wohin stellen wir das neue Sofa?", translationVi: "Chúng ta đặt chiếc ghế sofa mới vào đâu?" },
+            { speaker: "Tobias", text: "Wir stellen das Sofa vor das Fenster. Und der Teppich liegt schon unter dem Tisch.", translationVi: "Chúng ta đặt sofa trước cửa sổ. Còn tấm thảm thì đã trải dưới bàn rồi." },
+            { speaker: "Clara", text: "Super! Ich hänge noch das Bild an die Wand neben die Tür.", translationVi: "Tuyệt! Mình treo thêm bức tranh lên tường cạnh cửa ra vào nhé." },
+          ],
+        },
+      },
+      {
+        id: "b_de_5_voc",
+        lessonId: "lesson_de_wohnen",
+        blockType: "vocabulary_spotlight",
+        orderIndex: 3,
+        content: {
+          title: "Từ vựng không gian sống & giới từ 2 cách",
+          words: [
+            { word: "die Wand", pronunciation: "[vant]", translation: "bức tường (dùng với giới từ an)", example: "Das Bild hängt an der Wand." },
+            { word: "der Teppich", pronunciation: "[ˈtɛpɪç]", translation: "tấm thảm trải sàn", example: "Der Teppich liegt auf dem Boden." },
+            { word: "zwischen", pronunciation: "[ˈt͡svɪʃn̩]", translation: "ở giữa (hai vật)", example: "Der Stuhl steht zwischen dem Tisch und dem Schrank." },
+            { word: "neben", pronunciation: "[ˈneːbn̩]", translation: "bên cạnh", example: "Die Lampe steht neben dem Sofa." },
+          ],
+        },
+      },
+      {
         id: "b_de_5_ex",
         lessonId: "lesson_de_wohnen",
         blockType: "exercise_embed",
-        orderIndex: 2,
+        orderIndex: 4,
         content: {
           title: "Thực hành: Xác định vị trí tĩnh (Wo - Dativ)",
           prompt: "Chọn câu đúng để diễn tả: 'Cuốn sách đang nằm trên bàn (vị trí tĩnh)':",
@@ -757,7 +916,37 @@ const SEED_LESSONS_BASE: Lesson[] = [
           lines: [
             { speaker: "Arzt", text: "Guten Tag! Was fehlt Ihnen denn?", translationVi: "Chào anh! Anh cảm thấy không khỏe ở đâu?" },
             { speaker: "Patient", text: "Ich habe seit drei Tagen starke Kopfschmerzen und Fieber.", translationVi: "Tôi bị đau đầu dữ dội và sốt suốt 3 ngày nay." },
-            { speaker: "Arzt", text: "Sie sollten viel Tee trinken und zwei Tage im Bett bleiben.", translationVi: "Anh nên uống nhiều trà và nghỉ ngơi trên giường 2 ngày." },
+            { speaker: "Arzt", text: "Sie sollten viel Tee trinken und zwei Tage im Bett bleiben. Ich schreibe Sie krank.", translationVi: "Anh nên uống nhiều trà và nghỉ ngơi trên giường 2 ngày. Tôi sẽ viết giấy nghỉ ốm cho anh." },
+          ],
+        },
+      },
+      {
+        id: "b_de_6_voc",
+        lessonId: "lesson_de_gesundheit",
+        blockType: "vocabulary_spotlight",
+        orderIndex: 2,
+        content: {
+          title: "Từ vựng y tế & triệu chứng bệnh",
+          words: [
+            { word: "die Kopfschmerzen", pronunciation: "[ˈkɔpfˌʃmɛʁt͡sn̩]", translation: "chứng đau đầu (luôn dùng số nhiều)", example: "Ich habe starke Kopfschmerzen." },
+            { word: "das Fieber", pronunciation: "[ˈfiːbɐ]", translation: "cơn sốt", example: "Das Kind hat hohes Fieber." },
+            { word: "das Rezept", pronunciation: "[ʁeˈt͡sɛpt]", translation: "đơn thuốc bác sĩ kê", example: "Hier ist das Rezept für die Apotheke." },
+            { word: "die Krankmeldung", pronunciation: "[ˈkʁaŋkˌmɛldʊŋ]", translation: "giấy xác nhận nghỉ ốm", example: "Ich brauche eine Krankmeldung für meinen Arbeitgeber." },
+          ],
+        },
+      },
+      {
+        id: "b_de_6_gram",
+        lessonId: "lesson_de_gesundheit",
+        blockType: "grammar_breakdown",
+        orderIndex: 3,
+        content: {
+          title: "3 cách diễn tả cơn đau trong tiếng Đức",
+          explanation: "Bạn có thể dùng: (1) Ich habe + Bộ phận + -schmerzen; (2) Mein/Meine + Bộ phận + tut/tun weh; (3) Mir tut/tun + der/die/das Bộ phận + weh.",
+          table: [
+            { gender: "Cách 1 (haben)", article: "Kopfschmerzen / Halsschmerzen", example: "Ich habe Halsschmerzen.", plural: "Đau họng" },
+            { gender: "Cách 2 (wehtun số ít)", article: "tut weh", example: "Mein Kopf tut weh.", plural: "Đầu tôi bị đau" },
+            { gender: "Cách 3 (wehtun số nhiều)", article: "tun weh", example: "Meine Augen tun weh.", plural: "Đôi mắt tôi bị đau" },
           ],
         },
       },
@@ -765,7 +954,7 @@ const SEED_LESSONS_BASE: Lesson[] = [
         id: "b_de_6_ex",
         lessonId: "lesson_de_gesundheit",
         blockType: "exercise_embed",
-        orderIndex: 2,
+        orderIndex: 4,
         content: {
           title: "Thực hành: Khám bệnh",
           prompt: "Khi bác sĩ hỏi 'Was fehlt Ihnen?', câu này mang ý nghĩa gì?",
@@ -794,14 +983,48 @@ const SEED_LESSONS_BASE: Lesson[] = [
         orderIndex: 1,
         content: {
           title: "Cấu trúc thì Perfekt trong giao tiếp hàng ngày",
-          explanation: "Công thức: haben / sein (chia ở vị trí 2) + ... + Partizip II (ở cuối câu). Dùng 'sein' cho các động từ chuyển động (gehen, fahren, fliegen, kommen) hoặc biến đổi trạng thái (aufwachen, sterben). Đa số các động từ còn lại dùng 'haben'.",
+          explanation: "Công thức: haben / sein (chia ở vị trí 2) + ... + Partizip II (ở cuối câu). Dùng 'sein' cho các động từ chuyển động (gehen, fahren, fliegen, kommen) hoặc biến đổi trạng thái (aufwachen, einschlafen) và 2 động từ đặc biệt (sein, bleiben). Đa số các động từ còn lại dùng 'haben'.",
+          table: [
+            { gender: "Nhóm dùng haben", article: "haben + ge-...-t / -en", example: "Ich habe gestern Deutsch gelernt.", plural: "Động từ có tân ngữ / tĩnh" },
+            { gender: "Nhóm dùng sein", article: "sein + ge-...-en", example: "Am Wochenende bin ich nach München gefahren.", plural: "Di chuyển / đổi trạng thái" },
+          ],
+        },
+      },
+      {
+        id: "b_de_7_dlg",
+        lessonId: "lesson_de_perfekt",
+        blockType: "dialogue",
+        orderIndex: 2,
+        content: {
+          title: "Hội thoại: Kể chuyện cuối tuần vừa qua",
+          lines: [
+            { speaker: "Lena", text: "Hallo Paul! Was hast du am Wochenende gemacht?", translationVi: "Chào Paul! Cuối tuần vừa rồi bạn đã làm gì?" },
+            { speaker: "Paul", text: "Am Samstag habe ich eingekauft und meine Wohnung geputzt.", translationVi: "Thứ Bảy mình đã đi mua đồ và dọn dẹp căn hộ." },
+            { speaker: "Lena", text: "Und am Sonntag? Bist du zu Hause geblieben?", translationVi: "Còn Chủ nhật thì sao? Bạn đã ở nhà à?" },
+            { speaker: "Paul", text: "Nein, ich bin mit Freunden nach Potsdam gefahren!", translationVi: "Không, mình đã đi tàu cùng bạn bè tới Potsdam!" },
+          ],
+        },
+      },
+      {
+        id: "b_de_7_voc",
+        lessonId: "lesson_de_perfekt",
+        blockType: "vocabulary_spotlight",
+        orderIndex: 3,
+        content: {
+          title: "Các dạng quá khứ phân từ (Partizip II) quan trọng",
+          words: [
+            { word: "gemacht", pronunciation: "[ɡəˈmaxt]", translation: "đã làm (từ machen -> haben)", example: "Was hast du gestern gemacht?" },
+            { word: "eingekauft", pronunciation: "[ˈaɪ̯nɡəˌkaʊ̯ft]", translation: "đã mua sắm (động từ tách einkaufen)", example: "Wir haben im Supermarkt eingekauft." },
+            { word: "gefahren", pronunciation: "[ɡəˈfaːʁən]", translation: "đã đi xe/tàu (từ fahren -> sein)", example: "Ich bin mit dem Zug gefahren." },
+            { word: "geblieben", pronunciation: "[ɡəˈbliːbn̩]", translation: "đã ở lại (từ bleiben -> sein)", example: "Er ist gestern zu Hause geblieben." },
+          ],
         },
       },
       {
         id: "b_de_7_ex",
         lessonId: "lesson_de_perfekt",
         blockType: "exercise_embed",
-        orderIndex: 2,
+        orderIndex: 4,
         content: {
           title: "Thực hành: Thì quá khứ Perfekt",
           prompt: "Chọn câu thì Perfekt đúng: 'Hôm qua tôi đã mua một cuốn sách.'",
@@ -839,10 +1062,39 @@ const SEED_LESSONS_BASE: Lesson[] = [
         },
       },
       {
+        id: "b_de_8_dlg",
+        lessonId: "lesson_de_weil",
+        blockType: "dialogue",
+        orderIndex: 2,
+        content: {
+          title: "Hội thoại: Xin đến muộn vì tàu trễ",
+          lines: [
+            { speaker: "Herr Weber", text: "Hallo Minh, warum kommst du heute später ins Büro?", translationVi: "Chào Minh, sao hôm nay bạn đến văn phòng muộn vậy?" },
+            { speaker: "Minh", text: "Es tut mir leid, weil die S-Bahn zwanzig Minuten Verspätung hat.", translationVi: "Tôi rất xin lỗi, bởi vì tàu S-Bahn bị trễ 20 phút." },
+            { speaker: "Herr Weber", text: "Kein Problem! Wir fangen mit der Besprechung um zehn Uhr an.", translationVi: "Không sao đâu! Chúng ta sẽ bắt đầu cuộc họp lúc 10 giờ." },
+          ],
+        },
+      },
+      {
+        id: "b_de_8_voc",
+        lessonId: "lesson_de_weil",
+        blockType: "vocabulary_spotlight",
+        orderIndex: 3,
+        content: {
+          title: "Từ vựng công sở & liên từ nguyên nhân",
+          words: [
+            { word: "weil", pronunciation: "[vaɪ̯l]", translation: "bởi vì (động từ chia đứng cuối câu)", example: "Ich bleibe zu Hause, weil ich krank bin." },
+            { word: "die Verspätung", pronunciation: "[fɛɐ̯ˈʃpɛːtʊŋ]", translation: "sự trễ giờ", example: "Der Zug hat leider Verspätung." },
+            { word: "die Besprechung", pronunciation: "[bəˈʃpʁɛçʊŋ]", translation: "cuộc họp công việc", example: "Die Besprechung dauert eine Stunde." },
+            { word: "deshalb", pronunciation: "[ˈdɛshalp]", translation: "vì vậy, do đó (động từ đứng ngay sau deshalb)", example: "Ich bin krank, deshalb bleibe ich zu Hause." },
+          ],
+        },
+      },
+      {
         id: "b_de_8_ex",
         lessonId: "lesson_de_weil",
         blockType: "exercise_embed",
-        orderIndex: 2,
+        orderIndex: 4,
         content: {
           title: "Thực hành: Mệnh đề liên từ weil",
           prompt: "Điền câu chính xác: 'Er bleibt zu Hause, weil er krank ___.'",
@@ -890,10 +1142,35 @@ const SEED_LESSONS_BASE: Lesson[] = [
         },
       },
       {
+        id: "b7_voc",
+        lessonId: "lesson_zh_pinyin",
+        blockType: "vocabulary_spotlight",
+        orderIndex: 3,
+        content: {
+          title: "Từ vựng giao tiếp mở đầu HSK 1",
+          words: [
+            { word: "你好", pronunciation: "nǐ hǎo", simplified: "你好", traditional: "你好", translation: "xin chào", example: "你好！我是李雷。" },
+            { word: "谢谢", pronunciation: "xièxie", simplified: "谢谢", traditional: "謝謝", translation: "cảm ơn", example: "谢谢你的帮助！" },
+            { word: "不客气", pronunciation: "bú kèqi", simplified: "不客气", traditional: "不客氣", translation: "đừng khách sáo / không có chi", example: "谢谢！— 不客气！" },
+            { word: "认识", pronunciation: "rènshi", simplified: "认识", traditional: "認識", translation: "quen biết", example: "很高兴认识你。" },
+          ],
+        },
+      },
+      {
+        id: "b7_tip",
+        lessonId: "lesson_zh_pinyin",
+        blockType: "tip",
+        orderIndex: 4,
+        content: {
+          title: "Quy tắc biến điệu của Thanh 3 (nǐ + hǎo -> ní hǎo)",
+          text: "Khi hai âm tiết mang Thanh 3 đi liền nhau (ví dụ: 你 nǐ + 好 hǎo), âm tiết thứ nhất sẽ được đọc thành Thanh 2 (ní hǎo) để phát âm tự nhiên và mượt mà hơn, nhưng khi viết Pinyin vẫn giữ nguyên dấu Thanh 3 (nǐ hǎo).",
+        },
+      },
+      {
         id: "b7_ex",
         lessonId: "lesson_zh_pinyin",
         blockType: "exercise_embed",
-        orderIndex: 3,
+        orderIndex: 5,
         content: {
           title: "Thực hành tương tác: Nhận diện Thanh điệu",
           prompt: "Chữ '妈' (mẹ) có thanh điệu nào chuẩn xác nhất?",
@@ -911,7 +1188,7 @@ const SEED_LESSONS_BASE: Lesson[] = [
     id: "lesson_zh_family",
     unitId: "unit_zh_2",
     titleVi: "Bài 2: Wǒ de jiā (Gia đình tôi & Trợ từ sở hữu 的)",
-    estimatedMinutes: 20,
+    estimatedMinutes: 25,
     orderIndex: 1,
     isPublished: true,
     blocks: [
@@ -926,10 +1203,40 @@ const SEED_LESSONS_BASE: Lesson[] = [
         },
       },
       {
+        id: "b_zh_2_dlg",
+        lessonId: "lesson_zh_family",
+        blockType: "dialogue",
+        orderIndex: 2,
+        content: {
+          title: "Hội thoại: Giới thiệu các thành viên trong gia đình",
+          lines: [
+            { speaker: "Vương Phương", text: "林明，你家有几口人？(Lín Míng, nǐ jiā yǒu jǐ kǒu rén?)", translationVi: "Lâm Minh, gia đình bạn có mấy người?" },
+            { speaker: "Lâm Minh", text: "我家有四口人：爸爸、妈妈、姐姐和我。(Wǒ jiā yǒu sì kǒu rén: bàba, māma, jiějie hé wǒ.)", translationVi: "Nhà mình có 4 người: bố, mẹ, chị gái và mình." },
+            { speaker: "Vương Phương", text: "你爸爸妈妈做什么工作？(Nǐ bàba māma zuò shénme gōngzuò?)", translationVi: "Bố mẹ bạn làm nghề gì?" },
+            { speaker: "Lâm Minh", text: "我爸爸是医生，我妈妈是老师。(Wǒ bàba shì yīshēng, wǒ māma shì lǎoshī.)", translationVi: "Bố mình là bác sĩ, mẹ mình là giáo viên." },
+          ],
+        },
+      },
+      {
+        id: "b_zh_2_voc",
+        lessonId: "lesson_zh_family",
+        blockType: "vocabulary_spotlight",
+        orderIndex: 3,
+        content: {
+          title: "Từ vựng gia đình & lượng từ",
+          words: [
+            { word: "家", pronunciation: "jiā", simplified: "家", traditional: "家", translation: "nhà, gia đình", example: "我家在河内。(Nhà tôi ở Hà Nội.)" },
+            { word: "口", pronunciation: "kǒu", simplified: "口", traditional: "口", translation: "lượng từ chỉ nhân khẩu trong nhà", example: "我家有四口人。" },
+            { word: "爸爸", pronunciation: "bàba", simplified: "爸爸", traditional: "爸爸", translation: "bố, ba", example: "我爸爸是医生。" },
+            { word: "姐姐", pronunciation: "jiějie", simplified: "姐姐", traditional: "姐姐", translation: "chị gái", example: "我姐姐在北京工作。" },
+          ],
+        },
+      },
+      {
         id: "b_zh_2_ex",
         lessonId: "lesson_zh_family",
         blockType: "exercise_embed",
-        orderIndex: 2,
+        orderIndex: 4,
         content: {
           title: "Thực hành: Lượng từ cho thành viên gia đình",
           prompt: "Chọn câu đúng để nói: 'Nhà tôi có 4 người':",
@@ -971,10 +1278,25 @@ const SEED_LESSONS_BASE: Lesson[] = [
         },
       },
       {
+        id: "b_zh_3_voc",
+        lessonId: "lesson_zh_restaurant",
+        blockType: "vocabulary_spotlight",
+        orderIndex: 2,
+        content: {
+          title: "Từ vựng nhà hàng & lượng từ món ăn",
+          words: [
+            { word: "服务员", pronunciation: "fúwùyuán", simplified: "服务员", traditional: "服務員", translation: "nhân viên phục vụ", example: "服务员，请给我菜单！" },
+            { word: "点菜", pronunciation: "diǎncài", simplified: "点菜", traditional: "點菜", translation: "gọi món", example: "请问现在可以点菜吗？" },
+            { word: "一份", pronunciation: "yí fèn", simplified: "一份", traditional: "一份", translation: "một phần / một suất ăn", example: "我要一份牛肉面。" },
+            { word: "稍等", pronunciation: "shāoděng", simplified: "稍等", traditional: "稍等", translation: "đợi một lát", example: "请稍等一下。" },
+          ],
+        },
+      },
+      {
         id: "b_zh_3_ex",
         lessonId: "lesson_zh_restaurant",
         blockType: "exercise_embed",
-        orderIndex: 2,
+        orderIndex: 3,
         content: {
           title: "Thực hành: Gọi món trong nhà hàng",
           prompt: "Chọn câu gọi món lịch sự: 'Cho tôi một bát cơm trắng':",
@@ -1009,13 +1331,48 @@ const SEED_LESSONS_BASE: Lesson[] = [
         content: {
           title: "Cấu trúc câu so sánh với chữ 比 (bǐ)",
           explanation: "Công thức cơ bản: A + 比 + B + Tính từ. Ví dụ: 今天比昨天冷 (Hôm nay lạnh hơn hôm qua). Phủ định: A + 没有 + B + Tính từ (Hôm nay không lạnh bằng hôm qua). Tuyệt đối không dùng '很' hoặc '非常' trước tính từ trong câu so sánh chữ 比!",
+          table: [
+            { gender: "So sánh hơn", article: "A + 比 + B + Adj", example: "今天比昨天冷。(Jīntiān bǐ zuótiān lěng.)", plural: "Hôm nay lạnh hơn hôm qua." },
+            { gender: "So sánh kém", article: "A + 没有 + B + Adj", example: "今天没有昨天冷。", plural: "Hôm nay không lạnh bằng hôm qua." },
+            { gender: "So sánh hơn có mức độ", article: "A + 比 + B + Adj + 得多/一点儿", example: "飞机比火车快得多。", plural: "Máy bay nhanh hơn tàu hỏa nhiều." },
+          ],
+        },
+      },
+      {
+        id: "b_zh_4_dlg",
+        lessonId: "lesson_zh_comparison",
+        blockType: "dialogue",
+        orderIndex: 2,
+        content: {
+          title: "Hội thoại: So sánh thời tiết và phương tiện đi lại",
+          lines: [
+            { speaker: "Lan", text: "北京的冬天比河内冷吗？(Běijīng de dōngtiān bǐ Hénèi lěng ma?)", translationVi: "Mùa đông ở Bắc Kinh có lạnh hơn Hà Nội không?" },
+            { speaker: "Trương Vĩ", text: "是的，北京比河内冷得多，常常下雪。(Shì de, Běijīng bǐ Hénèi lěng de duō, chángcháng xià xuě.)", translationVi: "Đúng vậy, Bắc Kinh lạnh hơn Hà Nội rất nhiều, thường xuyên có tuyết rơi." },
+            { speaker: "Lan", text: "那坐高铁去上海比坐飞机便宜吗？(Nà zuò gāotiě qù Shànghǎi bǐ zuò fēijī piányi ma?)", translationVi: "Vậy đi tàu cao tốc tới Thượng Hải có rẻ hơn đi máy bay không?" },
+            { speaker: "Trương Vĩ", text: "高铁比飞机便宜一点儿，而且非常方便。(Gāotiě bǐ fēijī piányi yìdiǎnr, érqiě fēicháng fāngbiàn.)", translationVi: "Tàu cao tốc rẻ hơn máy bay một chút, hơn nữa còn rất thuận tiện." },
+          ],
+        },
+      },
+      {
+        id: "b_zh_4_voc",
+        lessonId: "lesson_zh_comparison",
+        blockType: "vocabulary_spotlight",
+        orderIndex: 3,
+        content: {
+          title: "Từ vựng câu so sánh chữ 比",
+          words: [
+            { word: "比", pronunciation: "bǐ", simplified: "比", traditional: "比", translation: "so với, hơn (giới từ so sánh)", example: "哥哥比我高。" },
+            { word: "没有", pronunciation: "méiyǒu", simplified: "没有", traditional: "沒有", translation: "không bằng (phủ định của 比)", example: "今天没有昨天热。" },
+            { word: "得多", pronunciation: "de duō", simplified: "得多", traditional: "得多", translation: "hơn nhiều (đứng sau tính từ)", example: "这件衣服贵得多。" },
+            { word: "便宜", pronunciation: "piányi", simplified: "便宜", traditional: "便宜", translation: "rẻ", example: "苹果比西瓜便宜。" },
+          ],
         },
       },
       {
         id: "b_zh_4_ex",
         lessonId: "lesson_zh_comparison",
         blockType: "exercise_embed",
-        orderIndex: 2,
+        orderIndex: 4,
         content: {
           title: "Thực hành: Câu so sánh chữ 比",
           prompt: "Chọn câu so sánh chữ 比 ĐÚNG ngữ pháp:",
@@ -1058,10 +1415,25 @@ const SEED_LESSONS_BASE: Lesson[] = [
         },
       },
       {
+        id: "b_tocfl_1_voc",
+        lessonId: "lesson_zh_tocfl_mrt",
+        blockType: "vocabulary_spotlight",
+        orderIndex: 2,
+        content: {
+          title: "Từ vựng giao thông MRT Đài Loan (Phồn thể)",
+          words: [
+            { word: "捷運", pronunciation: "jiéyùn (ㄐㄧㄝˊ ㄩㄣˋ)", simplified: "捷运", traditional: "捷運", translation: "tàu điện ngầm MRT Đài Loan", example: "我每天搭捷運上學。" },
+            { word: "悠遊卡", pronunciation: "yōuyóukǎ (ㄧㄡ ㄧㄡˊ ㄎㄚˇ)", simplified: "悠游卡", traditional: "悠遊卡", translation: "thẻ giao thông EasyCard", example: "請用悠遊卡感應進站。" },
+            { word: "轉車", pronunciation: "zhuǎnchē (ㄓㄨㄢˇ ㄔㄜ)", simplified: "转车", traditional: "轉車", translation: "chuyển tuyến tàu/xe", example: "請在台北車站轉車。" },
+            { word: "月台", pronunciation: "yuètái (ㄩㄝˋ ㄊㄞˊ)", simplified: "月台", traditional: "月台", translation: "sân ga (ke tàu)", example: "請在第一月台候車。" },
+          ],
+        },
+      },
+      {
         id: "b_tocfl_1_tip",
         lessonId: "lesson_zh_tocfl_mrt",
         blockType: "tip",
-        orderIndex: 2,
+        orderIndex: 3,
         content: {
           title: "Điểm khác biệt từ vựng Đài Loan",
           text: "Tại Đài Loan, hệ thống tàu điện ngầm luôn được gọi là 捷運 (jiéyùn), không dùng 地鐵 (dìtiě) như đại lục. Thẻ thanh toán giao thông phổ biến nhất là 悠遊卡 (yōuyóukǎ - EasyCard).",
@@ -1071,7 +1443,7 @@ const SEED_LESSONS_BASE: Lesson[] = [
         id: "b_tocfl_mrt_ex",
         lessonId: "lesson_zh_tocfl_mrt",
         blockType: "exercise_embed",
-        orderIndex: 3,
+        orderIndex: 4,
         content: {
           title: "Thực hành: Hỏi tuyến MRT",
           prompt: "Bạn muốn hỏi ga tàu điện ngầm ở đâu. Chọn câu hỏi tự nhiên nhất bằng chữ Phồn thể.",
@@ -1108,10 +1480,25 @@ const SEED_LESSONS_BASE: Lesson[] = [
         },
       },
       {
+        id: "b_tocfl_2_voc",
+        lessonId: "lesson_zh_tocfl_market",
+        blockType: "vocabulary_spotlight",
+        orderIndex: 2,
+        content: {
+          title: "Từ vựng ẩm thực chợ đêm Đài Loan",
+          words: [
+            { word: "珍珠奶茶", pronunciation: "zhēnzhū nǎichá", simplified: "珍珠奶茶", traditional: "珍珠奶茶", translation: "trà sữa trân châu", example: "台灣最有名的是珍珠奶茶。" },
+            { word: "半糖去冰", pronunciation: "bàn táng qù bīng", simplified: "半糖去冰", traditional: "半糖去冰", translation: "50% đường, không đá", example: "我習慣喝半糖去冰。" },
+            { word: "夜市", pronunciation: "yèshì", simplified: "夜市", traditional: "夜市", translation: "chợ đêm", example: "週末我們去士林夜市吧！" },
+            { word: "結帳", pronunciation: "jiézhàng", simplified: "结账", traditional: "結帳", translation: "thanh toán / tính tiền", example: "請到櫃檯結帳。" },
+          ],
+        },
+      },
+      {
         id: "b_tocfl_2_ex",
         lessonId: "lesson_zh_tocfl_market",
         blockType: "exercise_embed",
-        orderIndex: 2,
+        orderIndex: 3,
         content: {
           title: "Thực hành: Văn hóa trà sữa Đài Loan",
           prompt: "Khi gọi trà sữa ở Đài Loan, '半糖去冰' (bàn táng qù bīng) có nghĩa là gì?",
@@ -1176,6 +1563,20 @@ const SEED_LESSONS_BASE: Lesson[] = [
           ],
         },
       },
+      {
+        id: "b_b1_3_ex",
+        lessonId: "lesson_de_b1_bewerbung",
+        blockType: "exercise_embed",
+        orderIndex: 4,
+        content: {
+          title: "Thực hành: Phỏng vấn xin học nghề",
+          prompt: "Cụm từ 'sich um eine Ausbildungsstelle bewerben' đi với giới từ nào?",
+          questionType: "single_choice",
+          options: ["um (+ Akkusativ)", "für (+ Dativ)", "auf (+ Dativ)", "über (+ Akkusativ)"],
+          correctAnswer: "um (+ Akkusativ)",
+          explanationVi: "Động từ phản thân 'sich bewerben' khi nói ứng tuyển vào một vị trí luôn đi kèm giới từ 'um' + Akkusativ (sich um eine Stelle bewerben).",
+        },
+      },
     ],
   },
 
@@ -1183,7 +1584,7 @@ const SEED_LESSONS_BASE: Lesson[] = [
   {
     id: "lesson_de_b1_passiv",
     unitId: "unit_de_b1_2",
-    titleVi: "Bài 2: Das Passiv im Berufsalltag (Thể bị động trong công việc)",
+    titleVi: "Bài 1: Das Passiv im Berufsalltag (Thể bị động trong công việc)",
     estimatedMinutes: 30,
     orderIndex: 1,
     isPublished: true,
@@ -1204,12 +1605,42 @@ const SEED_LESSONS_BASE: Lesson[] = [
         },
       },
       {
+        id: "b_b1_4_dlg",
+        lessonId: "lesson_de_b1_passiv",
+        blockType: "dialogue",
+        orderIndex: 2,
+        content: {
+          title: "Hội thoại: Quy trình bàn giao ca trực tại bệnh viện Đức",
+          lines: [
+            { speaker: "Stationsleiterin", text: "Wurden die Medikamente für Zimmer 12 schon vorbereitet?", translationVi: "Thuốc cho phòng số 12 đã được chuẩn bị xong chưa?" },
+            { speaker: "Pfleger Nam", text: "Ja, die Medikamente wurden bereits kontrolliert und verteilt.", translationVi: "Dạ rồi, thuốc đã được kiểm tra và phát xong." },
+            { speaker: "Stationsleiterin", text: "Sehr gut. Um 14 Uhr wird der neue Patient von Dr. Klein untersucht.", translationVi: "Tốt lắm. Lúc 14 giờ bệnh nhân mới sẽ được bác sĩ Klein thăm khám." },
+          ],
+        },
+      },
+      {
+        id: "b_b1_4_voc",
+        lessonId: "lesson_de_b1_passiv",
+        blockType: "vocabulary_spotlight",
+        orderIndex: 3,
+        content: {
+          title: "Từ vựng quy trình công việc với Passiv",
+          words: [
+            { word: "untersuchen", translation: "khám, kiểm tra (P.II: untersucht)", example: "Der Patient wird gründlich untersucht." },
+            { word: "unterschreiben", translation: "ký tên (P.II: unterschrieben)", example: "Der Arbeitsvertrag wurde gestern unterschrieben." },
+            { word: "vorbereiten", translation: "chuẩn bị (P.II: vorbereitet)", example: "Das Zimmer wird für die Gäste vorbereitet." },
+            { word: "informieren", translation: "thông báo (P.II: informiert)", example: "Alle Mitarbeiter werden rechtzeitig informiert." },
+          ],
+        },
+      },
+      {
         id: "b_b1_5",
         lessonId: "lesson_de_b1_passiv",
         blockType: "exercise_embed",
-        orderIndex: 2,
+        orderIndex: 4,
         content: {
           title: "Luyện tập: Chuyển câu sang Thể bị động (Passiv)",
+          prompt: "Chuyển câu sau sang bị động thì Präsens: 'Der Arzt untersucht den Patienten.'",
           question: "Chuyển câu sau sang bị động thì Präsens: 'Der Arzt untersucht den Patienten.'",
           options: [
             "Der Patient wird vom Arzt untersucht.",
@@ -1244,17 +1675,46 @@ const SEED_LESSONS_BASE: Lesson[] = [
         },
       },
       {
+        id: "b_b2_dlg",
+        lessonId: "lesson_de_b2_praesentation",
+        blockType: "dialogue",
+        orderIndex: 2,
+        content: {
+          title: "Hội thoại: Thảo luận chiến lược số hóa trong cuộc họp",
+          lines: [
+            { speaker: "Frau Schneider", text: "In meiner heutigen Präsentation geht es um die Digitalisierung unserer Arbeitsprozesse.", translationVi: "Trong bài thuyết trình hôm nay của tôi, nội dung xoay quanh việc số hóa quy trình làm việc của chúng ta." },
+            { speaker: "Herr ডক্টর (Dr. Braun)", text: "Ein wesentlicher Vorteil liegt auf der Hand: Wir sparen dadurch erheblich Zeit.", translationVi: "Một ưu điểm cốt lõi rất rõ ràng: Nhờ đó chúng ta tiết kiệm được đáng kể thời gian." },
+            { speaker: "Frau Schneider", text: "Dem stimme ich vollkommen zu. Zusammenfassend lässt sich sagen, dass sich die Investition lohnt.", translationVi: "Tôi hoàn toàn đồng ý với điều đó. Tóm lại có thể nói rằng khoản đầu tư này rất xứng đáng." },
+          ],
+        },
+      },
+      {
         id: "b_b2_2",
         lessonId: "lesson_de_b2_praesentation",
         blockType: "vocabulary_spotlight",
-        orderIndex: 2,
+        orderIndex: 3,
         content: {
           title: "Các cụm từ dẫn dắt thuyết trình đắt giá",
           words: [
             { word: "der Standpunkt", translation: "quan điểm, lập trường", example: "Aus meiner Sicht vertrete ich den Standpunkt, dass..." },
             { word: "der Vorteil", translation: "lợi thế, ưu điểm", example: "Ein wesentlicher Vorteil dieser Methode liegt auf der Hand." },
             { word: "die Verhandlung", translation: "cuộc đàm phán", example: "Die Verhandlungen führten zu einem erfolgreichen Abschluss." },
+            { word: "zusammenfassend", translation: "tóm lại là", example: "Zusammenfassend lässt sich sagen, dass..." },
           ],
+        },
+      },
+      {
+        id: "b_b2_ex",
+        lessonId: "lesson_de_b2_praesentation",
+        blockType: "exercise_embed",
+        orderIndex: 4,
+        content: {
+          title: "Thực hành: Cụm động từ - danh từ cố định B2 (Nomen-Verb-Verbindungen)",
+          prompt: "Chọn động từ phù hợp để hoàn thành cụm từ trang trọng: 'Einen wichtigen Beitrag ___ (đóng góp một phần quan trọng)'",
+          questionType: "single_choice",
+          options: ["leisten", "machen", "tun", "legen"],
+          correctAnswer: "leisten",
+          explanationVi: "Ở trình độ B2, 'einen Beitrag leisten' là cụm Nomen-Verb-Verbindung chuẩn mực mang nghĩa 'đóng góp'.",
         },
       },
     ],
@@ -1296,6 +1756,40 @@ const SEED_LESSONS_BASE: Lesson[] = [
           ],
         },
       },
+      {
+        id: "b_hsk3_voc",
+        lessonId: "lesson_zh_hsk3_ba",
+        blockType: "vocabulary_spotlight",
+        orderIndex: 3,
+        content: {
+          title: "Từ vựng công sở HSK 3",
+          words: [
+            { word: "文件", pronunciation: "wénjiàn", simplified: "文件", traditional: "文件", translation: "tài liệu, văn kiện", example: "请把这份文件发给我。" },
+            { word: "打印", pronunciation: "dǎyìn", simplified: "打印", traditional: "打印", translation: "in ấn", example: "我已经把合同打印好了。" },
+            { word: "会议室", pronunciation: "huìyìshì", simplified: "会议室", traditional: "會議室", translation: "phòng họp", example: "大家都在会议室等你。" },
+            { word: "邮箱", pronunciation: "yóuxiāng", simplified: "邮箱", traditional: "郵箱", translation: "hộp thư điện tử (email)", example: "请检查一下你的邮箱。" },
+          ],
+        },
+      },
+      {
+        id: "b_hsk3_ex",
+        lessonId: "lesson_zh_hsk3_ba",
+        blockType: "exercise_embed",
+        orderIndex: 4,
+        content: {
+          title: "Thực hành: Trật tự từ trong câu chữ 把",
+          prompt: "Chọn câu chữ 把 ĐÚNG ngữ pháp để nói: 'Tôi đã làm xong bài tập rồi':",
+          questionType: "single_choice",
+          options: [
+            "我已经把作业做完了。(Wǒ yǐjīng bǎ zuòyè zuò wán le.)",
+            "我已经做完把作业了。",
+            "我把作业已经做了。",
+            "把作业我已经做。",
+          ],
+          correctAnswer: "我已经把作业做完了。(Wǒ yǐjīng bǎ zuòyè zuò wán le.)",
+          explanationVi: "Trạng từ chỉ thời gian/phủ định (已经, 没, 别) luôn đứng TRƯỚC chữ 把, và sau động từ chính phải có bổ ngữ kết quả (完 le).",
+        },
+      },
     ],
   },
 
@@ -1329,10 +1823,30 @@ const SEED_LESSONS_BASE: Lesson[] = [
         content: {
           title: "Từ vựng HSK 4 chuyên đề",
           words: [
-            { word: "环境保护", translation: "bảo vệ môi trường", example: "保护环境是每个人的责任。(Bǎohù huánjìng shì měi gè rén de zérèn.)" },
-            { word: "坚持", translation: "kiên trì, bền bỉ", example: "只要坚持努力，就一定会成功。(Zhǐyào jiānchí nǔlì, jiù yídìng huì chénggōng.)" },
-            { word: "成功", translation: "thành công", example: "祝你的项目取得圆满成功！(Zhù nǐ de xiàngmù qǔdé yuánmǎn chénggōng!)" },
+            { word: "环境保护", pronunciation: "huánjìng bǎohù", simplified: "环境保护", traditional: "環境保護", translation: "bảo vệ môi trường", example: "保护环境是每个人的责任。(Bǎohù huánjìng shì měi gè rén de zérèn.)" },
+            { word: "垃圾分类", pronunciation: "lājī fēnlèi", simplified: "垃圾分类", traditional: "垃圾分類", translation: "phân loại rác", example: "我们应该做好垃圾分类。" },
+            { word: "不仅...而且...", pronunciation: "bùjǐn... érqiě...", simplified: "不仅...而且...", traditional: "不僅...而且...", translation: "không những... mà còn...", example: "他不仅聪明，而且很努力。" },
+            { word: "坚持", pronunciation: "jiānchí", simplified: "坚持", traditional: "堅持", translation: "kiên trì, bền bỉ", example: "只要坚持努力，就一定会成功。(Zhǐyào jiānchí nǔlì, jiù yídìng huì chénggōng.)" },
           ],
+        },
+      },
+      {
+        id: "b_hsk4_ex",
+        lessonId: "lesson_zh_hsk4_environment",
+        blockType: "exercise_embed",
+        orderIndex: 3,
+        content: {
+          title: "Thực hành: Câu bị động chữ 被 (被字句)",
+          prompt: "Chọn câu bị động chữ 被 đúng ngữ pháp: 'Chiếc bánh ngọt đã bị em trai ăn mất rồi':",
+          questionType: "single_choice",
+          options: [
+            "蛋糕被弟弟吃掉了。(Dàngāo bèi dìdi chī diào le.)",
+            "弟弟被蛋糕吃掉了。",
+            "蛋糕吃掉被弟弟了。",
+            "被蛋糕弟弟吃了。",
+          ],
+          correctAnswer: "蛋糕被弟弟吃掉了。(Dàngāo bèi dìdi chī diào le.)",
+          explanationVi: "Cấu trúc câu bị động: Chủ ngữ chịu tác động (蛋糕) + 被 + Tác nhân gây ra hành động (弟弟) + Động từ + Bổ ngữ kết quả (吃掉了).",
         },
       },
     ],
@@ -1362,12 +1876,28 @@ const SEED_LESSONS_BASE: Lesson[] = [
         },
       },
       {
+        id: "b_tocfl_b_voc",
+        lessonId: "lesson_zh_tocfl_campus",
+        blockType: "vocabulary_spotlight",
+        orderIndex: 2,
+        content: {
+          title: "Từ vựng học thuật Đại học Đài Loan (Phồn thể)",
+          words: [
+            { word: "必修課", pronunciation: "bìxiūkè", simplified: "必修课", traditional: "必修課", translation: "môn học bắt buộc", example: "這門課是大一的必修課。" },
+            { word: "選修課", pronunciation: "xuǎnxiūkè", simplified: "选修课", traditional: "選修課", translation: "môn học tự chọn", example: "我這學期選了兩門選修課。" },
+            { word: "學分", pronunciation: "xuéfēn", simplified: "学分", traditional: "學分", translation: "tín chỉ đại học", example: "畢業至少需要一百二十八個學分。" },
+            { word: "獎學金", pronunciation: "jiǎngxuéjīn", simplified: "奖学金", traditional: "獎學金", translation: "học bổng", example: "她成功申請到了台灣獎學金。" },
+          ],
+        },
+      },
+      {
         id: "b_tocfl_b_2",
         lessonId: "lesson_zh_tocfl_campus",
         blockType: "exercise_embed",
-        orderIndex: 2,
+        orderIndex: 3,
         content: {
           title: "Luyện tập TOCFL: Từ vựng học đường Đài Loan",
+          prompt: "Trong câu đối thoại, từ '必修課' (bìxiūkè) có nghĩa là gì?",
           question: "Trong câu đối thoại, từ '必修課' (bìxiūkè) có nghĩa là gì?",
           options: [
             "Môn học bắt buộc",
@@ -1490,10 +2020,25 @@ const SEED_LESSONS_BASE: Lesson[] = [
         },
       },
       {
+        id: "b_de_sp_voc",
+        lessonId: "lesson_de_schulsachen_plural",
+        blockType: "vocabulary_spotlight",
+        orderIndex: 3,
+        content: {
+          title: "Từ vựng đồ dùng học tập & văn phòng",
+          words: [
+            { word: "der Stift", pronunciation: "[ʃtɪft]", translation: "cây bút (số nhiều: die Stifte)", example: "Hast du einen Stift für mich?" },
+            { word: "das Heft", pronunciation: "[hɛft]", translation: "quyển vở (số nhiều: die Hefte)", example: "Ich kaufe zwei Hefte." },
+            { word: "der Drucker", pronunciation: "[ˈdʁʊkɐ]", translation: "máy in (số nhiều: die Drucker)", example: "Das ist kein Computer, das ist ein Drucker." },
+            { word: "die Tasche", pronunciation: "[ˈtaʃə]", translation: "cặp sách, túi xách (số nhiều: die Taschen)", example: "Meine Tasche ist schwer." },
+          ],
+        },
+      },
+      {
         id: "b_de_sp_3",
         lessonId: "lesson_de_schulsachen_plural",
         blockType: "exercise_embed",
-        orderIndex: 3,
+        orderIndex: 4,
         content: {
           title: "Bài tập: Điền dạng phủ định thích hợp",
           prompt: "Chọn từ điền vào chỗ trống: 'Das ist ___ Buch, das ist ein Notizheft.' (Danh từ Buch là giống trung das)",
@@ -1541,10 +2086,25 @@ const SEED_LESSONS_BASE: Lesson[] = [
         },
       },
       {
+        id: "b_de_sa_voc",
+        lessonId: "lesson_de_supermarkt_akkusativ",
+        blockType: "vocabulary_spotlight",
+        orderIndex: 3,
+        content: {
+          title: "Từ vựng thực phẩm tại siêu thị Đức",
+          words: [
+            { word: "der Käse", pronunciation: "[ˈkɛːzə]", translation: "phô mai (Akk: den/einen Käse)", example: "Ich kaufe einen Käse." },
+            { word: "das Brot", pronunciation: "[bʁoːt]", translation: "bánh mì ổ (số nhiều: die Brote)", example: "Wir brauchen frisches Brot." },
+            { word: "die Milch", pronunciation: "[mɪlç]", translation: "sữa tươi", example: "Trinkst du gern Milch?" },
+            { word: "der Kassenbon", pronunciation: "[ˈkasn̩ˌbɔŋ]", translation: "hóa đơn siêu thị", example: "Brauchen Sie den Kassenbon?" },
+          ],
+        },
+      },
+      {
         id: "b_de_sa_3",
         lessonId: "lesson_de_supermarkt_akkusativ",
         blockType: "exercise_embed",
-        orderIndex: 3,
+        orderIndex: 4,
         content: {
           title: "Bài tập: Quán từ cách Akkusativ",
           prompt: "Điền quán từ đúng: 'Ich kaufe ___ (der) Salat für das Abendessen.'",
@@ -1591,10 +2151,25 @@ const SEED_LESSONS_BASE: Lesson[] = [
         },
       },
       {
+        id: "b_de_tv_voc",
+        lessonId: "lesson_de_termine_vereinbaren",
+        blockType: "vocabulary_spotlight",
+        orderIndex: 3,
+        content: {
+          title: "Từ vựng hẹn lịch & chỉ hướng",
+          words: [
+            { word: "der Termin", pronunciation: "[tɛʁˈmiːn]", translation: "cuộc hẹn (số nhiều: die Termine)", example: "Ich habe heute einen wichtigen Termin." },
+            { word: "geradeaus", pronunciation: "[ɡəˈʁaːdəˌaʊ̯s]", translation: "đi thẳng", example: "Gehen Sie 200 Meter geradeaus." },
+            { word: "nach links", pronunciation: "[nax lɪŋks]", translation: "rẽ trái", example: "Biegen Sie an der Ampel nach links ab." },
+            { word: "nach rechts", pronunciation: "[nax ʁɛçt͡s]", translation: "rẽ phải", example: "Die Bank ist rechts neben der Post." },
+          ],
+        },
+      },
+      {
         id: "b_de_tv_3",
         lessonId: "lesson_de_termine_vereinbaren",
         blockType: "exercise_embed",
-        orderIndex: 3,
+        orderIndex: 4,
         content: {
           title: "Bài tập: Giới từ chỉ thời gian",
           prompt: "Chọn giới từ đúng điền vào chỗ trống: 'Der Zug fährt ___ 14:30 Uhr ab.'",
@@ -1627,10 +2202,39 @@ const SEED_LESSONS_BASE: Lesson[] = [
         },
       },
       {
+        id: "b_de_me_dlg",
+        lessonId: "lesson_de_moebel_einrichten",
+        blockType: "dialogue",
+        orderIndex: 2,
+        content: {
+          title: "Hội thoại: Trang trí phòng làm việc",
+          lines: [
+            { speaker: "Hannah", text: "Ich stelle den Schreibtisch vor das Fenster. Was meinst du?", translationVi: "Mình kê chiếc bàn làm việc ra trước cửa sổ nhé. Bạn thấy sao?" },
+            { speaker: "David", text: "Gute Idee! Dann steht der Schreibtisch direkt am Fenster und du hast viel Licht.", translationVi: "Ý kiến hay đấy! Thế thì bàn làm việc nằm ngay sát cửa sổ và bạn có nhiều ánh sáng." },
+            { speaker: "Hannah", text: "Und wohin lege ich den Teppich? Ich lege ihn unter den Schreibtisch.", translationVi: "Còn mình trải tấm thảm ở đâu nhỉ? Mình trải nó xuống dưới bàn làm việc nhé." },
+          ],
+        },
+      },
+      {
+        id: "b_de_me_voc",
+        lessonId: "lesson_de_moebel_einrichten",
+        blockType: "vocabulary_spotlight",
+        orderIndex: 3,
+        content: {
+          title: "Các cặp động từ Đặt/Để (Wohin) vs. Nằm/Đứng (Wo)",
+          words: [
+            { word: "stellen / stehen", pronunciation: "[ˈʃtɛlən / ʃteːən]", translation: "đặt đứng (+ Akk) / đang đứng (+ Dat)", example: "Ich stelle die Vase auf den Tisch. -> Sie steht auf dem Tisch." },
+            { word: "legen / liegen", pronunciation: "[ˈleːɡn̩ / ˈliːɡn̩]", translation: "đặt nằm (+ Akk) / đang nằm (+ Dat)", example: "Ich lege das Buch aufs Bett. -> Es liegt auf dem Bett." },
+            { word: "setzen / sitzen", pronunciation: "[ˈzɛt͡sn̩ / ˈzɪt͡sn̩]", translation: "ngồi xuống (+ Akk) / đang ngồi (+ Dat)", example: "Er setzt sich aufs Sofa. -> Er sitzt auf dem Sofa." },
+            { word: "der Schreibtisch", pronunciation: "[ˈʃʁaɪ̯pˌtɪʃ]", translation: "bàn làm việc", example: "Mein Laptop liegt auf dem Schreibtisch." },
+          ],
+        },
+      },
+      {
         id: "b_de_me_2",
         lessonId: "lesson_de_moebel_einrichten",
         blockType: "exercise_embed",
-        orderIndex: 2,
+        orderIndex: 4,
         content: {
           title: "Bài tập: Chọn trường hợp cách ngữ pháp đúng",
           prompt: "Chọn câu chính xác thể hiện hành động di chuyển (Wohin - Akkusativ):",
@@ -1682,10 +2286,25 @@ const SEED_LESSONS_BASE: Lesson[] = [
         },
       },
       {
+        id: "b_de_ar_voc",
+        lessonId: "lesson_de_apotheke_ratschlag",
+        blockType: "vocabulary_spotlight",
+        orderIndex: 3,
+        content: {
+          title: "Từ vựng tại hiệu thuốc (Apotheke)",
+          words: [
+            { word: "die Apotheke", pronunciation: "[apoˈteːkə]", translation: "hiệu thuốc tây", example: "Ich hole die Medikamente in der Apotheke ab." },
+            { word: "der Hustensaft", pronunciation: "[ˈhuːstn̩ˌzaft]", translation: "si-rô trị ho", example: "Nehmen Sie dreimal täglich diesen Hustensaft." },
+            { word: "die Tablette", pronunciation: "[taˈblɛtə]", translation: "viên thuốc (số nhiều: die Tabletten)", example: "Nimm eine Tablette nach dem Essen." },
+            { word: "Gute Besserung!", pronunciation: "[ˈɡuːtə ˈbɛsəʁʊŋ]", translation: "Chúc mau khỏe lại!", example: "Ich wünsche dir gute Besserung!" },
+          ],
+        },
+      },
+      {
         id: "b_de_ar_3",
         lessonId: "lesson_de_apotheke_ratschlag",
         blockType: "exercise_embed",
-        orderIndex: 3,
+        orderIndex: 4,
         content: {
           title: "Bài tập: Lời khuyên với sollten",
           prompt: "Điền dạng đúng của sollten: 'Du siehst müde aus. Du ___ heute früher schlafen gehen.'",
@@ -1718,10 +2337,40 @@ const SEED_LESSONS_BASE: Lesson[] = [
         },
       },
       {
+        id: "b_de_ue_dlg",
+        lessonId: "lesson_de_urlaub_erzaehlen",
+        blockType: "dialogue",
+        orderIndex: 2,
+        content: {
+          title: "Hội thoại: Kể về chuyến du lịch mùa hè tại Hamburg",
+          lines: [
+            { speaker: "Marie", text: "Wo bist du letzten Sommer im Urlaub gewesen?", translationVi: "Mùa hè năm ngoái bạn đã đi nghỉ ở đâu?" },
+            { speaker: "Lukas", text: "Ich bin mit meiner Familie nach Hamburg gefahren. Wir haben im Hotel übernachtet.", translationVi: "Mình đã đi tàu cùng gia đình tới Hamburg. Chúng mình đã nghỉ qua đêm ở khách sạn." },
+            { speaker: "Marie", text: "Wie war das Wetter dort? Habt ihr viele Fotos gemacht?", translationVi: "Thời tiết ở đó thế nào? Các bạn có chụp nhiều ảnh không?" },
+            { speaker: "Lukas", text: "Das Wetter war herrlich! Wir haben eine Hafenrundfahrt gemacht und viel Fisch gegessen.", translationVi: "Thời tiết tuyệt đẹp! Chúng mình đã đi tàu tham quan cảng và ăn rất nhiều cá." },
+          ],
+        },
+      },
+      {
+        id: "b_de_ue_voc",
+        lessonId: "lesson_de_urlaub_erzaehlen",
+        blockType: "vocabulary_spotlight",
+        orderIndex: 3,
+        content: {
+          title: "Từ vựng du lịch & kỳ nghỉ ở thì Perfekt",
+          words: [
+            { word: "übernachten", pronunciation: "[yːbɐˈnaxtn̩]", translation: "nghỉ qua đêm (P.II: hat übernachtet - không có ge-)", example: "Wir haben in einem kleinen Hotel übernachtet." },
+            { word: "besichtigen", pronunciation: "[bəˈzɪçtɪɡn̩]", translation: "tham quan (P.II: hat besichtigt - tiền tố be- không thêm ge-)", example: "Ich habe das Museum besichtigt." },
+            { word: "geflogen", pronunciation: "[ɡəˈfloːɡn̩]", translation: "đã bay (từ fliegen -> ist geflogen)", example: "Sie ist nach Frankfurt geflogen." },
+            { word: "die Sehenswürdigkeit", pronunciation: "[ˈzeːənsˌvʏʁdɪçkaɪ̯t]", translation: "danh lam thắng cảnh", example: "Berlin hat viele bekannte Sehenswürdigkeiten." },
+          ],
+        },
+      },
+      {
         id: "b_de_ue_2",
         lessonId: "lesson_de_urlaub_erzaehlen",
         blockType: "exercise_embed",
-        orderIndex: 2,
+        orderIndex: 4,
         content: {
           title: "Bài tập: Chọn trợ động từ Perfekt thích hợp",
           prompt: "Chọn câu đúng để diễn đạt: 'Mùa hè năm ngoái tôi đã bay đến Berlin.'",
@@ -1759,10 +2408,39 @@ const SEED_LESSONS_BASE: Lesson[] = [
         },
       },
       {
+        id: "b_de_bb_dlg",
+        lessonId: "lesson_de_bewerbung_beruf",
+        blockType: "dialogue",
+        orderIndex: 2,
+        content: {
+          title: "Hội thoại: Trao đổi qua điện thoại với bộ phận Nhân sự",
+          lines: [
+            { speaker: "Frau Meyer", text: "Guten Tag! Sie interessieren sich für das Praktikum in unserer Firma?", translationVi: "Xin chào! Bạn đang quan tâm đến vị trí thực tập tại công ty chúng tôi phải không?" },
+            { speaker: "Lan", text: "Ja, genau! Ich schreibe Ihnen heute eine E-Mail, weil ich meine Unterlagen schicken möchte.", translationVi: "Dạ đúng vậy! Hôm nay tôi viết email cho bà bởi vì tôi muốn gửi hồ sơ ứng tuyển của mình." },
+            { speaker: "Frau Meyer", text: "Sehr gern! Wir melden uns bis Freitag bei Ihnen.", translationVi: "Rất sẵn lòng! Chúng tôi sẽ phản hồi lại bạn trước thứ Sáu." },
+          ],
+        },
+      },
+      {
+        id: "b_de_bb_voc",
+        lessonId: "lesson_de_bewerbung_beruf",
+        blockType: "vocabulary_spotlight",
+        orderIndex: 3,
+        content: {
+          title: "Từ vựng viết email trang trọng tiếng Đức",
+          words: [
+            { word: "Sehr geehrte Damen und Herren", pronunciation: "[zeːɐ̯ ɡəˈʔeːɐ̯tə ...]", translation: "Kính gửi Quý ông/bà (mở đầu thư trang trọng)", example: "Sehr geehrte Damen und Herren, hiermit bewerbe ich mich..." },
+            { word: "die Unterlagen", pronunciation: "[ˈʊntɐˌlaːɡn̩]", translation: "hồ sơ, giấy tờ đính kèm (số nhiều)", example: "Im Anhang finden Sie meine Bewerbungsunterlagen." },
+            { word: "Mit freundlichen Grüßen", pronunciation: "[mɪt ˈfʁɔɪ̯ntlɪçn̩ ˈɡʁyːsn̩]", translation: "Trân trọng kính chào (kết thư trang trọng)", example: "Mit freundlichen Grüßen, Nguyen Thi Lan" },
+            { word: "das Praktikum", pronunciation: "[ˈpʁaktɪkʊm]", translation: "kỳ thực tập", example: "Ich suche ein Praktikum im Bereich IT." },
+          ],
+        },
+      },
+      {
         id: "b_de_bb_2",
         lessonId: "lesson_de_bewerbung_beruf",
         blockType: "exercise_embed",
-        orderIndex: 2,
+        orderIndex: 4,
         content: {
           title: "Bài tập: Trật tự từ trong mệnh đề phụ weil",
           prompt: "Chọn câu ghép chính xác: 'Ich bewerbe mich um diese Stelle, weil ...'",
@@ -1815,10 +2493,25 @@ const SEED_LESSONS_BASE: Lesson[] = [
         },
       },
       {
+        id: "b_zh_nd_voc",
+        lessonId: "lesson_zh_numbers_dates",
+        blockType: "vocabulary_spotlight",
+        orderIndex: 3,
+        content: {
+          title: "Từ vựng ngày tháng & thứ trong tuần",
+          words: [
+            { word: "生日", pronunciation: "shēngrì", simplified: "生日", traditional: "生日", translation: "ngày sinh nhật", example: "祝你生日快乐！" },
+            { word: "月", pronunciation: "yuè", simplified: "月", traditional: "月", translation: "tháng (1-12 + 月)", example: "十月 (tháng 10)" },
+            { word: "号", pronunciation: "hào", simplified: "号", traditional: "號", translation: "ngày (dùng trong văn nói)", example: "今天几号？" },
+            { word: "星期", pronunciation: "xīngqī", simplified: "星期", traditional: "星期", translation: "tuần lễ / thứ", example: "星期一 (thứ Hai), 星期天 (Chủ nhật)" },
+          ],
+        },
+      },
+      {
         id: "b_zh_nd_3",
         lessonId: "lesson_zh_numbers_dates",
         blockType: "exercise_embed",
-        orderIndex: 3,
+        orderIndex: 4,
         content: {
           title: "Bài tập: Quy tắc ngày tháng tiếng Trung",
           prompt: "Trong tiếng Trung, ngày 15 tháng 8 được viết theo thứ tự nào?",
@@ -1871,10 +2564,25 @@ const SEED_LESSONS_BASE: Lesson[] = [
         },
       },
       {
+        id: "b_zh_nj_voc",
+        lessonId: "lesson_zh_nationality_jobs",
+        blockType: "vocabulary_spotlight",
+        orderIndex: 3,
+        content: {
+          title: "Từ vựng quốc tịch & nghề nghiệp cốt lõi",
+          words: [
+            { word: "越南人", pronunciation: "Yuènán rén", simplified: "越南人", traditional: "越南人", translation: "người Việt Nam", example: "我是越南人。" },
+            { word: "老师", pronunciation: "lǎoshī", simplified: "老师", traditional: "老師", translation: "giáo viên, thầy/cô giáo", example: "王老师教我们汉语。" },
+            { word: "学生", pronunciation: "xuésheng", simplified: "学生", traditional: "學生", translation: "học sinh, sinh viên", example: "她是大学生。" },
+            { word: "医生", pronunciation: "yīshēng", simplified: "医生", traditional: "醫生", translation: "bác sĩ", example: "李先生在医院做医生。" },
+          ],
+        },
+      },
+      {
         id: "b_zh_nj_3",
         lessonId: "lesson_zh_nationality_jobs",
         blockType: "exercise_embed",
-        orderIndex: 3,
+        orderIndex: 4,
         content: {
           title: "Bài tập: Hoàn thành câu",
           prompt: "Chọn câu hỏi chính xác: 'Bạn có phải là bác sĩ không?'",
@@ -1912,10 +2620,39 @@ const SEED_LESSONS_BASE: Lesson[] = [
         },
       },
       {
+        id: "b_zh_ro_dlg",
+        lessonId: "lesson_zh_restaurant_order",
+        blockType: "dialogue",
+        orderIndex: 2,
+        content: {
+          title: "Hội thoại: Chọn món theo khẩu vị tại nhà hàng Tứ Xuyên",
+          lines: [
+            { speaker: "Phục vụ", text: "这道麻婆豆腐非常有名，你们想尝尝吗？(Zhè dào mápó dòufu fēicháng yǒumíng, nǐmen xiǎng chángchang ma?)", translationVi: "Món đậu phụ Tứ Xuyên này rất nổi tiếng, quý khách có muốn nếm thử không ạ?" },
+            { speaker: "Minh", text: "太好了！不过我不太能吃辣，可以做微辣吗？(Tài hǎo le! Búguò wǒ bú tài néng chī là, kěyǐ zuò wēi là ma?)", translationVi: "Tuyệt quá! Nhưng tôi không ăn cay giỏi lắm, có thể làm cay nhẹ được không?" },
+            { speaker: "Phục vụ", text: "没问题！那我再给您推荐一道酸甜鱼。(Méi wèntí! Nà wǒ zài gěi nín tuījiàn yí dào suāntián yú.)", translationVi: "Không vấn đề gì ạ! Vậy tôi xin giới thiệu thêm cho quý khách món cá sốt chua ngọt." },
+          ],
+        },
+      },
+      {
+        id: "b_zh_ro_voc",
+        lessonId: "lesson_zh_restaurant_order",
+        blockType: "vocabulary_spotlight",
+        orderIndex: 3,
+        content: {
+          title: "Từ vựng khẩu vị ẩm thực Trung Hoa",
+          words: [
+            { word: "辣", pronunciation: "là", simplified: "辣", traditional: "辣", translation: "cay (微辣: cay nhẹ, 不辣: không cay)", example: "四川菜很辣。" },
+            { word: "酸甜", pronunciation: "suāntián", simplified: "酸甜", traditional: "酸甜", translation: "chua ngọt", example: "我喜欢吃酸甜口味的菜。" },
+            { word: "尝尝", pronunciation: "chángchang", simplified: "尝尝", traditional: "嚐嚐", translation: "nếm thử (lặp lại động từ)", example: "请尝尝我做的菜！" },
+            { word: "有名", pronunciation: "yǒumíng", simplified: "有名", traditional: "有名", translation: "nổi tiếng", example: "这家饭馆的烤鸭很有名。" },
+          ],
+        },
+      },
+      {
         id: "b_zh_ro_2",
         lessonId: "lesson_zh_restaurant_order",
         blockType: "exercise_embed",
-        orderIndex: 2,
+        orderIndex: 4,
         content: {
           title: "Bài tập: Từ vựng khẩu vị",
           prompt: "Từ '不辣' (bù là) trong thực đơn món ăn Trung Quốc có nghĩa là gì?",
@@ -1948,10 +2685,39 @@ const SEED_LESSONS_BASE: Lesson[] = [
         },
       },
       {
+        id: "b_zh_ws_dlg",
+        lessonId: "lesson_zh_weather_seasons",
+        blockType: "dialogue",
+        orderIndex: 2,
+        content: {
+          title: "Hội thoại: Dự báo thời tiết cuối tuần",
+          lines: [
+            { speaker: "Tiểu Vương", text: "外面太热了！明天会下雨吗？(Wàimiàn tài rè le! Míngtiān huì xià yǔ ma?)", translationVi: "Bên ngoài nóng quá đi mất! Ngày mai trời có mưa không?" },
+            { speaker: "Tiểu Lý", text: "天气预报说今天晚上开始下雨，明天会凉快一点儿。(Tiānqì yùbào shuō jīntiān wǎnshang kāishǐ xià yǔ, míngtiān huì liángkuai yìdiǎnr.)", translationVi: "Dự báo thời tiết nói tối nay bắt đầu mưa, ngày mai sẽ mát mẻ hơn một chút." },
+            { speaker: "Tiểu Vương", text: "太好了！我最喜欢秋天的天气，不冷也不热。(Tài hǎo le! Wǒ zuì xǐhuan qiūtiān de tiānqì, bù lěng yě bú rè.)", translationVi: "Tuyệt quá! Mình thích nhất là thời tiết mùa thu, không lạnh cũng không nóng." },
+          ],
+        },
+      },
+      {
+        id: "b_zh_ws_voc",
+        lessonId: "lesson_zh_weather_seasons",
+        blockType: "vocabulary_spotlight",
+        orderIndex: 3,
+        content: {
+          title: "Từ vựng thời tiết & bốn mùa",
+          words: [
+            { word: "天气", pronunciation: "tiānqì", simplified: "天气", traditional: "天氣", translation: "thời tiết", example: "今天天气怎么样？" },
+            { word: "下雨", pronunciation: "xià yǔ", simplified: "下雨", traditional: "下雨", translation: "trời mưa (động từ ly hợp)", example: "外面正在下雨呢。" },
+            { word: "太...了", pronunciation: "tài... le", simplified: "太...了", traditional: "太...了", translation: "quá... rồi! (cấu trúc cảm thán)", example: "今天太冷了！" },
+            { word: "最", pronunciation: "zuì", simplified: "最", traditional: "最", translation: "nhất (so sánh bậc nhất)", example: "我最喜欢春天。" },
+          ],
+        },
+      },
+      {
         id: "b_zh_ws_2",
         lessonId: "lesson_zh_weather_seasons",
         blockType: "exercise_embed",
-        orderIndex: 2,
+        orderIndex: 4,
         content: {
           title: "Bài tập: Cấu trúc cảm thán",
           prompt: "Hoàn thiện câu: 'Hôm nay trời nóng quá!': '今天天气___热___！'",
@@ -1984,10 +2750,40 @@ const SEED_LESSONS_BASE: Lesson[] = [
         },
       },
       {
+        id: "b_zh_bd_dlg",
+        lessonId: "lesson_zh_tocfl_bus_directions",
+        blockType: "dialogue",
+        orderIndex: 2,
+        content: {
+          title: "Hội thoại: Hỏi xe buýt đi Bảo tàng Cố Cung (故宮博物院)",
+          lines: [
+            { speaker: "Du khách", text: "不好意思，請問去故宮博物院要搭幾號公車？(Bùhǎoyìsi, qǐngwèn qù Gùgōng Bówùyuàn yào dā jǐ hào gōngchē?)", translationVi: "Xin lỗi cho tôi hỏi, đi Bảo tàng Cố Cung thì bắt xe buýt số mấy ạ?" },
+            { speaker: "Người dân Đài Bắc", text: "你可以搭紅30號公車。記得上下車都要刷悠遊卡喔！(Nǐ kěyǐ dā Hóng 30 hào gōngchē. Jìde shàngxiàchē dōu yào shuā yōuyóukǎ ō!)", translationVi: "Bạn có thể đi xe buýt tuyến Đỏ số 30. Nhớ là khi lên và xuống xe đều phải quẹt thẻ EasyCard nhé!" },
+            { speaker: "Du khách", text: "太感謝您了！請問公車站牌在哪裡？(Tài gǎnxiè nín le! Qǐngwèn gōngchē zhànpái zài nǎlǐ?)", translationVi: "Cảm ơn bạn nhiều lắm! Cho hỏi biển trạm xe buýt ở đâu ạ?" },
+            { speaker: "Người dân Đài Bắc", text: "往前走五十公尺，在便利商店門口就是了。(Wǎng qián zǒu wǔshí gōngchǐ, zài biànlì shāngdiàn ménkǒu jiù shì le.)", translationVi: "Đi thẳng về phía trước 50 mét, ngay trước cửa hàng tiện lợi là tới." },
+          ],
+        },
+      },
+      {
+        id: "b_zh_bd_voc",
+        lessonId: "lesson_zh_tocfl_bus_directions",
+        blockType: "vocabulary_spotlight",
+        orderIndex: 3,
+        content: {
+          title: "Từ vựng đi xe buýt tại Đài Loan (Phồn thể)",
+          words: [
+            { word: "公車站牌", pronunciation: "gōngchē zhànpái", simplified: "公车站牌", traditional: "公車站牌", translation: "biển báo trạm dừng xe buýt", example: "我們在公車站牌等車。" },
+            { word: "上下車刷卡", pronunciation: "shàngxiàchē shuākǎ", simplified: "上下车刷卡", traditional: "上下車刷卡", translation: "quẹt thẻ cả khi lên và xuống xe", example: "搭公車請記得上下車刷卡。" },
+            { word: "下車鈴", pronunciation: "xiàchēlíng", simplified: "下车铃", traditional: "下車鈴", translation: "chuông báo xuống xe", example: "快到站時請按下車鈴。" },
+            { word: "往前走", pronunciation: "wǎng qián zǒu", simplified: "往前走", traditional: "往前走", translation: "đi thẳng về phía trước", example: "請往前走一百公尺。" },
+          ],
+        },
+      },
+      {
         id: "b_zh_bd_2",
         lessonId: "lesson_zh_tocfl_bus_directions",
         blockType: "exercise_embed",
-        orderIndex: 2,
+        orderIndex: 4,
         content: {
           title: "Bài tập: Từ vựng Phồn thể Đài Loan",
           prompt: "Ở Đài Loan, từ nào sau đây chỉ trạm dừng xe buýt bằng chữ Phồn thể?",
@@ -2020,10 +2816,40 @@ const SEED_LESSONS_BASE: Lesson[] = [
         },
       },
       {
+        id: "b_zh_cs_dlg",
+        lessonId: "lesson_zh_tocfl_convenience_store",
+        blockType: "dialogue",
+        orderIndex: 2,
+        content: {
+          title: "Hội thoại: Mua đồ ăn sáng và lấy hàng tại 7-Eleven Đài Loan",
+          lines: [
+            { speaker: "Nhân viên quầy", text: "早安！這個便當需要幫您微波加熱嗎？(Zǎo'ān! Zhège biàndāng xūyào bāng nín wéibō jiārè ma?)", translationVi: "Chào buổi sáng! Hộp cơm này có cần quay nóng bằng lò vi sóng giúp bạn không?" },
+            { speaker: "Sinh viên", text: "要，謝謝！另外我還要領取網購包裹。(Yào, xièxie! Lìngwài wǒ hái yào lǐngqǔ wǎnggòu bāoguǒ.)", translationVi: "Có ạ, cảm ơn! Ngoài ra mình còn muốn nhận bưu kiện mua hàng online." },
+            { speaker: "Nhân viên quầy", text: "請看手機末三碼和證件。請問需要袋子嗎？發票存載具嗎？(Qǐng kàn shǒujī mò sān mǎ hé zhèngjiàn. Qǐngwèn xūyào dàizi ma? Fāpiào cún zàijù ma?)", translationVi: "Cho mình xem 3 số cuối điện thoại và giấy tờ tùy thân nhé. Bạn có cần túi không? Hóa đơn lưu vào mã vạch điện tử chứ?" },
+            { speaker: "Sinh viên", text: "不用袋子，發票幫我存載具，謝謝！(Búyòng dàizi, fāpiào bāng wǒ cún zàijù, xièxie!)", translationVi: "Không cần túi đâu, hóa đơn lưu vào mã vạch điện tử giúp mình, cảm ơn!" },
+          ],
+        },
+      },
+      {
+        id: "b_zh_cs_voc",
+        lessonId: "lesson_zh_tocfl_convenience_store",
+        blockType: "vocabulary_spotlight",
+        orderIndex: 3,
+        content: {
+          title: "Từ vựng đặc trưng tại cửa hàng tiện lợi Đài Loan (超商)",
+          words: [
+            { word: "微波加熱", pronunciation: "wéibō jiārè", simplified: "微波加热", traditional: "微波加熱", translation: "hâm nóng bằng lò vi sóng", example: "請問便當要微波加熱嗎？" },
+            { word: "發票", pronunciation: "fāpiào", simplified: "发票", traditional: "發票", translation: "hóa đơn kiêm vé số dự thưởng", example: "這張統一發票中獎了！" },
+            { word: "載具", pronunciation: "zàijù", simplified: "载具", traditional: "載具", translation: "mã vạch lưu hóa đơn điện tử trên điện thoại", example: "發票請幫我存手機載具。" },
+            { word: "包裹", pronunciation: "bāoguǒ", simplified: "包裹", traditional: "包裹", translation: "bưu kiện, kiện hàng", example: "我去超商領包裹。" },
+          ],
+        },
+      },
+      {
         id: "b_zh_cs_2",
         lessonId: "lesson_zh_tocfl_convenience_store",
         blockType: "exercise_embed",
-        orderIndex: 2,
+        orderIndex: 4,
         content: {
           title: "Bài tập: Thanh toán tại quầy",
           prompt: "Khi thanh toán tại quầy ở Đài Loan, nhân viên thường hỏi '發票需要印出來嗎？'. '發票' (fāpiào) nghĩa là gì?",
@@ -2031,6 +2857,961 @@ const SEED_LESSONS_BASE: Lesson[] = [
           options: ["Hóa đơn / Vé số hóa đơn điện tử", "Túi nilon", "Thẻ thành viên", "Tiền lẻ"],
           correctAnswer: "Hóa đơn / Vé số hóa đơn điện tử",
           explanationVi: "'發票' (fāpiào) là hóa đơn mua hàng. Tại Đài Loan, mỗi hóa đơn đều có mã số dự thưởng xổ số thống nhất quốc gia (統一發票).",
+        },
+      },
+    ],
+  },
+
+  // ==========================================
+  // 12 BRAND-NEW HIGH-DENSITY LESSONS ACROSS GERMAN & CHINESE TRACKS
+  // ==========================================
+
+  // NEW 1: German A1.1 Unit 1 - Lesson 3: Gia đình, Nghề nghiệp & Động từ haben/sein
+  {
+    id: "lesson_de_familie_berufe",
+    unitId: "unit_de_1",
+    titleVi: "Bài 3: Gia đình, Nghề nghiệp & Chia động từ haben / sein",
+    estimatedMinutes: 25,
+    orderIndex: 3,
+    isPublished: true,
+    blocks: [
+      {
+        id: "b_de_fb_1",
+        lessonId: "lesson_de_familie_berufe",
+        blockType: "rich_text",
+        orderIndex: 1,
+        content: {
+          title: "Giới thiệu gia đình và nghề nghiệp bằng tiếng Đức",
+          body: "Hai động từ nền tảng quan trọng nhất trong tiếng Đức là 'sein' (thì, là, ở) và 'haben' (có). Ngoài ra, danh từ chỉ nghề nghiệp trong tiếng Đức phân biệt rõ giới tính nam và nữ (thêm hậu tố -in cho nữ: der Arzt -> die Ärztin, der Lehrer -> die Lehrerin).",
+        },
+      },
+      {
+        id: "b_de_fb_2",
+        lessonId: "lesson_de_familie_berufe",
+        blockType: "dialogue",
+        orderIndex: 2,
+        content: {
+          title: "Hội thoại: Kể về gia đình và công việc",
+          lines: [
+            { speaker: "Anna", text: "Hast du Geschwister, Nam?", translationVi: "Bạn có anh chị em ruột không, Nam?" },
+            { speaker: "Nam", text: "Ja, ich habe eine Schwester und einen Bruder. Meine Schwester ist Ärztin von Beruf.", translationVi: "Có, mình có một chị gái và một em trai. Chị gái mình làm nghề bác sĩ." },
+            { speaker: "Anna", text: "Toll! Und was machst du beruflich?", translationVi: "Tuyệt quá! Thế còn bạn làm nghề gì?" },
+            { speaker: "Nam", text: "Ich bin Ingenieur bei einer IT-Firma in Berlin.", translationVi: "Mình là kỹ sư tại một công ty CNTT ở Berlin." },
+          ],
+        },
+      },
+      {
+        id: "b_de_fb_3",
+        lessonId: "lesson_de_familie_berufe",
+        blockType: "vocabulary_spotlight",
+        orderIndex: 3,
+        content: {
+          title: "Từ vựng gia đình & nghề nghiệp cốt lõi",
+          words: [
+            { word: "die Geschwister", pronunciation: "[ɡəˈʃvɪstɐ]", translation: "anh chị em ruột (luôn dùng số nhiều)", example: "Hast du Geschwister?" },
+            { word: "der Ingenieur / die Ingenieurin", pronunciation: "[ɪnʒeˈnjøːɐ̯]", translation: "kỹ sư (nam / nữ)", example: "Mein Bruder arbeitet als Ingenieur." },
+            { word: "der Arzt / die Ärztin", pronunciation: "[aːɐ̯t͡st / ˈɛːɐ̯t͡stɪn]", translation: "bác sĩ (nam / nữ)", example: "Meine Mutter ist Ärztin." },
+            { word: "von Beruf", pronunciation: "[fɔn bəˈʁuːf]", translation: "về nghề nghiệp", example: "Was sind Sie von Beruf?" },
+          ],
+        },
+      },
+      {
+        id: "b_de_fb_4",
+        lessonId: "lesson_de_familie_berufe",
+        blockType: "grammar_breakdown",
+        orderIndex: 4,
+        content: {
+          title: "Bảng chia hai động từ trụ cột: sein (là) và haben (có)",
+          explanation: "Khi nói nghề nghiệp sau 'sein', không dùng quán từ 'ein/eine' (Ich bin Lehrer). Chỉ dùng 'ein/eine' khi có tính từ đứng trước (Ich bin ein guter Lehrer).",
+          table: [
+            { gender: "ich (tôi)", article: "bin / habe", example: "Ich bin Student und habe einen Bruder.", plural: "Ngôi 1 số ít" },
+            { gender: "du (bạn)", article: "bist / hast", example: "Du bist sehr freundlich. Hast du Zeit?", plural: "Ngôi 2 số ít" },
+            { gender: "er / sie / es", article: "ist / hat", example: "Sie ist Ärztin und hat zwei Kinder.", plural: "Ngôi 3 số ít" },
+            { gender: "wir / sie / Sie", article: "sind / haben", example: "Wir sind Kollegen und haben viel Arbeit.", plural: "Số nhiều & Ngài" },
+          ],
+        },
+      },
+      {
+        id: "b_de_fb_5",
+        lessonId: "lesson_de_familie_berufe",
+        blockType: "exercise_embed",
+        orderIndex: 5,
+        content: {
+          title: "Thực hành: Chia động từ haben & hậu tố nghề nghiệp",
+          prompt: "Chọn câu đúng ngữ pháp để nói: 'Chị gái của tôi là một nữ bác sĩ và có hai người con':",
+          questionType: "single_choice",
+          options: [
+            "Meine Schwester ist Ärztin und hat zwei Kinder.",
+            "Meine Schwester ist Arzt và hast zwei Kinder.",
+            "Meine Schwester sind Ärztin und haben zwei Kinder.",
+            "Meine Schwester bin Ärztin und habe zwei Kinder.",
+          ],
+          correctAnswer: "Meine Schwester ist Ärztin und hat zwei Kinder.",
+          explanationVi: "Chủ ngữ 'Meine Schwester' là ngôi thứ 3 số ít (sie): động từ sein chia là 'ist', danh từ nghề nghiệp nữ thêm '-in' (Ärztin), và động từ haben chia là 'hat'.",
+        },
+      },
+    ],
+  },
+
+  // NEW 2: German A1.1 Unit 2 - Lesson 3: Sở thích & Động từ tách (Trennbare Verben)
+  {
+    id: "lesson_de_freizeit_trennbare",
+    unitId: "unit_de_2",
+    titleVi: "Bài 3: Sở thích, Thời gian rảnh & Động từ tách (Trennbare Verben)",
+    estimatedMinutes: 30,
+    orderIndex: 3,
+    isPublished: true,
+    blocks: [
+      {
+        id: "b_de_ft_1",
+        lessonId: "lesson_de_freizeit_trennbare",
+        blockType: "rich_text",
+        orderIndex: 1,
+        content: {
+          title: "Khung câu tiếng Đức (Satzklammer) với Động từ tách",
+          body: "Trong tiếng Đức, nhiều động từ được ghép bởi một tiền tố nhấn trọng âm (an-, auf-, ein-, mit-, fern-, vor-, zu-) và động từ gốc. Khi chia ở thì hiện tại trong câu đơn, phần động từ gốc đứng ở vị trí số 2, còn tiền tố tách ra bay về CUỐI CÂU!",
+        },
+      },
+      {
+        id: "b_de_ft_2",
+        lessonId: "lesson_de_freizeit_trennbare",
+        blockType: "dialogue",
+        orderIndex: 2,
+        content: {
+          title: "Hội thoại: Kế hoạch ngày cuối tuần",
+          lines: [
+            { speaker: "Tim", text: "Wann stehst du am Sonntag normalerweise auf?", translationVi: "Chủ nhật bạn thường thức dậy lúc mấy giờ?" },
+            { speaker: "Mia", text: "Am Sonntag stehe ich erst um neun Uhr auf. Danach kaufe ich auf dem Markt ein.", translationVi: "Chủ nhật đến 9 giờ mình mới dậy. Sau đó mình đi mua đồ ở chợ." },
+            { speaker: "Tim", text: "Ich gehe heute Abend ins Kino. Kommst du mit?", translationVi: "Tối nay mình đi xem phim. Bạn có đi cùng không?" },
+            { speaker: "Mia", text: "Ja, gern! Ich rufe dich um 18 Uhr an.", translationVi: "Có, rất sẵn lòng! Mình sẽ gọi điện cho bạn lúc 18 giờ nhé." },
+          ],
+        },
+      },
+      {
+        id: "b_de_ft_3",
+        lessonId: "lesson_de_freizeit_trennbare",
+        blockType: "vocabulary_spotlight",
+        orderIndex: 3,
+        content: {
+          title: "Các động từ tách thông dụng nhất ở trình độ A1",
+          words: [
+            { word: "aufstehen", pronunciation: "[ˈaʊ̯fˌʃteːən]", translation: "thức dậy (Ich stehe ... auf)", example: "Ich stehe jeden Tag um 6 Uhr auf." },
+            { word: "einkaufen", pronunciation: "[ˈaɪ̯nˌkaʊ̯fn̩]", translation: "đi mua sắm (Ich kaufe ... ein)", example: "Am Samstag kaufen wir im Supermarkt ein." },
+            { word: "anrufen", pronunciation: "[ˈanˌʁuːfn̩]", translation: "gọi điện thoại (+ Akk: Ich rufe dich an)", example: "Wann rufst du deine Mutter an?" },
+            { word: "mitkommen", pronunciation: "[ˈmɪtˌkɔmən]", translation: "đi cùng (Kommst du mit?)", example: "Wir gehen schwimmen. Kommst du mit?" },
+          ],
+        },
+      },
+      {
+        id: "b_de_ft_4",
+        lessonId: "lesson_de_freizeit_trennbare",
+        blockType: "grammar_breakdown",
+        orderIndex: 4,
+        content: {
+          title: "Cấu trúc Gọng kìm câu (Satzklammer) của Động từ tách",
+          explanation: "Tiền tố mang trọng âm (auf-, ein-, an-, fern-) tách xuống cuối câu trần thuật và câu hỏi. Nhưng khi đi cùng động từ khuyết thiếu (möchten, können, müssen), động từ tách giữ nguyên dạng nguyên thể ở cuối câu!",
+          table: [
+            { gender: "aufstehen (thức dậy)", article: "stehst ... auf", example: "Um wie viel Uhr stehst du auf?", plural: "Tiền tố auf ở cuối" },
+            { gender: "fernsehen (xem TV)", article: "sieht ... fern", example: "Abends sieht er gern fern.", plural: "sehen đổi e -> ie ở ngôi er" },
+            { gender: "Đi với Modalverb", article: "möchte ... einkaufen", example: "Ich möchte heute noch einkaufen.", plural: "Giữ nguyên cuối câu" },
+          ],
+        },
+      },
+      {
+        id: "b_de_ft_5",
+        lessonId: "lesson_de_freizeit_trennbare",
+        blockType: "exercise_embed",
+        orderIndex: 5,
+        content: {
+          title: "Thực hành: Chia động từ tách anrufen",
+          prompt: "Chọn câu chia động từ tách 'anrufen' (gọi điện) ĐÚNG ngữ pháp:",
+          questionType: "single_choice",
+          options: [
+            "Ich rufe dich heute Abend an.",
+            "Ich anrufe dich heute Abend.",
+            "Ich rufe an dich heute Abend.",
+            "Anrufe ich dich heute Abend.",
+          ],
+          correctAnswer: "Ich rufe dich heute Abend an.",
+          explanationVi: "'anrufen' là động từ tách: phần gốc 'rufe' đứng ở vị trí số 2 sau chủ ngữ 'Ich', còn tiền tố 'an' tách xuống đứng ở cuối câu.",
+        },
+      },
+    ],
+  },
+
+  // NEW 3: German A1.2 Unit 3 - Lesson 3: Mua sắm quần áo & Động từ đi với Dativ (passen / gefallen)
+  {
+    id: "lesson_de_kleidung_einkaufen",
+    unitId: "unit_de_3",
+    titleVi: "Bài 3: Mua sắm quần áo, Màu sắc & Động từ passen / gefallen (+ Dativ)",
+    estimatedMinutes: 25,
+    orderIndex: 3,
+    isPublished: true,
+    blocks: [
+      {
+        id: "b_de_ke_1",
+        lessonId: "lesson_de_kleidung_einkaufen",
+        blockType: "rich_text",
+        orderIndex: 1,
+        content: {
+          title: "Giao tiếp trong cửa hàng thời trang tại Đức",
+          body: "Khi thử quần áo ở Đức, bạn dùng động từ 'passen' để nói về kích cỡ vừa vặn và 'gefallen' để nói về kiểu dáng/thẩm mỹ đẹp. Đặc biệt, cả hai động từ này đều đi kèm đại từ nhân xưng ở cách 3 (Dativ): mir (tôi), dir (bạn), Ihnen (Ngài).",
+        },
+      },
+      {
+        id: "b_de_ke_2",
+        lessonId: "lesson_de_kleidung_einkaufen",
+        blockType: "dialogue",
+        orderIndex: 2,
+        content: {
+          title: "Hội thoại: Thử áo khoác trong trung tâm thương mại",
+          lines: [
+            { speaker: "Kundin (Lan)", text: "Entschuldigung, gefällt dir diese blaue Jacke hier?", translationVi: "Này, bạn có thấy chiếc áo khoác màu xanh này đẹp không?" },
+            { speaker: "Freundin (Eva)", text: "Ja, die Farbe steht dir super! Wo ist die Umkleidekabine?", translationVi: "Có, màu này hợp với bạn lắm! Phòng thử đồ ở đâu nhỉ?" },
+            { speaker: "Kundin (Lan)", text: "Die Jacke in Größe S ist zu klein. Sie passt mir leider nicht.", translationVi: "Chiếc áo khoác cỡ S hơi chật. Tiếc là nó không vừa với mình." },
+            { speaker: "Verkäufer", text: "Hier ist die Jacke in Größe M. Probieren Sie sie gern an!", translationVi: "Đây là chiếc áo cỡ M. Mời bạn mặc thử nhé!" },
+          ],
+        },
+      },
+      {
+        id: "b_de_ke_3",
+        lessonId: "lesson_de_kleidung_einkaufen",
+        blockType: "vocabulary_spotlight",
+        orderIndex: 3,
+        content: {
+          title: "Từ vựng quần áo & thử đồ",
+          words: [
+            { word: "die Jacke", pronunciation: "[ˈjakə]", translation: "áo khoác (số nhiều: die Jacken)", example: "Die warme Jacke kostet 59 Euro." },
+            { word: "passen (+ Dativ)", pronunciation: "[ˈpasn̩]", translation: "vừa vặn về kích cỡ (Die Hose passt mir)", example: "Die Schuhe passen mir perfekt." },
+            { word: "gefallen (+ Dativ)", pronunciation: "[ɡəˈfalən]", translation: "thích / thấy đẹp về mắt (Es gefällt mir)", example: "Wie gefällt Ihnen dieser Mantel?" },
+            { word: "anprobieren", pronunciation: "[ˈanpʁoˌbiːʁən]", translation: "mặc thử đồ (động từ tách)", example: "Kann ich das Hemd anprobieren?" },
+          ],
+        },
+      },
+      {
+        id: "b_de_ke_4",
+        lessonId: "lesson_de_kleidung_einkaufen",
+        blockType: "grammar_breakdown",
+        orderIndex: 4,
+        content: {
+          title: "Động từ đi với Đại từ cách 3 (Dativ): gefallen, passen, stehen",
+          explanation: "Chủ ngữ của câu là món đồ (số ít dùng gefällt/passt, số nhiều dùng gefallen/passen). Người cảm nhận hoặc mặc món đồ đứng ở cách Dativ (ich -> mir, du -> dir, Sie -> Ihnen).",
+          table: [
+            { gender: "passen (vừa cỡ)", article: "passt / passen + mir/dir", example: "Der Pullover passt mir gut.", plural: "Áo len vừa với tôi" },
+            { gender: "gefallen (ưng mắt)", article: "gefällt / gefallen + mir/dir", example: "Die Schuhe gefallen mir sehr.", plural: "Đôi giày làm tôi rất thích" },
+            { gender: "stehen (hợp dáng/màu)", article: "steht / stehen + mir/dir", example: "Die Farbe Rot steht dir super.", plural: "Màu đỏ rất hợp với bạn" },
+          ],
+        },
+      },
+      {
+        id: "b_de_ke_5",
+        lessonId: "lesson_de_kleidung_einkaufen",
+        blockType: "exercise_embed",
+        orderIndex: 5,
+        content: {
+          title: "Thực hành: Chọn đại từ Dativ với gefallen",
+          prompt: "Điền đại từ đúng: 'Diese Jacke ist sehr schön. Sie gefällt ___ (ich) sehr gut!'",
+          questionType: "single_choice",
+          options: ["mir", "mich", "ich", "mein"],
+          correctAnswer: "mir",
+          explanationVi: "Động từ 'gefallen' luôn đi kèm tân ngữ chỉ người ở cách Dativ. Đại từ 'ich' chuyển sang cách Dativ là 'mir'.",
+        },
+      },
+    ],
+  },
+
+  // NEW 4: German A1.2 Unit 4 - Lesson 3: Mua vé tàu Deutsche Bahn (DB) & Giới từ mit + Dativ
+  {
+    id: "lesson_de_reisen_bahnhof",
+    unitId: "unit_de_4",
+    titleVi: "Bài 3: Mua vé tàu Deutsche Bahn (DB), Nhà ga & Giới từ mit + Dativ",
+    estimatedMinutes: 25,
+    orderIndex: 3,
+    isPublished: true,
+    blocks: [
+      {
+        id: "b_de_rb_1",
+        lessonId: "lesson_de_reisen_bahnhof",
+        blockType: "rich_text",
+        orderIndex: 1,
+        content: {
+          title: "Đi lại bằng phương tiện công cộng và tàu hỏa tại Đức",
+          body: "Hệ thống đường sắt Đức (Deutsche Bahn - ICE, IC, RE, S-Bahn) là phương tiện di chuyển huyết mạch. Khi nói đi bằng phương tiện gì, tiếng Đức luôn dùng giới từ 'mit' cộng với cách 3 (Dativ): mit dem Zug, mit dem Bus, mit der U-Bahn.",
+        },
+      },
+      {
+        id: "b_de_rb_2",
+        lessonId: "lesson_de_reisen_bahnhof",
+        blockType: "dialogue",
+        orderIndex: 2,
+        content: {
+          title: "Hội thoại: Mua vé tàu tại quầy thông tin nhà ga (Reisezentrum)",
+          lines: [
+            { speaker: "Reisender (Nam)", text: "Guten Tag! Ich möchte eine Fahrkarte nach Frankfurt, bitte.", translationVi: "Xin chào! Tôi muốn mua một vé tàu đi Frankfurt." },
+            { speaker: "Bahn-Mitarbeiter", text: "Einfache Fahrt oder Hin- und Rückfahrt?", translationVi: "Vé một chiều hay vé khứ hồi ạ?" },
+            { speaker: "Reisender (Nam)", text: "Hin- und Rückfahrt, zweite Klasse bitte. Auf welchem Gleis fährt der ICE ab?", translationVi: "Vé khứ hồi, hạng hai xin cảm ơn. Tàu cao tốc ICE khởi hành ở đường ray (sân ga) số mấy ạ?" },
+            { speaker: "Bahn-Mitarbeiter", text: "Der ICE fährt um 10:15 Uhr auf Gleis 7 ab. Sie müssen in Mannheim einmal umsteigen.", translationVi: "Tàu ICE khởi hành lúc 10:15 tại đường ray số 7. Bạn phải đổi tàu một lần tại Mannheim." },
+          ],
+        },
+      },
+      {
+        id: "b_de_rb_3",
+        lessonId: "lesson_de_reisen_bahnhof",
+        blockType: "vocabulary_spotlight",
+        orderIndex: 3,
+        content: {
+          title: "Từ vựng nhà ga & tàu hỏa Đức",
+          words: [
+            { word: "die Fahrkarte", pronunciation: "[ˈfaːɐ̯ˌkaʁtə]", translation: "vé tàu/xe (còn gọi là das Ticket)", example: "Ich kaufe eine Fahrkarte am Automaten." },
+            { word: "Hin- und Rückfahrt", pronunciation: "[hɪn ʊnt ˈʁʏkfaːɐ̯t]", translation: "vé khứ hồi (cả đi lẫn về)", example: "Einmal Berlin Hin- und Rückfahrt, bitte." },
+            { word: "das Gleis", pronunciation: "[ɡlaɪ̯s]", translation: "đường ray / sân ga (số nhiều: die Gleise)", example: "Der Zug fährt auf Gleis 4 ab." },
+            { word: "umsteigen", pronunciation: "[ˈʊmˌʃtaɪ̯ɡn̩]", translation: "chuyển tàu/xe (động từ tách)", example: "In Köln müssen wir umsteigen." },
+          ],
+        },
+      },
+      {
+        id: "b_de_rb_4",
+        lessonId: "lesson_de_reisen_bahnhof",
+        blockType: "grammar_breakdown",
+        orderIndex: 4,
+        content: {
+          title: "Giới từ 'mit' + Cách 3 (Dativ) chỉ phương tiện giao thông",
+          explanation: "Sau giới từ 'mit', quán từ xác định luôn biến đổi sang Dativ: der/das -> dem, die -> der, die (số nhiều) -> den + -n. Riêng đi bộ dùng cụm cố định 'zu Fuß gehen'.",
+          table: [
+            { gender: "Giống đực (der Zug / Bus)", article: "mit dem", example: "Ich fahre mit dem Zug nach München.", plural: "der -> dem" },
+            { gender: "Giống cái (die U-Bahn / S-Bahn)", article: "mit der", example: "Sie fährt jeden Tag mit der U-Bahn.", plural: "die -> der" },
+            { gender: "Giống trung (das Fahrrad / Auto)", article: "mit dem", example: "Er fährt mit dem Fahrrad zur Schule.", plural: "das -> dem" },
+          ],
+        },
+      },
+      {
+        id: "b_de_rb_5",
+        lessonId: "lesson_de_reisen_bahnhof",
+        blockType: "exercise_embed",
+        orderIndex: 5,
+        content: {
+          title: "Thực hành: Giới từ mit + Dativ",
+          prompt: "Điền cụm từ đúng cho danh từ 'die Straßenbahn' (tàu điện mặt đất - giống cái): 'Ich fahre ___ zur Arbeit.'",
+          questionType: "single_choice",
+          options: ["mit der Straßenbahn", "mit dem Straßenbahn", "mit die Straßenbahn", "mit den Straßenbahn"],
+          correctAnswer: "mit der Straßenbahn",
+          explanationVi: "Danh từ 'die Straßenbahn' mang giống cái. Khi đi sau giới từ 'mit' (+ Dativ), quán từ 'die' biến đổi thành 'der' -> 'mit der Straßenbahn'.",
+        },
+      },
+    ],
+  },
+
+  // NEW 5: German A2.1 Unit 5 - Lesson 3: Đời sống chung cư Đức & Động từ phản thân (sich)
+  {
+    id: "lesson_de_nachbarn_reflexiv",
+    unitId: "unit_de_5",
+    titleVi: "Bài 3: Đời sống chung cư Đức, Hausordnung & Động từ phản thân (sich)",
+    estimatedMinutes: 30,
+    orderIndex: 3,
+    isPublished: true,
+    blocks: [
+      {
+        id: "b_de_nr_1",
+        lessonId: "lesson_de_nachbarn_reflexiv",
+        blockType: "rich_text",
+        orderIndex: 1,
+        content: {
+          title: "Văn hóa chung cư tại Đức (Hausordnung & Mülltrennung)",
+          body: "Khi sống tại Đức, người thuê nhà tuân thủ nghiêm ngặt Nội quy tòa nhà (Hausordnung), giờ nghỉ trưa/đêm yên tĩnh (Ruhezeit từ 22:00 đến 6:00) và phân loại rác (Mülltrennung). Trong bài này, bạn cũng sẽ làm chủ các động từ phản thân (Reflexive Verben) với đại từ 'sich'.",
+        },
+      },
+      {
+        id: "b_de_nr_2",
+        lessonId: "lesson_de_nachbarn_reflexiv",
+        blockType: "dialogue",
+        orderIndex: 2,
+        content: {
+          title: "Hội thoại: Chào hỏi hàng xóm mới trong tòa nhà",
+          lines: [
+            { speaker: "Herr Koch", text: "Guten Tag! Sind Sie der neue Nachbar aus dem zweiten Stock?", translationVi: "Xin chào! Bạn là người hàng xóm mới ở tầng 2 phải không?" },
+            { speaker: "Minh", text: "Ja, hallo! Ich bin gestern eingezogen. Ich freue mich sehr auf die neue Nachbarschaft.", translationVi: "Vâng, xin chào! Tôi mới chuyển vào hôm qua. Tôi rất vui mừng về khu phố mới này." },
+            { speaker: "Herr Koch", text: "Willkommen im Haus! Wenn Sie Fragen zur Mülltrennung haben, melden Sie sich gern bei mir.", translationVi: "Chào mừng đến với tòa nhà! Nếu bạn có câu hỏi gì về phân loại rác, cứ thoải mái liên hệ với tôi nhé." },
+            { speaker: "Minh", text: "Vielen Dank! Ich halte mich natürlich an die Hausordnung.", translationVi: "Cảm ơn ông rất nhiều! Tất nhiên tôi sẽ tuân thủ nội quy tòa nhà." },
+          ],
+        },
+      },
+      {
+        id: "b_de_nr_3",
+        lessonId: "lesson_de_nachbarn_reflexiv",
+        blockType: "vocabulary_spotlight",
+        orderIndex: 3,
+        content: {
+          title: "Từ vựng đời sống chung cư & động từ phản thân",
+          words: [
+            { word: "sich freuen (auf / über)", pronunciation: "[zɪç ˈfʁɔɪ̯ən]", translation: "vui mừng, háo hức", example: "Ich freue mich auf das Wochenende." },
+            { word: "sich ärgern (über)", pronunciation: "[zɪç ˈɛʁɡɐn]", translation: "bực mình, tức giận về điều gì", example: "Er ärgert sich über den lauten Lärm." },
+            { word: "die Hausordnung", pronunciation: "[ˈhaʊ̯sˌʔɔʁdnʊŋ]", translation: "nội quy tòa nhà chung cư", example: "Bitte beachten Sie die Hausordnung." },
+            { word: "die Mülltrennung", pronunciation: "[ˈmʏlˌtʁɛnʊŋ]", translation: "việc phân loại rác", example: "In Deutschland ist die Mülltrennung sehr wichtig." },
+          ],
+        },
+      },
+      {
+        id: "b_de_nr_4",
+        lessonId: "lesson_de_nachbarn_reflexiv",
+        blockType: "grammar_breakdown",
+        orderIndex: 4,
+        content: {
+          title: "Chia Đại từ phản thân (Reflexivpronomen) theo ngôi chủ ngữ",
+          explanation: "Với động từ phản thân (sich freuen, sich ausruhen, sich entschuldigen, sich treffen), đại từ phản thân biến đổi tương ứng với chủ ngữ.",
+          table: [
+            { gender: "ich", article: "mich", example: "Ich freue mich sehr.", plural: "Ngôi 1 số ít" },
+            { gender: "du", article: "dich", example: "Wann ruhst du dich aus?", plural: "Ngôi 2 số ít" },
+            { gender: "er / sie / es / Sie", article: "sich", example: "Er entschuldigt sich beim Nachbarn.", plural: "Ngôi 3 & Ngài (viết thường sich)" },
+            { gender: "wir / ihr", article: "uns / euch", example: "Wir treffen uns heute Abend.", plural: "Ngôi 1 & 2 số nhiều" },
+          ],
+        },
+      },
+      {
+        id: "b_de_nr_5",
+        lessonId: "lesson_de_nachbarn_reflexiv",
+        blockType: "exercise_embed",
+        orderIndex: 5,
+        content: {
+          title: "Thực hành: Đại từ phản thân tiếng Đức",
+          prompt: "Chọn đại từ phản thân đúng điền vào chỗ trống: 'Wir freuen ___ schon sehr auf den Sommerurlaub.'",
+          questionType: "single_choice",
+          options: ["uns", "sich", "mich", "euch"],
+          correctAnswer: "uns",
+          explanationVi: "Chủ ngữ là ngôi thứ nhất số nhiều 'Wir' (chúng tôi), do đó đại từ phản thân tương ứng là 'uns' (Wir freuen uns).",
+        },
+      },
+    ],
+  },
+
+  // NEW 6: German A2.2 Unit 8 - Lesson 3: Làm việc từ xa (Homeoffice) & Liên từ nhượng bộ obwohl / trotzdem
+  {
+    id: "lesson_de_medien_obwohl",
+    unitId: "unit_de_8",
+    titleVi: "Bài 3: Làm việc từ xa (Homeoffice), Công nghệ & Liên từ nhượng bộ obwohl / trotzdem",
+    estimatedMinutes: 30,
+    orderIndex: 3,
+    isPublished: true,
+    blocks: [
+      {
+        id: "b_de_mo_1",
+        lessonId: "lesson_de_medien_obwohl",
+        blockType: "rich_text",
+        orderIndex: 1,
+        content: {
+          title: "Diễn đạt sự tương phản, nhượng bộ với 'obwohl' và 'trotzdem'",
+          body: "Ở trình độ A2+/B1, để diễn tả ý 'mặc dù... nhưng vẫn...', bạn dùng liên từ phụ thuộc 'obwohl' (động từ chia đứng cuối mệnh đề phụ) hoặc trạng từ liên kết 'trotzdem' (đứng đầu mệnh đề chính thứ hai, ngay sau nó là động từ chia ở vị trí số 2).",
+        },
+      },
+      {
+        id: "b_de_mo_2",
+        lessonId: "lesson_de_medien_obwohl",
+        blockType: "dialogue",
+        orderIndex: 2,
+        content: {
+          title: "Hội thoại: Làm việc trực tuyến (Homeoffice) và họp qua video",
+          lines: [
+            { speaker: "Stefan", text: "Arbeitest du heute im Homeoffice, obwohl wir um 14 Uhr das Team-Meeting haben?", translationVi: "Hôm nay bạn làm việc ở nhà mặc dù lúc 14 giờ chúng ta có cuộc họp nhóm à?" },
+            { speaker: "Mai", text: "Ja, meine Internetverbindung ist sehr stabil, deshalb nehme ich online an der Konferenz teil.", translationVi: "Đúng vậy, kết nối Internet của mình rất ổn định, vì thế mình tham gia hội nghị trực tuyến." },
+            { speaker: "Stefan", text: "Gestern war ich erkältet. Trotzdem habe ich meine Präsentation pünktlich fertiggestellt.", translationVi: "Hôm qua mình bị cảm lạnh. Tuy nhiên mình vẫn hoàn thành bài thuyết trình đúng hạn." },
+          ],
+        },
+      },
+      {
+        id: "b_de_mo_3",
+        lessonId: "lesson_de_medien_obwohl",
+        blockType: "vocabulary_spotlight",
+        orderIndex: 3,
+        content: {
+          title: "Từ vựng công nghệ văn phòng & liên từ nhượng bộ",
+          words: [
+            { word: "obwohl", pronunciation: "[ɔpˈvoːl]", translation: "mặc dù (liên từ phụ thuộc -> động từ cuối câu)", example: "Er geht zur Arbeit, obwohl er müde ist." },
+            { word: "trotzdem", pronunciation: "[ˈtʁɔt͡sdeːm]", translation: "mặc dù vậy, tuy nhiên (động từ đứng ngay sau)", example: "Es regnet stark, trotzdem gehen wir spazieren." },
+            { word: "die Videokonferenz", pronunciation: "[ˈviːdeoˌkɔnfəʁɛnt͡s]", translation: "cuộc họp trực tuyến qua video", example: "Um 10 Uhr beginnt unsere Videokonferenz." },
+            { word: "teilnehmen (an + Dat)", pronunciation: "[ˈtaɪ̯lˌneːmən]", translation: "tham gia vào", example: "Ich nehme an der Schulung teil." },
+          ],
+        },
+      },
+      {
+        id: "b_de_mo_4",
+        lessonId: "lesson_de_medien_obwohl",
+        blockType: "grammar_breakdown",
+        orderIndex: 4,
+        content: {
+          title: "So sánh cấu trúc câu với obwohl (Nebensatz) và trotzdem (Hauptsatz)",
+          explanation: "'obwohl' mở đầu mệnh đề phụ chỉ sự nhượng bộ (động từ chia ở cuối). 'trotzdem' đứng ở đầu mệnh đề chính nêu hệ quả ngược dự đoán (động từ chia đứng ngay vị trí 2).",
+          table: [
+            { gender: "Mệnh đề phụ obwohl", article: "..., obwohl + S + ... + V(cuối)", example: "Ich arbeite weiter, obwohl es schon spät ist.", plural: "Động từ 'ist' ở cuối" },
+            { gender: "Mệnh đề nối trotzdem", article: "..., trotzdem + V(vị trí 2) + S", example: "Es ist schon spät, trotzdem arbeite ich weiter.", plural: "Động từ 'arbeite' ngay sau trotzdem" },
+          ],
+        },
+      },
+      {
+        id: "b_de_mo_5",
+        lessonId: "lesson_de_medien_obwohl",
+        blockType: "exercise_embed",
+        orderIndex: 5,
+        content: {
+          title: "Thực hành: Phân biệt obwohl và trotzdem",
+          prompt: "Chọn câu đúng ngữ pháp với liên từ 'obwohl':",
+          questionType: "single_choice",
+          options: [
+            "Er kommt pünktlich ins Büro, obwohl der Zug Verspätung hatte.",
+            "Er kommt pünktlich ins Büro, obwohl hatte der Zug Verspätung.",
+            "Er kommt pünktlich ins Büro, obwohl der Zug hatte Verspätung.",
+            "Obwohl der Zug Verspätung hatte, er kommt pünktlich ins Büro.",
+          ],
+          correctAnswer: "Er kommt pünktlich ins Büro, obwohl der Zug Verspätung hatte.",
+          explanationVi: "Mệnh đề phụ bắt đầu bằng 'obwohl' yêu cầu động từ đã chia ('hatte') phải nằm ở vị trí cuối cùng của mệnh đề.",
+        },
+      },
+    ],
+  },
+
+  // NEW 7: German B1 (Pro) Unit 2 - Lesson 2: Konjunktiv II — Giao tiếp lịch sự & Mong ước
+  {
+    id: "lesson_de_b1_konjunktiv2",
+    unitId: "unit_de_b1_2",
+    titleVi: "Bài 2: Giả định thức Konjunktiv II — Giao tiếp lịch sự, Lời khuyên & Mong ước",
+    estimatedMinutes: 30,
+    orderIndex: 2,
+    isPublished: true,
+    blocks: [
+      {
+        id: "b_de_k2_1",
+        lessonId: "lesson_de_b1_konjunktiv2",
+        blockType: "rich_text",
+        orderIndex: 1,
+        content: {
+          title: "Ứng dụng Konjunktiv II trong môi trường chuyên nghiệp tại Đức",
+          body: "Ở trình độ B1, Konjunktiv II là công cụ ngữ pháp không thể thiếu để: (1) Đưa ra yêu cầu lịch sự trong công việc (Könnten Sie... / Würden Sie...); (2) Diễn tả mong ước chưa có thật ở hiện tại (Ich hätte gern... / Ich wäre gern...); (3) Đưa ra lời khuyên hoặc câu điều kiện giả định (Wenn ich mehr Zeit hätte, würde ich...).",
+        },
+      },
+      {
+        id: "b_de_k2_2",
+        lessonId: "lesson_de_b1_konjunktiv2",
+        blockType: "dialogue",
+        orderIndex: 2,
+        content: {
+          title: "Hội thoại: Nhờ đồng nghiệp hỗ trợ trong ca làm việc",
+          lines: [
+            { speaker: "Hà", text: "Entschuldigung, Frau Weber, hätten Sie kurz einen Moment Zeit für mich?", translationVi: "Xin lỗi bà Weber, bà có thể dành cho tôi một chút thời gian được không ạ?" },
+            { speaker: "Frau Weber", text: "Natürlich, Hà! Worum geht es denn?", translationVi: "Tất nhiên rồi, Hà! Có chuyện gì thế?" },
+            { speaker: "Hà", text: "Könnten Sie mir bitte zeigen, wie man dieses digitale Formular im System ausfüllt?", translationVi: "Bà có thể vui lòng chỉ cho tôi cách điền biểu mẫu điện tử này trên hệ thống được không ạ?" },
+            { speaker: "Frau Weber", text: "Sehr gern! An Ihrer Stelle würde ich zuerst die Patientendaten speichern.", translationVi: "Rất sẵn lòng! Nếu ở vị trí của bạn, tôi sẽ lưu dữ liệu bệnh nhân trước tiên." },
+          ],
+        },
+      },
+      {
+        id: "b_de_k2_3",
+        lessonId: "lesson_de_b1_konjunktiv2",
+        blockType: "grammar_breakdown",
+        orderIndex: 3,
+        content: {
+          title: "Các dạng Konjunktiv II cốt lõi cần thuộc lòng",
+          explanation: "Với haben (hätte), sein (wäre) và các động từ khuyết thiếu (könnte, sollte, müsste), ta dùng trực tiếp dạng Konjunktiv II gốc có Umlaut. Với đa số các động từ thường khác, ta dùng cấu trúc: würde (chia theo ngôi) + Động từ nguyên thể ở cuối câu.",
+          table: [
+            { gender: "haben -> hätte", article: "ich hätte / Sie hätten", example: "Hätten Sie kurz Zeit?", plural: "Mong muốn / Lịch sự" },
+            { gender: "sein -> wäre", article: "ich wäre / es wäre", example: "Es wäre schön, wenn du kommst.", plural: "Giả định trạng thái" },
+            { gender: "können -> könnte", article: "Könnten Sie ...?", example: "Könnten Sie das bitte wiederholen?", plural: "Yêu cầu lịch sự" },
+            { gender: "würde + Infinitiv", article: "ich würde ... machen", example: "An deiner Stelle würde ich mit dem Chef sprechen.", plural: "Động từ thường" },
+          ],
+        },
+      },
+      {
+        id: "b_de_k2_4",
+        lessonId: "lesson_de_b1_konjunktiv2",
+        blockType: "exercise_embed",
+        orderIndex: 4,
+        content: {
+          title: "Thực hành: Câu yêu cầu lịch sự ở Konjunktiv II",
+          prompt: "Chọn câu hỏi lịch sự nhất khi nhờ khách hàng hoặc đồng nghiệp mở cửa sổ:",
+          questionType: "single_choice",
+          options: [
+            "Könnten Sie bitte das Fenster öffnen?",
+            "Öffnen Sie sofort das Fenster!",
+            "Können du das Fenster öffnen?",
+            "Würden Sie das Fenster geöffnet?",
+          ],
+          correctAnswer: "Könnten Sie bitte das Fenster öffnen?",
+          explanationVi: "'Könnten Sie bitte + Infinitiv' là cấu trúc Konjunktiv II chuẩn mực để đưa ra lời đề nghị lịch sự trong tiếng Đức.",
+        },
+      },
+    ],
+  },
+
+  // NEW 8: German B2 (Pro) Unit 2 - Lesson 1: Đàm phán thương mại & Liên từ kép hai vế
+  {
+    id: "lesson_de_b2_verhandlungen",
+    unitId: "unit_de_b2_2",
+    titleVi: "Bài 2: Đàm phán thương mại & Liên từ kép hai vế (Zweiteilige Konnektoren)",
+    estimatedMinutes: 35,
+    orderIndex: 1,
+    isPublished: true,
+    blocks: [
+      {
+        id: "b_de_b2v_1",
+        lessonId: "lesson_de_b2_verhandlungen",
+        blockType: "rich_text",
+        orderIndex: 1,
+        content: {
+          title: "Làm chủ Liên từ kép hai thành phần (Zweiteilige Konnektoren) ở trình độ B2",
+          body: "Trong các kỳ thi Goethe-Zertifikat B2 / telc B2 và đàm phán công việc, việc sử dụng thành thạo liên từ kép hai vế như 'sowohl ... als auch' (vừa ... vừa), 'nicht nur ... sondern auch' (không những ... mà còn), 'weder ... noch' (không ... cũng không), và 'je ... desto/umso' (càng ... càng) giúp câu văn đạt điểm cấu trúc cao nhất.",
+        },
+      },
+      {
+        id: "b_de_b2v_2",
+        lessonId: "lesson_de_b2_verhandlungen",
+        blockType: "dialogue",
+        orderIndex: 2,
+        content: {
+          title: "Hội thoại: Đàm phán hợp đồng cung ứng thiết bị",
+          lines: [
+            { speaker: "Herr Richter", text: "Unser neues Angebot bietet Ihnen sowohl eine höhere Qualität als auch kürzere Lieferzeiten.", translationVi: "Bản chào giá mới của chúng tôi mang lại cho quý vị vừa chất lượng cao hơn vừa thời gian giao hàng ngắn hơn." },
+            { speaker: "Frau Vũ", text: "Das klingt vielversprechend. Je größer unsere Bestellmenge ist, desto mehr Rabatt erwarten wir allerdings.", translationVi: "Nghe rất hứa hẹn. Tuy nhiên số lượng đặt hàng của chúng tôi càng lớn thì chúng tôi càng kỳ vọng mức chiết khấu cao hơn." },
+            { speaker: "Herr Richter", text: "Selbstverständlich! Wir kommen Ihnen preislich um 8 Prozent entgegen, sofern wir einen Zweijahresvertrag abschließen.", translationVi: "Tất nhiên rồi! Chúng tôi sẵn sàng nhượng bộ giảm 8% về giá với điều kiện chúng ta ký hợp đồng 2 năm." },
+          ],
+        },
+      },
+      {
+        id: "b_de_b2v_3",
+        lessonId: "lesson_de_b2_verhandlungen",
+        blockType: "grammar_breakdown",
+        orderIndex: 3,
+        content: {
+          title: "Hệ thống Liên từ kép hai vế (Zweiteilige Konnektoren) B2",
+          explanation: "Lưu ý đặc biệt với cấu trúc 'je + So sánh hơn (động từ cuối vế 1), desto/umso + So sánh hơn + Động từ chia ngay sau đó ở vế 2'!",
+          table: [
+            { gender: "sowohl ... als auch", article: "vừa ... vừa", example: "Er spricht sowohl Deutsch als auch Chinesisch.", plural: "Song hành khẳng định" },
+            { gender: "weder ... noch", article: "không ... cũng không", example: "Das Modell ist weder teuer noch kompliziert.", plural: "Song hành phủ định" },
+            { gender: "entweder ... oder", article: "hoặc là ... hoặc là", example: "Wir liefern entweder am Montag oder am Dienstag.", plural: "Lựa chọn loại trừ" },
+            { gender: "je ... desto/umso", article: "càng ... càng", example: "Je mehr man übt, desto sicherer spricht man.", plural: "So sánh tỷ lệ thuận" },
+          ],
+        },
+      },
+      {
+        id: "b_de_b2v_4",
+        lessonId: "lesson_de_b2_verhandlungen",
+        blockType: "exercise_embed",
+        orderIndex: 4,
+        content: {
+          title: "Thực hành: Cấu trúc tỷ lệ thuận je ... desto",
+          prompt: "Chọn vế thứ hai ĐÚNG ngữ pháp cho câu: 'Je früher wir das Projekt planen, ...'",
+          questionType: "single_choice",
+          options: [
+            "... desto schneller erreichen wir unser Ziel.",
+            "... desto wir erreichen schneller unser Ziel.",
+            "... als auch erreichen wir schneller unser Ziel.",
+            "... desto schnell erreichen wir unser Ziel.",
+          ],
+          correctAnswer: "... desto schneller erreichen wir unser Ziel.",
+          explanationVi: "Theo quy tắc 'je + Komparativ ..., desto + Komparativ + Verb + Subjekt', ngay sau 'desto schneller' phải là động từ chia 'erreichen' rồi mới đến chủ ngữ 'wir'.",
+        },
+      },
+    ],
+  },
+
+  // NEW 9: Chinese HSK 1 Unit 1 - Lesson 3: Thời gian biểu, Giờ giấc & Động từ năng nguyện 会 / 能
+  {
+    id: "lesson_zh_daily_schedule_hui",
+    unitId: "unit_zh_1",
+    titleVi: "Bài 3: Thời gian biểu hàng ngày, Giờ giấc (点/分) & Động từ năng nguyện 会 / 能",
+    estimatedMinutes: 25,
+    orderIndex: 3,
+    isPublished: true,
+    blocks: [
+      {
+        id: "b_zh_dsh_1",
+        lessonId: "lesson_zh_daily_schedule_hui",
+        blockType: "rich_text",
+        orderIndex: 1,
+        content: {
+          title: "Cách nói giờ giấc và kỹ năng thông qua học tập với 会 (huì)",
+          body: "Trong tiếng Trung, giờ được nói bằng '点' (diǎn - giờ), phút là '分' (fēn - phút), 30 phút là '半' (bàn). Trạng từ chỉ thời gian luôn đứng TRƯỚC động từ (Chủ ngữ + Thời gian + Động từ). Đồng thời, động từ năng nguyện '会' (huì) dùng để chỉ một kỹ năng có được thông qua việc học (biết nói tiếng Trung, biết lái xe, biết bơi) hoặc dự đoán tương lai (sẽ).",
+        },
+      },
+      {
+        id: "b_zh_dsh_2",
+        lessonId: "lesson_zh_daily_schedule_hui",
+        blockType: "dialogue",
+        orderIndex: 2,
+        content: {
+          title: "Hội thoại: Lịch học tiếng Trung và kỹ năng nấu ăn",
+          lines: [
+            { speaker: "Lý Lôi", text: "现在几点了？你今天上午有汉语课吗？(Xiànzài jǐ diǎn le? Nǐ jīntiān shàngwǔ yǒu Hànyǔ kè ma?)", translationVi: "Bây giờ là mấy giờ rồi? Sáng nay bạn có tiết học tiếng Trung không?" },
+            { speaker: "Mai", text: "现在八点半。我九点去学校上课。(Xiànzài bā diǎn bàn. Wǒ jiǔ diǎn qù xuéxiào shàngkè.)", translationVi: "Bây giờ là 8 giờ rưỡi. 9 giờ mình đến trường vào lớp." },
+            { speaker: "Lý Lôi", text: "你会写汉字吗？(Nǐ huì xiě Hànzì ma?)", translationVi: "Bạn có biết viết chữ Hán không?" },
+            { speaker: "Mai", text: "我会写一点儿汉字，我还会做越南菜呢！(Wǒ huì xiě yìdiǎnr Hànzì, wǒ hái huì zuò Yuènán cài ne!)", translationVi: "Mình biết viết một chút chữ Hán, mình còn biết nấu món ăn Việt Nam nữa đấy!" },
+          ],
+        },
+      },
+      {
+        id: "b_zh_dsh_3",
+        lessonId: "lesson_zh_daily_schedule_hui",
+        blockType: "vocabulary_spotlight",
+        orderIndex: 3,
+        content: {
+          title: "Từ vựng giờ giấc & động từ năng nguyện HSK 1",
+          words: [
+            { word: "点 / 半", pronunciation: "diǎn / bàn", simplified: "点 / 半", traditional: "點 / 半", translation: "giờ / rưỡi (30 phút)", example: "现在七点半。(Bây giờ là 7 giờ rưỡi.)" },
+            { word: "上午 / 下午", pronunciation: "shàngwǔ / xiàwǔ", simplified: "上午 / 下午", traditional: "上午 / 下午", translation: "buổi sáng / buổi chiều", example: "我下午三点回家。" },
+            { word: "会", pronunciation: "huì", simplified: "会", traditional: "會", translation: "biết (kỹ năng do học tập mà có) / sẽ", example: "我会说汉语。(Tôi biết nói tiếng Trung.)" },
+            { word: "写汉字", pronunciation: "xiě Hànzì", simplified: "写汉字", traditional: "寫漢字", translation: "viết chữ Hán", example: "他不会写这个汉字。" },
+          ],
+        },
+      },
+      {
+        id: "b_zh_dsh_4",
+        lessonId: "lesson_zh_daily_schedule_hui",
+        blockType: "grammar_breakdown",
+        orderIndex: 4,
+        content: {
+          title: "Trật tự Trạng ngữ chỉ thời gian và cách dùng 会 (huì) vs. 能 (néng)",
+          explanation: "Trong tiếng Trung, trạng ngữ chỉ thời gian tuyệt đối KHÔNG đứng cuối câu như tiếng Việt hay tiếng Anh, mà đứng ngay trước động từ (hoặc trước chủ ngữ).",
+          table: [
+            { gender: "Trật tự thời gian", article: "S + Thời gian + Địa điểm + V", example: "我明天上午在学校学习。", plural: "Thời gian trước Địa điểm trước V" },
+            { gender: "会 (huì)", article: "Biết làm (nhờ học tập)", example: "我会开车。(Tôi biết lái xe.)", plural: "Phủ định: 不会 (bú huì)" },
+            { gender: "能 (néng)", article: "Có thể (điều kiện cho phép)", example: "今天我不能去上班。", plural: "Phủ định: 不能 (bù néng)" },
+          ],
+        },
+      },
+      {
+        id: "b_zh_dsh_5",
+        lessonId: "lesson_zh_daily_schedule_hui",
+        blockType: "exercise_embed",
+        orderIndex: 5,
+        content: {
+          title: "Thực hành: Trật tự từ chỉ thời gian và động từ 会",
+          prompt: "Chọn câu tiếng Trung ĐÚNG ngữ pháp để nói: 'Chiều mai tôi đi Bắc Kinh':",
+          questionType: "single_choice",
+          options: [
+            "我明天下午去北京。(Wǒ míngtiān xiàwǔ qù Běijīng.)",
+            "我去北京明天下午。",
+            "我下午明天去北京。",
+            "去北京我下午明天。",
+          ],
+          correctAnswer: "我明天下午去北京。(Wǒ míngtiān xiàwǔ qù Běijīng.)",
+          explanationVi: "Trạng ngữ chỉ thời gian '明天下午' (chiều mai - đơn vị lớn 'ngày mai' đứng trước 'buổi chiều') phải đứng trước động từ '去' (đi).",
+        },
+      },
+    ],
+  },
+
+  // NEW 10: Chinese HSK 2 Unit 4 - Lesson 3: Khám bệnh, Sức khỏe & Liên từ 因为...所以...
+  {
+    id: "lesson_zh_doctor_yinwei",
+    unitId: "unit_zh_4",
+    titleVi: "Bài 3: Khám bệnh, Triệu chứng sức khỏe & Liên từ nguyên nhân 因为...所以...",
+    estimatedMinutes: 25,
+    orderIndex: 3,
+    isPublished: true,
+    blocks: [
+      {
+        id: "b_zh_dy_1",
+        lessonId: "lesson_zh_doctor_yinwei",
+        blockType: "rich_text",
+        orderIndex: 1,
+        content: {
+          title: "Cấu trúc Nhân - Quả 因为...所以... (yīnwèi... suǒyǐ...)",
+          body: "Trong tiếng Trung HSK 2, cặp liên từ '因为...，所以...' (Bởi vì..., cho nên...) được dùng đồng thời cả hai vế để nối nguyên nhân và kết quả một cách chặt chẽ, rõ ràng.",
+        },
+      },
+      {
+        id: "b_zh_dy_2",
+        lessonId: "lesson_zh_doctor_yinwei",
+        blockType: "dialogue",
+        orderIndex: 2,
+        content: {
+          title: "Hội thoại: Hỏi thăm bạn bị ốm và đi bệnh viện",
+          lines: [
+            { speaker: "Trương Vĩ", text: "大卫，今天你怎么没来上课？身体不舒服吗？(Dàwèi, jīntiān nǐ zěnme méi lái shàngkè? Shēntǐ bù shūfu ma?)", translationVi: "David, sao hôm nay bạn không đến lớp? Trong người không khỏe à?" },
+            { speaker: "David", text: "因为昨天淋雨感冒了，所以我今天去医院看病了。(Yīnwèi zuótiān lín yǔ gǎnmào le, suǒyǐ wǒ jīntiān qù yīyuàn kànbìng le.)", translationVi: "Bởi vì hôm qua dầm mưa bị cảm cúm, cho nên hôm nay mình đã đi bệnh viện khám bệnh." },
+            { speaker: "Trương Vĩ", text: "医生怎么说？吃药了吗？(Yīshēng zěnme shuō? Chī yào le ma?)", translationVi: "Bác sĩ nói thế nào? Bạn đã uống thuốc chưa?" },
+            { speaker: "David", text: "已经吃药了。医生让我多喝热水，多休息。(Yǐjīng chī yào le. Yīshēng ràng wǒ duō hē rèshuǐ, duō xiūxi.)", translationVi: "Mình uống thuốc rồi. Bác sĩ bảo mình uống nhiều nước ấm và nghỉ ngơi nhiều." },
+          ],
+        },
+      },
+      {
+        id: "b_zh_dy_3",
+        lessonId: "lesson_zh_doctor_yinwei",
+        blockType: "vocabulary_spotlight",
+        orderIndex: 3,
+        content: {
+          title: "Từ vựng sức khỏe & liên từ nhân quả HSK 2",
+          words: [
+            { word: "因为...所以...", pronunciation: "yīnwèi... suǒyǐ...", simplified: "因为...所以...", traditional: "因為...所以...", translation: "bởi vì... cho nên...", example: "因为下雨，所以我们不去公园了。" },
+            { word: "生病 / 感冒", pronunciation: "shēngbìng / gǎnmào", simplified: "生病 / 感冒", traditional: "生病 / 感冒", translation: "bị ốm / bị cảm cúm", example: "天气太冷，他感冒了。" },
+            { word: "吃药", pronunciation: "chī yào", simplified: "吃药", traditional: "吃藥", translation: "uống thuốc (tiếng Trung dùng động từ 吃)", example: "请饭后吃药。" },
+            { word: "休息", pronunciation: "xiūxi", simplified: "休息", traditional: "休息", translation: "nghỉ ngơi", example: "你太累了，应该好好休息。" },
+          ],
+        },
+      },
+      {
+        id: "b_zh_dy_4",
+        lessonId: "lesson_zh_doctor_yinwei",
+        blockType: "exercise_embed",
+        orderIndex: 4,
+        content: {
+          title: "Thực hành: Liên từ 因为...所以...",
+          prompt: "Chọn cặp liên từ thích hợp điền vào câu: '___ 他生病了，___ 今天没有去上班。'",
+          questionType: "single_choice",
+          options: ["因为 ... 所以", "虽然 ... 但是", "不但 ... 而且", "如果 ... 就"],
+          correctAnswer: "因为 ... 所以",
+          explanationVi: "Vế đầu '他生病了' (anh ấy bị ốm) là nguyên nhân, vế sau '今天没有去上班' (hôm nay không đi làm) là kết quả, nên dùng cặp liên từ '因为...所以...'.",
+        },
+      },
+    ],
+  },
+
+  // NEW 11: Chinese HSK 3 (Pro) Unit 2 - Lesson 1: Kinh nghiệm du lịch & Trợ từ động thái 过 / 着
+  {
+    id: "lesson_zh_hsk3_travel_guo",
+    unitId: "unit_zh_hsk3_2",
+    titleVi: "Bài 2: Kinh nghiệm du lịch, Đặt phòng khách sạn & Trợ từ động thái 过 / 着",
+    estimatedMinutes: 30,
+    orderIndex: 1,
+    isPublished: true,
+    blocks: [
+      {
+        id: "b_zh_h3g_1",
+        lessonId: "lesson_zh_hsk3_travel_guo",
+        blockType: "rich_text",
+        orderIndex: 1,
+        content: {
+          title: "Phân biệt 3 trợ từ động thái cốt lõi trong tiếng Trung: 了 (le), 过 (guo), 着 (zhe)",
+          body: "Ở trình độ HSK 3, bạn cần phân biệt rõ: '动词 + 过' (đã từng trải qua một kinh nghiệm nào đó trong quá khứ), '动词 + 着' (trạng thái của hành động đang duy trì tiếp diễn, như 门开着 - cửa đang mở), và '动词 + 了' (hành động đã hoàn thành).",
+        },
+      },
+      {
+        id: "b_zh_h3g_2",
+        lessonId: "lesson_zh_hsk3_travel_guo",
+        blockType: "dialogue",
+        orderIndex: 2,
+        content: {
+          title: "Hội thoại: Kể về trải nghiệm du lịch Vạn Lý Trường Thành",
+          lines: [
+            { speaker: "Lan", text: "你以前去过北京吗？(Nǐ yǐqián qù guo Běijīng ma?)", translationVi: "Trước đây bạn đã từng đi Bắc Kinh bao giờ chưa?" },
+            { speaker: "Minh", text: "我去过两次北京，爬过万里长城，还吃过正宗的北京烤鸭。(Wǒ qù guo liǎng cì Běijīng, pá guo Wànlǐ Chángchéng, hái chī guo zhèngzōng de Běijīng kǎoyā.)", translationVi: "Mình đã từng đi Bắc Kinh hai lần, từng leo Vạn Lý Trường Thành và từng thưởng thức vịt quay Bắc Kinh chính gốc." },
+            { speaker: "Lan", text: "太棒了！那家酒店的墙上还挂着很多老北京的照片呢。(Tài bàng le! Nà jiā jiǔdiàn de qiáng shàng hái guà zhe hěn duō lǎo Běijīng de zhàopiàn ne.)", translationVi: "Tuyệt quá! Trên tường của khách sạn đó vẫn còn đang treo rất nhiều bức ảnh Bắc Kinh xưa đấy." },
+          ],
+        },
+      },
+      {
+        id: "b_zh_h3g_3",
+        lessonId: "lesson_zh_hsk3_travel_guo",
+        blockType: "grammar_breakdown",
+        orderIndex: 3,
+        content: {
+          title: "So sánh cấu trúc Trải nghiệm (V + 过) và Duy trì trạng thái (V + 着)",
+          explanation: "Chú ý: Dạng phủ định của 'V + 过' là '没(有) + V + 过' (vẫn giữ nguyên chữ 过!), khác với phủ định của 'V + 了' là '没 + V' (bỏ 了).",
+          table: [
+            { gender: "Khẳng định trải nghiệm", article: "V + 过 + O", example: "我看过这部中国电影。", plural: "Tôi đã từng xem bộ phim này" },
+            { gender: "Phủ định trải nghiệm", article: "没(有) + V + 过 + O", example: "我没去过上海。", plural: "Tôi chưa từng đi Thượng Hải" },
+            { gender: "Trạng thái tiếp diễn", article: "V + 着", example: "窗户开着，桌子上放着一本书。", plural: "Cửa sổ đang mở, trên bàn đang để cuốn sách" },
+          ],
+        },
+      },
+      {
+        id: "b_zh_h3g_4",
+        lessonId: "lesson_zh_hsk3_travel_guo",
+        blockType: "exercise_embed",
+        orderIndex: 4,
+        content: {
+          title: "Thực hành: Phủ định của trợ từ động thái 过",
+          prompt: "Chọn câu phủ định ĐÚNG ngữ pháp để nói: 'Tôi chưa từng ăn món ăn này bao giờ':",
+          questionType: "single_choice",
+          options: [
+            "我没有吃过这道菜。(Wǒ méiyǒu chī guo zhè dào cài.)",
+            "我不吃过这道菜。",
+            "我没有吃这道菜过。",
+            "我没过吃这道菜。",
+          ],
+          correctAnswer: "我没有吃过这道菜。(Wǒ méiyǒu chī guo zhè dào cài.)",
+          explanationVi: "Để phủ định một trải nghiệm trong quá khứ, tiếng Trung dùng công thức: 没(有) + Động từ + 过 + Tân ngữ.",
+        },
+      },
+    ],
+  },
+
+  // NEW 12: Chinese TOCFL Band A Unit 6 - Lesson 3: Thuê nhà tại Đài Loan (租房子)
+  {
+    id: "lesson_zh_tocfl_renting_house",
+    unitId: "unit_zh_6",
+    titleVi: "Bài 3: Thuê nhà tại Đài Loan (租房子), Hợp đồng & Tiện ích sinh hoạt",
+    estimatedMinutes: 30,
+    orderIndex: 3,
+    isPublished: true,
+    blocks: [
+      {
+        id: "b_zh_trh_1",
+        lessonId: "lesson_zh_tocfl_renting_house",
+        blockType: "rich_text",
+        orderIndex: 1,
+        content: {
+          title: "Kinh nghiệm tìm và thuê phòng trọ (套房 / 雅房) khi du học Đài Loan",
+          body: "Tại Đài Loan, phòng trọ có nhà vệ sinh khép kín riêng gọi là '套房' (tàofáng), còn phòng dùng chung nhà vệ sinh gọi là '雅房' (yǎfáng). Khi ký hợp đồng thuê nhà với chủ nhà (房東 - fángdōng), bạn cần hỏi rõ tiền thuê hàng tháng (房租), tiền đặt cọc (押金 - thường là 2 tháng) và chi phí điện nước, rác sinh hoạt.",
+        },
+      },
+      {
+        id: "b_zh_trh_2",
+        lessonId: "lesson_zh_tocfl_renting_house",
+        blockType: "dialogue",
+        orderIndex: 2,
+        content: {
+          title: "Hội thoại: Xem phòng trọ gần ga MRT và hỏi giá thuê",
+          lines: [
+            { speaker: "Du học sinh (An)", text: "房東太太您好！請問這間套房一個月房租多少錢？(Fángdōng tàitai nín hǎo! Qǐngwèn zhè jiān tàofáng yí gè yuè fángzū duōshǎo qián?)", translationVi: "Chào bà chủ nhà ạ! Xin hỏi căn phòng khép kín này tiền thuê một tháng là bao nhiêu?" },
+            { speaker: "Bà chủ nhà (房東)", text: "一個月一萬兩千塊台幣，包含網路和水費，電費一度五塊錢。(Yí gè yuè yíwàn liǎngqiān kuài Táibì, bāohán wǎnglù hé shuǐfèi, diànfèi yí dù wǔ kuài qián.)", translationVi: "Một tháng là 12.000 Đài tệ, đã bao gồm Internet và tiền nước, còn tiền điện tính 5 Đài tệ một số (kWh)." },
+            { speaker: "Du học sinh (An)", text: "離捷運站近嗎？房間裡有冷氣和洗衣機嗎？(Lí jiéyùn zhàn jìn ma? Fángjiān lǐ yǒu lěngqì hé xǐyījī ma?)", translationVi: "Có gần ga tàu điện ngầm MRT không ạ? Trong phòng có máy điều hòa và máy giặt không?" },
+            { speaker: "Bà chủ nhà (房東)", text: "走路到捷運站只要五分鐘，家具、冷氣和洗衣機都有，押金是兩個月。(Zǒulù dào jiéyùn zhàn zhǐyào wǔ fēnzhōng, jiājù, lěngqì hé xǐyījī dōu yǒu, yājīn shì liǎng gè yuè.)", translationVi: "Đi bộ ra ga MRT chỉ mất 5 phút, nội thất, điều hòa và máy giặt đều có đủ, tiền cọc là 2 tháng nhé." },
+          ],
+        },
+      },
+      {
+        id: "b_zh_trh_3",
+        lessonId: "lesson_zh_tocfl_renting_house",
+        blockType: "vocabulary_spotlight",
+        orderIndex: 3,
+        content: {
+          title: "Từ vựng thuê nhà tại Đài Loan (Phồn thể)",
+          words: [
+            { word: "套房", pronunciation: "tàofáng", simplified: "套房", traditional: "套房", translation: "phòng trọ khép kín (có phòng tắm riêng)", example: "我想在學校附近租一間套房。" },
+            { word: "房東 / 房租", pronunciation: "fángdōng / fángzū", simplified: "房东 / 房租", traditional: "房東 / 房租", translation: "chủ nhà / tiền thuê nhà", example: "房東人很好，房租也不貴。" },
+            { word: "押金", pronunciation: "yājīn", simplified: "押金", traditional: "押金", translation: "tiền đặt cọc thuê nhà", example: "簽約時需要付兩個月的押金。" },
+            { word: "冷氣", pronunciation: "lěngqì", simplified: "冷气 (空调)", traditional: "冷氣", translation: "máy điều hòa nhiệt độ (từ thông dụng ở Đài Loan)", example: "夏天太熱了，我要開冷氣。" },
+          ],
+        },
+      },
+      {
+        id: "b_zh_trh_4",
+        lessonId: "lesson_zh_tocfl_renting_house",
+        blockType: "grammar_breakdown",
+        orderIndex: 4,
+        content: {
+          title: "Cấu trúc khoảng cách với giới từ 離 (lí): A + 離 + B + 很近 / 很遠",
+          explanation: "Để nói địa điểm A cách địa điểm B bao xa hoặc gần/xa, tiếng Trung dùng: A + 離 (lí) + B + 很近 (rất gần) / 很遠 (rất xa) / Thời gian di chuyển.",
+          table: [
+            { gender: "Gần / Xa", article: "A + 離 + B + 很近 / 很遠", example: "這間套房離捷運站很近。", plural: "Phòng trọ này rất gần ga MRT" },
+            { gender: "Khoảng cách thời gian", article: "走路只要 + Thời gian", example: "從我家走路到學校只要十分鐘。", plural: "Đi bộ tới trường chỉ mất 10 phút" },
+          ],
+        },
+      },
+      {
+        id: "b_zh_trh_5",
+        lessonId: "lesson_zh_tocfl_renting_house",
+        blockType: "exercise_embed",
+        orderIndex: 5,
+        content: {
+          title: "Thực hành TOCFL: Thuật ngữ thuê nhà Đài Loan",
+          prompt: "Khi thuê nhà tại Đài Loan, từ '套房' (tàofáng) dùng để chỉ loại phòng nào?",
+          questionType: "single_choice",
+          options: [
+            "Phòng trọ khép kín có nhà vệ sinh riêng",
+            "Phòng trọ dùng chung nhà vệ sinh ở ngoài hành lang (雅房)",
+            "Ký túc xá 6 người trong trường đại học",
+            "Phòng học tự习 tại thư viện",
+          ],
+          correctAnswer: "Phòng trọ khép kín có nhà vệ sinh riêng",
+          explanationVi: "Tại Đài Loan, '套房' (tàofáng) là phòng trọ khép kín có phòng tắm/vệ sinh riêng bên trong phòng, còn '雅房' (yǎfáng) là phòng ngủ dùng chung nhà vệ sinh bên ngoài.",
         },
       },
     ],
@@ -2072,6 +3853,18 @@ const LESSON_OBJECTIVES: Record<string, string[]> = {
   lesson_zh_weather_seasons: ["Nêu thời tiết hoặc mùa trong một câu tiếng Trung đơn giản.", "Dùng 太…了 để diễn đạt mức độ cao trong ví dụ bài học."],
   lesson_zh_tocfl_bus_directions: ["Đọc bảng chỉ dẫn xe buýt và tìm thông tin tuyến trong bối cảnh Đài Bắc.", "Dùng từ Phồn thể 公車站牌 và các từ chỉ lên hoặc xuống xe trong ngữ cảnh."],
   lesson_zh_tocfl_convenience_store: ["Hiểu từ 發票 khi thanh toán tại cửa hàng tiện lợi Đài Loan.", "Nhận biết yêu cầu cơ bản của nhân viên quầy trong tình huống mua hàng."],
+  lesson_de_familie_berufe: ["Chia đúng động từ sein và haben ở các ngôi trong câu giới thiệu gia đình.", "Phân biệt danh từ nghề nghiệp nam và nữ với hậu tố -in."],
+  lesson_de_freizeit_trennbare: ["Nhận diện và chia đúng các động từ tách thông dụng (aufstehen, einkaufen, anrufen, mitkommen).", "Đặt tiền tố tách ở vị trí cuối câu theo cấu trúc Satzklammer."],
+  lesson_de_kleidung_einkaufen: ["Giao tiếp khi thử và mua quần áo trong cửa hàng thời trang tại Đức.", "Sử dụng đúng các động từ passen, gefallen và stehen đi kèm đại từ cách Dativ (mir, dir, Ihnen)."],
+  lesson_de_reisen_bahnhof: ["Mua vé tàu một chiều hoặc khứ hồi và hỏi thông tin sân ga (Gleis) tại nhà ga Đức.", "Dùng chính xác giới từ mit cộng cách Dativ cho các phương tiện giao thông."],
+  lesson_de_nachbarn_reflexiv: ["Hiểu các quy tắc cơ bản trong chung cư Đức như Hausordnung và Mülltrennung.", "Chia đúng đại từ phản thân (mich, dich, sich, uns, euch) với động từ phản thân."],
+  lesson_de_medien_obwohl: ["Diễn đạt câu nhượng bộ tương phản bằng liên từ phụ thuộc obwohl và trạng từ trotzdem.", "Phân biệt vị trí động từ cuối câu sau obwohl với vị trí số 2 sau trotzdem."],
+  lesson_de_b1_konjunktiv2: ["Đặt câu yêu cầu lịch sự trong công việc bằng Könnten Sie... và Hätten Sie...", "Đưa ra lời khuyên và giả định ở trình độ B1 với Konjunktiv II (wäre, hätte, würde + Infinitiv)."],
+  lesson_de_b2_verhandlungen: ["Sử dụng các liên từ kép hai vế (sowohl... als auch, weder... noch, je... desto) trong đàm phán.", "Áp dụng đúng trật tự từ đảo ngữ ở mệnh đề thứ hai của cấu trúc je... desto."],
+  lesson_zh_daily_schedule_hui: ["Nói giờ giấc (点, 分, 半) và sắp xếp trạng ngữ thời gian đứng trước động từ.", "Sử dụng động từ năng nguyện 会 (huì) để diễn tả kỹ năng học được và dự đoán."],
+  lesson_zh_doctor_yinwei: ["Miêu tả triệu chứng cảm cúm, khám bệnh và lời khuyên nghỉ ngơi bằng tiếng Trung.", "Liên kết nguyên nhân và kết quả mạch lạc bằng cặp liên từ 因为...所以..."],
+  lesson_zh_hsk3_travel_guo: ["Kể về trải nghiệm du lịch trong quá khứ bằng trợ từ động thái 过 (V + 过) và dạng phủ định 没 + V + 过.", "Phân biệt trợ từ chỉ trải nghiệm 过 với trợ từ duy trì trạng thái 着."],
+  lesson_zh_tocfl_renting_house: ["Giao tiếp khi hỏi thuê phòng trọ (套房/雅房), tiền thuê, tiền cọc và điện nước tại Đài Loan.", "Dùng cấu trúc A 離 B 很近/很遠 để mô tả khoảng cách từ nhà trọ tới ga MRT hoặc trường học."],
 };
 
 export const SEED_LESSONS: Lesson[] = SEED_LESSONS_BASE.map((lesson) => {
@@ -2095,6 +3888,7 @@ export const SEED_VOCABULARY: VocabularyItem[] = [
     translationVi: "cái bàn",
     translationEn: "the table",
     pronunciation: "[tɪʃ]",
+    pronunciationIpa: "/tɪʃ/",
     partOfSpeech: "noun",
     topic: "Đồ đạc trong nhà",
     deArticle: "der",
@@ -2110,6 +3904,7 @@ export const SEED_VOCABULARY: VocabularyItem[] = [
     translationVi: "người phụ nữ, bà, vợ",
     translationEn: "woman, Mrs, wife",
     pronunciation: "[fʁaʊ̯]",
+    pronunciationIpa: "/fʁaʊ̯/",
     partOfSpeech: "noun",
     topic: "Con người & Gia đình",
     deArticle: "die",
@@ -2125,6 +3920,7 @@ export const SEED_VOCABULARY: VocabularyItem[] = [
     translationVi: "cuốn sách",
     translationEn: "the book",
     pronunciation: "[buːx]",
+    pronunciationIpa: "/buːx/",
     partOfSpeech: "noun",
     topic: "Học tập & Giáo dục",
     deArticle: "das",
@@ -2140,6 +3936,7 @@ export const SEED_VOCABULARY: VocabularyItem[] = [
     translationVi: "quả táo",
     translationEn: "the apple",
     pronunciation: "[ˈapfl̩]",
+    pronunciationIpa: "/ˈapfl̩/",
     partOfSpeech: "noun",
     topic: "Ẩm thực & Trái cây",
     deArticle: "der",
@@ -2155,6 +3952,7 @@ export const SEED_VOCABULARY: VocabularyItem[] = [
     translationVi: "nước (danh từ không đếm được)",
     translationEn: "water",
     pronunciation: "[ˈvasɐ]",
+    pronunciationIpa: "/ˈvasɐ/",
     partOfSpeech: "noun",
     topic: "Ẩm thực & Đồ uống",
     deArticle: "das",
@@ -2170,6 +3968,7 @@ export const SEED_VOCABULARY: VocabularyItem[] = [
     translationVi: "học, ôn bài",
     translationEn: "to learn / study",
     pronunciation: "[ˈlɛʁnən]",
+    pronunciationIpa: "/ˈlɛʁnən/",
     partOfSpeech: "verb",
     topic: "Hoạt động & Học tập",
     exampleSentence: "Wir lernen Deutsch für unser Studium in München.",
@@ -2183,6 +3982,7 @@ export const SEED_VOCABULARY: VocabularyItem[] = [
     translationVi: "bánh mì",
     translationEn: "bread",
     pronunciation: "[bʁoːt]",
+    pronunciationIpa: "/bʁoːt/",
     partOfSpeech: "noun",
     topic: "Ẩm thực & Đồ ăn",
     deArticle: "das",
@@ -2198,6 +3998,7 @@ export const SEED_VOCABULARY: VocabularyItem[] = [
     translationVi: "tờ báo, nhật báo",
     translationEn: "newspaper",
     pronunciation: "[ˈtsaɪ̯tʊŋ]",
+    pronunciationIpa: "/ˈtsaɪ̯tʊŋ/",
     partOfSpeech: "noun",
     topic: "Truyền thông & Đọc",
     deArticle: "die",
@@ -2213,6 +4014,7 @@ export const SEED_VOCABULARY: VocabularyItem[] = [
     translationVi: "thành phố",
     translationEn: "city / town",
     pronunciation: "[ʃtat]",
+    pronunciationIpa: "/ʃtat/",
     partOfSpeech: "noun",
     topic: "Địa lý & Đô thị",
     deArticle: "die",
@@ -2228,6 +4030,7 @@ export const SEED_VOCABULARY: VocabularyItem[] = [
     translationVi: "nói chuyện, phát biểu (động từ bất quy tắc e -> i)",
     translationEn: "to speak",
     pronunciation: "[ˈʃpʁɛçn̩]",
+    pronunciationIpa: "/ˈʃpʁɛçn̩/",
     partOfSpeech: "verb",
     topic: "Giao tiếp",
     exampleSentence: "Er spricht fließend Deutsch und Englisch.",
@@ -2243,11 +4046,12 @@ export const SEED_VOCABULARY: VocabularyItem[] = [
     translationVi: "căn hộ, nhà ở",
     translationEn: "apartment / flat",
     pronunciation: "[ˈvoːnʊŋ]",
+    pronunciationIpa: "/ˈvoːnʊŋ/",
     partOfSpeech: "noun",
     topic: "Nhà ở & Bất động sản",
     deArticle: "die",
     dePlural: "die Wohnungen",
-    exampleSentence: "Unsere neue Wohnung hat drei helle Zimmer và einen Balkon.",
+    exampleSentence: "Unsere neue Wohnung hat drei helle Zimmer und einen Balkon.",
     exampleTranslationVi: "Căn hộ mới của chúng tôi có ba phòng sáng sủa và một ban công.",
   },
   {
@@ -2258,6 +4062,7 @@ export const SEED_VOCABULARY: VocabularyItem[] = [
     translationVi: "nhà ga tàu hỏa",
     translationEn: "train station",
     pronunciation: "[ˈbaːnˌhoːf]",
+    pronunciationIpa: "/ˈbaːnˌhoːf/",
     partOfSpeech: "noun",
     topic: "Giao thông & Đi lại",
     deArticle: "der",
@@ -2273,6 +4078,7 @@ export const SEED_VOCABULARY: VocabularyItem[] = [
     translationVi: "bệnh viện",
     translationEn: "hospital",
     pronunciation: "[ˈkʁaŋkn̩ˌhaʊ̯s]",
+    pronunciationIpa: "/ˈkʁaŋkn̩ˌhaʊ̯s/",
     partOfSpeech: "noun",
     topic: "Y tế & Sức khỏe",
     deArticle: "das",
@@ -2288,6 +4094,7 @@ export const SEED_VOCABULARY: VocabularyItem[] = [
     translationVi: "khóa học nghề, đào tạo chuyên môn",
     translationEn: "vocational training / apprenticeship",
     pronunciation: "[ˈaʊ̯sˌbɪldʊŋ]",
+    pronunciationIpa: "/ˈaʊ̯sˌbɪldʊŋ/",
     partOfSpeech: "noun",
     topic: "Nghề nghiệp & Du học nghề",
     deArticle: "die",
@@ -2303,6 +4110,7 @@ export const SEED_VOCABULARY: VocabularyItem[] = [
     translationVi: "thỏa thuận, hẹn lịch (Termin vereinbaren)",
     translationEn: "to arrange / schedule an appointment",
     pronunciation: "[fɛɐ̯ˈʔaɪ̯nbaːʁən]",
+    pronunciationIpa: "/fɛɐ̯ˈʔaɪ̯nbaːʁən/",
     partOfSpeech: "verb",
     topic: "Công việc & Giao tiếp",
     exampleSentence: "Ich möchte einen Termin beim Arzt vereinbaren.",
@@ -2316,6 +4124,7 @@ export const SEED_VOCABULARY: VocabularyItem[] = [
     translationVi: "kỳ nghỉ phép, chuyến du lịch",
     translationEn: "vacation / holiday",
     pronunciation: "[ˈuːɐ̯laʊ̯p]",
+    pronunciationIpa: "/ˈuːɐ̯laʊ̯p/",
     partOfSpeech: "noun",
     topic: "Du lịch & Giải trí",
     deArticle: "der",
@@ -2647,6 +4456,7 @@ export const SEED_VOCABULARY: VocabularyItem[] = [
     deArticle: "die",
     dePlural: "die Bewerbungen",
     pronunciation: "[diː bəˈvɛʁbʊŋ]",
+    pronunciationIpa: "/bəˈvɛʁbʊŋ/",
     partOfSpeech: "noun",
     topic: "Nghề nghiệp & Ausbildung",
     exampleSentence: "Ich habe meine Bewerbung für die Ausbildung zur Pflegefachkraft eingereicht.",
@@ -2662,6 +4472,7 @@ export const SEED_VOCABULARY: VocabularyItem[] = [
     deArticle: "das",
     dePlural: "die Vorstellungsgespräche",
     pronunciation: "[das ˈfoːɐ̯ʃtɛlʊŋsɡəˌʃpʁɛːç]",
+    pronunciationIpa: "/ˈfoːɐ̯ʃtɛlʊŋsɡəˌʃpʁɛːç/",
     partOfSpeech: "noun",
     topic: "Nghề nghiệp & Phỏng vấn",
     exampleSentence: "Morgen habe ich ein wichtiges Vorstellungsgespräch in Berlin.",
@@ -2677,6 +4488,7 @@ export const SEED_VOCABULARY: VocabularyItem[] = [
     deArticle: "die",
     dePlural: "die Ausbildungen",
     pronunciation: "[diː ˈaʊ̯sˌbɪldʊŋ]",
+    pronunciationIpa: "/ˈaʊ̯sˌbɪldʊŋ/",
     partOfSpeech: "noun",
     topic: "Giáo dục & Nghề nghiệp",
     exampleSentence: "Die duale Ausbildung in Deutschland dauert drei Jahre.",
@@ -2692,6 +4504,7 @@ export const SEED_VOCABULARY: VocabularyItem[] = [
     deArticle: "der",
     dePlural: "die Vorteile",
     pronunciation: "[deːɐ̯ ˈfoːɐ̯taɪ̯l]",
+    pronunciationIpa: "/ˈfoːɐ̯taɪ̯l/",
     partOfSpeech: "noun",
     topic: "Thuyết trình & Học thuật",
     exampleSentence: "Ein wesentlicher Vorteil dieser Methode ist die hohe Zeiteffizienz.",
@@ -4084,10 +5897,10 @@ export const SEED_EXAMINATIONS: Examination[] = [
     languageCode: "zh",
     examFramework: "tocfl",
     levelCode: "Band A (Level 1-2)",
-    title: "Đề Thi Thử TOCFL Band A (Level 1-2) - Tiếng Hoa Đài Loan Phồn Thể",
+    title: "Bài luyện ngắn TOCFL Band A (3 câu) - Chữ Phồn Thể",
     descriptionVi:
-      "Mô phỏng chuẩn quy cách Ủy ban Chỉ đạo Kỳ thi Năng lực Hoa ngữ Đài Loan (SC-TOP). Hỗ trợ toàn bộ chữ Phồn thể, ngữ cảnh tàu điện ngầm 捷運, văn hóa chợ đêm và giao tiếp đời sống Đài Loan.",
-    durationMinutes: 60,
+      "Bài luyện ngắn 3 câu (1 Nghe, 2 Đọc) theo ngữ cảnh chữ Phồn thể Đài Loan (SC-TOP), phù hợp kiểm tra nhanh trước khi thi chính thức.",
+    durationMinutes: 15,
     passingScore: 60,
     totalScore: 100,
     isPublished: true,
@@ -4132,10 +5945,10 @@ export const SEED_EXAMINATIONS: Examination[] = [
     languageCode: "de",
     examFramework: "goethe",
     levelCode: "B1",
-    title: "Đề Thi Thử Goethe-Zertifikat B1 Toàn Diện (Hören - Lesen - Schreiben)",
+    title: "Bài luyện ngắn Goethe-Zertifikat B1 (5 câu: Nghe - Đọc - Viết)",
     descriptionVi:
-      "Bài thi mô phỏng định dạng Goethe-Zertifikat B1 chính thức gồm 3 kỹ năng Nghe hiểu, Đọc hiểu văn bản đời sống/du học nghề và Viết thư phản hồi. Thời gian làm bài 90 phút, điểm đạt 60/100.",
-    durationMinutes: 90,
+      "Bài luyện ngắn 5 câu (2 Nghe, 2 Đọc, 1 Viết tự luận chờ chấm) định dạng Goethe-Zertifikat B1, không phải đề thi đủ độ dài chính thức.",
+    durationMinutes: 25,
     passingScore: 60,
     totalScore: 100,
     isPublished: true,
@@ -4207,10 +6020,10 @@ export const SEED_EXAMINATIONS: Examination[] = [
     languageCode: "de",
     examFramework: "telc",
     levelCode: "B2",
-    title: "Đề Thi Thử telc Deutsch B2 / TestDaF Chuyên Sâu",
+    title: "Bài luyện ngắn telc Deutsch B2 (4 câu: Nghe & Đọc)",
     descriptionVi:
-      "Kỳ thi đánh giá năng lực tiếng Đức học thuật và công sở B2. Bài thi gồm Đọc hiểu văn bản báo chí chuyên ngành, Ngữ pháp nâng cao (Sprachbausteine) và Nghe hiểu bài giảng.",
-    durationMinutes: 90,
+      "Bài luyện ngắn 4 câu (2 Nghe, 2 Đọc học thuật & ngữ pháp B2) chấm điểm tự động ngay trên máy chủ.",
+    durationMinutes: 20,
     passingScore: 60,
     totalScore: 100,
     isPublished: true,
@@ -4372,10 +6185,10 @@ export const SEED_EXAMINATIONS: Examination[] = [
     languageCode: "zh",
     examFramework: "tocfl",
     levelCode: "Band B (Level 3-4)",
-    title: "Đề Thi Thử TOCFL Band B (Level 3-4) - SC-TOP Chuẩn Đài Loan",
+    title: "Bài luyện ngắn TOCFL Band B (3 câu) - Chữ Phồn Thể",
     descriptionVi:
-      "Kỳ thi đánh giá trình độ Hoa ngữ trung cao cấp chuẩn Ủy ban SC-TOP Đài Loan. Hỗ trợ toàn bộ chữ Phồn thể, kiểm tra kỹ năng đọc hiểu văn bản học thuật và nghe hiểu phỏng vấn.",
-    durationMinutes: 80,
+      "Bài luyện ngắn 3 câu (1 Nghe, 2 Đọc học thuật chữ Phồn thể) theo chủ đề du học và đại học Đài Loan.",
+    durationMinutes: 15,
     passingScore: 60,
     totalScore: 100,
     isPublished: true,

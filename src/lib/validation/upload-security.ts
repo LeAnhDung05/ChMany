@@ -1,3 +1,5 @@
+import crypto from "node:crypto";
+
 /**
  * Secure File Upload Validation & Sanitization Engine
  * Protects against SVG Stored XSS, Remote Code Execution (RCE), Path Traversal, and Zip Bombs.
@@ -19,6 +21,11 @@ export const ALLOWED_MIME_TYPES = new Set([
   "image/webp",
 ]);
 
+export const ALLOWED_EXTENSIONS_BY_CATEGORY: Record<"audio" | "image", Set<string>> = {
+  audio: new Set([".mp3", ".wav", ".webm", ".ogg"]),
+  image: new Set([".jpg", ".jpeg", ".png", ".webp"]),
+};
+
 export const FORBIDDEN_EXTENSIONS = new Set([
   ".exe",
   ".bat",
@@ -34,12 +41,17 @@ export const FORBIDDEN_EXTENSIONS = new Set([
   ".tsx",
   ".html",
   ".htm",
-  ".svg", // Prohibited: SVG can embed arbitrary JavaScript
+  ".xhtml",
+  ".shtml",
+  ".svg",
+  ".svgz",
   ".xml",
   ".py",
   ".rb",
   ".dll",
   ".so",
+  ".jsp",
+  ".aspx",
 ]);
 
 export const MAX_AUDIO_SIZE_BYTES = 15 * 1024 * 1024; // 15 MB
@@ -56,34 +68,72 @@ export interface FileValidationResult {
  * Sanitizes a filename to eliminate path traversal and null byte injections.
  */
 export function sanitizeFilename(filename: string): string {
-  // Strip path separators, null bytes, and dot-dots
-  const basename = filename
-    .replace(/\0/g, "")
-    .replace(/\\/g, "/")
-    .split("/")
-    .pop() || "unnamed_file";
+  const basename =
+    filename
+      .replace(/\0/g, "")
+      .replace(/\\/g, "/")
+      .split("/")
+      .pop() || "unnamed_file";
 
-  // Retain only alphanumeric characters, dashes, underscores, and dots
-  const clean = basename.replace(/[^a-zA-Z0-9._-]/g, "_");
+  const clean = basename.replace(/[^a-zA-Z0-9._-]/g, "_").replace(/\.+$/g, "");
 
-  // Prevent dot-only filenames or hidden files (.env, ...)
-  if (clean.startsWith(".")) {
-    return `file_${clean.substring(1)}`;
+  if (!clean || clean.startsWith(".")) {
+    return `file_${clean.replace(/^\.+/, "") || "unnamed"}`;
   }
   return clean;
 }
 
 /**
- * Validates file upload metadata, MIME types, and size constraints.
+ * Optional magic-byte check when raw file bytes are available on the server.
+ */
+export function verifyMagicBytes(buffer: Uint8Array, category: "audio" | "image"): boolean {
+  if (buffer.byteLength < 4) return false;
+  if (category === "image") {
+    // PNG: 89 50 4E 47
+    if (buffer[0] === 0x89 && buffer[1] === 0x50 && buffer[2] === 0x4e && buffer[3] === 0x47) {
+      return true;
+    }
+    // JPEG: FF D8 FF
+    if (buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff) {
+      return true;
+    }
+    // WEBP: RIFF....WEBP
+    if (
+      buffer.byteLength >= 12 &&
+      buffer[0] === 0x52 &&
+      buffer[1] === 0x49 &&
+      buffer[2] === 0x46 &&
+      buffer[3] === 0x46 &&
+      buffer[8] === 0x57 &&
+      buffer[9] === 0x45 &&
+      buffer[10] === 0x42 &&
+      buffer[11] === 0x50
+    ) {
+      return true;
+    }
+    return false;
+  }
+
+  // Audio signatures: ID3 / MPEG sync / RIFF WAV / OggS / WebM EBML
+  if (buffer[0] === 0x49 && buffer[1] === 0x44 && buffer[2] === 0x33) return true; // ID3
+  if (buffer[0] === 0xff && (buffer[1] & 0xe0) === 0xe0) return true; // MP3 frame
+  if (buffer[0] === 0x52 && buffer[1] === 0x49 && buffer[2] === 0x46 && buffer[3] === 0x46) return true; // RIFF/WAV
+  if (buffer[0] === 0x4f && buffer[1] === 0x67 && buffer[2] === 0x67 && buffer[3] === 0x53) return true; // OggS
+  if (buffer[0] === 0x1a && buffer[1] === 0x45 && buffer[2] === 0xdf && buffer[3] === 0xa3) return true; // WebM/Matroska
+  return false;
+}
+
+/**
+ * Validates file upload metadata, MIME types, extension allowlist, and size constraints.
  */
 export function validateUploadedFile(
   filename: string,
   mimeType: string,
-  sizeBytes: number
+  sizeBytes: number,
+  magicBytes?: Uint8Array
 ): FileValidationResult {
-  // 1. Check filename extension
-  const lowerName = filename.toLowerCase();
-  const extMatch = lowerName.match(/\.[a-z0-9]+$/);
+  const normalizedName = filename.trim().replace(/\.+$/g, "").toLowerCase();
+  const extMatch = normalizedName.match(/\.[a-z0-9]+$/);
   const ext = extMatch ? extMatch[0] : "";
 
   if (FORBIDDEN_EXTENSIONS.has(ext)) {
@@ -93,18 +143,31 @@ export function validateUploadedFile(
     };
   }
 
-  // 2. Validate MIME type against strict allowlist
-  if (!ALLOWED_MIME_TYPES.has(mimeType.toLowerCase())) {
+  const normalizedMime = mimeType.trim().toLowerCase();
+  if (!ALLOWED_MIME_TYPES.has(normalizedMime)) {
     return {
       isValid: false,
-      error: `Loại tệp '${mimeType}' không được hỗ trợ. Chỉ chấp nhận Audio (MP3, WAV, WEBM) và Hình ảnh (JPEG, PNG, WEBP).`,
+      error: `Loại tệp '${mimeType}' không được hỗ trợ. Chỉ chấp nhận Audio (MP3, WAV, WEBM, OGG) và Hình ảnh (JPEG, PNG, WEBP).`,
     };
   }
 
-  // 3. Determine category and enforce size limits
-  const isAudio = mimeType.startsWith("audio/");
-  const isImage = mimeType.startsWith("image/");
-  const category = isAudio ? "audio" : "image";
+  const isAudio = normalizedMime.startsWith("audio/");
+  const isImage = normalizedMime.startsWith("image/");
+  const category: "audio" | "image" = isAudio ? "audio" : "image";
+
+  if (!ext || !ALLOWED_EXTENSIONS_BY_CATEGORY[category].has(ext)) {
+    return {
+      isValid: false,
+      error: `Phần mở rộng '${ext || "(trống)"}' không khớp với loại tệp ${category}.`,
+    };
+  }
+
+  if (!Number.isFinite(sizeBytes) || sizeBytes <= 0) {
+    return {
+      isValid: false,
+      error: "Dung lượng tệp không hợp lệ.",
+    };
+  }
 
   if (isAudio && sizeBytes > MAX_AUDIO_SIZE_BYTES) {
     return {
@@ -120,9 +183,15 @@ export function validateUploadedFile(
     };
   }
 
-  // 4. Generate secure unique sanitized filename
+  if (magicBytes && !verifyMagicBytes(magicBytes, category)) {
+    return {
+      isValid: false,
+      error: "Nội dung nhị phân của tệp không khớp với định dạng khai báo.",
+    };
+  }
+
   const sanitized = sanitizeFilename(filename);
-  const safeUniqueName = `${Date.now()}_${Math.random().toString(36).substring(2, 8)}_${sanitized}`;
+  const safeUniqueName = `${Date.now()}_${crypto.randomUUID().slice(0, 8)}_${sanitized}`;
 
   return {
     isValid: true,
@@ -130,4 +199,3 @@ export function validateUploadedFile(
     category,
   };
 }
-

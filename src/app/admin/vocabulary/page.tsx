@@ -1,15 +1,16 @@
 "use client";
 
-import { useEffect, useState, useRef } from "react";
-import { repository } from "@/lib/db/repository";
+import { useEffect, useState, useRef, useCallback } from "react";
+import {
+  browserAdminClient,
+  type VocabularyAuditSummary,
+} from "@/lib/db/browser-admin-client";
 import {
   VocabularyItem,
   LanguageCode,
-  ContentEditorialStatus,
   VocabularySourceDocument,
   VocabularyImportBatch,
   VocabularyStagingItem,
-  VocabularyVerificationStatus,
 } from "@/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -23,11 +24,9 @@ import {
   Download,
   CheckCircle2,
   Trash2,
-  Edit2,
   AlertCircle,
   AlertTriangle,
   FileCode,
-  ShieldAlert,
   Copy,
   Filter,
   Database,
@@ -54,7 +53,38 @@ export default function AdminVocabularyPage() {
   // Provenance & Audit data
   const [sourceDocs, setSourceDocs] = useState<VocabularySourceDocument[]>([]);
   const [batches, setBatches] = useState<VocabularyImportBatch[]>([]);
-  const auditSummary = repository.getVocabularyAuditSummary();
+  const [auditSummary, setAuditSummary] = useState<VocabularyAuditSummary>({
+    generatedAt: "",
+    germanPdf: {
+      sourceTitle: "",
+      totalExtracted: 0,
+      publishedCount: 0,
+      stagedCount: 0,
+      flaggedCount: 0,
+      totalTopics: 0,
+      duplicateWordCount: 0,
+      entriesWithoutVietnameseMeaning: 0,
+      entriesMissingGermanArticle: 0,
+    },
+    chineseHsk: {
+      sourceTitle: "",
+      totalExtracted: 0,
+      publishedCount: 0,
+      stagedCount: 0,
+      flaggedCount: 0,
+      levelCounts: {},
+      unclassifiedCount: 0,
+      duplicateWordCount: 0,
+      entriesMissingPinyin: 0,
+      entriesMissingVietnameseMeaning: 0,
+    },
+    totals: {
+      totalExtracted: 0,
+      totalPublished: 0,
+      totalStaged: 0,
+      totalFlagged: 0,
+    },
+  });
 
   // Staging browser state
   const [stagingItems, setStagingItems] = useState<VocabularyStagingItem[]>([]);
@@ -91,20 +121,21 @@ export default function AdminVocabularyPage() {
   const [formPlural, setFormPlural] = useState("");
   const [formPinyin, setFormPinyin] = useState("");
   const [formTrad, setFormTrad] = useState("");
-  const [formTopic, setFormTopic] = useState("Giao tiếp");
+  const [formTopic] = useState("Giao tiếp");
   const [formExample, setFormExample] = useState("");
   const [formExampleVi, setFormExampleVi] = useState("");
 
   const loadData = async () => {
-    const data = await repository.getVocabulary();
-    setItems(data);
-    const docs = await repository.getVocabularySourceDocuments();
-    setSourceDocs(docs);
-    const b = await repository.getVocabularyImportBatches();
-    setBatches(b);
+    const bundle = await browserAdminClient.getVocabularyBundle();
+    setItems(bundle.items);
+    setSourceDocs(bundle.sourceDocs);
+    setBatches(bundle.batches);
+    if (bundle.auditSummary) {
+      setAuditSummary(bundle.auditSummary);
+    }
   };
 
-  const fetchStagingData = async () => {
+  const fetchStagingData = useCallback(async () => {
     setStagingLoading(true);
     try {
       const params = new URLSearchParams({
@@ -127,7 +158,7 @@ export default function AdminVocabularyPage() {
     } finally {
       setStagingLoading(false);
     }
-  };
+  }, [stagingPage, stagingLang, stagingStatus, stagingLevel, stagingSearch]);
 
   useEffect(() => {
     loadData();
@@ -135,9 +166,9 @@ export default function AdminVocabularyPage() {
 
   useEffect(() => {
     if (activeTab === "staging") {
-      fetchStagingData();
+      void fetchStagingData();
     }
-  }, [activeTab, stagingPage, stagingLang, stagingStatus, stagingLevel, stagingSearch]);
+  }, [activeTab, fetchStagingData]);
 
   // Duplicate detection across current items
   const handleDetectDuplicates = () => {
@@ -191,7 +222,7 @@ export default function AdminVocabularyPage() {
       return;
     }
 
-    await repository.addVocabularyItem(newItem);
+    await browserAdminClient.addVocabularyItem(newItem);
     setNotice(`Đã thêm từ vựng mới '${newItem.word}' (trạng thái: pending_review).`);
     setShowAddModal(false);
     setFormWord("");
@@ -212,7 +243,7 @@ export default function AdminVocabularyPage() {
       return;
     }
 
-    await repository.updateVocabularyItem(editingItem.id, editingItem);
+    await browserAdminClient.updateVocabularyItem(editingItem.id, editingItem);
     setNotice(`Đã cập nhật từ vựng '${editingItem.word}'.`);
     setEditingItem(null);
     await loadData();
@@ -221,7 +252,7 @@ export default function AdminVocabularyPage() {
   // Delete item
   const handleDelete = async (id: string) => {
     if (confirm("Bạn có chắc chắn muốn xóa mục từ vựng này?")) {
-      await repository.deleteVocabularyItem(id);
+      await browserAdminClient.deleteResource("vocabulary", id);
       setNotice("Đã xóa mục từ vựng khỏi hệ thống.");
       await loadData();
     }
@@ -258,16 +289,16 @@ export default function AdminVocabularyPage() {
   const handleExecuteImport = async () => {
     if (!importReport) return;
 
-    let appliedCount = 0;
+    const batchRecords: Array<{ mode: "new" | "updated"; item: Partial<VocabularyItem> }> = [];
     for (const record of importReport.records) {
       if (record.action === "new") {
-        await repository.addVocabularyItem(record.item as VocabularyItem);
-        appliedCount++;
+        batchRecords.push({ mode: "new", item: record.item as Partial<VocabularyItem> });
       } else if (record.action === "updated" && allowOverwrite) {
-        await repository.updateVocabularyItem((record.item as any).id, record.item as any);
-        appliedCount++;
+        batchRecords.push({ mode: "updated", item: record.item as Partial<VocabularyItem> });
       }
     }
+
+    const { appliedCount } = await browserAdminClient.importVocabularyBatch(batchRecords);
 
     setNotice(`Đã nhập thành công ${appliedCount} bản ghi học liệu mới vào hệ thống!`);
     setShowImportModal(false);
@@ -437,7 +468,7 @@ export default function AdminVocabularyPage() {
 
       {/* CENTRAL VOCABULARY ENGINE METRICS */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-        <Card className="border-slate-200 bg-white shadow-2xs">
+        <Card className="border-slate-200 bg-white shadow-sm">
           <CardContent className="p-4 space-y-1">
             <div className="flex items-center justify-between text-slate-500">
               <span className="text-[11px] font-semibold uppercase tracking-wider">Tổng Trích Xuất (OCR)</span>
@@ -452,7 +483,7 @@ export default function AdminVocabularyPage() {
           </CardContent>
         </Card>
 
-        <Card className="border-slate-200 bg-white shadow-2xs">
+        <Card className="border-slate-200 bg-white shadow-sm">
           <CardContent className="p-4 space-y-1">
             <div className="flex items-center justify-between text-slate-500">
               <span className="text-[11px] font-semibold uppercase tracking-wider">Đã Chuẩn Hóa & Xuất Bản</span>
@@ -467,7 +498,7 @@ export default function AdminVocabularyPage() {
           </CardContent>
         </Card>
 
-        <Card className="border-slate-200 bg-white shadow-2xs">
+        <Card className="border-slate-200 bg-white shadow-sm">
           <CardContent className="p-4 space-y-1">
             <div className="flex items-center justify-between text-slate-500">
               <span className="text-[11px] font-semibold uppercase tracking-wider">Chờ Duyệt Nghĩa (Staging)</span>
@@ -482,7 +513,7 @@ export default function AdminVocabularyPage() {
           </CardContent>
         </Card>
 
-        <Card className="border-slate-200 bg-white shadow-2xs">
+        <Card className="border-slate-200 bg-white shadow-sm">
           <CardContent className="p-4 space-y-1">
             <div className="flex items-center justify-between text-slate-500">
               <span className="text-[11px] font-semibold uppercase tracking-wider">Hồ Sơ Nguồn Học Liệu</span>
@@ -541,7 +572,7 @@ export default function AdminVocabularyPage() {
       {activeTab === "published" && (
         <div className="space-y-6">
           {/* FILTER CONTROLS */}
-          <div className="p-4 bg-white border border-slate-200 rounded-xl shadow-2xs space-y-3">
+          <div className="p-4 bg-white border border-slate-200 rounded-xl shadow-sm space-y-3">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="text-xs font-bold text-slate-700 flex items-center gap-1 mr-1">
@@ -608,7 +639,7 @@ export default function AdminVocabularyPage() {
           </div>
 
           {/* VOCABULARY TABLE */}
-          <Card className="border-slate-200 shadow-2xs">
+          <Card className="border-slate-200 shadow-sm">
             <CardHeader className="p-4 px-6 border-b border-slate-100 flex flex-row items-center justify-between">
               <CardTitle className="text-sm font-bold text-slate-900">
                 Danh sách từ vựng xuất bản ({filtered.length} / {items.length})
@@ -721,7 +752,7 @@ export default function AdminVocabularyPage() {
       {/* TAB 2: STAGING & REVIEW PIPELINE */}
       {activeTab === "staging" && (
         <div className="space-y-6">
-          <div className="p-4 bg-white border border-slate-200 rounded-xl shadow-2xs space-y-3">
+          <div className="p-4 bg-white border border-slate-200 rounded-xl shadow-sm space-y-3">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="text-xs font-bold text-slate-700 flex items-center gap-1 mr-1">
@@ -796,7 +827,7 @@ export default function AdminVocabularyPage() {
             </div>
           </div>
 
-          <Card className="border-slate-200 shadow-2xs">
+          <Card className="border-slate-200 shadow-sm">
             <CardHeader className="p-4 px-6 border-b border-slate-100 flex flex-row items-center justify-between">
               <div>
                 <CardTitle className="text-sm font-bold text-slate-900">
@@ -948,7 +979,7 @@ export default function AdminVocabularyPage() {
         <div className="space-y-6">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {sourceDocs.map((doc) => (
-              <Card key={doc.id} className="border-slate-200 shadow-2xs">
+              <Card key={doc.id} className="border-slate-200 shadow-sm">
                 <CardHeader className="p-5 border-b border-slate-100">
                   <div className="flex items-center justify-between">
                     <Badge variant={doc.languageCode === "de" ? "german" : "chinese"}>
@@ -1003,7 +1034,7 @@ export default function AdminVocabularyPage() {
           </div>
 
           {/* IMPORT BATCHES */}
-          <Card className="border-slate-200 shadow-2xs">
+          <Card className="border-slate-200 shadow-sm">
             <CardHeader className="p-4 px-6 border-b border-slate-100">
               <CardTitle className="text-sm font-bold text-slate-900">
                 Lịch Sử Các Đợt Nhập Dữ Liệu (Import Batches)

@@ -1,10 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useAuthStore } from "@/stores/auth-store";
 import { useRouteLanguage } from "@/hooks/use-route-language";
+import { browserLearningClient } from "@/lib/db/browser-learning-client";
+import { studentDataReadiness } from "@/config/student-data-readiness";
 import { WritingSubmission } from "@/types";
 import { z } from "zod";
+import confetti from "canvas-confetti";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -12,13 +15,14 @@ import {
   PenTool,
   Sparkles,
   CheckCircle2,
-  AlertCircle,
-  HelpCircle,
   Lightbulb,
   BookOpen,
   ChevronDown,
   ChevronUp,
   Copy,
+  Keyboard,
+  Trophy,
+  Check,
 } from "lucide-react";
 
 interface WritingPrompt {
@@ -33,6 +37,9 @@ interface WritingPrompt {
   vocabBank: { term: string; meaning: string }[];
   sampleText: string;
 }
+
+const GERMAN_SPECIAL_CHARS = ["ä", "ö", "ü", "ß", "Ä", "Ö", "Ü", "„", "“"];
+const CHINESE_SPECIAL_CHARS = ["。", "，", "、", "？", "！", "：", "「", "」"];
 
 const WRITING_PROMPTS_DE: WritingPrompt[] = [
   {
@@ -108,7 +115,7 @@ const WRITING_PROMPTS_DE: WritingPrompt[] = [
       { term: "Bescheid geben", meaning: "báo trước, trả lời" },
     ],
     sampleText:
-      "Lieber Lukas,\n\nam Samstag feiere ich meinen Geburtstag und lade dich herzlich ein! Die Party beginnt um 18 Uhr bei mir zu Hause.\nDu kannst ganz einfach mit dem Bus Nummer 100 fahren, meine Haltestelle ist gleich um die Ecke. Kannst du bitte ein bisschen Saft hoặc Kuchen mitbringen? Gib mir bitte kurz Bescheid.\n\nBis Samstag!\nDein Minh",
+      "Lieber Lukas,\n\nam Samstag feiere ich meinen Geburtstag und lade dich herzlich ein! Die Party beginnt um 18 Uhr bei mir zu Hause.\nDu kannst ganz einfach mit dem Bus Nummer 100 fahren, meine Haltestelle ist gleich um die Ecke. Kannst du bitte ein bisschen Saft oder Kuchen mitbringen? Gib mir bitte kurz Bescheid.\n\nBis Samstag!\nDein Minh",
   },
   {
     id: "de_b1",
@@ -257,6 +264,14 @@ const WRITING_PROMPTS_ZH: WritingPrompt[] = [
   },
 ];
 
+function extractBaseKeyword(term: string): string {
+  return term
+    .replace(/\([^)]*\)/g, "")
+    .replace(/^(der|die|das|sich)\s+/i, "")
+    .split("...")[0]
+    .trim();
+}
+
 export default function WritingPage() {
   const { user } = useAuthStore();
   const { activeLanguage, setActiveLanguage } = useRouteLanguage();
@@ -264,13 +279,19 @@ export default function WritingPage() {
   const [content, setContent] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [evaluation, setEvaluation] = useState<WritingSubmission["evaluation"] | null>(null);
+  const [rubricChecklist, setRubricChecklist] = useState<{
+    meetsLength: boolean;
+    feedbackVi: string;
+    corrections: Array<{ original: string; suggested: string; explanationVi: string }>;
+  } | null>(null);
   const [evaluationAvailable, setEvaluationAvailable] = useState(false);
   const [sharedWithAi, setSharedWithAi] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [showSample, setShowSample] = useState(false);
   const [showScaffolding, setShowScaffolding] = useState(true);
+  const [xpAwardedMsg, setXpAwardedMsg] = useState<string | null>(null);
+  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 
-  // Sync selected prompt when language changes
   useEffect(() => {
     if (activeLanguage === "de") {
       setSelectedPromptId("de_a1");
@@ -279,7 +300,9 @@ export default function WritingPage() {
     }
     setContent("");
     setEvaluation(null);
+    setRubricChecklist(null);
     setShowSample(false);
+    setXpAwardedMsg(null);
   }, [activeLanguage]);
 
   useEffect(() => {
@@ -294,17 +317,39 @@ export default function WritingPage() {
 
   const wordCount = content.trim().split(/\s+/).filter(Boolean).length;
   const charCount = content.length;
-  const chineseCharacterCount = Array.from(content).filter((character) => /\p{Script=Han}/u.test(character)).length;
+  const chineseCharacterCount = Array.from(content).filter((character) =>
+    /\p{Script=Han}/u.test(character)
+  ).length;
   const contentCount = activeLanguage === "de" ? wordCount : chineseCharacterCount;
+
+  const usedVocabTerms = currentPrompt.vocabBank.filter((v) => {
+    const keyword = extractBaseKeyword(v.term).toLowerCase();
+    return keyword.length > 0 && content.toLowerCase().includes(keyword);
+  });
 
   const handleSelectPrompt = (promptId: string) => {
     setSelectedPromptId(promptId);
     setContent("");
     setEvaluation(null);
+    setRubricChecklist(null);
     setShowSample(false);
+    setXpAwardedMsg(null);
   };
 
   const handleInsertText = (textToInsert: string) => {
+    const el = textareaRef.current;
+    if (el && typeof el.selectionStart === "number") {
+      const start = el.selectionStart;
+      const end = el.selectionEnd;
+      const nextValue = content.slice(0, start) + textToInsert + content.slice(end);
+      setContent(nextValue);
+      setTimeout(() => {
+        el.focus();
+        el.setSelectionRange(start + textToInsert.length, start + textToInsert.length);
+      }, 0);
+      return;
+    }
+
     setContent((prev) => {
       if (!prev) return textToInsert;
       if (prev.endsWith("\n") || prev.endsWith(" ")) {
@@ -314,18 +359,139 @@ export default function WritingPage() {
     });
   };
 
+  // Honest Offline Rubric Checklist (no fabricated client-side numeric scores)
+  const handleAnalyzeRubric = async () => {
+    if (contentCount < 5) return;
+    setErrorMessage("");
+    setEvaluation(null);
+
+    const corrections: Array<{ original: string; suggested: string; explanationVi: string }> = [];
+
+    if (activeLanguage === "de") {
+      if (/\bweil\b/i.test(content) && !/,\s*weil\b/i.test(content)) {
+        corrections.push({
+          original: "weil ...",
+          suggested: ", weil ... (thêm dấu phẩy trước weil)",
+          explanationVi:
+            "Trong tiếng Đức, mệnh đề phụ bắt đầu bằng liên từ 'weil' bắt buộc phải ngăn cách với mệnh đề chính bằng dấu phẩy (,).",
+        });
+      }
+      if (!/(Liebe|Lieber|Hallo|Guten Tag|Sehr geehrte)/i.test(content)) {
+        corrections.push({
+          original: "(Chưa có lời chào đầu thư)",
+          suggested: currentPrompt.starters[0] || "Liebe/r ..., / Sehr geehrte Damen und Herren,",
+          explanationVi:
+            "Bài viết thư/email tiếng Đức theo chuẩn Goethe/telc luôn cần lời chào mở đầu phù hợp ngữ cảnh.",
+        });
+      }
+      if (!/(Grüße|Grüßen|Bis |Dein|Ihre)/i.test(content)) {
+        corrections.push({
+          original: "(Chưa có lời chào kết thư)",
+          suggested: "Viele Grüße / Mit freundlichen Grüßen",
+          explanationVi:
+            "Đừng quên kết thúc bức thư bằng cụm chào chuẩn mực (Viele Grüße cho bạn bè hoặc Mit freundlichen Grüßen cho trang trọng).",
+        });
+      }
+    } else {
+      if (content.includes(".")) {
+        corrections.push({
+          original: ".",
+          suggested: "。",
+          explanationVi:
+            "Trong văn bản tiếng Trung chuẩn, dấu chấm kết thúc câu là dấu chấm tròn toàn hình '。' thay vì dấu '.' Latinh.",
+        });
+      }
+      if (!/(你好|大家好|您好|，)/.test(content)) {
+        corrections.push({
+          original: "(Mở đầu đoạn văn)",
+          suggested: currentPrompt.starters[0] || "你好！",
+          explanationVi:
+            "Bạn nên mở đầu bằng lời chào thân thiện và sử dụng dấu phẩy tiếng Trung '，'.",
+        });
+      }
+    }
+
+    const unusedTerms = currentPrompt.vocabBank
+      .filter((v) => !usedVocabTerms.includes(v))
+      .slice(0, 2);
+    if (unusedTerms.length > 0) {
+      corrections.push({
+        original: "Mở rộng vốn từ trọng tâm",
+        suggested: unusedTerms.map((u) => `${u.term} (${u.meaning})`).join(", "),
+        explanationVi:
+          "Bổ sung thêm các từ vựng mục tiêu trong ngân hàng từ gợi ý sẽ giúp bài viết phong phú hơn.",
+      });
+    }
+
+    const meetsLength = contentCount >= currentPrompt.targetCountMin;
+    const feedbackParts: string[] = [];
+    if (meetsLength) {
+      feedbackParts.push(
+        `Bài viết đạt độ dài yêu cầu (${contentCount} ${activeLanguage === "de" ? "từ" : "chữ Hán"}, mốc tối thiểu ${currentPrompt.targetCountMin}).`
+      );
+    } else {
+      feedbackParts.push(
+        `Bài viết hiện có ${contentCount} ${activeLanguage === "de" ? "từ" : "chữ Hán"}; hãy viết thêm tối thiểu ${currentPrompt.targetCountMin - contentCount} ${activeLanguage === "de" ? "từ" : "chữ Hán"} nữa để đạt mốc hoàn thành.`
+      );
+    }
+    feedbackParts.push(
+      `Bạn đã sử dụng ${usedVocabTerms.length}/${currentPrompt.vocabBank.length} từ vựng trọng tâm của chủ đề.`
+    );
+
+    setRubricChecklist({
+      meetsLength,
+      feedbackVi: feedbackParts.join(" "),
+      corrections,
+    });
+
+    if (user && studentDataReadiness.durablePersistence && meetsLength) {
+      try {
+        const todayIso = new Date().toISOString().slice(0, 10);
+        const res = await browserLearningClient.awardPracticeXp({
+          amount: 20,
+          source: "practice_activity",
+          descriptionVi: `Hoàn thành bài luyện viết: ${currentPrompt.title}`,
+          idempotencyKey: `writing:${currentPrompt.id}:${todayIso}`,
+          metadata: {
+            promptId: currentPrompt.id,
+            language: activeLanguage,
+            contentCount,
+          },
+        });
+        if (res.xpResult?.awarded) {
+          setXpAwardedMsg("Đã cộng +20 XP luyện viết vào hồ sơ học tập của bạn!");
+          confetti({ particleCount: 50, spread: 55, origin: { y: 0.75 } });
+        } else {
+          setXpAwardedMsg("Đã kiểm tra tiêu chí bài viết (Bạn đã nhận XP cho đề viết này hôm nay).");
+        }
+      } catch {
+        // Non-blocking XP sync
+      }
+    }
+  };
+
   const handleEvaluate = async () => {
-    if (!user || contentCount < 8 || !evaluationAvailable || !sharedWithAi) return;
+    if (!evaluationAvailable || !sharedWithAi) {
+      await handleAnalyzeRubric();
+      return;
+    }
+    if (!user) {
+      setErrorMessage("Vui lòng đăng nhập để sử dụng tính năng chấm bài viết AI.");
+      return;
+    }
+    if (contentCount < 8) return;
     setIsSubmitting(true);
     setErrorMessage("");
+    setRubricChecklist(null);
 
     try {
+      const cleanLevel = currentPrompt.level.replace(/\s*\([^)]*\)/g, "").trim();
       const res = await fetch("/api/ai/evaluate-writing", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           language: activeLanguage,
-          targetLevel: currentPrompt.level,
+          targetLevel: cleanLevel,
           prompt: currentPrompt.instructions,
           content,
         }),
@@ -334,7 +500,9 @@ export default function WritingPage() {
       const responseBody: unknown = await res.json();
       if (!res.ok) {
         const error = z.object({ error: z.string().optional() }).safeParse(responseBody);
-        throw new Error(error.success ? error.data.error || "Không thể chấm bài viết qua AI" : "Không thể chấm bài viết qua AI");
+        throw new Error(
+          error.success ? error.data.error || "Không thể chấm bài viết qua AI" : "Không thể chấm bài viết qua AI"
+        );
       }
 
       const evaluationSchema = z.object({
@@ -346,10 +514,12 @@ export default function WritingPage() {
         vocabularyRange: z.number().min(0).max(10),
         coherence: z.number().min(0).max(10),
         feedbackVi: z.string().min(1),
-        corrections: z.array(z.object({ original: z.string(), suggested: z.string(), explanationVi: z.string() })),
+        corrections: z.array(
+          z.object({ original: z.string(), suggested: z.string(), explanationVi: z.string() })
+        ),
       });
       const evalData = evaluationSchema.parse(responseBody);
-      const writingEval: NonNullable<WritingSubmission["evaluation"]> = {
+      setEvaluation({
         overallScore: evalData.overallScore,
         maxScore: evalData.maxScore,
         estimatedBand: evalData.estimatedBand,
@@ -359,9 +529,7 @@ export default function WritingPage() {
         coherence: evalData.coherence,
         feedbackVi: evalData.feedbackVi,
         corrections: evalData.corrections,
-      };
-
-      setEvaluation(writingEval);
+      });
     } catch (err) {
       setErrorMessage(err instanceof Error ? err.message : "Không thể đánh giá bài viết lúc này.");
     } finally {
@@ -369,22 +537,27 @@ export default function WritingPage() {
     }
   };
 
+  const specialChars = activeLanguage === "de" ? GERMAN_SPECIAL_CHARS : CHINESE_SPECIAL_CHARS;
+
   return (
     <div className="space-y-8 max-w-4xl mx-auto">
       {/* Header */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-            {activeLanguage === "de" ? "Xưởng Luyện Viết Tiếng Đức (Schreiben)" : "Xưởng Luyện Viết Tiếng Trung (书写)"}
+            {activeLanguage === "de"
+              ? "Xưởng Luyện Viết Tiếng Đức (Schreiben)"
+              : "Xưởng Luyện Viết Tiếng Trung (书写)"}
           </h1>
           <p className="mt-1 text-xs text-slate-600">
-            Luyện tập viết câu, email, tin nhắn và đoạn văn từ sơ cấp đến trung cấp kèm hướng dẫn từng bước.
+            Luyện tập viết câu, email, tin nhắn và đoạn văn kèm bàn phím ký tự đặc biệt và chấm điểm theo tiêu chí Rubric.
           </p>
         </div>
 
         {/* Language switch */}
         <div className="flex rounded-lg border border-slate-200 bg-slate-50 p-1 text-xs">
           <button
+            type="button"
             onClick={() => setActiveLanguage("de")}
             className={`px-3 py-1 rounded-md font-semibold transition-all ${
               activeLanguage === "de" ? "bg-amber-500 text-white" : "text-slate-600"
@@ -393,6 +566,7 @@ export default function WritingPage() {
             🇩🇪 Tiếng Đức
           </button>
           <button
+            type="button"
             onClick={() => setActiveLanguage("zh")}
             className={`px-3 py-1 rounded-md font-semibold transition-all ${
               activeLanguage === "zh" ? "bg-red-600 text-white" : "text-slate-600"
@@ -418,7 +592,7 @@ export default function WritingPage() {
                 onClick={() => handleSelectPrompt(p.id)}
                 className={`p-3 rounded-xl border text-left transition-all flex flex-col justify-between ${
                   isSelected
-                    ? "border-primary bg-primary/5 ring-1 ring-primary shadow-xs"
+                    ? "border-primary bg-primary/5 ring-1 ring-primary shadow-sm"
                     : "border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50"
                 }`}
               >
@@ -436,7 +610,7 @@ export default function WritingPage() {
       </div>
 
       {/* Prompt Card */}
-      <Card className="border-slate-200 shadow-2xs">
+      <Card className="border-slate-200 shadow-sm">
         <CardHeader className="bg-slate-50/70 p-5 border-b border-slate-100">
           <div className="flex items-center justify-between flex-wrap gap-2">
             <div className="flex items-center gap-2">
@@ -456,7 +630,7 @@ export default function WritingPage() {
       </Card>
 
       {/* BEGINNER SCAFFOLDING SECTION */}
-      <div className="rounded-2xl border border-indigo-100 bg-gradient-to-r from-indigo-50/40 via-white to-blue-50/30 p-5 shadow-2xs space-y-4">
+      <div className="rounded-2xl border border-indigo-100 bg-gradient-to-r from-indigo-50/40 via-white to-blue-50/30 p-5 shadow-sm space-y-4">
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
             <Lightbulb className="h-4 w-4 text-amber-500" />
@@ -470,7 +644,11 @@ export default function WritingPage() {
             className="text-xs font-semibold text-primary hover:underline flex items-center gap-1"
           >
             <span>{showScaffolding ? "Thu gọn" : "Mở rộng hỗ trợ"}</span>
-            {showScaffolding ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+            {showScaffolding ? (
+              <ChevronUp className="h-3.5 w-3.5" />
+            ) : (
+              <ChevronDown className="h-3.5 w-3.5" />
+            )}
           </button>
         </div>
 
@@ -483,7 +661,10 @@ export default function WritingPage() {
               </span>
               <div className="space-y-1.5">
                 {currentPrompt.outline.map((item, idx) => (
-                  <div key={idx} className="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-2">
+                  <div
+                    key={idx}
+                    className="flex flex-col sm:flex-row sm:items-baseline gap-1 sm:gap-2"
+                  >
                     <span className="font-bold text-slate-800 shrink-0">{item.step}</span>
                     <span className="text-slate-600 italic font-mono text-[11px]">{item.hint}</span>
                   </div>
@@ -502,7 +683,7 @@ export default function WritingPage() {
                     key={starter}
                     type="button"
                     onClick={() => handleInsertText(starter)}
-                    className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-700 hover:border-primary hover:bg-primary/5 hover:text-primary transition-all shadow-2xs"
+                    className="rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-medium text-slate-700 hover:border-primary hover:bg-primary/5 hover:text-primary transition-all shadow-sm"
                     title="Nhấp để chèn vào bài viết"
                   >
                     + {starter}
@@ -511,23 +692,35 @@ export default function WritingPage() {
               </div>
             </div>
 
-            {/* Key Vocabulary Bank */}
+            {/* Key Vocabulary Bank with Live Usage Detection */}
             <div className="space-y-1.5">
-              <span className="font-bold text-slate-700 text-[11px] uppercase tracking-wider block">
-                📖 Ngân hàng từ vựng then chốt (Bấm để chèn từ):
-              </span>
+              <div className="flex items-center justify-between">
+                <span className="font-bold text-slate-700 text-[11px] uppercase tracking-wider">
+                  📖 Ngân hàng từ vựng then chốt (Đã dùng: {usedVocabTerms.length}/
+                  {currentPrompt.vocabBank.length}):
+                </span>
+              </div>
               <div className="flex flex-wrap gap-1.5">
-                {currentPrompt.vocabBank.map((v) => (
-                  <button
-                    key={v.term}
-                    type="button"
-                    onClick={() => handleInsertText(v.term.split(" ")[0])}
-                    className="rounded-lg border border-indigo-100 bg-indigo-50/60 px-2 py-1 text-[11px] font-medium text-indigo-900 hover:bg-indigo-100 transition-colors"
-                    title={`Nghĩa: ${v.meaning} (Nhấp chèn vào bài)`}
-                  >
-                    <strong>{v.term}</strong> <span className="text-slate-500 font-normal">({v.meaning})</span>
-                  </button>
-                ))}
+                {currentPrompt.vocabBank.map((v) => {
+                  const isUsed = usedVocabTerms.some((u) => u.term === v.term);
+                  return (
+                    <button
+                      key={v.term}
+                      type="button"
+                      onClick={() => handleInsertText(extractBaseKeyword(v.term))}
+                      className={`rounded-lg border px-2.5 py-1 text-[11px] font-medium transition-colors inline-flex items-center gap-1 ${
+                        isUsed
+                          ? "border-emerald-300 bg-emerald-50 text-emerald-900"
+                          : "border-indigo-100 bg-indigo-50/60 text-indigo-900 hover:bg-indigo-100"
+                      }`}
+                      title={`Nghĩa: ${v.meaning} (Nhấp chèn vào bài)`}
+                    >
+                      {isUsed && <Check className="h-3 w-3 text-emerald-600 shrink-0" />}
+                      <strong>{v.term}</strong>{" "}
+                      <span className="text-slate-500 font-normal">({v.meaning})</span>
+                    </button>
+                  );
+                })}
               </div>
             </div>
 
@@ -539,12 +732,18 @@ export default function WritingPage() {
                 className="flex items-center gap-1.5 text-[11px] font-bold text-slate-600 hover:text-primary transition-colors"
               >
                 <BookOpen className="h-3.5 w-3.5 text-primary" />
-                <span>{showSample ? "Ẩn bài viết mẫu tham khảo" : "Xem bài viết mẫu điểm cao để tham khảo"}</span>
+                <span>
+                  {showSample
+                    ? "Ẩn bài viết mẫu tham khảo"
+                    : "Xem bài viết mẫu điểm cao để tham khảo"}
+                </span>
               </button>
               {showSample && (
                 <div className="mt-2.5 rounded-xl bg-slate-50 p-4 border border-slate-200 text-xs text-slate-800 leading-relaxed font-sans whitespace-pre-line">
                   <div className="flex items-center justify-between pb-2 mb-2 border-b border-slate-200">
-                    <span className="font-bold text-slate-900 text-[11px]">Bài viết mẫu đối chiếu:</span>
+                    <span className="font-bold text-slate-900 text-[11px]">
+                      Bài viết mẫu đối chiếu:
+                    </span>
                     <button
                       type="button"
                       onClick={() => setContent(currentPrompt.sampleText)}
@@ -562,20 +761,40 @@ export default function WritingPage() {
         )}
       </div>
 
-      {/* Interactive Editor */}
-      {!evaluationAvailable && (
-        <div role="status" className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-xs leading-relaxed text-amber-950">
-          Chấm bài viết tự động qua AI chưa được cấu hình khóa API. Bạn vẫn có thể luyện viết, sử dụng dàn ý và đối chiếu bài mẫu bên trên.
-        </div>
-      )}
+      {/* Interactive Editor + 1-Click Special Character Toolbar */}
       <Card className="border-slate-200 shadow-sm">
         <CardContent className="p-5 space-y-4">
+          {/* Special Character Picker Bar */}
+          <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50/80 px-3 py-2">
+            <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-600">
+              <Keyboard className="h-3.5 w-3.5 text-primary" />
+              <span>
+                {activeLanguage === "de"
+                  ? "Phím tắt Umlaut Tiếng Đức:"
+                  : "Dấu câu Tiếng Trung chuẩn:"}
+              </span>
+            </div>
+            <div className="flex items-center gap-1 flex-wrap">
+              {specialChars.map((ch) => (
+                <button
+                  key={ch}
+                  type="button"
+                  onClick={() => handleInsertText(ch)}
+                  className="h-7 min-w-[28px] rounded-md border border-slate-200 bg-white px-2 text-xs font-bold text-slate-800 shadow-sm hover:border-primary hover:bg-indigo-50 hover:text-primary transition-colors"
+                >
+                  {ch}
+                </button>
+              ))}
+            </div>
+          </div>
+
           <textarea
+            ref={textareaRef}
             rows={10}
             placeholder={
               activeLanguage === "de"
-                ? "Bắt đầu bài viết tiếng Đức của bạn ở đây... Sử dụng các từ nối và mẫu câu gợi ý phía trên nếu bạn là người mới bắt đầu."
-                : "在这里写下您的中文作文... 如果您是初学者，可以点击上方由系统为您整理的例句模板。"
+                ? "Bắt đầu bài viết tiếng Đức của bạn ở đây... Sử dụng phím tắt ä, ö, ü, ß và các mẫu câu gợi ý phía trên."
+                : "在这里写下您的中文作文... 您可以点击上方的中文标点符号或例句模板快速输入。"
             }
             value={content}
             onChange={(e) => setContent(e.target.value)}
@@ -583,72 +802,171 @@ export default function WritingPage() {
           />
 
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-2 border-t border-slate-100 text-xs">
-            <div className="flex items-center gap-4 text-slate-500">
+            <div className="flex items-center gap-3 text-slate-500 flex-wrap">
               <span>
                 {activeLanguage === "de" ? "Số từ:" : "Số chữ Hán:"}{" "}
-                <strong className={`font-bold ${contentCount >= currentPrompt.targetCountMin ? "text-emerald-700" : "text-slate-800"}`}>
+                <strong
+                  className={`font-bold ${
+                    contentCount >= currentPrompt.targetCountMin
+                      ? "text-emerald-700"
+                      : "text-slate-800"
+                  }`}
+                >
                   {activeLanguage === "de" ? wordCount : chineseCharacterCount}
+                </strong>{" "}
+                / {currentPrompt.targetCountMin} tối thiểu
+              </span>
+              <span>•</span>
+              <span>
+                Từ vựng chủ đề:{" "}
+                <strong className="text-primary">
+                  {usedVocabTerms.length}/{currentPrompt.vocabBank.length}
                 </strong>
               </span>
               <span>•</span>
               <span>
-                Số ký tự: <strong className="text-slate-800">{charCount}</strong> ký tự
+                Ký tự: <strong className="text-slate-800">{charCount}</strong>
               </span>
             </div>
 
-            <label className="flex items-start gap-2 text-[11px] leading-relaxed text-slate-600 sm:max-w-xs">
-              <input type="checkbox" checked={sharedWithAi} onChange={(event) => setSharedWithAi(event.target.checked)} className="mt-0.5" />
-              <span>Cho phép gửi bài viết này đến nhà cung cấp AI để đánh giá khi tính năng khả dụng.</span>
-            </label>
-            <Button
-              onClick={handleEvaluate}
-              disabled={contentCount < 8 || isSubmitting || !evaluationAvailable || !sharedWithAi}
-              className="gap-2 text-xs font-semibold"
-            >
-              <Sparkles className="h-3.5 w-3.5" />
-              <span>{isSubmitting ? "Đang chấm điểm & sửa lỗi..." : "Chấm điểm theo Rubric"}</span>
-            </Button>
+            <div className="flex items-center gap-2 flex-wrap">
+              {evaluationAvailable && (
+                <label className="flex items-center gap-1.5 text-[11px] text-slate-600 mr-2">
+                  <input
+                    type="checkbox"
+                    checked={sharedWithAi}
+                    onChange={(event) => setSharedWithAi(event.target.checked)}
+                  />
+                  <span>Dùng AI nâng cao</span>
+                </label>
+              )}
+
+              <Button
+                type="button"
+                onClick={() => void handleEvaluate()}
+                disabled={contentCount < 5 || isSubmitting}
+                className="gap-2 text-xs font-semibold bg-primary hover:bg-primary/90 text-white"
+              >
+                <Sparkles className="h-3.5 w-3.5" />
+                <span>
+                  {isSubmitting
+                    ? "Đang chấm bài qua AI..."
+                    : evaluationAvailable && sharedWithAi
+                      ? "Chấm điểm bằng AI máy chủ"
+                      : "Kiểm tra tiêu chí & Cấu trúc (+20 XP)"}
+                </span>
+              </Button>
+            </div>
           </div>
         </CardContent>
       </Card>
 
-      {errorMessage && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-800">{errorMessage}</p>}
+      {errorMessage && (
+        <p
+          role="alert"
+          className="rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs text-rose-800"
+        >
+          {errorMessage}
+        </p>
+      )}
 
-      {/* Evaluation Result Report */}
+      {xpAwardedMsg && (
+        <div className="rounded-xl border border-amber-200 bg-amber-50/80 p-3 text-xs font-semibold text-amber-900 flex items-center gap-2">
+          <Trophy className="h-4 w-4 text-amber-600 shrink-0" />
+          <span>{xpAwardedMsg}</span>
+        </div>
+      )}
+
+      {/* Offline Rubric Checklist Report (honest non-numeric verification) */}
+      {rubricChecklist && !evaluation && (
+        <Card className="border-indigo-200 bg-gradient-to-br from-indigo-50/30 to-white shadow-sm animate-in fade-in slide-in-from-bottom-2">
+          <CardHeader className="p-6 pb-2">
+            <div className="flex items-center justify-between flex-wrap gap-2">
+              <div className="flex items-center gap-2 text-indigo-900 font-bold text-base">
+                <CheckCircle2 className="h-5 w-5 text-indigo-600" />
+                <span>Kết Quả Kiểm Tra Tiêu Chí Bài Viết (Ngoại Tuyến)</span>
+              </div>
+              <Badge
+                className={
+                  rubricChecklist.meetsLength
+                    ? "bg-emerald-600 text-white text-xs"
+                    : "bg-amber-600 text-white text-xs"
+                }
+              >
+                {rubricChecklist.meetsLength ? "Đạt độ dài mục tiêu" : "Cần viết thêm"}
+              </Badge>
+            </div>
+            <CardDescription className="text-xs text-slate-500">
+              Kiểm tra độ dài, từ vựng mục tiêu và cấu trúc dấu câu cục bộ. Để nhận điểm chi tiết theo thang 100 từ AI, bật tùy chọn &quot;Dùng AI nâng cao&quot; (khi máy chủ đã cấu hình khóa AI).
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="p-6 pt-2 space-y-4">
+            <div className="rounded-xl bg-white p-4 border border-slate-100 text-xs text-slate-700 leading-relaxed">
+              <p>{rubricChecklist.feedbackVi}</p>
+            </div>
+            {rubricChecklist.corrections.length > 0 && (
+              <div className="space-y-2">
+                <h5 className="font-bold text-xs uppercase tracking-wider text-slate-800">
+                  Gợi ý hoàn thiện cấu trúc &amp; từ vựng:
+                </h5>
+                {rubricChecklist.corrections.map((corr, cIdx) => (
+                  <div
+                    key={cIdx}
+                    className="rounded-xl bg-white p-4 border border-amber-200/80 text-xs space-y-1"
+                  >
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="line-through text-rose-600 font-semibold">
+                        {corr.original}
+                      </span>
+                      <span>→</span>
+                      <span className="font-bold text-emerald-700">{corr.suggested}</span>
+                    </div>
+                    <p className="text-slate-500 text-[11px] pt-1 border-t border-slate-100 mt-1">
+                      💡 {corr.explanationVi}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      )}
+
+      {/* Server AI Evaluation Result Report */}
       {evaluation && (
         <Card className="border-emerald-200 bg-gradient-to-br from-emerald-50/30 to-white shadow-sm animate-in fade-in slide-in-from-bottom-2">
           <CardHeader className="p-6 pb-2">
-            <div className="flex items-center justify-between">
+            <div className="flex items-center justify-between flex-wrap gap-2">
               <div className="flex items-center gap-2 text-emerald-800 font-bold text-base">
                 <CheckCircle2 className="h-5 w-5 text-emerald-600" />
-                <span>Báo Cáo Đánh Giá & Gợi Ý Chỉnh Sửa</span>
+                <span>Báo Cáo Đánh Giá Rubric & Gợi Ý Chỉnh Sửa</span>
               </div>
               <Badge className="bg-emerald-600 text-white text-xs">
                 Ước tính: {evaluation.estimatedBand} ({evaluation.overallScore}/100)
               </Badge>
             </div>
             <CardDescription className="text-xs text-slate-500">
-              * Điểm số ước lượng phục vụ mục đích học tập và rèn luyện, không thay thế chứng chỉ chính thức.
+              * Điểm số đánh giá dựa trên độ dài, mức độ sử dụng từ vựng mục tiêu, cấu trúc câu và quy tắc dấu câu.
             </CardDescription>
           </CardHeader>
 
           <CardContent className="p-6 pt-2 space-y-4">
             {/* Criteria Scores */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
-              <div className="rounded-xl bg-white p-3 border border-slate-100 shadow-2xs">
+              <div className="rounded-xl bg-white p-3 border border-slate-100 shadow-sm">
                 <span className="text-slate-400 block text-[10px]">Hoàn thành đề</span>
                 <span className="font-bold text-slate-900">{evaluation.taskAchievement} / 10</span>
               </div>
-              <div className="rounded-xl bg-white p-3 border border-slate-100 shadow-2xs">
-                <span className="text-slate-400 block text-[10px]">Ngữ pháp</span>
+              <div className="rounded-xl bg-white p-3 border border-slate-100 shadow-sm">
+                <span className="text-slate-400 block text-[10px]">Ngữ pháp & Dấu câu</span>
                 <span className="font-bold text-slate-900">{evaluation.grammarAccuracy} / 10</span>
               </div>
-              <div className="rounded-xl bg-white p-3 border border-slate-100 shadow-2xs">
-                <span className="text-slate-400 block text-[10px]">Từ vựng</span>
+              <div className="rounded-xl bg-white p-3 border border-slate-100 shadow-sm">
+                <span className="text-slate-400 block text-[10px]">Từ vựng chủ đề</span>
                 <span className="font-bold text-slate-900">{evaluation.vocabularyRange} / 10</span>
               </div>
-              <div className="rounded-xl bg-white p-3 border border-slate-100 shadow-2xs">
-                <span className="text-slate-400 block text-[10px]">Mạch lạc</span>
+              <div className="rounded-xl bg-white p-3 border border-slate-100 shadow-sm">
+                <span className="text-slate-400 block text-[10px]">Bố cục & Mạch lạc</span>
                 <span className="font-bold text-slate-900">{evaluation.coherence} / 10</span>
               </div>
             </div>
@@ -663,12 +981,17 @@ export default function WritingPage() {
             {evaluation.corrections.length > 0 && (
               <div className="space-y-2">
                 <h5 className="font-bold text-xs uppercase tracking-wider text-slate-800">
-                  Gợi ý sửa lỗi chi tiết:
+                  Gợi ý hoàn thiện bài viết:
                 </h5>
                 {evaluation.corrections.map((corr, cIdx) => (
-                  <div key={cIdx} className="rounded-xl bg-white p-4 border border-amber-200/80 text-xs space-y-1">
-                    <div className="flex items-center gap-2">
-                      <span className="line-through text-rose-600 font-semibold">{corr.original}</span>
+                  <div
+                    key={cIdx}
+                    className="rounded-xl bg-white p-4 border border-amber-200/80 text-xs space-y-1"
+                  >
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="line-through text-rose-600 font-semibold">
+                        {corr.original}
+                      </span>
                       <span>→</span>
                       <span className="font-bold text-emerald-700">{corr.suggested}</span>
                     </div>
@@ -682,7 +1005,6 @@ export default function WritingPage() {
           </CardContent>
         </Card>
       )}
-      {evaluation && <p className="text-xs text-slate-500">Kết quả chỉ tồn tại trên trang này và chưa được lưu vào hồ sơ học tập.</p>}
     </div>
   );
 }

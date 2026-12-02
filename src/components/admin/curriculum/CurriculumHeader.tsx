@@ -16,7 +16,6 @@ import {
   Play,
   RotateCw,
   CheckCircle2,
-  Sparkles,
 } from "lucide-react";
 
 export function CurriculumHeader({
@@ -56,7 +55,7 @@ export function CurriculumHeader({
       } else {
         setMessage("Lỗi: " + (data.error || "Không thể chạy phân tích"));
       }
-    } catch (e: any) {
+    } catch {
       setMessage("Lỗi mạng khi kích hoạt phân tích");
     } finally {
       setIsRunning(false);
@@ -145,7 +144,7 @@ export function CurriculumHeader({
               href={item.href}
               className={`flex items-center gap-1.5 px-3 py-2 rounded-lg font-medium whitespace-nowrap transition-all ${
                 isActive
-                  ? "bg-indigo-600 text-white shadow-xs font-semibold"
+                  ? "bg-indigo-600 text-white shadow-sm font-semibold"
                   : "text-slate-600 hover:text-slate-900 hover:bg-slate-200/60"
               }`}
             >

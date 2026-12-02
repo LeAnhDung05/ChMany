@@ -1,23 +1,19 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import { ContentIssueReport, IssueStatus, LanguageCode } from "@/types";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { useState, useEffect, useCallback } from "react";
+import { ContentIssueReport, IssueStatus } from "@/types";
+import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Input } from "@/components/ui/input";
 import {
   Dialog,
   DialogContent,
   DialogDescription,
-  DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
 import {
   Flag,
-  AlertCircle,
   CheckCircle2,
-  Clock,
   Filter,
   MessageSquare,
   Volume2,
@@ -25,10 +21,7 @@ import {
   SpellCheck,
   Bug,
   RefreshCw,
-  ExternalLink,
   Save,
-  Check,
-  XCircle,
 } from "lucide-react";
 
 export default function AdminSupportPage() {
@@ -43,7 +36,7 @@ export default function AdminSupportPage() {
   const [isUpdating, setIsUpdating] = useState(false);
   const [updateSuccess, setUpdateSuccess] = useState(false);
 
-  const fetchReports = async () => {
+  const fetchReports = useCallback(async () => {
     setIsLoading(true);
     try {
       let query = "/api/admin/support/reports";
@@ -62,11 +55,11 @@ export default function AdminSupportPage() {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [statusFilter, languageFilter]);
 
   useEffect(() => {
-    fetchReports();
-  }, [statusFilter, languageFilter]);
+    void fetchReports();
+  }, [fetchReports]);
 
   const handleOpenEdit = (report: ContentIssueReport) => {
     setActiveReport(report);
@@ -201,7 +194,7 @@ export default function AdminSupportPage() {
 
       {/* METRIC CARDS */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-        <Card className="border-slate-200 shadow-2xs">
+        <Card className="border-slate-200 shadow-sm">
           <CardContent className="p-4 space-y-1">
             <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider">
               Tổng số báo cáo
@@ -209,7 +202,7 @@ export default function AdminSupportPage() {
             <div className="text-2xl font-black text-slate-900">{totalReports}</div>
           </CardContent>
         </Card>
-        <Card className="border-slate-200 shadow-2xs">
+        <Card className="border-slate-200 shadow-sm">
           <CardContent className="p-4 space-y-1">
             <span className="text-[11px] font-bold text-amber-600 uppercase tracking-wider">
               Chờ tiếp nhận
@@ -217,7 +210,7 @@ export default function AdminSupportPage() {
             <div className="text-2xl font-black text-amber-600">{pendingCount}</div>
           </CardContent>
         </Card>
-        <Card className="border-slate-200 shadow-2xs">
+        <Card className="border-slate-200 shadow-sm">
           <CardContent className="p-4 space-y-1">
             <span className="text-[11px] font-bold text-blue-600 uppercase tracking-wider">
               Đang kiểm tra
@@ -225,7 +218,7 @@ export default function AdminSupportPage() {
             <div className="text-2xl font-black text-blue-600">{inReviewCount}</div>
           </CardContent>
         </Card>
-        <Card className="border-slate-200 shadow-2xs">
+        <Card className="border-slate-200 shadow-sm">
           <CardContent className="p-4 space-y-1">
             <span className="text-[11px] font-bold text-emerald-600 uppercase tracking-wider">
               Đã giải quyết
@@ -250,7 +243,7 @@ export default function AdminSupportPage() {
               onClick={() => setStatusFilter(s)}
               className={`px-2.5 py-1 rounded-lg text-xs font-semibold capitalize transition-all ${
                 statusFilter === s
-                  ? "bg-slate-900 text-white shadow-2xs"
+                  ? "bg-slate-900 text-white shadow-sm"
                   : "text-slate-600 hover:bg-slate-100"
               }`}
             >
@@ -281,7 +274,7 @@ export default function AdminSupportPage() {
               onClick={() => setLanguageFilter(lang.id)}
               className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition-all ${
                 languageFilter === lang.id
-                  ? "bg-primary text-white shadow-2xs"
+                  ? "bg-primary text-white shadow-sm"
                   : "text-slate-600 hover:bg-slate-100"
               }`}
             >
@@ -308,7 +301,7 @@ export default function AdminSupportPage() {
           </div>
         ) : (
           reports.map((report) => (
-            <Card key={report.id} className="border-slate-200 hover:border-slate-300 transition-all shadow-2xs">
+            <Card key={report.id} className="border-slate-200 hover:border-slate-300 transition-all shadow-sm">
               <CardContent className="p-4 sm:p-5 flex flex-col sm:flex-row items-start justify-between gap-4">
                 <div className="space-y-2 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
@@ -410,7 +403,7 @@ export default function AdminSupportPage() {
                       onClick={() => setUpdateStatus(s.id as IssueStatus)}
                       className={`p-2 rounded-lg border text-xs font-semibold text-left transition-all ${
                         updateStatus === s.id
-                          ? "bg-primary text-white border-primary shadow-2xs"
+                          ? "bg-primary text-white border-primary shadow-sm"
                           : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
                       }`}
                     >
@@ -430,7 +423,7 @@ export default function AdminSupportPage() {
                   value={adminNote}
                   onChange={(e) => setAdminNote(e.target.value)}
                   placeholder="Ví dụ: Đã sửa lại đáp án đúng trong ngân hàng câu hỏi và cập nhật file audio mới..."
-                  className="w-full p-2.5 text-xs rounded-xl border border-slate-200 focus:outline-hidden focus:ring-2 focus:ring-primary/20 focus:border-primary resize-none"
+                  className="w-full p-2.5 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary resize-none"
                 />
               </div>
 

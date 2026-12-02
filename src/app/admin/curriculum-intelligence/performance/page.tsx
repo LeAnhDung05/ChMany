@@ -1,24 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { CurriculumHeader } from "@/components/admin/curriculum/CurriculumHeader";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
-import {
-  TrendingUp,
-  AlertTriangle,
-  CheckCircle2,
-  HelpCircle,
-  Brain,
-  Layers,
-  ArrowRight,
-  ShieldCheck,
-  Info,
-  Flame,
-  FileQuestion,
-} from "lucide-react";
 import { SkillPerformanceMetric, LanguageCode } from "@/types";
 
 export default function StudentPerformanceIntelligencePage() {
@@ -26,7 +13,7 @@ export default function StudentPerformanceIntelligencePage() {
   const [language, setLanguage] = useState<LanguageCode | "all">("all");
   const [metrics, setMetrics] = useState<SkillPerformanceMetric[]>([]);
 
-  const fetchPerformance = async () => {
+  const fetchPerformance = useCallback(async () => {
     setLoading(true);
     try {
       const url = `/api/curriculum/performance${language !== "all" ? `?language=${language}` : ""}`;
@@ -40,11 +27,11 @@ export default function StudentPerformanceIntelligencePage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [language]);
 
   useEffect(() => {
-    fetchPerformance();
-  }, [language]);
+    void fetchPerformance();
+  }, [fetchPerformance]);
 
   return (
     <div className="space-y-6">
@@ -90,7 +77,7 @@ export default function StudentPerformanceIntelligencePage() {
       </div>
 
       {/* Language Filter */}
-      <div className="flex items-center justify-between bg-white p-3 rounded-xl border border-slate-200/80 shadow-xs">
+      <div className="flex items-center justify-between bg-white p-3 rounded-xl border border-slate-200/80 shadow-sm">
         <span className="text-xs font-semibold text-slate-700">Lọc theo chương trình ngôn ngữ:</span>
         <div className="flex items-center gap-2">
           <Button

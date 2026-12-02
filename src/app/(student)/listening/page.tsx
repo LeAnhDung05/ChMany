@@ -2,25 +2,20 @@
 
 import { useEffect, useState, useMemo } from "react";
 import { useRouteLanguage } from "@/hooks/use-route-language";
-import { repository } from "@/lib/db/repository";
-import { QuestionBankItem } from "@/types";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { playSpeech, stopSpeech } from "@/lib/speech";
 import {
-  Headphones,
   Play,
   Pause,
   RotateCcw,
-  Volume2,
   CheckCircle2,
   XCircle,
   Eye,
   EyeOff,
   ArrowRight,
   ListChecks,
-  HelpCircle,
 } from "lucide-react";
 
 interface SubQuestion {
@@ -680,7 +675,7 @@ export default function ListeningPage() {
             {activeLanguage === "de" ? "Luyện Nghe Tiếng Đức Toàn Diện (Hören)" : "Luyện Nghe Tiếng Trung Toàn Diện (听力)"}
           </h1>
           <p className="mt-1 text-xs text-slate-600">
-            Mỗi bài nghe gồm đoạn audio giọng bản xứ chuẩn kèm bộ nhiều câu hỏi (ý chính, chi tiết, suy luận).
+            Mỗi bài nghe dùng giọng đọc tổng hợp Web Speech API của trình duyệt kèm bộ câu hỏi kiểm tra ý chính, chi tiết và suy luận.
           </p>
         </div>
 
@@ -738,7 +733,7 @@ export default function ListeningPage() {
                 }}
                 className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap flex items-center gap-1.5 ${
                   isCurrent
-                    ? "bg-primary text-white shadow-xs ring-1 ring-primary"
+                    ? "bg-primary text-white shadow-sm ring-1 ring-primary"
                     : setAnswered
                     ? "bg-emerald-100 text-emerald-800 hover:bg-emerald-200"
                     : "bg-slate-100 text-slate-600 hover:bg-slate-200"
@@ -753,7 +748,7 @@ export default function ListeningPage() {
       </div>
 
       {/* Audio Console Card */}
-      <Card className="border-indigo-100 bg-gradient-to-r from-indigo-50/60 via-white to-blue-50/40 shadow-xs">
+      <Card className="border-indigo-100 bg-gradient-to-r from-indigo-50/60 via-white to-blue-50/40 shadow-sm">
         <CardContent className="p-6">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div className="flex items-center gap-4">
@@ -770,7 +765,7 @@ export default function ListeningPage() {
                   {currentSet.titleVi}
                 </h3>
                 <p className="text-xs text-slate-500 mt-0.5">
-                  Đã nghe: <span className="font-bold text-primary">{playCount}</span> lần • Giọng phát: Bản ngữ chuẩn AI
+                  Đã nghe: <span className="font-bold text-primary">{playCount}</span> lần • Phát âm: Web Speech API trình duyệt
                 </p>
               </div>
             </div>
@@ -784,7 +779,7 @@ export default function ListeningPage() {
                   onClick={() => handleChangeSpeed(speed)}
                   className={`px-2 py-1 rounded-lg transition-all ${
                     playbackSpeed === speed
-                      ? "bg-white text-primary shadow-xs font-bold"
+                      ? "bg-white text-primary shadow-sm font-bold"
                       : "text-slate-600 hover:text-slate-900"
                   }`}
                 >
@@ -844,13 +839,12 @@ export default function ListeningPage() {
           )}
         </div>
 
-        {currentSet.questions.map((q, qIndex) => {
+        {currentSet.questions.map((q) => {
           const selected = selectedAnswers[q.id];
           const isCorrect = isSubmitted && selected === q.correctAnswer;
-          const isWrong = isSubmitted && selected && selected !== q.correctAnswer;
 
           return (
-            <Card key={q.id} className="border-slate-200 shadow-2xs">
+            <Card key={q.id} className="border-slate-200 shadow-sm">
               <CardHeader className="p-5 pb-2 border-b border-slate-100 bg-slate-50/50">
                 <div className="flex items-center justify-between">
                   <Badge variant="outline" className="text-[10px] font-bold text-slate-700">
@@ -893,7 +887,7 @@ export default function ListeningPage() {
                             : isOptWrong
                             ? "border-rose-400 bg-rose-50 text-rose-900"
                             : isOptSelected
-                            ? "border-primary bg-primary text-white font-semibold shadow-xs"
+                            ? "border-primary bg-primary text-white font-semibold shadow-sm"
                             : "border-slate-200 bg-white hover:bg-slate-50 text-slate-800"
                         }`}
                       >

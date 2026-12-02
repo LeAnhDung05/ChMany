@@ -1,20 +1,45 @@
 import { Course, Examination, Profile, SubscriptionPlan } from "@/types";
 
+export const LIFETIME_PRO_PRICE_VND = 259_000;
+
 export const SUBSCRIPTION_PLANS: SubscriptionPlan[] = [
   {
     id: "plan_free",
     tier: "free",
-    name: "Truy cập hiện có",
-    tagline: "Sử dụng nội dung và bài tập đang được cung cấp trên nền tảng",
+    name: "Gói Miễn Phí",
+    tagline: "Bắt đầu học tiếng Đức & tiếng Trung với lộ trình nền tảng",
     priceVnd: 0,
-    billingPeriod: "month",
+    billingPeriod: "lifetime",
     features: [
-      "Mở nội dung và bài học đã được công bố.",
-      "Luyện từ vựng, ngữ pháp, nghe, đọc và làm bài thi khi có dữ liệu.",
-      "Tính năng và số lượng nội dung thay đổi theo ngôn ngữ và cấp độ.",
+      "Truy cập các khóa học nền tảng Tiếng Đức A1–A2 và Tiếng Trung HSK 1–2.",
+      "Luyện từ vựng SRS, ngữ pháp, nghe, đọc và công cụ tra cứu cơ bản.",
+      "Làm đề thi thử nền tảng có chấm trắc nghiệm tự động & giải thích đáp án.",
+      "Lưu tiến độ học tập và chuỗi ngày học đồng bộ theo tài khoản.",
+    ],
+  },
+  {
+    id: "plan_pro_lifetime",
+    tier: "pro",
+    name: "Nâng Cấp Vĩnh Viễn",
+    tagline: "Thanh toán một lần duy nhất — mở khóa toàn bộ nội dung Pro trọn đời",
+    priceVnd: LIFETIME_PRO_PRICE_VND,
+    billingPeriod: "lifetime",
+    billingCycle: "lifetime",
+    discountBadge: "Trả 1 lần · Dùng mãi mãi",
+    isPopular: true,
+    features: [
+      "Mở khóa toàn bộ khóa học nâng cao Tiếng Đức B1–B2 (Ausbildung & Chuyên nghiệp).",
+      "Mở khóa toàn bộ khóa học Tiếng Trung HSK 3–4 và TOCFL Band B (Giản thể & Phồn thể).",
+      "Mở khóa toàn bộ đề thi thử nâng cao Goethe B1, telc B2, HSK 3–4 và TOCFL Band B.",
+      "Dùng trọn đời không gia hạn, không phí ẩn — áp dụng cho cả 2 hệ Tiếng Đức & Tiếng Trung.",
+      "Ưu tiên nhận các khóa học và đề thi nâng cao mới cập nhật trong tương lai.",
     ],
   },
 ];
+
+export function formatVnd(amount: number): string {
+  return `${new Intl.NumberFormat("vi-VN").format(amount)}đ`;
+}
 
 /**
  * Check whether a user has active Pro / VIP privileges
@@ -31,6 +56,9 @@ export function isUserPro(user?: Profile | null): boolean {
   }
   if (user.isPremium === true) return true;
   if (user.subscriptionTier === "pro" || user.subscriptionTier === "vip") {
+    if (user.billingCycle === "lifetime") {
+      return true;
+    }
     // Check expiration date if specified
     if (user.subscriptionExpiresAt) {
       return new Date(user.subscriptionExpiresAt).getTime() > Date.now();
@@ -38,6 +66,18 @@ export function isUserPro(user?: Profile | null): boolean {
     return true;
   }
   return false;
+}
+
+/**
+ * Check whether a user holds a permanent (lifetime) Pro subscription
+ */
+export function isUserLifetimePro(user?: Profile | null): boolean {
+  if (!user) return false;
+  return (
+    (user.subscriptionTier === "pro" || user.subscriptionTier === "vip") &&
+    user.billingCycle === "lifetime" &&
+    (user.isPremium !== false || !user.subscriptionExpiresAt)
+  );
 }
 
 /**

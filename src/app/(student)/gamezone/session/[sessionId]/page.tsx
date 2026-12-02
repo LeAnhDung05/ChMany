@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import confetti from "canvas-confetti";
@@ -9,7 +9,6 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import {
-  Gamepad2,
   Sparkles,
   Flame,
   CheckCircle2,
@@ -19,13 +18,10 @@ import {
   RotateCcw,
   Volume2,
   Play,
-  Pause,
-  Clock,
   Award,
   Trophy,
   Loader2,
   X,
-  VolumeX,
 } from "lucide-react";
 import {
   GameSession,
@@ -290,12 +286,12 @@ export default function GameSessionPage() {
 
         {/* Live Score & Streak */}
         <div className="flex items-center gap-3">
-          <div className="flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1 border border-amber-200 text-amber-800 text-xs font-black shadow-2xs">
+          <div className="flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1 border border-amber-200 text-amber-800 text-xs font-black shadow-sm">
             <Flame className={`h-4 w-4 fill-amber-500 text-amber-500 ${session.streakCount >= 3 ? "animate-bounce" : ""}`} />
             <span>Combo x{session.streakCount}</span>
           </div>
 
-          <div className="flex items-center gap-1.5 rounded-full bg-indigo-50 px-3 py-1 border border-indigo-200 text-indigo-800 text-xs font-black shadow-2xs">
+          <div className="flex items-center gap-1.5 rounded-full bg-indigo-50 px-3 py-1 border border-indigo-200 text-indigo-800 text-xs font-black shadow-sm">
             <Sparkles className="h-4 w-4 text-indigo-600" />
             <span>{session.score} Điểm</span>
           </div>
@@ -411,7 +407,7 @@ export default function GameSessionPage() {
                       key={wIdx}
                       type="button"
                       onClick={() => handleRemoveWord(word, wIdx)}
-                      className="px-3.5 py-2 rounded-xl bg-white border border-indigo-200 text-indigo-950 font-bold text-xs sm:text-sm shadow-xs hover:bg-red-50 hover:border-red-300 hover:text-red-700 transition-all cursor-pointer animate-in zoom-in-95"
+                      className="px-3.5 py-2 rounded-xl bg-white border border-indigo-200 text-indigo-950 font-bold text-xs sm:text-sm shadow-sm hover:bg-red-50 hover:border-red-300 hover:text-red-700 transition-all cursor-pointer animate-in zoom-in-95"
                     >
                       {word}
                     </button>
@@ -441,7 +437,7 @@ export default function GameSessionPage() {
                       key={aIdx}
                       type="button"
                       onClick={() => handleSelectWord(word, aIdx)}
-                      className="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-indigo-100 hover:text-indigo-900 border border-slate-200/80 text-slate-800 font-bold text-xs sm:text-sm transition-all cursor-pointer active:scale-95 shadow-2xs"
+                      className="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-indigo-100 hover:text-indigo-900 border border-slate-200/80 text-slate-800 font-bold text-xs sm:text-sm transition-all cursor-pointer active:scale-95 shadow-sm"
                     >
                       {word}
                     </button>
@@ -551,7 +547,7 @@ export default function GameSessionPage() {
                     ? assembledWords.length === 0
                     : !selectedOption)
                 }
-                className="h-10 px-5 bg-indigo-700 hover:bg-indigo-800 text-white font-bold text-xs sm:text-sm cursor-pointer shadow-xs gap-1.5"
+                className="h-10 px-5 bg-indigo-700 hover:bg-indigo-800 text-white font-bold text-xs sm:text-sm cursor-pointer shadow-sm gap-1.5"
               >
                 {evaluating ? (
                   <>
@@ -568,7 +564,7 @@ export default function GameSessionPage() {
             ) : !sessionSummary ? (
               <Button
                 onClick={handleNextQuestion}
-                className="h-10 px-5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm cursor-pointer shadow-xs gap-1.5"
+                className="h-10 px-5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm cursor-pointer shadow-sm gap-1.5"
               >
                 <span>Câu Tiếp Theo</span>
                 <ArrowRight className="h-4 w-4" />
@@ -580,7 +576,7 @@ export default function GameSessionPage() {
 
       {/* 5. SESSION SUMMARY MODAL OVERLAY (UPON COMPLETION) */}
       {sessionSummary && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs animate-in fade-in">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm animate-in fade-in">
           <div className="relative w-full max-w-lg rounded-3xl bg-white p-6 sm:p-8 shadow-2xl border border-slate-100 space-y-6 text-center animate-in zoom-in-95">
             <div className="flex h-16 w-16 items-center justify-center rounded-3xl bg-gradient-to-tr from-amber-400 to-amber-500 text-white mx-auto shadow-lg">
               <Trophy className="h-8 w-8" />
@@ -664,7 +660,7 @@ export default function GameSessionPage() {
 
       {/* 6. EXIT CONFIRMATION MODAL */}
       {showExitConfirm && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
           <div className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-xl space-y-4 text-center border border-slate-200">
             <h3 className="font-bold text-base text-slate-900">Bạn muốn rời khỏi trò chơi?</h3>
             <p className="text-xs text-slate-600">

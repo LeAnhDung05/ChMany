@@ -1,21 +1,27 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useAuthStore } from "@/stores/auth-store";
+import { siteConfig } from "@/config/site";
 import { useRouteLanguage } from "@/hooks/use-route-language";
-import { repository } from "@/lib/db/repository";
+import { browserCatalogClient } from "@/lib/db/browser-catalog-client";
+import { browserLearningClient } from "@/lib/db/browser-learning-client";
+import {
+  classifyPersistenceError,
+  PersistenceStatusBanner,
+  type PersistenceStatusInfo,
+} from "@/components/shared/PersistenceStatusBanner";
 import { ReviewRating, VocabularyItem, VocabularyReview } from "@/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
   Dialog,
   DialogContent,
-  DialogDescription,
   DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
@@ -30,19 +36,110 @@ import {
   Volume2,
   RotateCcw,
   Check,
-  ChevronRight,
   BookOpen,
-  Filter,
   Zap,
   Crown,
   ArrowRight,
   CheckCircle2,
   XCircle,
   Bookmark,
-  Star,
-  Info,
   FileText,
 } from "lucide-react";
+
+function escapeRegExp(str: string): string {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function getDisplayPronunciation(item?: VocabularyItem | null): string | undefined {
+  if (!item) return undefined;
+  if (item.languageCode === "de") {
+    return item.pronunciationIpa || item.pronunciation || undefined;
+  }
+  return item.zhPinyin || item.pronunciation || undefined;
+}
+
+function formatPartOfSpeechVi(pos?: string): string | null {
+  if (!pos) return null;
+  const raw = pos.trim();
+  const lower = raw.toLowerCase();
+  const map: Record<string, string> = {
+    noun: "Danh từ",
+    verb: "Động từ",
+    adjective: "Tính từ",
+    adverb: "Trạng từ",
+    phrase: "Cụm từ",
+    pronoun: "Đại từ",
+    preposition: "Giới từ",
+    conjunction: "Liên từ",
+    number: "Số từ",
+    "名": "Danh từ (名)",
+    "动": "Động từ (动)",
+    "形": "Tính từ (形)",
+    "副": "Phó từ (副)",
+    "助": "Trợ từ (助)",
+    "数": "Số từ (数)",
+    "量": "Lượng từ (量)",
+    "代": "Đại từ (代)",
+    "介": "Giới từ (介)",
+    "连": "Liên từ (连)",
+    "叹": "Thán từ (叹)",
+  };
+  return map[lower] || map[raw] || raw;
+}
+
+function maskVocabularyInSentence(
+  sentence: string,
+  item: VocabularyItem,
+  chineseScript: "simplified" | "traditional"
+): string {
+  if (!sentence) return "";
+  const candidates: string[] = [];
+
+  if (item.languageCode === "zh") {
+    const preferred =
+      chineseScript === "traditional"
+        ? [item.zhTraditional, item.zhSimplified, item.word]
+        : [item.zhSimplified, item.zhTraditional, item.word];
+    for (const c of preferred) {
+      if (c && c.trim()) candidates.push(c.trim());
+    }
+  } else {
+    const rawWord = item.word.trim();
+    const stripped = rawWord.replace(/^(der|die|das)\s+/i, "").trim();
+    if (rawWord) candidates.push(rawWord);
+    if (item.lemma?.trim()) candidates.push(item.lemma.trim());
+    if (stripped) candidates.push(stripped);
+    // Also handle German plural form or verb stem (e.g. "lernen" -> "lernt", "wohnen" -> "wohnt")
+    if (item.dePlural && !item.dePlural.startsWith("(")) {
+      const strippedPlural = item.dePlural
+        .replace(/\s*\(.*\)$/, "")
+        .replace(/^die\s+/i, "")
+        .trim();
+      if (strippedPlural) candidates.push(strippedPlural);
+    }
+    if (item.partOfSpeech === "verb" && stripped.length >= 4) {
+      const stem = stripped.replace(/(en|n)$/i, "");
+      if (stem.length >= 3) candidates.push(stem);
+    }
+  }
+
+  // Deduplicate & match longest candidates first
+  const unique = Array.from(new Set(candidates)).sort((a, b) => b.length - a.length);
+  for (const cand of unique) {
+    if (item.languageCode === "de" && item.partOfSpeech === "verb" && cand.length >= 3 && !cand.includes(" ")) {
+      const verbRe = new RegExp(`\\b${escapeRegExp(cand)}[a-zäöüß]*\\b`, "gi");
+      if (verbRe.test(sentence)) {
+        return sentence.replace(verbRe, "_____");
+      }
+    }
+    const exactRe = new RegExp(escapeRegExp(cand), "gi");
+    if (exactRe.test(sentence)) {
+      return sentence.replace(exactRe, "_____");
+    }
+  }
+
+  return `${sentence}  [ _____ ]`;
+}
 
 function normalizeVietnamese(str: string): string {
   return str
@@ -115,8 +212,16 @@ export default function VocabularyPage() {
   const [isFlipped, setIsFlipped] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [selectedTopic, setSelectedTopic] = useState("all");
-  const [chineseScript, setChineseScript] = useState<"simplified" | "traditional">("simplified");
+  const [chineseScript, setChineseScript] = useState<"simplified" | "traditional">(
+    user?.preferredChineseScript === "traditional" ? "traditional" : "simplified"
+  );
   const [selectedFramework, setSelectedFramework] = useState("hsk_3_0");
+
+  useEffect(() => {
+    if (user?.preferredChineseScript && selectedFramework !== "tocfl") {
+      setChineseScript(user.preferredChineseScript);
+    }
+  }, [user?.preferredChineseScript, selectedFramework]);
   const [selectedLevelCode, setSelectedLevelCode] = useState("");
   const [flashcardMode, setFlashcardMode] = useState<"word_to_meaning" | "meaning_to_word" | "fill_in_blank" | "audio_to_word">("word_to_meaning");
 
@@ -149,25 +254,54 @@ export default function VocabularyPage() {
   const [visibleLimit, setVisibleLimit] = useState(36);
   const [bookmarkedIds, setBookmarkedIds] = useState<Set<string>>(new Set());
   const [masteredIds, setMasteredIds] = useState<Set<string>>(new Set());
+  const [srsStatus, setSrsStatus] = useState<PersistenceStatusInfo>({ state: "idle" });
+  const [isRecordingReview, setIsRecordingReview] = useState(false);
+  const srsSessionNonceRef = useRef<string>(`srs_${Date.now()}`);
 
-  const toggleBookmark = (id: string, e?: React.MouseEvent) => {
+  const toggleBookmark = async (id: string, e?: React.MouseEvent) => {
     if (e) e.stopPropagation();
+    const nextValue = !bookmarkedIds.has(id);
     setBookmarkedIds((prev) => {
       const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
+      if (nextValue) next.add(id);
+      else next.delete(id);
       return next;
     });
+    if (!user) return;
+    try {
+      await browserLearningClient.toggleVocabularyBookmark(id, { isBookmarked: nextValue });
+    } catch (err) {
+      setBookmarkedIds((prev) => {
+        const revert = new Set(prev);
+        if (nextValue) revert.delete(id);
+        else revert.add(id);
+        return revert;
+      });
+      setSrsStatus(classifyPersistenceError(err));
+    }
   };
 
-  const toggleMastered = (id: string, e?: React.MouseEvent) => {
+  const toggleMastered = async (id: string, e?: React.MouseEvent) => {
     if (e) e.stopPropagation();
+    const nextValue = !masteredIds.has(id);
     setMasteredIds((prev) => {
       const next = new Set(prev);
-      if (next.has(id)) next.delete(id);
-      else next.add(id);
+      if (nextValue) next.add(id);
+      else next.delete(id);
       return next;
     });
+    if (!user) return;
+    try {
+      await browserLearningClient.toggleVocabularyBookmark(id, { isMastered: nextValue });
+    } catch (err) {
+      setMasteredIds((prev) => {
+        const revert = new Set(prev);
+        if (nextValue) revert.delete(id);
+        else revert.add(id);
+        return revert;
+      });
+      setSrsStatus(classifyPersistenceError(err));
+    }
   };
 
   const hasPro = isUserPro(user);
@@ -196,16 +330,32 @@ export default function VocabularyPage() {
       try {
         // Load vocabulary regardless of whether user is logged in or a guest
         const frameworkId = activeLanguage === "de" ? "cefr" : selectedFramework;
-        const allVocab = await repository.getVocabulary({
+        const allVocab = await browserCatalogClient.getVocabulary({
           language: activeLanguage,
           frameworkId,
-          levelCode: selectedLevelCode || undefined,
+          level: selectedLevelCode || undefined,
           search: searchTerm,
         });
 
         let queue: VocabularyReview[] = [];
         if (user) {
-          queue = await repository.getSrsQueue(user.id, activeLanguage, frameworkId, selectedLevelCode || undefined);
+          const [fetchedQueue, bookmarks] = await Promise.all([
+            browserLearningClient.getSrsQueue(
+              activeLanguage,
+              frameworkId,
+              selectedLevelCode || undefined
+            ),
+            browserLearningClient.getVocabularyBookmarks(activeLanguage).catch(() => []),
+          ]);
+          queue = fetchedQueue;
+          if (isCurrent) {
+            setBookmarkedIds(
+              new Set(bookmarks.filter((b) => b.isBookmarked).map((b) => b.vocabularyId))
+            );
+            setMasteredIds(
+              new Set(bookmarks.filter((b) => b.isMastered).map((b) => b.vocabularyId))
+            );
+          }
         } else {
           // Guest mode: generate demo flashcards from vocabulary list so visitors can practice immediately
           queue = allVocab.slice(0, 8).map((v) => ({
@@ -223,15 +373,20 @@ export default function VocabularyPage() {
         }
 
         if (!isCurrent) return;
+        srsSessionNonceRef.current = `srs_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
         setItems(allVocab);
         setSrsQueue(queue);
         setCurrentIndex(0);
         setIsFlipped(false);
-      } catch {
+      } catch (err) {
         if (!isCurrent) return;
         setItems([]);
         setSrsQueue([]);
-        setLoadError("Không thể tải dữ liệu từ vựng. Vui lòng thử tải lại trang.");
+        setLoadError(
+          err instanceof Error
+            ? err.message
+            : "Không thể tải dữ liệu từ vựng. Vui lòng thử tải lại trang."
+        );
       } finally {
         if (isCurrent) setIsLoading(false);
       }
@@ -246,9 +401,28 @@ export default function VocabularyPage() {
   const currentReview = srsQueue[currentIndex];
 
   const handleRate = async (rating: ReviewRating) => {
-    if (!currentReview) return;
+    if (!currentReview || isRecordingReview) return;
     if (user) {
-      await repository.recordSrsReview(user.id, currentReview.vocabularyId, rating);
+      setIsRecordingReview(true);
+      setSrsStatus({ state: "saving", message: "Đang lưu tiến độ ôn tập SRS..." });
+      try {
+        await browserLearningClient.recordSrsReview(
+          currentReview.vocabularyId,
+          rating,
+          `${srsSessionNonceRef.current}:${currentReview.vocabularyId}:${currentIndex}:${currentReview.repetitionCount}:${rating}`
+        );
+        setSrsStatus({
+          state: "saved",
+          message: "Đã lưu lịch sử SRS và cộng +5 XP lên máy chủ.",
+          updatedAt: new Date().toISOString(),
+        });
+      } catch (err) {
+        setSrsStatus(classifyPersistenceError(err));
+        setIsRecordingReview(false);
+        return;
+      } finally {
+        setIsRecordingReview(false);
+      }
     }
 
     setIsFlipped(false);
@@ -375,7 +549,7 @@ export default function VocabularyPage() {
             {activeLanguage === "de" ? "Từ Vựng Tiếng Đức (SRS)" : "Từ Vựng Tiếng Trung (SRS)"}
           </h1>
           <p className="mt-1 text-xs text-slate-600">
-            Luyện tập theo thuật toán SM-2. Trạng thái ôn tập của phiên này chưa được lưu bền vững.
+            Ôn tập từ vựng theo thuật toán lặp lại ngắt quãng SM-2 và tra cứu từ điển chuẩn hóa theo cấp độ.
           </p>
         </div>
 
@@ -392,7 +566,7 @@ export default function VocabularyPage() {
               className="h-8 rounded-lg border border-slate-200 bg-white px-2 text-xs"
             >
               <option value="">Tất cả cấp độ (A1–B2)</option>
-              <option value="A1">A1 - Mới bắt đầu (70 chủ đề chuẩn)</option>
+              <option value="A1">A1 - Mới bắt đầu</option>
               <option value="A2">A2 - Sơ cấp</option>
               <option value="B1">B1 - Trung cấp</option>
               <option value="B2">B2 - Trung cao cấp</option>
@@ -429,17 +603,17 @@ export default function VocabularyPage() {
                 <option value="">Tất cả cấp độ</option>
                 {(selectedFramework === "hsk_3_0"
                   ? [
-                      { val: "1", label: "HSK 1 (Sơ cấp - 500 từ)" },
-                      { val: "2", label: "HSK 2 (Sơ cấp - 772 từ)" },
-                      { val: "3", label: "HSK 3 (Sơ cấp - 973 từ)" },
-                      { val: "4", label: "HSK 4 (Trung cấp - 1000 từ)" },
-                      { val: "5", label: "HSK 5 (Trung cấp - 1071 từ)" },
-                      { val: "6", label: "HSK 6 (Trung cấp - 1140 từ)" },
-                      { val: "7-9", label: "HSK 7-9 (Cao cấp - 5636 từ)" },
-                    ]
+                    { val: "1", label: "HSK 1 (Sơ cấp - 500 từ)" },
+                    { val: "2", label: "HSK 2 (Sơ cấp - 772 từ)" },
+                    { val: "3", label: "HSK 3 (Sơ cấp - 973 từ)" },
+                    { val: "4", label: "HSK 4 (Trung cấp - 1000 từ)" },
+                    { val: "5", label: "HSK 5 (Trung cấp - 1071 từ)" },
+                    { val: "6", label: "HSK 6 (Trung cấp - 1140 từ)" },
+                    { val: "7-9", label: "HSK 7-9 (Cao cấp - 5636 từ)" },
+                  ]
                   : selectedFramework === "hsk_legacy"
-                  ? ["HSK 1", "HSK 2", "HSK 3", "HSK 4", "HSK 5", "HSK 6"].map((l) => ({ val: l, label: l }))
-                  : [
+                    ? ["HSK 1", "HSK 2", "HSK 3", "HSK 4", "HSK 5", "HSK 6"].map((l) => ({ val: l, label: l }))
+                    : [
                       { val: "1", label: "TOCFL Cấp 1" },
                       { val: "2", label: "TOCFL Cấp 2" },
                       { val: "Band A (Level 1-2)", label: "Band A (Cấp 1-2)" },
@@ -470,20 +644,18 @@ export default function VocabularyPage() {
             </div>
           )}
 
-          <div className="flex rounded-lg border border-slate-200 bg-slate-50 p-1 text-xs">
+          <div className="flex lg:hidden rounded-lg border border-slate-200 bg-slate-50 p-1 text-xs">
             <button
               onClick={() => setActiveLanguage("de")}
-              className={`px-3 py-1 rounded-md font-semibold transition-all ${
-                activeLanguage === "de" ? "bg-amber-500 text-white" : "text-slate-600"
-              }`}
+              className={`px-3 py-1 rounded-md font-semibold transition-all ${activeLanguage === "de" ? "bg-amber-500 text-white" : "text-slate-600"
+                }`}
             >
               🇩🇪 Tiếng Đức
             </button>
             <button
               onClick={() => setActiveLanguage("zh")}
-              className={`px-3 py-1 rounded-md font-semibold transition-all ${
-                activeLanguage === "zh" ? "bg-red-600 text-white" : "text-slate-600"
-              }`}
+              className={`px-3 py-1 rounded-md font-semibold transition-all ${activeLanguage === "zh" ? "bg-red-600 text-white" : "text-slate-600"
+                }`}
             >
               🇨🇳 Tiếng Trung
             </button>
@@ -506,34 +678,28 @@ export default function VocabularyPage() {
 
           <div className="flex items-center gap-2">
             <Link href="/speed-quiz">
-              <Button size="sm" variant="outline" className="h-8 text-xs font-bold gap-1.5 border-amber-300 text-amber-900 bg-amber-50/50 hover:bg-amber-100/60 shadow-2xs">
-                <Zap className="h-3.5 w-3.5 text-amber-500 fill-amber-400" />
-                <span>Thử Thách Phản Xạ 60s</span>
+              <Button size="sm" variant="outline" className="h-8 text-xs font-semibold gap-1.5 border-slate-200 text-slate-700 hover:bg-slate-50">
+                <Zap className="h-3.5 w-3.5 text-amber-500" />
+                <span>Luyện Phản Xạ 60s</span>
               </Button>
             </Link>
 
-            {hasPro ? (
-              <Badge className="bg-emerald-100 text-emerald-800 border-emerald-200 text-xs font-bold gap-1 py-1 px-2.5">
-                <Crown className="h-3 w-3 text-emerald-600 fill-emerald-500" />
-                <span>Quyền ôn tập mở rộng</span>
+            {hasPro && (
+              <Badge className="bg-emerald-50 text-emerald-800 border-emerald-200 text-xs font-semibold gap-1 py-1 px-2.5">
+                <Crown className="h-3 w-3 text-emerald-600" />
+                <span>Toàn quyền</span>
               </Badge>
-            ) : (
-              <Button
-                size="sm"
-                disabled
-                variant="outline"
-                className="h-8 text-xs font-semibold gap-1"
-                title="Gói trả phí chưa mở bán"
-              >
-                <Crown className="h-3 w-3 text-slate-500" />
-                <span>SRS Pro chưa khả dụng</span>
-              </Button>
             )}
           </div>
         </div>
 
         {/* TAB 1: SM-2 SPACED REPETITION FLASHCARD SESSION */}
         <TabsContent value="srs">
+          {srsStatus.state !== "idle" && (
+            <div className="mb-4 max-w-xl mx-auto">
+              <PersistenceStatusBanner status={srsStatus} compact />
+            </div>
+          )}
           {isLoading ? (
             <div className="py-12 text-center text-sm text-slate-500" role="status">Đang tải phiên ôn tập...</div>
           ) : loadError ? (
@@ -555,9 +721,8 @@ export default function VocabularyPage() {
                     setFlashcardMode("word_to_meaning");
                     setIsFlipped(false);
                   }}
-                  className={`px-3 py-1 rounded-lg font-medium transition-all ${
-                    flashcardMode === "word_to_meaning" ? "bg-white text-primary shadow-xs font-bold" : "text-slate-600 hover:text-slate-900"
-                  }`}
+                  className={`px-3 py-1 rounded-lg font-medium transition-all ${flashcardMode === "word_to_meaning" ? "bg-white text-primary shadow-sm font-bold" : "text-slate-600 hover:text-slate-900"
+                    }`}
                 >
                   Từ vựng → Nghĩa
                 </button>
@@ -567,9 +732,8 @@ export default function VocabularyPage() {
                     setFlashcardMode("meaning_to_word");
                     setIsFlipped(false);
                   }}
-                  className={`px-3 py-1 rounded-lg font-medium transition-all ${
-                    flashcardMode === "meaning_to_word" ? "bg-white text-primary shadow-xs font-bold" : "text-slate-600 hover:text-slate-900"
-                  }`}
+                  className={`px-3 py-1 rounded-lg font-medium transition-all ${flashcardMode === "meaning_to_word" ? "bg-white text-primary shadow-sm font-bold" : "text-slate-600 hover:text-slate-900"
+                    }`}
                 >
                   Nghĩa → Từ vựng
                 </button>
@@ -579,9 +743,8 @@ export default function VocabularyPage() {
                     setFlashcardMode("fill_in_blank");
                     setIsFlipped(false);
                   }}
-                  className={`px-3 py-1 rounded-lg font-medium transition-all ${
-                    flashcardMode === "fill_in_blank" ? "bg-white text-primary shadow-xs font-bold" : "text-slate-600 hover:text-slate-900"
-                  }`}
+                  className={`px-3 py-1 rounded-lg font-medium transition-all ${flashcardMode === "fill_in_blank" ? "bg-white text-primary shadow-sm font-bold" : "text-slate-600 hover:text-slate-900"
+                    }`}
                 >
                   Điền vào chỗ trống
                 </button>
@@ -591,9 +754,8 @@ export default function VocabularyPage() {
                     setFlashcardMode("audio_to_word");
                     setIsFlipped(false);
                   }}
-                  className={`px-3 py-1 rounded-lg font-medium transition-all ${
-                    flashcardMode === "audio_to_word" ? "bg-white text-primary shadow-xs font-bold" : "text-slate-600 hover:text-slate-900"
-                  }`}
+                  className={`px-3 py-1 rounded-lg font-medium transition-all ${flashcardMode === "audio_to_word" ? "bg-white text-primary shadow-sm font-bold" : "text-slate-600 hover:text-slate-900"
+                    }`}
                 >
                   Nghe âm → Từ
                 </button>
@@ -611,13 +773,12 @@ export default function VocabularyPage() {
                       <div className="space-y-4 w-full">
                         {activeLanguage === "de" && currentReview.vocabulary?.deArticle && (
                           <Badge
-                            className={`text-xs px-3 py-1 uppercase font-extrabold ${
-                              currentReview.vocabulary.deArticle === "der"
+                            className={`text-xs px-3 py-1 uppercase font-extrabold ${currentReview.vocabulary.deArticle === "der"
                                 ? "bg-blue-100 text-blue-800 border-blue-300"
                                 : currentReview.vocabulary.deArticle === "die"
-                                ? "bg-rose-100 text-rose-800 border-rose-300"
-                                : "bg-emerald-100 text-emerald-800 border-emerald-300"
-                            }`}
+                                  ? "bg-rose-100 text-rose-800 border-rose-300"
+                                  : "bg-emerald-100 text-emerald-800 border-emerald-300"
+                              }`}
                           >
                             {currentReview.vocabulary.deArticle} (Giống {currentReview.vocabulary.deArticle === "der" ? "Đực" : currentReview.vocabulary.deArticle === "die" ? "Cái" : "Trung"})
                           </Badge>
@@ -629,9 +790,9 @@ export default function VocabularyPage() {
                               : currentReview.vocabulary?.zhSimplified || currentReview.vocabulary?.word
                             : currentReview.vocabulary?.word}
                         </h2>
-                        {currentReview.vocabulary?.pronunciation && (
-                          <p className="text-base text-slate-600 font-medium tracking-wide">
-                            {currentReview.vocabulary.pronunciation}
+                        {getDisplayPronunciation(currentReview.vocabulary) && (
+                          <p className="text-base text-slate-600 font-medium font-mono tracking-wide">
+                            {getDisplayPronunciation(currentReview.vocabulary)}
                           </p>
                         )}
                         <div className="pt-1 flex items-center justify-center gap-2">
@@ -698,17 +859,15 @@ export default function VocabularyPage() {
                                     .filter(Boolean)
                                     .map((w) => (w[0] ? w[0].toUpperCase() + "_".repeat(Math.max(1, w.length - 1)) : ""))
                                     .join(" ");
-                                  return `Cấu trúc: ${masked}${
-                                    currentReview.vocabulary?.exampleTranslationVi
+                                  return `Cấu trúc: ${masked}${currentReview.vocabulary?.exampleTranslationVi
                                       ? ` (Ngữ cảnh: "${currentReview.vocabulary.exampleTranslationVi}")`
                                       : ""
-                                  }`;
+                                    }`;
                                 } else {
-                                  return `Gợi ý chi tiết: Bắt đầu bằng "${primary.slice(0, 3)}..."${
-                                    currentReview.vocabulary?.exampleSentence
+                                  return `Gợi ý chi tiết: Bắt đầu bằng "${primary.slice(0, 3)}..."${currentReview.vocabulary?.exampleSentence
                                       ? ` · Câu ví dụ: "${currentReview.vocabulary.exampleSentence}"`
                                       : ""
-                                  }`;
+                                    }`;
                                 }
                               })()}
                             </p>
@@ -733,7 +892,7 @@ export default function VocabularyPage() {
                                 <Button
                                   type="button"
                                   onClick={() => handleCheckMeaning()}
-                                  className="h-10 px-4 text-xs font-bold shrink-0 bg-primary hover:bg-primary/90 text-white shadow-xs"
+                                  className="h-10 px-4 text-xs font-bold shrink-0 bg-primary hover:bg-primary/90 text-white shadow-sm"
                                 >
                                   Kiểm tra
                                 </Button>
@@ -762,11 +921,10 @@ export default function VocabularyPage() {
                           {/* Feedback Banner */}
                           {meaningFeedback && (
                             <div
-                              className={`p-3.5 rounded-xl border text-xs text-left space-y-2 animate-in fade-in ${
-                                meaningFeedback.isCorrect
+                              className={`p-3.5 rounded-xl border text-xs text-left space-y-2 animate-in fade-in ${meaningFeedback.isCorrect
                                   ? "bg-emerald-50 border-emerald-200 text-emerald-950"
                                   : "bg-rose-50 border-rose-200 text-rose-950"
-                              }`}
+                                }`}
                             >
                               <div className="flex items-center gap-2 font-bold">
                                 {meaningFeedback.isCorrect ? (
@@ -787,7 +945,7 @@ export default function VocabularyPage() {
                                   <Button
                                     type="button"
                                     onClick={handleNextCardAfterCorrect}
-                                    className="w-full h-9 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white gap-1.5 shadow-xs"
+                                    className="w-full h-9 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white gap-1.5 shadow-sm"
                                   >
                                     <span>Qua thẻ tiếp theo</span>
                                     <ArrowRight className="h-3.5 w-3.5" />
@@ -850,10 +1008,11 @@ export default function VocabularyPage() {
                         <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100">
                           <h3 className="text-base sm:text-lg font-bold text-slate-900 leading-relaxed">
                             {currentReview.vocabulary?.exampleSentence
-                              ? currentReview.vocabulary.exampleSentence.replace(
-                                  new RegExp(currentReview.vocabulary.word, "gi"),
-                                  "_____"
-                                )
+                              ? maskVocabularyInSentence(
+                                currentReview.vocabulary.exampleSentence,
+                                currentReview.vocabulary,
+                                chineseScript
+                              )
                               : `[ _____ ] (${currentReview.vocabulary?.translationVi})`}
                           </h3>
                           {currentReview.vocabulary?.exampleTranslationVi && (
@@ -873,9 +1032,8 @@ export default function VocabularyPage() {
                             {hintStage === 1 && (
                               <p>
                                 {activeLanguage === "de"
-                                  ? `Từ gồm ${(currentReview.vocabulary?.word || "").replace(/^(der|die|das)\s+/i, "").length} chữ cái, ${
-                                      currentReview.vocabulary?.deArticle ? `mạo từ "${currentReview.vocabulary.deArticle}", ` : ""
-                                    }bắt đầu bằng chữ "${(currentReview.vocabulary?.word || "").replace(/^(der|die|das)\s+/i, "")[0] || ""}".`
+                                  ? `Từ gồm ${(currentReview.vocabulary?.word || "").replace(/^(der|die|das)\s+/i, "").length} chữ cái, ${currentReview.vocabulary?.deArticle ? `mạo từ "${currentReview.vocabulary.deArticle}", ` : ""
+                                  }bắt đầu bằng chữ "${(currentReview.vocabulary?.word || "").replace(/^(der|die|das)\s+/i, "")[0] || ""}".`
                                   : `Từ gồm ${(currentReview.vocabulary?.word || "").length} chữ, phiên âm "${currentReview.vocabulary?.pronunciation || ""}".`}
                               </p>
                             )}
@@ -910,7 +1068,7 @@ export default function VocabularyPage() {
                               type="button"
                               onClick={() => handleCheckFillIn()}
                               size="sm"
-                              className="h-10 px-4 text-xs font-bold shrink-0 shadow-xs"
+                              className="h-10 px-4 text-xs font-bold shrink-0 shadow-sm"
                             >
                               Kiểm tra
                             </Button>
@@ -939,11 +1097,10 @@ export default function VocabularyPage() {
                         {/* Feedback result */}
                         {checkFeedback?.isChecked && (
                           <div
-                            className={`p-3.5 rounded-xl border text-xs text-left space-y-1.5 animate-in fade-in ${
-                              checkFeedback.isCorrect
+                            className={`p-3.5 rounded-xl border text-xs text-left space-y-1.5 animate-in fade-in ${checkFeedback.isCorrect
                                 ? "bg-emerald-50 border-emerald-200 text-emerald-950"
                                 : "bg-red-50 border-red-200 text-red-950"
-                            }`}
+                              }`}
                           >
                             <div className="flex items-center gap-1.5 font-bold">
                               {checkFeedback.isCorrect ? (
@@ -1018,11 +1175,18 @@ export default function VocabularyPage() {
                   // BACK OF CARD
                   <div className="space-y-4 animate-in fade-in zoom-in-95 duration-200 w-full">
                     <div className="border-b border-slate-100 pb-3">
-                      {activeLanguage === "de" && currentReview.vocabulary?.deArticle && (
-                        <Badge className="text-xs px-2 py-0.5 uppercase mb-1" variant="outline">
-                          {currentReview.vocabulary.deArticle}
-                        </Badge>
-                      )}
+                      <div className="flex items-center justify-center gap-1.5 flex-wrap mb-1">
+                        {activeLanguage === "de" && currentReview.vocabulary?.deArticle && (
+                          <Badge className="text-xs px-2 py-0.5 uppercase" variant="outline">
+                            {currentReview.vocabulary.deArticle}
+                          </Badge>
+                        )}
+                        {formatPartOfSpeechVi(currentReview.vocabulary?.partOfSpeech) && (
+                          <Badge className="text-[11px] px-2 py-0.5 bg-slate-100 text-slate-700 border-slate-200" variant="outline">
+                            {formatPartOfSpeechVi(currentReview.vocabulary?.partOfSpeech)}
+                          </Badge>
+                        )}
+                      </div>
                       <h2 className={`text-3xl font-extrabold text-slate-900 ${activeLanguage === "zh" ? "font-chinese" : ""}`}>
                         {activeLanguage === "zh"
                           ? chineseScript === "traditional"
@@ -1030,9 +1194,9 @@ export default function VocabularyPage() {
                             : currentReview.vocabulary?.zhSimplified || currentReview.vocabulary?.word
                           : currentReview.vocabulary?.word}
                       </h2>
-                      {currentReview.vocabulary?.pronunciation && (
+                      {getDisplayPronunciation(currentReview.vocabulary) && (
                         <p className="text-sm text-slate-500 font-mono mt-0.5">
-                          {currentReview.vocabulary.pronunciation}
+                          {getDisplayPronunciation(currentReview.vocabulary)}
                         </p>
                       )}
                     </div>
@@ -1112,7 +1276,7 @@ export default function VocabularyPage() {
               ) : meaningFeedback?.isCorrect ? (
                 <Button
                   onClick={handleNextCardAfterCorrect}
-                  className="w-full text-xs font-bold py-5 bg-emerald-600 hover:bg-emerald-700 text-white gap-2 shadow-xs"
+                  className="w-full text-xs font-bold py-5 bg-emerald-600 hover:bg-emerald-700 text-white gap-2 shadow-sm"
                 >
                   <span>Qua thẻ tiếp theo</span>
                   <ArrowRight className="h-4 w-4" />
@@ -1157,18 +1321,35 @@ export default function VocabularyPage() {
           <div className="space-y-4">
             {/* Search, Topic Filters & Active Recall Tools */}
             <div className="flex flex-col sm:flex-row gap-3">
-              <div className="relative flex-1">
-                <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
-                <Input
-                  placeholder={
-                    activeLanguage === "de"
-                      ? "Tìm từ tiếng Đức (hỗ trợ ä, ö, ü, ß) hoặc nghĩa tiếng Việt..."
-                      : "Tìm chữ Hán, phiên âm Pinyin hoặc nghĩa tiếng Việt..."
-                  }
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  className="pl-9 text-xs"
-                />
+              <div className="relative flex-1 space-y-1.5">
+                <div className="relative">
+                  <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
+                  <Input
+                    placeholder={
+                      activeLanguage === "de"
+                        ? "Tìm từ tiếng Đức (hỗ trợ ä, ö, ü, ß) hoặc nghĩa tiếng Việt..."
+                        : "Tìm chữ Hán, phiên âm Pinyin hoặc nghĩa tiếng Việt..."
+                    }
+                    value={searchTerm}
+                    onChange={(e) => setSearchTerm(e.target.value)}
+                    className="pl-9 text-xs"
+                  />
+                </div>
+                {activeLanguage === "de" && (
+                  <div className="flex items-center gap-1 flex-wrap" aria-label="Phím tắt ký tự tiếng Đức">
+                    <span className="text-[11px] text-slate-400 mr-1">Chèn nhanh:</span>
+                    {["ä", "ö", "ü", "ß", "Ä", "Ö", "Ü"].map((ch) => (
+                      <button
+                        key={ch}
+                        type="button"
+                        onClick={() => setSearchTerm((prev) => `${prev}${ch}`)}
+                        className="h-6 min-w-[24px] rounded border border-slate-200 bg-white px-1.5 text-xs font-bold text-slate-700 hover:border-primary hover:bg-indigo-50"
+                      >
+                        {ch}
+                      </button>
+                    ))}
+                  </div>
+                )}
               </div>
 
               <select
@@ -1189,11 +1370,10 @@ export default function VocabularyPage() {
                 variant="outline"
                 size="sm"
                 onClick={() => setHideMeanings(!hideMeanings)}
-                className={`h-9 text-xs font-semibold gap-1.5 transition-all shrink-0 ${
-                  hideMeanings
-                    ? "bg-amber-100 border-amber-400 text-amber-900 shadow-xs"
+                className={`h-9 text-xs font-semibold gap-1.5 transition-all shrink-0 ${hideMeanings
+                    ? "bg-amber-100 border-amber-400 text-amber-900 shadow-sm"
                     : "text-slate-700 hover:bg-slate-50"
-                }`}
+                  }`}
                 title="Bật tính năng che nghĩa tiếng Việt để tự nhớ từ vựng"
               >
                 <BrainCircuit className="h-3.5 w-3.5 text-amber-600" />
@@ -1214,124 +1394,122 @@ export default function VocabularyPage() {
               <div className="space-y-6">
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                   {filteredItems.slice(0, visibleLimit).map((item) => (
-                  <Card
-                    key={item.id}
-                    onClick={() => setSelectedDetailItem(item)}
-                    className="border-slate-200 shadow-2xs hover:border-primary/50 hover:shadow-md transition-all cursor-pointer group"
-                  >
-                    <CardContent className="p-4 space-y-2">
-                      <div className="flex items-center justify-between">
-                        <div className="flex items-center gap-1.5">
-                          {activeLanguage === "de" && item.deArticle && (
-                            <Badge
-                              className={`text-[10px] py-0 px-1.5 uppercase font-bold ${
-                                item.deArticle === "der"
-                                  ? "bg-blue-100 text-blue-800"
-                                  : item.deArticle === "die"
-                                  ? "bg-rose-100 text-rose-800"
-                                  : "bg-emerald-100 text-emerald-800"
-                              }`}
-                            >
-                              {item.deArticle}
-                            </Badge>
-                          )}
-                          <h4 className="font-bold text-base text-slate-900 group-hover:text-primary transition-colors">
-                            {activeLanguage === "zh"
-                              ? chineseScript === "traditional"
-                                ? item.zhTraditional || item.word
-                                : item.zhSimplified || item.word
-                              : item.word}
-                          </h4>
-                        </div>
-                        <div className="flex items-center gap-1.5">
-                          <button
-                            type="button"
-                            onClick={(e) => toggleBookmark(item.id, e)}
-                            className={`p-1 rounded hover:bg-slate-100 transition-colors ${
-                              bookmarkedIds.has(item.id) ? "text-amber-500 fill-amber-500" : "text-slate-400"
-                            }`}
-                            title="Lưu từ yêu thích"
-                          >
-                            <Bookmark className="h-3.5 w-3.5" />
-                          </button>
-                          <AudioPronounceButton
-                            text={
-                              activeLanguage === "zh"
+                    <Card
+                      key={item.id}
+                      onClick={() => setSelectedDetailItem(item)}
+                      className="border-slate-200 shadow-sm hover:border-primary/50 hover:shadow-md transition-all cursor-pointer group"
+                    >
+                      <CardContent className="p-4 space-y-2">
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center gap-1.5">
+                            {activeLanguage === "de" && item.deArticle && (
+                              <Badge
+                                className={`text-[10px] py-0 px-1.5 uppercase font-bold ${item.deArticle === "der"
+                                    ? "bg-blue-100 text-blue-800"
+                                    : item.deArticle === "die"
+                                      ? "bg-rose-100 text-rose-800"
+                                      : "bg-emerald-100 text-emerald-800"
+                                  }`}
+                              >
+                                {item.deArticle}
+                              </Badge>
+                            )}
+                            <h4 className="font-bold text-base text-slate-900 group-hover:text-primary transition-colors">
+                              {activeLanguage === "zh"
                                 ? chineseScript === "traditional"
                                   ? item.zhTraditional || item.word
                                   : item.zhSimplified || item.word
-                                : item.word
-                            }
-                            language={activeLanguage}
-                            variant={chineseScript === "traditional" ? "taiwan" : "standard"}
-                            size="xs"
-                          />
-                          <Badge variant="outline" className="text-[10px]">
-                            {item.levelCode}
-                          </Badge>
-                        </div>
-                      </div>
-
-                      {hideMeanings && !revealedIds.has(item.id) ? (
-                        <button
-                          type="button"
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            toggleRevealMeaning(item.id);
-                          }}
-                          className="w-full text-left py-1 px-2 rounded-lg bg-amber-50/80 border border-amber-200 text-amber-900 font-semibold text-[11px] hover:bg-amber-100 transition-colors"
-                          title="Bấm để kiểm tra đáp án nghĩa tiếng Việt"
-                        >
-                          🔒 Bấm để xem nghĩa tiếng Việt
-                        </button>
-                      ) : (
-                        <p className="text-xs font-semibold text-primary">
-                          {item.translationVi}
-                        </p>
-                      )}
-
-                      {item.pronunciation && (
-                        <p className="text-[11px] text-slate-400 font-mono">
-                          {item.pronunciation}
-                        </p>
-                      )}
-
-                      {item.topic && (
-                        <p className="text-[10px] text-slate-400">
-                          Chủ đề: <span className="font-medium text-slate-600">{item.topic}</span>
-                        </p>
-                      )}
-
-                      {activeLanguage === "de" && item.dePlural && (
-                        <p className="text-[11px] text-slate-500">
-                          Số nhiều: <span className="font-semibold">{item.dePlural}</span>
-                        </p>
-                      )}
-
-                      {item.exampleSentence && (
-                        <div className="border-t border-slate-100 pt-2 text-[11px] text-slate-600">
-                          <div className="flex items-start justify-between gap-1.5">
-                            <p className="font-medium text-slate-800 leading-snug">{item.exampleSentence}</p>
+                                : item.word}
+                            </h4>
+                          </div>
+                          <div className="flex items-center gap-1.5">
+                            <button
+                              type="button"
+                              onClick={(e) => toggleBookmark(item.id, e)}
+                              className={`p-1 rounded hover:bg-slate-100 transition-colors ${bookmarkedIds.has(item.id) ? "text-amber-500 fill-amber-500" : "text-slate-400"
+                                }`}
+                              title="Lưu từ yêu thích"
+                            >
+                              <Bookmark className="h-3.5 w-3.5" />
+                            </button>
                             <AudioPronounceButton
-                              text={item.exampleSentence}
+                              text={
+                                activeLanguage === "zh"
+                                  ? chineseScript === "traditional"
+                                    ? item.zhTraditional || item.word
+                                    : item.zhSimplified || item.word
+                                  : item.word
+                              }
                               language={activeLanguage}
                               variant={chineseScript === "traditional" ? "taiwan" : "standard"}
                               size="xs"
-                              className="shrink-0"
                             />
+                            <Badge variant="outline" className="text-[10px]">
+                              {item.levelCode}
+                            </Badge>
                           </div>
-                          <p className="text-slate-400 mt-0.5">{item.exampleTranslationVi}</p>
                         </div>
-                      )}
 
-                      {item.sourcePage && (
-                        <div className="border-t border-slate-50 pt-1.5 flex items-center justify-between text-[10px] text-slate-400">
-                          <span>Nguồn: p.{item.sourcePage}</span>
-                          <span className="text-primary group-hover:underline">Chi tiết →</span>
-                        </div>
-                      )}
-                    </CardContent>
-                  </Card>
+                        {hideMeanings && !revealedIds.has(item.id) ? (
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              toggleRevealMeaning(item.id);
+                            }}
+                            className="w-full text-left py-1 px-2 rounded-lg bg-amber-50/80 border border-amber-200 text-amber-900 font-semibold text-[11px] hover:bg-amber-100 transition-colors"
+                            title="Bấm để kiểm tra đáp án nghĩa tiếng Việt"
+                          >
+                            🔒 Bấm để xem nghĩa tiếng Việt
+                          </button>
+                        ) : (
+                          <p className="text-xs font-semibold text-primary">
+                            {item.translationVi}
+                          </p>
+                        )}
+
+                        {getDisplayPronunciation(item) && (
+                          <p className="text-[11px] text-slate-400 font-mono">
+                            {getDisplayPronunciation(item)}
+                          </p>
+                        )}
+
+                        {item.topic && (
+                          <p className="text-[10px] text-slate-400">
+                            Chủ đề: <span className="font-medium text-slate-600">{item.topic}</span>
+                          </p>
+                        )}
+
+                        {activeLanguage === "de" && item.dePlural && (
+                          <p className="text-[11px] text-slate-500">
+                            Số nhiều: <span className="font-semibold">{item.dePlural}</span>
+                          </p>
+                        )}
+
+                        {item.exampleSentence && (
+                          <div className="border-t border-slate-100 pt-2 text-[11px] text-slate-600">
+                            <div className="flex items-start justify-between gap-1.5">
+                              <p className="font-medium text-slate-800 leading-snug">{item.exampleSentence}</p>
+                              <AudioPronounceButton
+                                text={item.exampleSentence}
+                                language={activeLanguage}
+                                variant={chineseScript === "traditional" ? "taiwan" : "standard"}
+                                size="xs"
+                                className="shrink-0"
+                              />
+                            </div>
+                            <p className="text-slate-400 mt-0.5">{item.exampleTranslationVi}</p>
+                          </div>
+                        )}
+
+                        {item.sourcePage && (
+                          <div className="border-t border-slate-50 pt-1.5 flex items-center justify-between text-[10px] text-slate-400">
+                            <span>Nguồn: p.{item.sourcePage}</span>
+                            <span className="text-primary group-hover:underline">Chi tiết →</span>
+                          </div>
+                        )}
+                      </CardContent>
+                    </Card>
                   ))}
                 </div>
 
@@ -1361,13 +1539,12 @@ export default function VocabularyPage() {
               <div className="flex items-center gap-2">
                 {selectedDetailItem?.deArticle && (
                   <Badge
-                    className={`text-xs px-2 py-0.5 uppercase font-extrabold ${
-                      selectedDetailItem.deArticle === "der"
+                    className={`text-xs px-2 py-0.5 uppercase font-extrabold ${selectedDetailItem.deArticle === "der"
                         ? "bg-blue-100 text-blue-800 border-blue-300"
                         : selectedDetailItem.deArticle === "die"
-                        ? "bg-rose-100 text-rose-800 border-rose-300"
-                        : "bg-emerald-100 text-emerald-800 border-emerald-300"
-                    }`}
+                          ? "bg-rose-100 text-rose-800 border-rose-300"
+                          : "bg-emerald-100 text-emerald-800 border-emerald-300"
+                      }`}
                   >
                     {selectedDetailItem.deArticle} (Giống {selectedDetailItem.deArticle === "der" ? "Đực" : selectedDetailItem.deArticle === "die" ? "Cái" : "Trung"})
                   </Badge>
@@ -1375,26 +1552,50 @@ export default function VocabularyPage() {
                 <DialogTitle className="text-2xl font-bold text-slate-900">
                   {activeLanguage === "zh"
                     ? (chineseScript === "traditional"
-                        ? selectedDetailItem?.zhTraditional || selectedDetailItem?.word
-                        : selectedDetailItem?.zhSimplified || selectedDetailItem?.word)
+                      ? selectedDetailItem?.zhTraditional || selectedDetailItem?.word
+                      : selectedDetailItem?.zhSimplified || selectedDetailItem?.word)
                     : selectedDetailItem?.word}
                 </DialogTitle>
                 <AudioPronounceButton
-                  text={selectedDetailItem?.word || ""}
+                  text={
+                    activeLanguage === "zh"
+                      ? chineseScript === "traditional"
+                        ? selectedDetailItem?.zhTraditional || selectedDetailItem?.word || ""
+                        : selectedDetailItem?.zhSimplified || selectedDetailItem?.word || ""
+                      : selectedDetailItem?.word || ""
+                  }
                   language={activeLanguage}
+                  variant={chineseScript === "traditional" ? "taiwan" : "standard"}
                   size="sm"
                 />
               </div>
-              <Badge variant="outline" className="text-xs">
-                {selectedDetailItem?.levelCode}
-              </Badge>
+              <div className="flex items-center gap-1.5">
+                {formatPartOfSpeechVi(selectedDetailItem?.partOfSpeech) && (
+                  <Badge variant="secondary" className="text-[11px]">
+                    {formatPartOfSpeechVi(selectedDetailItem?.partOfSpeech)}
+                  </Badge>
+                )}
+                <Badge variant="outline" className="text-xs">
+                  {selectedDetailItem?.levelCode}
+                </Badge>
+              </div>
             </div>
-            {selectedDetailItem?.pronunciation && (
-              <p className="text-sm font-mono text-slate-500">{selectedDetailItem.pronunciation}</p>
+            {getDisplayPronunciation(selectedDetailItem) && (
+              <p className="text-sm font-mono text-slate-500">
+                {selectedDetailItem?.languageCode === "de" ? "IPA: " : "Pinyin: "}
+                {getDisplayPronunciation(selectedDetailItem)}
+              </p>
             )}
-            {selectedDetailItem?.pronunciationIpa && (
-              <p className="text-xs font-mono text-slate-400">IPA: {selectedDetailItem.pronunciationIpa}</p>
-            )}
+            {selectedDetailItem?.languageCode === "zh" &&
+              selectedDetailItem.zhSimplified &&
+              selectedDetailItem.zhTraditional &&
+              selectedDetailItem.zhSimplified !== selectedDetailItem.zhTraditional && (
+                <p className="text-xs text-slate-500">
+                  Giản thể: <span className="font-semibold text-slate-800">{selectedDetailItem.zhSimplified}</span>
+                  {" · "}
+                  Phồn thể: <span className="font-semibold text-slate-800">{selectedDetailItem.zhTraditional}</span>
+                </p>
+              )}
           </DialogHeader>
 
           <div className="space-y-4 py-2 text-xs">
@@ -1425,6 +1626,7 @@ export default function VocabularyPage() {
                   <AudioPronounceButton
                     text={selectedDetailItem.exampleSentence}
                     language={activeLanguage}
+                    variant={chineseScript === "traditional" ? "taiwan" : "standard"}
                     size="xs"
                   />
                 </div>
@@ -1446,10 +1648,16 @@ export default function VocabularyPage() {
                   {selectedDetailItem?.sourceDocId === "src_doc_german_5555_a1_b1"
                     ? "Tự Luyện 5555+ Từ Vựng Tiếng Đức Thông Dụng (A1-B1)"
                     : selectedDetailItem?.sourceDocId === "src_doc_chinese_ctihsk_1_9"
-                    ? "Từ Vựng HSK 1-9 - Tiếng Trung CTI HSK (3.0)"
-                    : "Ngân Hàng Học Liệu Chuẩn ChMany"}
+                      ? "Từ Vựng HSK 1-9 - Tiếng Trung CTI HSK (3.0)"
+                      : `Ngân Hàng Học Liệu Chuẩn ${siteConfig.name}`}
                 </span>
               </p>
+              {selectedDetailItem?.zhZhuyin && (
+                <p>
+                  <span className="text-slate-400">Chú âm Zhuyin (Bopomofo): </span>
+                  <span className="font-semibold text-slate-800">{selectedDetailItem.zhZhuyin}</span>
+                </p>
+              )}
               {selectedDetailItem?.sourcePage && (
                 <p>
                   <span className="text-slate-400">Trang tài liệu gốc: </span>

@@ -3,7 +3,8 @@
 import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
-import { useAuthStore } from "@/stores/auth-store";
+import { useRouteLanguage } from "@/hooks/use-route-language";
+import { siteConfig } from "@/config/site";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -31,7 +32,7 @@ export function AIPersonalTutorDrawer({
   initialQuery,
   lessonId,
 }: AIPersonalTutorDrawerProps) {
-  const { activeLanguage } = useAuthStore();
+  const { activeLanguage } = useRouteLanguage();
   const [tab, setTab] = useState<"chat" | "sentence">("chat");
   const [mounted, setMounted] = useState(false);
 
@@ -50,8 +51,8 @@ export function AIPersonalTutorDrawer({
       role: "assistant",
       content:
         activeLanguage === "de"
-          ? "Hallo! Mình là Trợ Lý Gia Sư Tiếng Đức ChMany. Bạn có thắc mắc gì về ngữ pháp (Akkusativ, Dativ, Perfekt), mạo từ der/die/das hay muốn luyện tập gì hôm nay?"
-          : "你好！Mình là Trợ Lý Học Tiếng Trung ChMany. Bạn cần giải thích chữ Hán, Pinyin, thanh điệu hay cấu trúc ngữ pháp nào?",
+          ? `Hallo! Mình là Trợ Lý Gia Sư Tiếng Đức ${siteConfig.name}. Bạn có thắc mắc gì về ngữ pháp (Akkusativ, Dativ, Perfekt), mạo từ der/die/das hay muốn luyện tập gì hôm nay?`
+          : `你好！Mình là Trợ Lý Học Tiếng Trung ${siteConfig.name}. Bạn cần giải thích chữ Hán, Pinyin, thanh điệu hay cấu trúc ngữ pháp nào?`,
       followUps:
         activeLanguage === "de"
           ? ["Giải thích cách Akkusativ", "Phân biệt der, die, das", "Quy tắc vị trí động từ"]
@@ -169,7 +170,7 @@ export function AIPersonalTutorDrawer({
 
   const modalContent = (
     <div
-      className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 p-3 sm:p-4 backdrop-blur-xs animate-in fade-in cursor-pointer select-auto"
+      className="fixed inset-0 z-[9999] flex items-center justify-center bg-black/60 p-3 sm:p-4 backdrop-blur-sm animate-in fade-in cursor-pointer select-auto"
       onClick={onClose}
       aria-modal="true"
       role="dialog"
@@ -205,7 +206,7 @@ export function AIPersonalTutorDrawer({
               e.stopPropagation();
               onClose();
             }}
-            className="flex items-center gap-1.5 rounded-xl bg-white/15 hover:bg-white/25 active:bg-white/35 px-3 py-1.5 text-xs font-bold text-white transition-all cursor-pointer border border-white/20 select-none shadow-xs"
+            className="flex items-center gap-1.5 rounded-xl bg-white/15 hover:bg-white/25 active:bg-white/35 px-3 py-1.5 text-xs font-bold text-white transition-all cursor-pointer border border-white/20 select-none shadow-sm"
             title="Đóng cửa sổ (Phím Esc hoặc click bên ngoài)"
             aria-label="Đóng cửa sổ Gia Sư AI"
           >
@@ -220,7 +221,7 @@ export function AIPersonalTutorDrawer({
             type="button"
             onClick={() => setTab("chat")}
             className={`flex-1 rounded-lg py-2 flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-              tab === "chat" ? "bg-white text-indigo-700 shadow-2xs font-bold" : "text-slate-600 hover:text-slate-900"
+              tab === "chat" ? "bg-white text-indigo-700 shadow-sm font-bold" : "text-slate-600 hover:text-slate-900"
             }`}
           >
             <MessageSquare className="h-3.5 w-3.5" />
@@ -230,7 +231,7 @@ export function AIPersonalTutorDrawer({
             type="button"
             onClick={() => setTab("sentence")}
             className={`flex-1 rounded-lg py-2 flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-              tab === "sentence" ? "bg-white text-indigo-700 shadow-2xs font-bold" : "text-slate-600 hover:text-slate-900"
+              tab === "sentence" ? "bg-white text-indigo-700 shadow-sm font-bold" : "text-slate-600 hover:text-slate-900"
             }`}
           >
             <Wand2 className="h-3.5 w-3.5" />
@@ -273,7 +274,7 @@ export function AIPersonalTutorDrawer({
                               key={cIdx}
                               href={c.url || "#"}
                               onClick={onClose}
-                              className="inline-flex items-center gap-1 rounded-md bg-white px-2 py-0.5 text-[10px] font-semibold text-indigo-700 border border-indigo-200 hover:bg-indigo-50 shadow-2xs"
+                              className="inline-flex items-center gap-1 rounded-md bg-white px-2 py-0.5 text-[10px] font-semibold text-indigo-700 border border-indigo-200 hover:bg-indigo-50 shadow-sm"
                             >
                               <BookOpen className="h-3 w-3" />
                               <span>{c.title}</span>

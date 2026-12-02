@@ -2,12 +2,20 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured, authUnavailableMessage, getSiteUrl } from "@/lib/supabase/config";
+import { enforceRateLimit } from "@/lib/security/rate-limit";
 
 const ResendSchema = z.object({
   email: z.string().email("Địa chỉ email không hợp lệ").max(254),
 });
 
 export async function POST(request: NextRequest) {
+  const limited = enforceRateLimit(request, {
+    namespace: "auth:resend-verification",
+    limit: 5,
+    windowMs: 15 * 60 * 1000,
+  });
+  if (limited) return limited;
+
   const rawBody = await request.json().catch(() => ({}));
   const parsed = ResendSchema.safeParse(rawBody);
   if (!parsed.success) {
@@ -34,7 +42,7 @@ export async function POST(request: NextRequest) {
 
     if (error) {
       return NextResponse.json(
-        { error: error.message || "Không thể gửi lại email xác nhận lúc này." },
+        { error: "Không thể gửi lại email xác nhận lúc này. Vui lòng thử lại sau." },
         { status: 400 }
       );
     }
@@ -42,7 +50,8 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(
       {
         success: true,
-        message: "Đã gửi lại email xác nhận. Vui lòng kiểm tra hộp thư đến và cả thư mục Spam / Thư rác.",
+        message:
+          "Nếu email hợp lệ và chưa được kích hoạt, liên kết xác nhận đã được gửi lại. Vui lòng kiểm tra hộp thư đến và thư mục Spam.",
       },
       { status: 200 }
     );
@@ -50,4 +59,3 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ error: authUnavailableMessage }, { status: 503 });
   }
 }
-

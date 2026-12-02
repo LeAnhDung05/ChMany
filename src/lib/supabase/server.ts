@@ -4,12 +4,12 @@ import {
   isSupabaseConfigured,
   getSupabaseUrl,
   getSupabaseAnonKey,
-  getSupabaseSecretKey,
 } from "@/lib/supabase/config";
+import { createAdminClient as createStrictAdminClient } from "@/lib/supabase/admin";
 
 /**
  * Creates a cookie-backed Supabase server client for Server Components,
- * Route Handlers, and Server Actions.
+ * Route Handlers, and Server Actions using the modern @supabase/ssr getAll/setAll API.
  */
 export function createClient() {
   const cookieStore = cookies();
@@ -22,22 +22,17 @@ export function createClient() {
 
   return createServerClient(supabaseUrl, supabaseKey, {
     cookies: {
-      get(name: string) {
-        return cookieStore.get(name)?.value;
+      getAll() {
+        return cookieStore.getAll();
       },
-      set(name: string, value: string, options: CookieOptions) {
+      setAll(cookiesToSet: { name: string; value: string; options: CookieOptions }[]) {
         try {
-          cookieStore.set({ name, value, ...options });
+          cookiesToSet.forEach(({ name, value, options }) => {
+            cookieStore.set(name, value, options);
+          });
         } catch {
-          // Can be called from a Server Component.
-          // Ignored if refreshed/handled by middleware.
-        }
-      },
-      remove(name: string, options: CookieOptions) {
-        try {
-          cookieStore.set({ name, value: "", ...options });
-        } catch {
-          // Can be called from a Server Component.
+          // Called from a Server Component where setting cookies is disallowed.
+          // Middleware refreshes expiring session cookies automatically.
         }
       },
     },
@@ -45,25 +40,9 @@ export function createClient() {
 }
 
 /**
- * Creates an admin / service-role Supabase server client for trusted operations.
- * Uses SUPABASE_SECRET_KEY or SUPABASE_SERVICE_ROLE_KEY.
- * Falls back to anon key if secret key is not set.
+ * Elevated server-only admin client wrapper.
+ * Strictly requires SUPABASE_SECRET_KEY / SUPABASE_SERVICE_ROLE_KEY and never falls back to anon.
  */
 export function createAdminClient() {
-  const supabaseUrl = getSupabaseUrl();
-  const secretKey = getSupabaseSecretKey() || getSupabaseAnonKey();
-
-  if (!isSupabaseConfigured() || !supabaseUrl || !secretKey) {
-    throw new Error("Supabase is not configured.");
-  }
-
-  return createServerClient(supabaseUrl, secretKey, {
-    cookies: {
-      get() {
-        return undefined;
-      },
-      set() {},
-      remove() {},
-    },
-  });
+  return createStrictAdminClient();
 }

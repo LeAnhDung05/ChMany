@@ -6,20 +6,13 @@ import {
   Clock3,
   XCircle,
   ShieldAlert,
-  BrainCircuit,
-  Award,
-  Headphones,
-  PenTool,
-  Mic,
-  Users,
-  CreditCard,
   FileCheck,
 } from "lucide-react";
 
 export const metadata = {
-  title: `Trạng thái tính năng - ${siteConfig.name}`,
+  title: "Trạng thái tính năng",
   description:
-    "Báo cáo minh bạch về các tính năng đang hoạt động, đang phát triển và chưa khả dụng trên nền tảng ChMany.",
+    `Báo cáo minh bạch về các tính năng đang hoạt động, đang phát triển và chưa khả dụng trên nền tảng ${siteConfig.name}.`,
 };
 
 const featureGroups = [
@@ -48,8 +41,8 @@ const featureGroups = [
         desc: "Trong trang luyện nói, học viên có thể thu âm qua micro trình duyệt và nghe lại trên thiết bị. Dữ liệu âm thanh lưu tạm trong bộ nhớ trình duyệt, tuyệt đối không gửi lên máy chủ.",
       },
       {
-        title: "GameZone 4 mini-game tương tác",
-        desc: "Trải nghiệm trực tiếp các trò chơi ngôn ngữ: Word Master, Sentence Builder, Speed Match, Listening Detective theo từng phiên chơi độc lập.",
+        title: "Phản xạ từ vựng 60s & Trung tâm luyện tập",
+        desc: "Luyện tập phản xạ nhanh 60 giây và 10 dạng bài tập chủ động (sắp xếp câu, điền khuyết, dịch câu, nghe chọn đáp án) trực tiếp từ kho học liệu.",
       },
       {
         title: "Tách biệt dữ liệu ngôn ngữ độc lập",
@@ -65,6 +58,10 @@ const featureGroups = [
     tone: "border-amber-200 bg-amber-50/70 text-amber-950",
     description: "Các tính năng đang hoàn thiện hạ tầng kỹ thuật hoặc đang trong giai đoạn thử nghiệm:",
     items: [
+      {
+        title: "GameZone mini-game tương tác (Phiên chơi trực tuyến)",
+        desc: "Sảnh trò chơi và ngân hàng câu hỏi cho Word Master, Sentence Builder, Listening Detective đã được xây dựng; phiên chơi trực tuyến trên môi trường triển khai đang tạm khóa để hoàn tất lưu trữ bền vững.",
+      },
       {
         title: "Tự động lưu bài thi mỗi 15 giây (Autosave)",
         desc: "Hệ thống tự động lưu câu trả lời vào LocalStorage của trình duyệt mỗi 15 giây để phòng sự cố tải lại trang. Tính năng đồng bộ bản nháp lên cơ sở dữ liệu đám mây đa thiết bị đang phát triển.",
@@ -101,7 +98,7 @@ const featureGroups = [
     items: [
       {
         title: "SRS 9 chế độ luyện tập",
-        desc: "Hệ thống không hỗ trợ 9 chế độ như một số tài liệu quảng bá trước đây. Số chế độ flashcard thực tế hiện có là 4 chế độ.",
+        desc: "Phiên bản hiện tại hỗ trợ 4 chế độ flashcard cốt lõi (Từ sang nghĩa, Nghĩa sang từ, Điền từ, Nghe đoán từ); các chế độ mở rộng hơn chưa triển khai.",
       },
       {
         title: "AI phân tích phát âm & nhận diện giọng nói",
@@ -186,7 +183,7 @@ const claimsAudit = [
 
 export default function FeaturesPage() {
   return (
-    <main className="container max-w-5xl space-y-12 px-4 py-16 sm:px-8">
+    <div className="container max-w-5xl space-y-12 px-4 py-16 sm:px-8">
       {/* 1. HEADER */}
       <header className="mx-auto max-w-3xl space-y-4 text-center">
         <Badge variant="outline" className="text-xs px-3 py-1 font-semibold border-primary/30 text-primary">
@@ -238,7 +235,7 @@ export default function FeaturesPage() {
       </div>
 
       {/* 3. CLAIMS AUDIT TABLE */}
-      <section className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-xs space-y-6">
+      <section className="rounded-2xl border border-slate-200 bg-white p-6 sm:p-8 shadow-sm space-y-6">
         <div className="space-y-2">
           <h2 className="text-xl font-bold text-slate-900 flex items-center gap-2">
             <FileCheck className="h-5 w-5 text-primary" />
@@ -305,6 +302,6 @@ export default function FeaturesPage() {
           Điều khoản sử dụng →
         </Link>
       </nav>
-    </main>
+    </div>
   );
 }

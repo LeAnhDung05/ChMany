@@ -1,31 +1,42 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import Link from "next/link";
 import { useAuthStore } from "@/stores/auth-store";
-import { useRouteLanguage } from "@/hooks/use-route-language";
-import { repository } from "@/lib/db/repository";
+import { browserLearningClient } from "@/lib/db/browser-learning-client";
 import { ExamResult } from "@/types";
+import {
+  classifyPersistenceError,
+  PersistenceStatusBanner,
+  type PersistenceStatusInfo,
+} from "@/components/shared/PersistenceStatusBanner";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { formatDate } from "@/lib/utils";
-import { Award, CheckCircle2, XCircle, ArrowRight, Calendar, Clock } from "lucide-react";
+import { Award, ArrowRight, Calendar } from "lucide-react";
 
 export default function ExamHistoryPage() {
   const { user } = useAuthStore();
-  const { activeLanguage, setActiveLanguage } = useRouteLanguage();
   const [results, setResults] = useState<ExamResult[]>([]);
   const [selectedLanguage, setSelectedLanguage] = useState<"all" | "de" | "zh">("all");
+  const [statusInfo, setStatusInfo] = useState<PersistenceStatusInfo>({ state: "idle" });
+
+  const load = useCallback(async () => {
+    if (!user) return;
+    setStatusInfo({ state: "syncing", message: "Đang tải lịch sử bài thi..." });
+    try {
+      const data = await browserLearningClient.getExamResultsByUser();
+      setResults(data);
+      setStatusInfo({ state: "idle" });
+    } catch (err) {
+      setStatusInfo(classifyPersistenceError(err));
+    }
+  }, [user]);
 
   useEffect(() => {
-    async function load() {
-      if (!user) return;
-      const data = await repository.getExamResultsByUserId(user.id);
-      setResults(data);
-    }
-    load();
-  }, [user]);
+    void load();
+  }, [load]);
 
   const filteredResults = results.filter((r) => {
     if (selectedLanguage === "all") return true;
@@ -35,6 +46,9 @@ export default function ExamHistoryPage() {
   return (
     <div className="space-y-8">
       {/* Header */}
+      {statusInfo.state !== "idle" && (
+        <PersistenceStatusBanner status={statusInfo} onRetry={() => void load()} />
+      )}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
@@ -49,25 +63,22 @@ export default function ExamHistoryPage() {
         <div className="flex rounded-lg border border-slate-200 bg-slate-50 p-1 text-xs">
           <button
             onClick={() => setSelectedLanguage("all")}
-            className={`px-3 py-1 rounded-md font-semibold transition-all ${
-              selectedLanguage === "all" ? "bg-white text-primary shadow-xs" : "text-slate-600"
-            }`}
+            className={`px-3 py-1 rounded-md font-semibold transition-all ${selectedLanguage === "all" ? "bg-white text-primary shadow-sm" : "text-slate-600"
+              }`}
           >
             Tất cả bài thi
           </button>
           <button
             onClick={() => setSelectedLanguage("de")}
-            className={`px-3 py-1 rounded-md font-semibold transition-all ${
-              selectedLanguage === "de" ? "bg-amber-500 text-white" : "text-slate-600"
-            }`}
+            className={`px-3 py-1 rounded-md font-semibold transition-all ${selectedLanguage === "de" ? "bg-amber-500 text-white" : "text-slate-600"
+              }`}
           >
             🇩🇪 Tiếng Đức
           </button>
           <button
             onClick={() => setSelectedLanguage("zh")}
-            className={`px-3 py-1 rounded-md font-semibold transition-all ${
-              selectedLanguage === "zh" ? "bg-red-600 text-white" : "text-slate-600"
-            }`}
+            className={`px-3 py-1 rounded-md font-semibold transition-all ${selectedLanguage === "zh" ? "bg-red-600 text-white" : "text-slate-600"
+              }`}
           >
             🇨🇳 Tiếng Trung
           </button>
@@ -77,7 +88,7 @@ export default function ExamHistoryPage() {
       {filteredResults.length > 0 ? (
         <div className="space-y-4">
           {filteredResults.map((r) => (
-            <Card key={r.id} className="border-slate-200 shadow-2xs hover:border-primary/50 transition-all">
+            <Card key={r.id} className="border-slate-200 shadow-sm hover:border-primary/50 transition-all">
               <CardContent className="p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div className="space-y-1.5">
                   <div className="flex items-center gap-2">
@@ -89,8 +100,8 @@ export default function ExamHistoryPage() {
                         r.gradingStatus === "pending_review"
                           ? "bg-amber-600 text-white text-[10px]"
                           : r.isPassed
-                          ? "bg-emerald-600 text-white text-[10px]"
-                          : "bg-rose-600 text-white text-[10px]"
+                            ? "bg-emerald-600 text-white text-[10px]"
+                            : "bg-rose-600 text-white text-[10px]"
                       }
                     >
                       {r.gradingStatus === "pending_review" ? `Chờ chấm (${r.pendingReviewCount ?? 0})` : r.isPassed ? "Đạt" : "Chưa đạt"}

@@ -1,46 +1,33 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { CurriculumHeader } from "@/components/admin/curriculum/CurriculumHeader";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import {
-  Layers,
   Search,
-  Filter,
-  CheckCircle2,
-  XCircle,
-  HelpCircle,
-  FileText,
-  BookOpen,
   Eye,
   Info,
-  ShieldCheck,
 } from "lucide-react";
 import {
   CurriculumCoverage,
-  CurriculumObjective,
-  CurriculumRequirement,
   LanguageCode,
-  CurriculumFramework,
-  CurriculumSkill,
 } from "@/types";
 
 export default function CurriculumCoveragePage() {
   const [loading, setLoading] = useState(true);
   const [language, setLanguage] = useState<LanguageCode | "all">("all");
   const [framework, setFramework] = useState<string>("all");
-  const [level, setLevel] = useState<string>("all");
+  const [level] = useState<string>("all");
   const [skill, setSkill] = useState<string>("all");
   const [searchKeyword, setSearchKeyword] = useState<string>("");
 
   const [coverages, setCoverages] = useState<CurriculumCoverage[]>([]);
-  const [requirements, setRequirements] = useState<CurriculumRequirement[]>([]);
   const [selectedCoverage, setSelectedCoverage] = useState<CurriculumCoverage | null>(null);
 
-  const fetchCoverageData = async () => {
+  const fetchCoverageData = useCallback(async () => {
     setLoading(true);
     try {
       const params = new URLSearchParams();
@@ -53,18 +40,17 @@ export default function CurriculumCoveragePage() {
       const data = await res.json();
       if (data.success) {
         setCoverages(data.coverages || []);
-        setRequirements(data.requirements || []);
       }
     } catch (e) {
       console.error("Failed to load coverage matrix:", e);
     } finally {
       setLoading(false);
     }
-  };
+  }, [language, framework, level, skill]);
 
   useEffect(() => {
-    fetchCoverageData();
-  }, [language, framework, level, skill]);
+    void fetchCoverageData();
+  }, [fetchCoverageData]);
 
   const filteredCoverages = coverages.filter((cov) => {
     if (!searchKeyword) return true;
@@ -81,7 +67,7 @@ export default function CurriculumCoveragePage() {
       <CurriculumHeader onRefresh={fetchCoverageData} isRefreshing={loading} />
 
       {/* Filter and Search Bar */}
-      <Card className="p-4 bg-white border-slate-200/80 shadow-xs space-y-3">
+      <Card className="p-4 bg-white border-slate-200/80 shadow-sm space-y-3">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-3">
           <div className="flex-1 relative">
             <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
@@ -170,7 +156,7 @@ export default function CurriculumCoveragePage() {
                   className={`p-4 rounded-xl border transition-all cursor-pointer bg-white ${
                     isSelected
                       ? "border-indigo-500 ring-2 ring-indigo-500/10 shadow-sm"
-                      : "border-slate-200/80 hover:border-indigo-200 shadow-xs"
+                      : "border-slate-200/80 hover:border-indigo-200 shadow-sm"
                   }`}
                 >
                   <div className="flex items-start justify-between gap-3 mb-2">
@@ -254,7 +240,7 @@ export default function CurriculumCoveragePage() {
         {/* Detailed Inspection Drawer / Side Panel (1 Col) */}
         <div>
           {selectedCoverage ? (
-            <Card className="p-5 bg-white border-slate-200/80 shadow-xs space-y-4 sticky top-6">
+            <Card className="p-5 bg-white border-slate-200/80 shadow-sm space-y-4 sticky top-6">
               <div className="flex items-start justify-between pb-3 border-b border-slate-100">
                 <div>
                   <h3 className="text-sm font-bold text-slate-900">{selectedCoverage.topic}</h3>

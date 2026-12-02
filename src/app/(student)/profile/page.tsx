@@ -1,109 +1,192 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
+import Link from "next/link";
 import { useAuthStore } from "@/stores/auth-store";
+import { siteConfig } from "@/config/site";
+import { browserLearningClient } from "@/lib/db/browser-learning-client";
+import {
+  classifyPersistenceError,
+  PersistenceStatusBanner,
+  type PersistenceStatusInfo,
+} from "@/components/shared/PersistenceStatusBanner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
-  User,
-  Mail,
-  Languages,
   CheckCircle2,
-  ShieldCheck,
   Save,
-  Globe2,
   Crown,
-  Zap,
-  Flame,
   FileDown,
-  Trash2,
   AlertTriangle,
   Lock,
+  ShieldCheck,
 } from "lucide-react";
-import { isUserPro } from "@/lib/subscription";
+import {
+  formatVnd,
+  isUserLifetimePro,
+  isUserPro,
+  LIFETIME_PRO_PRICE_VND,
+} from "@/lib/subscription";
+import { UpgradeModal } from "@/components/subscription/UpgradeModal";
 
 export default function ProfilePage() {
-  const { user, setUser, enrollments } = useAuthStore();
-  const [fullName, setFullName] = useState(user?.fullName || "Nguyễn Văn Đức");
+  const { user, setUser, setEnrollments } = useAuthStore();
+  const [fullName, setFullName] = useState(user?.fullName || `Học viên ${siteConfig.name}`);
   const [chineseScript, setChineseScript] = useState<"simplified" | "traditional">(
     user?.preferredChineseScript || "simplified"
   );
-  const [savedSuccess, setSavedSuccess] = useState(false);
-  const [actionMessage, setActionMessage] = useState<{ text: string; type: "success" | "error" } | null>(null);
-  const [isDeletingVoice, setIsDeletingVoice] = useState(false);
+  const [timezone, setTimezone] = useState(user?.timezone || "Asia/Ho_Chi_Minh");
+  const [isSavingProfile, setIsSavingProfile] = useState(false);
+  const [profileStatus, setProfileStatus] = useState<PersistenceStatusInfo>({ state: "idle" });
+  const [actionMessage, setActionMessage] = useState<{
+    text: string;
+    type: "success" | "error";
+  } | null>(null);
   const [isExporting, setIsExporting] = useState(false);
+  const [isRequestingDeletion, setIsRequestingDeletion] = useState(false);
+  const [upgradeModalOpen, setUpgradeModalOpen] = useState(false);
+
+  useEffect(() => {
+    if (user) {
+      setFullName(user.fullName);
+      setChineseScript(user.preferredChineseScript);
+      if (user.timezone) setTimezone(user.timezone);
+    }
+  }, [user]);
+
+  if (!user) {
+    return (
+      <div className="mx-auto max-w-3xl space-y-6">
+        <div>
+          <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+            Cài Đặt Hồ Sơ &amp; Tùy Chọn Học Tập
+          </h1>
+          <p className="mt-1 text-xs text-slate-600">
+            Đăng nhập để quản lý hồ sơ, chữ viết tiếng Trung (Giản thể / Phồn thể), múi giờ chuỗi ngày học và xuất dữ liệu cá nhân.
+          </p>
+        </div>
+        <Card className="border-amber-200 bg-amber-50/60">
+          <CardHeader>
+            <div className="mb-2 flex h-11 w-11 items-center justify-center rounded-xl bg-amber-100 text-amber-800">
+              <Lock className="h-5 w-5" />
+            </div>
+            <CardTitle>Yêu cầu đăng nhập tài khoản học viên</CardTitle>
+            <CardDescription>
+              Bạn chưa đăng nhập nên chưa thể xem hoặc chỉnh sửa cấu hình hồ sơ cá nhân.
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="flex flex-wrap gap-3">
+            <Link href="/login">
+              <Button>Đăng nhập ngay</Button>
+            </Link>
+            <Link href="/register">
+              <Button variant="outline">Tạo tài khoản mới</Button>
+            </Link>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
 
   const hasPro = isUserPro(user);
-
-  const handleDeleteVoiceRecordings = async () => {
-    if (!confirm("Bạn có chắc chắn muốn xóa toàn bộ các bản ghi âm phát âm giọng nói của mình không? Hành động này không thể hoàn tác.")) {
-      return;
-    }
-    setIsDeletingVoice(true);
-    setActionMessage(null);
-    try {
-      const res = await fetch("/api/user/delete-voice-recordings", { method: "POST" });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error);
-      setActionMessage({ text: data.message, type: "success" });
-    } catch (err: any) {
-      setActionMessage({ text: err.message || "Lỗi khi xóa ghi âm", type: "error" });
-    } finally {
-      setIsDeletingVoice(false);
-    }
-  };
+  const hasLifetimePro = isUserLifetimePro(user);
 
   const handleExportData = async () => {
     setIsExporting(true);
     setActionMessage(null);
     try {
       const res = await fetch("/api/user/export-data");
-      if (!res.ok) throw new Error("Không thể tải tệp dữ liệu");
+      if (!res.ok) throw new Error("Không thể tải tệp dữ liệu cá nhân lúc này.");
       const blob = await res.blob();
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `chmany_data_export_${user?.id || "student"}.json`;
+      a.download = `${siteConfig.name.toLowerCase()}_data_export_${user.id}.json`;
       document.body.appendChild(a);
       a.click();
       a.remove();
       window.URL.revokeObjectURL(url);
-      setActionMessage({ text: "Đã xuất dữ liệu cá nhân thành công theo chuẩn Nghị định 13/2023.", type: "success" });
-    } catch (err: any) {
-      setActionMessage({ text: err.message || "Lỗi khi xuất dữ liệu", type: "error" });
+      setActionMessage({
+        text: "Đã xuất dữ liệu cá nhân thành công theo quy định bảo vệ dữ liệu cá nhân (Luật số 91/2025/QH15 & Nghị định 13/2023/NĐ-CP).",
+        type: "success",
+      });
+    } catch (err: unknown) {
+      setActionMessage({
+        text: err instanceof Error ? err.message : "Lỗi khi xuất dữ liệu cá nhân.",
+        type: "error",
+      });
     } finally {
       setIsExporting(false);
     }
   };
 
   const handleRequestDeletion = async () => {
-    if (!confirm("CẢNH BÁO: Bạn có chắc chắn muốn yêu cầu xóa vĩnh viễn tài khoản và toàn bộ lịch sử học tập? Sau 30 ngày dữ liệu sẽ bị xóa hoàn toàn khỏi máy chủ.")) {
-      return;
-    }
+    const confirmed = window.confirm(
+      `Bạn có chắc chắn muốn gửi yêu cầu xóa vĩnh viễn tài khoản (${user.email}) và toàn bộ dữ liệu học tập không?`
+    );
+    if (!confirmed) return;
+
+    setIsRequestingDeletion(true);
+    setActionMessage(null);
     try {
-      const res = await fetch("/api/user/request-deletion", { method: "POST" });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error);
-      alert(data.message);
-    } catch (err: any) {
-      alert(err.message || "Không thể gửi yêu cầu lúc này.");
+      const res = await fetch("/api/user/request-deletion", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ confirmEmail: user.email }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data?.error || "Không thể gửi yêu cầu xóa tài khoản lúc này.");
+      }
+      setActionMessage({
+        text:
+          data?.message ||
+          "Đã ghi nhận yêu cầu xóa tài khoản thành công. Hệ thống sẽ xử lý trong vòng 72 giờ.",
+        type: "success",
+      });
+    } catch (err: unknown) {
+      setActionMessage({
+        text: err instanceof Error ? err.message : "Lỗi khi gửi yêu cầu xóa tài khoản.",
+        type: "error",
+      });
+    } finally {
+      setIsRequestingDeletion(false);
     }
   };
 
-  const handleSave = (e: React.FormEvent) => {
+  const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!user) return;
+    if (isSavingProfile) return;
 
-    setUser({
-      ...user,
-      fullName,
-      preferredChineseScript: chineseScript,
-    });
-    setSavedSuccess(true);
-    setTimeout(() => setSavedSuccess(false), 2500);
+    setIsSavingProfile(true);
+    setProfileStatus({ state: "saving", message: "Đang lưu cấu hình hồ sơ lên máy chủ..." });
+
+    try {
+      const result = await browserLearningClient.updateUserProfile({
+        fullName,
+        preferredChineseScript: chineseScript,
+        timezone,
+      });
+      if (result.profile) {
+        setUser(result.profile as unknown as typeof user);
+      }
+      if (Array.isArray(result.enrollments)) {
+        setEnrollments(result.enrollments as unknown as Parameters<typeof setEnrollments>[0]);
+      }
+      setProfileStatus({
+        state: "saved",
+        message: "Đã lưu cấu hình hồ sơ và múi giờ lên cơ sở dữ liệu!",
+        updatedAt: new Date().toISOString(),
+      });
+    } catch (err) {
+      setProfileStatus(classifyPersistenceError(err));
+    } finally {
+      setIsSavingProfile(false);
+    }
   };
 
   return (
@@ -111,7 +194,7 @@ export default function ProfilePage() {
       {/* Header */}
       <div>
         <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-          Cài Đặt Hồ Sơ & Tùy Chọn Học Tập
+          Cài Đặt Hồ Sơ &amp; Tùy Chọn Học Tập
         </h1>
         <p className="mt-1 text-xs text-slate-600">
           Quản lý thông tin tài khoản và cấu hình hệ thống chữ viết hiển thị.
@@ -128,32 +211,33 @@ export default function ProfilePage() {
           <div>
             <div className="flex items-center gap-2">
               <CardTitle className="text-lg font-bold text-slate-900">{fullName}</CardTitle>
-              {user?.roles.map((r) => (
+              {user.roles.map((r) => (
                 <Badge key={r} variant="secondary" className="capitalize text-[10px]">
                   {r}
                 </Badge>
               ))}
             </div>
-            <CardDescription className="text-xs text-slate-500 mt-1">
-              {user?.email}
-            </CardDescription>
+            <CardDescription className="text-xs text-slate-500 mt-1">{user.email}</CardDescription>
           </div>
         </CardHeader>
 
         <CardContent className="p-6">
-          {savedSuccess && (
-            <div className="mb-4 rounded-xl bg-emerald-50 p-3 text-xs text-emerald-800 border border-emerald-200 flex items-center gap-2">
-              <CheckCircle2 className="h-4 w-4 text-emerald-600" />
-              <span>Cập nhật tùy chọn hồ sơ thành công!</span>
+          {profileStatus.state !== "idle" && (
+            <div className="mb-4">
+              <PersistenceStatusBanner status={profileStatus} />
             </div>
           )}
 
           <form onSubmit={handleSave} className="space-y-5">
             <div>
-              <label className="text-xs font-semibold text-slate-700 block mb-1">
+              <label
+                htmlFor="profile-full-name"
+                className="text-xs font-semibold text-slate-700 block mb-1"
+              >
                 Họ và tên hiển thị
               </label>
               <Input
+                id="profile-full-name"
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 required
@@ -162,11 +246,15 @@ export default function ProfilePage() {
             </div>
 
             <div>
-              <label className="text-xs font-semibold text-slate-700 block mb-1">
+              <label
+                htmlFor="profile-email"
+                className="text-xs font-semibold text-slate-700 block mb-1"
+              >
                 Địa chỉ Email (Định danh)
               </label>
               <Input
-                value={user?.email || ""}
+                id="profile-email"
+                value={user.email}
                 disabled
                 className="text-xs bg-slate-50 text-slate-500 cursor-not-allowed"
               />
@@ -177,7 +265,7 @@ export default function ProfilePage() {
                 Tùy chọn chữ viết tiếng Trung:
               </h4>
               <p className="text-[11px] text-slate-500 leading-relaxed">
-                Hệ thống hỗ trợ chuyển đổi tự động toàn bộ từ vựng và bài đọc sang kiểu chữ bạn mong muốn.
+                Hệ thống ưu tiên hiển thị từ vựng, thẻ SRS và luyện phát âm theo hệ chữ bạn chọn.
               </p>
 
               <div className="grid grid-cols-2 gap-3">
@@ -186,13 +274,13 @@ export default function ProfilePage() {
                   onClick={() => setChineseScript("simplified")}
                   className={`rounded-xl border-2 p-3 text-left transition-all ${
                     chineseScript === "simplified"
-                      ? "border-red-500 bg-red-50/50 shadow-xs"
+                      ? "border-red-500 bg-red-50/50 shadow-sm"
                       : "border-slate-200 hover:border-slate-300 bg-white"
                   }`}
                 >
                   <span className="font-bold text-xs text-slate-900 block">Chữ Giản thể (简体)</span>
                   <span className="text-[11px] text-slate-500 mt-0.5 block">
-                    Phổ biến tại Trung Quốc đại lục & các kỳ thi HSK
+                    Phổ biến tại Trung Quốc đại lục &amp; các kỳ thi HSK
                   </span>
                 </button>
 
@@ -201,41 +289,67 @@ export default function ProfilePage() {
                   onClick={() => setChineseScript("traditional")}
                   className={`rounded-xl border-2 p-3 text-left transition-all ${
                     chineseScript === "traditional"
-                      ? "border-red-500 bg-red-50/50 shadow-xs"
+                      ? "border-red-500 bg-red-50/50 shadow-sm"
                       : "border-slate-200 hover:border-slate-300 bg-white"
                   }`}
                 >
                   <span className="font-bold text-xs text-slate-900 block">Chữ Phồn thể (繁體)</span>
                   <span className="text-[11px] text-slate-500 mt-0.5 block">
-                    Phổ biến tại Đài Loan & các kỳ thi TOCFL
+                    Phổ biến tại Đài Loan &amp; các kỳ thi TOCFL
                   </span>
                 </button>
               </div>
             </div>
 
+            <div>
+              <label
+                htmlFor="profile-timezone"
+                className="text-xs font-semibold text-slate-700 block mb-1"
+              >
+                Múi giờ tính chuỗi ngày học (Streak Timezone)
+              </label>
+              <select
+                id="profile-timezone"
+                value={timezone}
+                onChange={(e) => setTimezone(e.target.value)}
+                className="w-full rounded-md border border-input bg-background px-3 py-2 text-xs text-slate-800"
+              >
+                <option value="Asia/Ho_Chi_Minh">Asia/Ho_Chi_Minh (UTC+7 · Việt Nam)</option>
+                <option value="Europe/Berlin">Europe/Berlin (CET/CEST · Đức)</option>
+                <option value="Asia/Taipei">Asia/Taipei (UTC+8 · Đài Loan)</option>
+                <option value="Asia/Shanghai">Asia/Shanghai (UTC+8 · Trung Quốc)</option>
+                <option value="UTC">UTC</option>
+              </select>
+            </div>
+
             <div className="pt-2 border-t border-slate-100">
-              <Button type="submit" size="sm" className="gap-2 text-xs font-semibold">
+              <Button
+                type="submit"
+                size="sm"
+                disabled={isSavingProfile}
+                className="gap-2 text-xs font-semibold"
+              >
                 <Save className="h-3.5 w-3.5" />
-                <span>Lưu thay đổi</span>
+                <span>{isSavingProfile ? "Đang lưu..." : "Lưu thay đổi"}</span>
               </Button>
             </div>
           </form>
         </CardContent>
       </Card>
 
-      {/* SUBSCRIPTION & VIP MEMBERSHIP STATUS CARD */}
+      {/* SUBSCRIPTION & MEMBERSHIP STATUS CARD */}
       <Card className="border-slate-200 shadow-sm overflow-hidden">
         <CardHeader className="p-6 border-b border-slate-100 bg-gradient-to-r from-slate-50 to-indigo-50/30">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Crown className="h-5 w-5 text-amber-500 fill-amber-400" />
               <CardTitle className="text-base font-bold text-slate-900">
-                Gói Tài Khoản & Quyền Lợi Học Tập
+                Gói Tài Khoản &amp; Quyền Lợi Học Tập
               </CardTitle>
             </div>
             {hasPro ? (
-              <Badge className="bg-gradient-to-r from-amber-500 to-amber-600 text-white font-extrabold text-xs px-2.5 py-0.5 shadow-xs border-amber-300">
-                Quyền truy cập mở rộng
+              <Badge className="bg-gradient-to-r from-amber-500 to-amber-600 text-white font-extrabold text-xs px-2.5 py-0.5 shadow-sm border-amber-300">
+                {hasLifetimePro ? "Pro Vĩnh Viễn" : "Quyền truy cập mở rộng"}
               </Badge>
             ) : (
               <Badge variant="outline" className="text-xs text-slate-600 font-semibold">
@@ -244,7 +358,7 @@ export default function ProfilePage() {
             )}
           </div>
           <CardDescription className="text-xs text-slate-500 mt-1">
-            Thông tin chi tiết về gói học, hạn sử dụng và quyền truy cập bài học chuyên sâu.
+            Thông tin chi tiết về gói học, hạn sử dụng và quyền truy cập học liệu.
           </CardDescription>
         </CardHeader>
 
@@ -253,25 +367,27 @@ export default function ProfilePage() {
             <div className="p-3.5 rounded-xl border border-slate-200 bg-white space-y-1">
               <span className="text-[11px] font-semibold text-slate-400 block">Cấp bậc tài khoản</span>
               <span className="font-extrabold text-sm text-slate-900 block">
-                {hasPro ? "Học viên có quyền truy cập mở rộng" : "Học viên"}
+                {hasLifetimePro
+                  ? "Pro Vĩnh Viễn"
+                  : hasPro
+                  ? "Học viên Pro"
+                  : "Học viên Cơ bản"}
               </span>
             </div>
             <div className="p-3.5 rounded-xl border border-slate-200 bg-white space-y-1">
-              <span className="text-[11px] font-semibold text-slate-400 block">Chu kỳ thanh toán</span>
-              <span className="font-bold text-sm text-slate-700 block">
-                {hasPro
-                  ? "Quyền truy cập được cấp trên tài khoản"
-                  : "Gói trả phí chưa mở bán"}
+              <span className="text-[11px] font-semibold text-slate-400 block">Phạm vi học liệu</span>
+              <span className="font-bold text-sm text-emerald-700 block">
+                {hasPro ? "Toàn bộ lộ trình & đề thi" : "Lộ trình nền tảng (A1–A2, HSK 1–2)"}
               </span>
             </div>
             <div className="p-3.5 rounded-xl border border-slate-200 bg-white space-y-1">
               <span className="text-[11px] font-semibold text-slate-400 block">Thời hạn sử dụng</span>
               <span className="font-bold text-sm text-primary block">
-                {user?.subscriptionExpiresAt
+                {hasLifetimePro
+                  ? "Vĩnh viễn (Trọn đời)"
+                  : user.subscriptionExpiresAt
                   ? new Date(user.subscriptionExpiresAt).toLocaleDateString("vi-VN")
-                  : hasPro
-                  ? "Không giới hạn"
-                  : "Không áp dụng"}
+                  : "Không giới hạn"}
               </span>
             </div>
           </div>
@@ -280,33 +396,49 @@ export default function ProfilePage() {
             <div>
               <h5 className="font-bold text-xs text-slate-900">
                 {hasPro
-                  ? "Tài khoản có quyền truy cập mở rộng theo hồ sơ hiện tại. Phạm vi nội dung vẫn tùy cấp độ đã có."
-                  : "Gói Pro/VIP chưa mở bán; quyền lợi trả phí chưa khả dụng."}
+                  ? "Đồng bộ dữ liệu riêng biệt cho hệ Tiếng Đức (CEFR) & Tiếng Trung (HSK / TOCFL)."
+                  : `Nâng cấp tài khoản vĩnh viễn chỉ ${formatVnd(LIFETIME_PRO_PRICE_VND)} — trả 1 lần, dùng trọn đời.`}
               </h5>
               <p className="text-[11px] text-slate-500 mt-0.5">
                 {hasPro
-                  ? "Thông tin quyền truy cập trên hồ sơ không xác nhận gói thanh toán đang được bán. Phiên thi và lưu tiến độ hiện chưa khả dụng."
-                  : "Nội dung được mở theo phạm vi hiện có của từng ngôn ngữ và cấp độ; chưa có hạn mức Pro/VIP đang bán."}
+                  ? "Tiến độ bài học, thẻ nhớ từ vựng SRS và lịch sử thi thử được lưu theo tài khoản của bạn."
+                  : "Mở khóa toàn bộ khóa học nâng cao Đức B1–B2, Trung HSK 3–4 / TOCFL Band B và toàn bộ đề thi thử."}
               </p>
             </div>
-            <Button disabled variant="outline" className="shrink-0 font-semibold text-xs h-9">
-              {hasPro ? "Quyền lợi trả phí chưa khả dụng" : "Gói Pro chưa mở bán"}
-            </Button>
+            <div className="flex items-center gap-2 shrink-0">
+              {!hasPro && (
+                <Button
+                  type="button"
+                  onClick={() => setUpgradeModalOpen(true)}
+                  className="font-bold text-xs h-9 gap-1.5"
+                >
+                  <Crown className="h-3.5 w-3.5" />
+                  <span>Nâng cấp {formatVnd(LIFETIME_PRO_PRICE_VND)}</span>
+                </Button>
+              )}
+              <Link href="/pricing">
+                <Button variant="outline" className="font-semibold text-xs h-9 bg-white">
+                  Xem chi tiết gói học
+                </Button>
+              </Link>
+            </div>
           </div>
         </CardContent>
       </Card>
 
-      {/* PRIVACY & DATA RIGHTS (DECREE 13/2023/ND-CP) */}
+      <UpgradeModal open={upgradeModalOpen} onOpenChange={setUpgradeModalOpen} />
+
+      {/* PRIVACY & DATA RIGHTS */}
       <Card className="border-slate-200 shadow-sm overflow-hidden">
         <CardHeader className="p-6 border-b border-slate-100 bg-slate-50/50">
           <div className="flex items-center gap-2">
-            <Lock className="h-5 w-5 text-indigo-600" />
+            <ShieldCheck className="h-5 w-5 text-indigo-600" />
             <CardTitle className="text-base font-bold text-slate-900">
-              Quyền Riêng Tư & Bảo Vệ Dữ Liệu Cá Nhân
+              Quyền Riêng Tư &amp; Bảo Vệ Dữ Liệu Cá Nhân
             </CardTitle>
           </div>
           <CardDescription className="text-xs text-slate-500 mt-1">
-            Thực thi đầy đủ các quyền của chủ thể dữ liệu theo Nghị định số 13/2023/NĐ-CP của Chính phủ.
+            Thực thi quyền của chủ thể dữ liệu theo Luật Bảo vệ dữ liệu cá nhân số 91/2025/QH15 và Nghị định 13/2023/NĐ-CP.
           </CardDescription>
         </CardHeader>
 
@@ -325,36 +457,14 @@ export default function ProfilePage() {
           )}
 
           <div className="space-y-3">
-            {/* Delete Voice Recordings */}
-            <div className="p-3.5 rounded-xl border border-slate-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-              <div>
-                <h5 className="font-bold text-xs text-slate-900">
-                  Xóa toàn bộ bản thu âm giọng nói (Voice Deletion)
-                </h5>
-                <p className="text-[11px] text-slate-500 mt-0.5">
-                  Xóa vĩnh viễn các file audio phát âm của bạn trong phòng thi Nói và bài tập Speaking.
-                </p>
-              </div>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={handleDeleteVoiceRecordings}
-                disabled={isDeletingVoice}
-                className="text-xs font-semibold text-rose-600 hover:text-rose-700 hover:bg-rose-50 border-rose-200 shrink-0"
-              >
-                <Trash2 className="h-3.5 w-3.5 mr-1" />
-                <span>{isDeletingVoice ? "Đang xóa..." : "Xóa bản ghi âm"}</span>
-              </Button>
-            </div>
-
-            {/* Export Learning Data */}
+            {/* Export Learning Data (Active & Functional) */}
             <div className="p-3.5 rounded-xl border border-slate-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
               <div>
                 <h5 className="font-bold text-xs text-slate-900">
                   Tải dữ liệu học tập cá nhân (Xuất JSON)
                 </h5>
                 <p className="text-[11px] text-slate-500 mt-0.5">
-                  Tải về bản sao lưu toàn bộ thông tin tài khoản, tiến độ bài học và kết quả thi theo Điều 9 Nghị định 13.
+                  Tải về bản sao lưu toàn bộ thông tin tài khoản, tiến độ bài học, thẻ SRS và kết quả thi của bạn.
                 </p>
               </div>
               <Button
@@ -369,31 +479,35 @@ export default function ProfilePage() {
               </Button>
             </div>
 
-            {/* Account Deletion Request */}
-            <div className="p-3.5 rounded-xl border border-rose-100 bg-rose-50/30 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-              <div>
-                <h5 className="font-bold text-xs text-rose-900 flex items-center gap-1.5">
-                  <AlertTriangle className="h-3.5 w-3.5 text-rose-600" />
-                  Yêu cầu xóa tài khoản vĩnh viễn
-                </h5>
-                <p className="text-[11px] text-slate-600 mt-0.5">
-                  Hủy kích hoạt tài khoản và xóa bỏ toàn bộ lịch sử điểm số, từ vựng và tiến độ khỏi máy chủ.
-                </p>
+            {/* Voice Storage Notice & Interactive Account Deletion Request */}
+            <div className="p-3.5 rounded-xl border border-slate-200 bg-slate-50/70 space-y-3 text-xs text-slate-600">
+              <div className="font-bold text-slate-900 flex items-center gap-1.5">
+                <AlertTriangle className="h-3.5 w-3.5 text-amber-600" />
+                <span>Bản ghi âm luyện nói &amp; Quyền yêu cầu xóa tài khoản</span>
               </div>
-              <Button
-                variant="destructive"
-                size="sm"
-                onClick={handleRequestDeletion}
-                className="text-xs font-semibold shrink-0"
-              >
-                Yêu cầu xóa tài khoản
-              </Button>
+              <p className="text-[11px] leading-relaxed">
+                • Các bản ghi âm tại phòng Luyện nói &amp; Shadowing mặc định chỉ xử lý cục bộ trên trình duyệt của bạn và <strong>không được lưu trữ vĩnh viễn trên máy chủ</strong>.
+                <br />• Bạn có thể gửi yêu cầu xóa vĩnh viễn tài khoản và dữ liệu cá nhân trực tiếp bên dưới theo Nghị định 13/2023/NĐ-CP &amp; Luật 91/2025/QH15.
+              </p>
+              <div className="flex flex-wrap items-center gap-2 pt-1">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  disabled={isRequestingDeletion}
+                  onClick={() => void handleRequestDeletion()}
+                  className="text-xs font-semibold text-rose-700 border-rose-200 bg-white hover:bg-rose-50"
+                >
+                  {isRequestingDeletion ? "Đang gửi yêu cầu..." : "Gửi yêu cầu xóa tài khoản"}
+                </Button>
+                <Link href="/privacy" className="text-[11px] font-semibold text-primary underline">
+                  Xem Chính sách bảo mật
+                </Link>
+              </div>
             </div>
           </div>
         </CardContent>
       </Card>
-
     </div>
   );
 }
-

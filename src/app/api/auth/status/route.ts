@@ -1,17 +1,18 @@
 import { NextResponse } from "next/server";
 import {
-  isSupabaseConfigured,
   getSupabaseUrl,
   getSupabaseAnonKey,
   getSupabaseConfigDiagnostics,
 } from "@/lib/supabase/config";
+import { getAuthenticatedUser, isAdmin } from "@/lib/auth/server-auth";
 
 export const dynamic = "force-dynamic";
 
 export async function GET() {
   const diag = getSupabaseConfigDiagnostics();
+  const authUser = await getAuthenticatedUser().catch(() => null);
+  const includeAdminDiagnostics = Boolean(authUser && isAdmin(authUser));
 
-  // 1. Initial configuration check
   if (!diag.isConfigured) {
     return NextResponse.json(
       {
@@ -25,8 +26,9 @@ export async function GET() {
           database_ready: false,
           migration_status: "unconfigured",
         },
-        environment: diag.variables,
-        site_url: diag.siteUrl,
+        ...(includeAdminDiagnostics
+          ? { environment: diag.variables, site_url: diag.siteUrl }
+          : {}),
         message:
           "Dịch vụ xác thực chưa khả dụng vì biến môi trường Supabase chưa được cấu hình trên môi trường triển khai.",
       },
@@ -37,42 +39,59 @@ export async function GET() {
     );
   }
 
-  const url = getSupabaseUrl()!;
+  const baseUrl = getSupabaseUrl()!.replace(/\/+$/, "");
   const key = getSupabaseAnonKey()!;
 
   let supabaseReachable = false;
   let authServiceReady = false;
   let databaseReady = false;
-  let migrationStatus: "ready" | "permissions_pending" | "pending_migration" | "error" | "unreachable" = "unreachable";
+  let migrationStatus: "ready" | "permissions_pending" | "pending_migration" | "error" | "unreachable" =
+    "unreachable";
+  let learningPersistenceMigrated = false;
+  let catalogSeeded = false;
   let diagnosticMessage = "";
 
-  // 2. Connectivity & GoTrue Auth Health Check
   try {
-    const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), 4000);
+    const probeAuth = async (endpoint: string) => {
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 5000);
+      try {
+        return await fetch(`${baseUrl}${endpoint}`, {
+          headers: { apikey: key, Authorization: `Bearer ${key}` },
+          signal: controller.signal,
+          cache: "no-store",
+        });
+      } catch {
+        return null;
+      } finally {
+        clearTimeout(timeoutId);
+      }
+    };
 
-    const healthRes = await fetch(`${url}/auth/v1/health`, {
-      headers: { apikey: key },
-      signal: controller.signal,
-    }).catch(() => null);
-    clearTimeout(timeoutId);
-
-    if (healthRes && (healthRes.ok || healthRes.status === 200)) {
+    const healthRes = await probeAuth("/auth/v1/health");
+    if (healthRes && healthRes.ok) {
       supabaseReachable = true;
       authServiceReady = true;
+    } else {
+      // Fallback for newer Supabase publishable keys or auth health endpoints requiring /settings
+      const settingsRes = await probeAuth("/auth/v1/settings");
+      if (settingsRes && settingsRes.ok) {
+        supabaseReachable = true;
+        authServiceReady = true;
+      } else if (healthRes && healthRes.status < 500) {
+        supabaseReachable = true;
+      }
     }
   } catch {
     supabaseReachable = false;
     authServiceReady = false;
   }
 
-  // 3. Database Schema & REST Query Check
   if (supabaseReachable) {
     try {
       const dbController = new AbortController();
-      const dbTimeout = setTimeout(() => dbController.abort(), 4000);
-
-      const restRes = await fetch(`${url}/rest/v1/languages?select=count`, {
+      const dbTimeout = setTimeout(() => dbController.abort(), 5000);
+      const restRes = await fetch(`${baseUrl}/rest/v1/languages?select=count`, {
         headers: {
           apikey: key,
           Authorization: `Bearer ${key}`,
@@ -80,6 +99,7 @@ export async function GET() {
           Range: "0-0",
         },
         signal: dbController.signal,
+        cache: "no-store",
       }).catch(() => null);
       clearTimeout(dbTimeout);
 
@@ -88,12 +108,27 @@ export async function GET() {
           databaseReady = true;
           migrationStatus = "ready";
           diagnosticMessage = "Dịch vụ Supabase và cơ sở dữ liệu đã sẵn sàng phục vụ học tập.";
+
+          if (includeAdminDiagnostics) {
+            try {
+              const schemaRes = await fetch(`${baseUrl}/rest/v1/lessons?select=id,slug&limit=1`, {
+                headers: { apikey: key, Authorization: `Bearer ${key}` },
+                cache: "no-store",
+              }).catch(() => null);
+              if (schemaRes && schemaRes.ok) {
+                learningPersistenceMigrated = true;
+                const rows = (await schemaRes.json().catch(() => [])) as unknown[];
+                catalogSeeded = Array.isArray(rows) && rows.length > 0;
+              }
+            } catch {
+              learningPersistenceMigrated = false;
+            }
+          }
         } else if (restRes.status === 401) {
-          // Table exists but table grant permissions migration 009 is pending
           databaseReady = true;
           migrationStatus = "permissions_pending";
           diagnosticMessage =
-            "Dịch vụ xác thực hoạt động; cơ sở dữ liệu cần áp dụng quyền bảng trong migration 009.";
+            "Dịch vụ xác thực hoạt động; cơ sở dữ liệu cần cập nhật quyền truy cập bảng.";
         } else if (restRes.status === 404) {
           databaseReady = false;
           migrationStatus = "pending_migration";
@@ -101,7 +136,7 @@ export async function GET() {
         } else {
           databaseReady = false;
           migrationStatus = "error";
-          diagnosticMessage = `Cơ sở dữ liệu phản hồi mã lỗi ${restRes.status}.`;
+          diagnosticMessage = "Cơ sở dữ liệu tạm thời phản hồi lỗi.";
         }
       }
     } catch {
@@ -115,23 +150,33 @@ export async function GET() {
   return NextResponse.json(
     {
       overall_available: overallAvailable,
-      available: overallAvailable, // Backward-compatibility
+      available: overallAvailable,
       status: overallAvailable ? "healthy" : "degraded",
-      project_ref: diag.projectRef,
+      ...(includeAdminDiagnostics
+        ? {
+            project_ref: diag.projectRef,
+            environment: diag.variables,
+            site_url: diag.siteUrl,
+          }
+        : {}),
       checks: {
         configuration_present: true,
         supabase_reachable: supabaseReachable,
         auth_service_ready: authServiceReady,
         database_ready: databaseReady,
         migration_status: migrationStatus,
+        ...(includeAdminDiagnostics
+          ? {
+              learning_persistence_migrated: learningPersistenceMigrated,
+              catalog_seeded: catalogSeeded,
+            }
+          : {}),
       },
-      environment: diag.variables,
-      site_url: diag.siteUrl,
       message:
         diagnosticMessage ||
         (overallAvailable
           ? "Hệ thống xác thực Supabase đã sẵn sàng phục vụ người dùng."
-          : "Không thể kết nối đến máy chủ Supabase. Vui lòng kiểm tra lại mạng hoặc cấu hình dự án."),
+          : "Không thể kết nối đến máy chủ xác thực. Vui lòng thử lại sau."),
     },
     {
       status: 200,

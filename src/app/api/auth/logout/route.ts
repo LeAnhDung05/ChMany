@@ -3,6 +3,7 @@ import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 
 export async function POST(_request: NextRequest) {
+  void _request;
   if (isSupabaseConfigured()) {
     try {
       const supabase = createClient();

@@ -1,13 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { repository } from "@/lib/db/repository";
+import { browserAdminClient } from "@/lib/db/browser-admin-client";
 import { QuestionBankItem, QuestionType, QuestionSkill } from "@/types";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { HelpCircle, Plus, Search, Eye, CheckCircle2, Trash2, Edit2 } from "lucide-react";
+import { Plus, Search, Eye, Trash2 } from "lucide-react";
 
 export default function AdminExercisesPage() {
   const [questions, setQuestions] = useState<QuestionBankItem[]>([]);
@@ -29,10 +29,10 @@ export default function AdminExercisesPage() {
 
   useEffect(() => {
     async function load() {
-      const data = await repository.getQuestions();
+      const { questions: data } = await browserAdminClient.getQuestions();
       setQuestions(data);
     }
-    load();
+    void load();
   }, []);
 
   const handleCreate = async (e: React.FormEvent) => {
@@ -56,7 +56,7 @@ export default function AdminExercisesPage() {
       isPublished: true,
     };
 
-    await repository.addQuestion(newQ);
+    await browserAdminClient.addQuestion(newQ);
     setQuestions([newQ, ...questions]);
     setShowAddModal(false);
     setFormPrompt("");
@@ -67,7 +67,7 @@ export default function AdminExercisesPage() {
     e.preventDefault();
     if (!editingQ) return;
 
-    const updated = await repository.updateQuestion(editingQ.id, editingQ);
+    const { question: updated } = await browserAdminClient.updateQuestion(editingQ.id, editingQ);
     if (updated) {
       setQuestions(questions.map((q) => (q.id === updated.id ? updated : q)));
       setEditingQ(null);
@@ -76,7 +76,7 @@ export default function AdminExercisesPage() {
 
   const handleDelete = async (id: string) => {
     if (confirm("Bạn có chắc chắn muốn xóa câu hỏi này khỏi ngân hàng câu hỏi?")) {
-      await repository.deleteQuestion(id);
+      await browserAdminClient.deleteResource("question", id);
       setQuestions(questions.filter((q) => q.id !== id));
     }
   };
@@ -144,7 +144,7 @@ export default function AdminExercisesPage() {
       </div>
 
       {/* Questions Table */}
-      <Card className="border-slate-200 shadow-2xs">
+      <Card className="border-slate-200 shadow-sm">
         <CardHeader className="p-4 px-6 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <CardTitle className="text-sm font-bold text-slate-900">
             Tổng cộng: {filtered.length} câu hỏi

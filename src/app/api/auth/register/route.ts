@@ -3,16 +3,24 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured, authUnavailableMessage, getSiteUrl } from "@/lib/supabase/config";
 import { getProfileForAuthUser, getUserEnrollments } from "@/lib/auth/server-auth";
+import { enforceRateLimit } from "@/lib/security/rate-limit";
 
 const RegisterSchema = z.object({
   fullName: z.string().trim().min(2, "Họ và tên tối thiểu 2 ký tự").max(100),
   email: z.string().email("Địa chỉ email không hợp lệ").max(254),
   password: z.string().min(8, "Mật khẩu phải chứa ít nhất 8 ký tự").max(128),
-  role: z.enum(["student", "teacher"]).default("student"),
+  role: z.string().optional().default("student"),
   language: z.enum(["de", "zh"]).default("de"),
 });
 
 export async function POST(request: NextRequest) {
+  const limited = enforceRateLimit(request, {
+    namespace: "auth:register",
+    limit: 8,
+    windowMs: 15 * 60 * 1000,
+  });
+  if (limited) return limited;
+
   const rawBody = await request.json().catch(() => ({}));
   const parsed = RegisterSchema.safeParse(rawBody);
   if (!parsed.success) {
@@ -21,9 +29,12 @@ export async function POST(request: NextRequest) {
       { status: 400 }
     );
   }
-  if (parsed.data.role === "teacher") {
+  if (parsed.data.role !== "student") {
     return NextResponse.json(
-      { error: "Không thể tự đăng ký vai trò giảng viên. Vai trò này cần được đơn vị vận hành cấp." },
+      {
+        error:
+          "Không thể tự đăng ký vai trò giảng viên hoặc quản trị viên. Hệ thống chỉ mở đăng ký cho Học viên; tài khoản Quản trị (Admin) và Giảng viên được cấp riêng.",
+      },
       { status: 403 }
     );
   }
@@ -34,7 +45,10 @@ export async function POST(request: NextRequest) {
     const supabase = createClient();
     const { data: existingSession } = await supabase.auth.getUser();
     if (existingSession.user) {
-      return NextResponse.json({ error: "Hãy đăng xuất trước khi đăng ký tài khoản mới." }, { status: 409 });
+      return NextResponse.json(
+        { error: "Hãy đăng xuất trước khi đăng ký tài khoản mới." },
+        { status: 409 }
+      );
     }
     const emailRedirectTo = new URL("/auth/callback", getSiteUrl()).toString();
     const { data, error } = await supabase.auth.signUp({
@@ -51,7 +65,7 @@ export async function POST(request: NextRequest) {
 
     if (error || !data.user) {
       return NextResponse.json(
-        { error: error?.message || "Không thể tạo tài khoản lúc này." },
+        { error: "Không thể hoàn tất đăng ký. Vui lòng kiểm tra lại email hoặc thử lại sau." },
         { status: error ? 400 : 502 }
       );
     }
@@ -69,7 +83,12 @@ export async function POST(request: NextRequest) {
     }
 
     const user = await getProfileForAuthUser(supabase, data.user);
-    if (!user) return NextResponse.json({ error: "Tài khoản đã tạo nhưng hồ sơ chưa sẵn sàng." }, { status: 503 });
+    if (!user) {
+      return NextResponse.json(
+        { error: "Tài khoản đã tạo nhưng hồ sơ chưa sẵn sàng." },
+        { status: 503 }
+      );
+    }
     const enrollments = await getUserEnrollments(supabase, user.id);
     return NextResponse.json({ success: true, user, enrollments }, { status: 201 });
   } catch {

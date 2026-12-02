@@ -536,7 +536,7 @@ export default function ReadingPage() {
                 }}
                 className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap flex items-center gap-1.5 ${
                   isCurrent
-                    ? "bg-primary text-white shadow-xs ring-1 ring-primary"
+                    ? "bg-primary text-white shadow-sm ring-1 ring-primary"
                     : setAnswered
                     ? "bg-emerald-100 text-emerald-800 hover:bg-emerald-200"
                     : "bg-slate-100 text-slate-600 hover:bg-slate-200"
@@ -553,7 +553,7 @@ export default function ReadingPage() {
       {/* Main Reading & Multi-Question Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
         {/* LEFT: PASSAGE PANEL */}
-        <Card className="border-slate-200 shadow-2xs sticky top-20">
+        <Card className="border-slate-200 shadow-sm sticky top-20">
           <CardHeader className="bg-slate-50/70 py-3.5 px-6 border-b border-slate-100 flex flex-row items-center justify-between">
             <div className="flex items-center gap-2">
               <BookOpen className="h-4 w-4 text-primary" />
@@ -611,10 +611,9 @@ export default function ReadingPage() {
           {currentSet.questions.map((q) => {
             const selected = selectedAnswers[q.id];
             const isCorrect = isSubmitted && selected === q.correctAnswer;
-            const isWrong = isSubmitted && selected && selected !== q.correctAnswer;
 
             return (
-              <Card key={q.id} className="border-slate-200 shadow-2xs">
+              <Card key={q.id} className="border-slate-200 shadow-sm">
                 <CardHeader className="p-4 pb-2 border-b border-slate-100 bg-slate-50/50">
                   <div className="flex items-center justify-between">
                     <Badge variant="outline" className="text-[10px] font-bold text-slate-700">
@@ -657,7 +656,7 @@ export default function ReadingPage() {
                               : isOptWrong
                               ? "border-rose-400 bg-rose-50 text-rose-900"
                               : isOptSelected
-                              ? "border-primary bg-primary text-white font-semibold shadow-xs"
+                              ? "border-primary bg-primary text-white font-semibold shadow-sm"
                               : "border-slate-200 bg-white hover:bg-slate-50 text-slate-800"
                           }`}
                         >

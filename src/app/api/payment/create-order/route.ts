@@ -1,21 +1,39 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getAuthenticatedUser } from "@/lib/auth/server-auth";
 import { paymentService } from "@/services/payment/payment-service";
-import { paymentReadiness } from "@/config/payment-readiness";
+import { getEffectivePaymentConfig } from "@/lib/settings/platform-settings";
+import { enforceRateLimit } from "@/lib/security/rate-limit";
+import { isUserLifetimePro } from "@/lib/subscription";
 import { z } from "zod";
 
 const CreateOrderSchema = z.object({
   tier: z.enum(["pro", "vip"]).default("pro"),
-  billingCycle: z.enum(["monthly", "yearly", "lifetime"]).default("yearly"),
+  billingCycle: z.enum(["monthly", "yearly", "lifetime"]).default("lifetime"),
   paymentMethod: z
     .enum(["vietqr_payos", "vnpay", "momo", "bank_transfer"])
     .default("vietqr_payos"),
 });
 
 export async function POST(request: NextRequest) {
-  if (paymentReadiness.status !== "available") {
-    return NextResponse.json({ success: false, error: paymentReadiness.message }, { status: 503 });
+  const paymentConfig = await getEffectivePaymentConfig();
+  if (paymentConfig.status !== "available") {
+    return NextResponse.json(
+      {
+        success: false,
+        code: "PAYMENT_UNCONFIGURED",
+        mode: paymentConfig.activationMode,
+        error: paymentConfig.message,
+      },
+      { status: 503 }
+    );
   }
+
+  const rateLimited = enforceRateLimit(request, {
+    namespace: "payment:create-order",
+    limit: 10,
+    windowMs: 10 * 60 * 1000,
+  });
+  if (rateLimited) return rateLimited;
 
   try {
     const rawBody = await request.json().catch(() => ({}));
@@ -29,7 +47,20 @@ export async function POST(request: NextRequest) {
     }
 
     const authUser = await getAuthenticatedUser(request);
-    if (!authUser) return NextResponse.json({ error: "Yêu cầu đăng nhập." }, { status: 401 });
+    if (!authUser) {
+      return NextResponse.json({ error: "Yêu cầu đăng nhập để nâng cấp tài khoản." }, { status: 401 });
+    }
+
+    if (isUserLifetimePro(authUser)) {
+      return NextResponse.json(
+        {
+          success: false,
+          code: "ALREADY_LIFETIME_PRO",
+          error: "Tài khoản của bạn đã kích hoạt gói Nâng cấp vĩnh viễn (Pro Trọn Đời).",
+        },
+        { status: 409 }
+      );
+    }
 
     const ipAddress =
       request.headers.get("x-forwarded-for") ||
@@ -46,11 +77,17 @@ export async function POST(request: NextRequest) {
       ipAddress
     );
 
-    return NextResponse.json(response);
-  } catch (error: any) {
+    return NextResponse.json({
+      ...response,
+      activationMode: paymentConfig.activationMode,
+    });
+  } catch (error: unknown) {
     console.error("Payment create order error:", error);
     return NextResponse.json(
-      { error: error?.message || "Không thể khởi tạo đơn hàng thanh toán" },
+      {
+        error:
+          error instanceof Error ? error.message : "Không thể khởi tạo đơn hàng thanh toán",
+      },
       { status: 500 }
     );
   }

@@ -3,7 +3,8 @@ import { getProfileForAuthUser, getUserEnrollments } from "@/lib/auth/server-aut
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 
-export async function GET(request: NextRequest) {
+export async function GET(_request: NextRequest) {
+  void _request;
   if (!isSupabaseConfigured()) {
     return NextResponse.json({ authenticated: false, user: null, enrollments: [] });
   }

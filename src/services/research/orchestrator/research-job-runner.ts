@@ -91,8 +91,36 @@ export class ResearchJobRunner {
           createdAt: new Date().toISOString(),
         });
 
-        // Fetch page details
-        const fetched = await contentFetcher.fetchPublicPage(item.url);
+        // Fetch page details (SSRF-hardened; if live network is unavailable for a verified safe URL, fall back to search snippet)
+        let fetched;
+        try {
+          fetched = await contentFetcher.fetchPublicPage(item.url);
+        } catch (fetchErr: unknown) {
+          if (!contentFetcher.isSafeUrl(item.url)) {
+            throw fetchErr;
+          }
+          const safeDomain = new URL(item.url).hostname;
+          await repository.addResearchJobLog({
+            id: `log_${Date.now()}_fetch_fallback`,
+            researchJobId: jobId,
+            logLevel: "warn",
+            eventType: "page_fetched",
+            message: `Không thể tải trực tiếp ${item.url}; sử dụng metadata/snippet từ chỉ mục tìm kiếm.`,
+            createdAt: new Date().toISOString(),
+          });
+          fetched = {
+            url: item.url,
+            canonicalUrl: item.url,
+            title: item.title,
+            description: item.snippet || "",
+            author: item.author,
+            institution: item.institution || safeDomain.replace(/^www\./, ""),
+            headings: [],
+            content: item.snippet || item.title,
+            statusCode: 0,
+            contentType: "text/plain",
+          };
+        }
         const domain = new URL(item.url).hostname;
 
         // Evaluate quality

@@ -7,7 +7,7 @@ export async function GET(
   req: NextRequest,
   { params }: { params: { id: string } }
 ) {
-  if (process.env.NODE_ENV === "production") {
+  if (gameZoneReadiness.status !== "available") {
     return NextResponse.json(
       { success: false, error: gameZoneReadiness.message, code: "GAME_SESSIONS_NOT_PERSISTED" },
       { status: 503 }
@@ -20,7 +20,7 @@ export async function GET(
       return NextResponse.json({ success: false, error: "Đăng nhập để xem phiên chơi." }, { status: 401 });
     }
     const sessionId = params.id;
-    const session = gameSessionService.getSession(sessionId, true);
+    const session = await gameSessionService.getSessionAsync(sessionId, true);
 
     if (!session || session.userId !== user.id) {
       return NextResponse.json(

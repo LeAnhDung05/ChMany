@@ -10,7 +10,7 @@ import {
   VoiceEngineType,
   VoiceGenderPreference,
 } from "@/lib/speech";
-import { Volume2, VolumeX, Sparkles, SlidersHorizontal, Check, User } from "lucide-react";
+import { Volume2, Sparkles, SlidersHorizontal, Check } from "lucide-react";
 
 interface AudioPronounceButtonProps {
   text: string;
@@ -211,7 +211,7 @@ export function AudioPronounceButton({
               }}
               className={`w-full flex items-center justify-between p-2 rounded-xl text-left transition-all ${
                 prefs.gender === "female"
-                  ? "bg-indigo-50 border border-indigo-200 text-indigo-900 font-bold shadow-2xs"
+                  ? "bg-indigo-50 border border-indigo-200 text-indigo-900 font-bold shadow-sm"
                   : "hover:bg-slate-50 text-slate-700 border border-transparent"
               }`}
             >
@@ -237,7 +237,7 @@ export function AudioPronounceButton({
               }}
               className={`w-full flex items-center justify-between p-2 rounded-xl text-left transition-all ${
                 prefs.gender === "male"
-                  ? "bg-blue-50 border border-blue-200 text-blue-900 font-bold shadow-2xs"
+                  ? "bg-blue-50 border border-blue-200 text-blue-900 font-bold shadow-sm"
                   : "hover:bg-slate-50 text-slate-700 border border-transparent"
               }`}
             >
@@ -277,7 +277,7 @@ export function AudioPronounceButton({
                   }}
                   className={`py-1 text-center font-bold text-[11px] rounded-lg transition-colors ${
                     (rate ?? prefs.speed) === item.val
-                      ? "bg-purple-600 text-white shadow-2xs"
+                      ? "bg-purple-600 text-white shadow-sm"
                       : "bg-slate-100 hover:bg-slate-200 text-slate-700"
                   }`}
                 >

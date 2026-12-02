@@ -86,6 +86,21 @@ describe("Supabase Production Authentication & Learning Persistence Recovery", (
       expect(resTeacher.status).toBe(403);
       const dataTeacher = await resTeacher.json();
       expect(dataTeacher.error).toContain("Không thể tự đăng ký vai trò giảng viên");
+
+      // 3. Admin role self-grant attempt (must be blocked — admin accounts are provisioned separately)
+      const reqAdmin = new NextRequest("http://localhost:3000/api/auth/register", {
+        method: "POST",
+        body: JSON.stringify({
+          fullName: "Admin Wannabe",
+          email: "admin-wannabe@chmany.test",
+          password: "SecurePassword123!",
+          role: "admin",
+        }),
+      });
+      const resAdmin = await registerPost(reqAdmin);
+      expect(resAdmin.status).toBe(403);
+      const dataAdmin = await resAdmin.json();
+      expect(dataAdmin.error).toContain("quản trị viên");
     });
 
     it("sanitizes email callback redirects and prevents open redirect attacks", async () => {

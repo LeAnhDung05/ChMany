@@ -1,14 +1,11 @@
 "use client";
 
-import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { siteConfig } from "@/config/site";
 import { useAuthStore } from "@/stores/auth-store";
 import { useRouteLanguage } from "@/hooks/use-route-language";
 import { Button } from "@/components/ui/button";
-import { UpgradeModal } from "@/components/subscription/UpgradeModal";
-import { isUserPro } from "@/lib/subscription";
 import {
   LayoutDashboard,
   GraduationCap,
@@ -27,9 +24,16 @@ import {
   ShieldCheck,
   Zap,
   Volume2,
+  ArrowRight,
+  Compass,
+  ListChecks,
+  Wrench,
+  Target,
+  Trophy,
+  type LucideIcon,
 } from "lucide-react";
 
-const ICON_MAP: Record<string, any> = {
+const ICON_MAP: Record<string, LucideIcon> = {
   LayoutDashboard,
   GraduationCap,
   BookOpen,
@@ -46,43 +50,69 @@ const ICON_MAP: Record<string, any> = {
   User,
   Zap,
   Volume2,
+  Compass,
+  ListChecks,
+  Wrench,
+  Target,
+  Trophy,
 };
+
+const STUDENT_NAV_GROUPS = [
+  {
+    label: "1. Bàn học & Giáo trình",
+    hrefs: ["/dashboard", "/beginner", "/learn", "/courses"],
+  },
+  {
+    label: "2. Ôn tập & Học liệu",
+    hrefs: ["/vocabulary", "/practice", "/stories", "/grammar", "/tools"],
+  },
+  {
+    label: "3. Luyện 4 Kỹ năng",
+    hrefs: ["/listening", "/reading", "/writing", "/speaking", "/shadowing", "/speed-quiz"],
+  },
+  {
+    label: "4. Khảo thí & Tiến độ",
+    hrefs: ["/exams", "/study-plan", "/leaderboard", "/progress", "/analytics", "/profile"],
+  },
+];
 
 export function Sidebar() {
   const pathname = usePathname();
   const { user } = useAuthStore();
   const { activeLanguage, setActiveLanguage } = useRouteLanguage();
-  const [showUpgradeModal, setShowUpgradeModal] = useState(false);
-  const isProUser = isUserPro(user);
+
+  const navByHref = new Map(siteConfig.nav.student.map((item) => [item.href, item]));
 
   return (
     <aside className="hidden lg:flex w-64 flex-col border-r border-border bg-white p-4 shrink-0 min-h-[calc(100vh-4rem)]">
       {/* Language Indicator & Quick Switcher */}
       <div className="mb-4 rounded-xl border border-slate-200 bg-slate-50/80 p-3">
-        <div className="flex items-center justify-between text-xs text-slate-500 mb-2">
-          <span>Ngôn ngữ đang học</span>
-          <span className="font-semibold text-primary uppercase">
-            {activeLanguage === "de" ? "DE (A1-C2)" : "ZH (HSK/TOCFL)"}
+        <div className="flex items-center justify-between gap-2 text-xs text-slate-500 mb-2">
+          <span className="whitespace-nowrap font-medium">Ngôn ngữ học</span>
+          <span className="font-bold text-[11px] text-primary whitespace-nowrap bg-indigo-50 border border-indigo-100 px-2 py-0.5 rounded-md">
+            {activeLanguage === "de" ? "CEFR A1–C2" : "HSK / TOCFL"}
           </span>
         </div>
         <div className="grid grid-cols-2 gap-1.5">
           <button
+            type="button"
             onClick={() => setActiveLanguage("de")}
-            className={`flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-semibold transition-all ${
+            className={`flex items-center justify-center gap-1.5 rounded-lg py-1.5 px-2 text-xs font-semibold whitespace-nowrap transition-all ${
               activeLanguage === "de"
-                ? "bg-amber-500 text-white shadow-xs"
-                : "bg-white text-slate-600 hover:bg-slate-100"
+                ? "bg-amber-500 text-white shadow-sm"
+                : "bg-white text-slate-600 hover:bg-slate-100 border border-slate-200/70"
             }`}
           >
             <span>🇩🇪</span>
             <span>Tiếng Đức</span>
           </button>
           <button
+            type="button"
             onClick={() => setActiveLanguage("zh")}
-            className={`flex items-center justify-center gap-1.5 rounded-lg py-1.5 text-xs font-semibold transition-all ${
+            className={`flex items-center justify-center gap-1.5 rounded-lg py-1.5 px-2 text-xs font-semibold whitespace-nowrap transition-all ${
               activeLanguage === "zh"
-                ? "bg-red-600 text-white shadow-xs"
-                : "bg-white text-slate-600 hover:bg-slate-100"
+                ? "bg-red-600 text-white shadow-sm"
+                : "bg-white text-slate-600 hover:bg-slate-100 border border-slate-200/70"
             }`}
           >
             <span>🇨🇳</span>
@@ -91,36 +121,46 @@ export function Sidebar() {
         </div>
       </div>
 
-      {/* Navigation items */}
-      <nav className="flex-1 space-y-1 overflow-y-auto pr-1">
-        <div className="px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-slate-400">
-          Chương trình học tập
-        </div>
-        {siteConfig.nav.student.map((item) => {
-          const IconComponent = ICON_MAP[item.icon] || BookOpen;
-          const isActive = pathname === item.href;
+      {/* Grouped Navigation items */}
+      <nav className="flex-1 space-y-4 overflow-y-auto pr-1">
+        {STUDENT_NAV_GROUPS.map((group) => (
+          <div key={group.label} className="space-y-1">
+            <div className="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              {group.label}
+            </div>
+            {group.hrefs.map((href) => {
+              const item = navByHref.get(href);
+              if (!item) return null;
+              const IconComponent = ICON_MAP[item.icon] || BookOpen;
+              const isActive =
+                pathname === item.href ||
+                (item.href !== "/dashboard" && pathname.startsWith(item.href));
 
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={`flex items-center gap-3 rounded-lg px-3 py-2 text-xs font-medium transition-colors ${
-                isActive
-                  ? "bg-primary text-white shadow-sm font-semibold"
-                  : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
-              }`}
-            >
-              <IconComponent className={`h-4 w-4 ${isActive ? "text-white" : "text-slate-500"}`} />
-              <span>{item.title}</span>
-            </Link>
-          );
-        })}
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={`flex items-center gap-3 rounded-lg px-3 py-2 text-xs font-medium transition-colors ${
+                    isActive
+                      ? "bg-primary text-white shadow-sm font-semibold"
+                      : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                  }`}
+                >
+                  <IconComponent
+                    className={`h-4 w-4 shrink-0 ${isActive ? "text-white" : "text-slate-500"}`}
+                  />
+                  <span className="truncate">{item.title}</span>
+                </Link>
+              );
+            })}
+          </div>
+        ))}
 
         {/* Admin Shortcut for Privileged Users */}
-        {user?.roles.includes("admin") && (
-          <div className="pt-4 mt-2 border-t border-slate-100">
-            <div className="px-3 py-1.5 text-[11px] font-bold uppercase tracking-wider text-purple-600">
-              Quản trị viên
+        {(user?.roles.includes("admin") || user?.roles.includes("super_admin")) && (
+          <div className="pt-3 mt-2 border-t border-slate-100">
+            <div className="px-3 py-1 text-[10px] font-bold uppercase tracking-wider text-purple-600">
+              Quản trị hệ thống
             </div>
             <Link
               href="/admin/dashboard"
@@ -130,39 +170,32 @@ export function Sidebar() {
                   : "text-purple-700 hover:bg-purple-50 font-semibold"
               }`}
             >
-              <ShieldCheck className="h-4 w-4" />
+              <ShieldCheck className="h-4 w-4 shrink-0" />
               <span>Cổng Quản Trị CMS</span>
             </Link>
           </div>
         )}
 
-        {/* PRO UPGRADE CARD IN SIDEBAR FOR FREE STUDENTS */}
-        {!isProUser && (
-          <div className="mt-4 p-3 rounded-xl bg-gradient-to-br from-indigo-50 via-purple-50 to-amber-50/50 border border-indigo-200/80 shadow-xs">
-            <div className="flex items-center gap-1.5 text-xs font-bold text-indigo-900">
-              <Sparkles className="h-4 w-4 text-amber-500 fill-amber-400" />
-              <span>Gói Chuyên Sâu Pro</span>
-            </div>
-            <p className="text-[11px] text-slate-600 mt-1 leading-snug">
-              Chưa mở bán gói trả phí. Các quyền lợi trả phí chưa khả dụng.
-            </p>
+        {/* Daily Guided Study Tip Card */}
+        <div className="mt-4 p-3.5 rounded-xl bg-gradient-to-br from-indigo-50 via-white to-amber-50/40 border border-indigo-200/80 shadow-sm">
+          <div className="flex items-center gap-1.5 text-xs font-bold text-indigo-950">
+            <Sparkles className="h-3.5 w-3.5 text-primary" />
+            <span>Mẹo Học Dễ Dàng 15 Phút</span>
+          </div>
+          <p className="text-[11px] text-slate-600 mt-1 leading-snug">
+            1. Ôn 5 thẻ SRS → 2. Học 1 bài mới → 3. Luyện Phản xạ 60s để nhớ từ lâu gấp 3 lần.
+          </p>
+          <Link href={`/courses?lang=${activeLanguage}`} className="block mt-2.5">
             <Button
               size="sm"
-              onClick={() => setShowUpgradeModal(true)}
-              className="mt-2.5 w-full h-7 bg-primary hover:bg-primary/90 text-white font-bold text-[11px] shadow-xs"
+              className="w-full h-7 bg-primary hover:bg-primary/90 text-white font-bold text-[11px] gap-1 shadow-sm"
             >
-              Xem trạng thái
+              <span>Vào bài học ngay</span>
+              <ArrowRight className="h-3 w-3" />
             </Button>
-          </div>
-        )}
+          </Link>
+        </div>
       </nav>
-
-      <UpgradeModal
-        open={showUpgradeModal}
-        onOpenChange={setShowUpgradeModal}
-        reasonMessage="Chưa có gói trả phí hoặc quyền lợi Pro/VIP nào đang được bán hay kích hoạt."
-      />
     </aside>
   );
 }
-

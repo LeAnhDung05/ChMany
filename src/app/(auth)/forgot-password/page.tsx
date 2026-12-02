@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardFooter, CardHeader } from "@/components/ui/card";
 import { KeyRound, ArrowLeft, CheckCircle2 } from "lucide-react";
 
 export default function ForgotPasswordPage() {
@@ -41,7 +41,7 @@ export default function ForgotPasswordPage() {
           <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-primary/10 text-primary mb-3">
             <KeyRound className="h-6 w-6" />
           </div>
-          <CardTitle className="text-2xl font-bold text-slate-900">Quên Mật Khẩu</CardTitle>
+          <h1 className="text-2xl font-bold text-slate-900 tracking-tight">Quên Mật Khẩu</h1>
           <CardDescription className="text-xs">
             Nhập email tài khoản của bạn để nhận hướng dẫn khôi phục mật khẩu.
           </CardDescription>

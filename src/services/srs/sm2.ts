@@ -1,7 +1,9 @@
-import { ReviewRating, VocabularyReview } from "@/types";
+import { ReviewRating } from "@/types";
+
+const MS_PER_DAY = 86_400_000;
 
 /**
- * SuperMemo SM-2 Algorithm Implementation
+ * SuperMemo SM-2 Algorithm Implementation with modern lapse handling & safe guards.
  * Quality ratings:
  * - 'again' -> 0 (Blackout / Complete failure)
  * - 'hard'  -> 3 (Correct response recalled with serious difficulty)
@@ -14,7 +16,8 @@ export function calculateSM2(
     intervalDays: number;
     easeFactor: number;
   },
-  rating: ReviewRating
+  rating: ReviewRating,
+  now: Date = new Date()
 ): {
   repetitionCount: number;
   intervalDays: number;
@@ -30,37 +33,56 @@ export function calculateSM2(
   };
 
   const q = qualityMap[rating];
-  let { repetitionCount, intervalDays, easeFactor } = current;
+  const safeRep =
+    Number.isFinite(current.repetitionCount) && current.repetitionCount > 0
+      ? Math.floor(current.repetitionCount)
+      : 0;
+  const safeInterval =
+    Number.isFinite(current.intervalDays) && current.intervalDays > 0
+      ? current.intervalDays
+      : 1;
+  const safeEase =
+    Number.isFinite(current.easeFactor) && current.easeFactor >= 1.3
+      ? current.easeFactor
+      : 2.5;
 
-  // New Ease Factor calculation according to SM-2 formula:
-  // EF' = EF + (0.1 - (5 - q) * (0.08 + (5 - q) * 0.02))
-  const newEaseFactor = Math.max(
-    1.3,
-    parseFloat((easeFactor + (0.1 - (5 - q) * (0.08 + (5 - q) * 0.02))).toFixed(2))
-  );
-
+  let newEaseFactor: number;
   let newRepetitionCount: number;
   let newIntervalDays: number;
 
   if (q < 3) {
-    // If response was incorrect ('again'), restart repetitions
+    // Lapse ('again'): reset repetition count & schedule next day.
+    // Apply a moderate -0.20 ease penalty (Anki/SM-2 hybrid) instead of the -0.80 cliff,
+    // while strictly enforcing the 1.3 floor.
+    newEaseFactor = Math.max(1.3, parseFloat((safeEase - 0.2).toFixed(2)));
     newRepetitionCount = 0;
     newIntervalDays = 1;
   } else {
-    // Correct response
-    if (repetitionCount === 0) {
-      newIntervalDays = 1;
-    } else if (repetitionCount === 1) {
-      newIntervalDays = 6;
+    // Standard SM-2 ease factor update for successful recall:
+    // EF' = EF + (0.1 - (5 - q) * (0.08 + (5 - q) * 0.02))
+    newEaseFactor = Math.max(
+      1.3,
+      parseFloat((safeEase + (0.1 - (5 - q) * (0.08 + (5 - q) * 0.02))).toFixed(2))
+    );
+
+    if (safeRep === 0) {
+      newIntervalDays = rating === "easy" ? 3 : 1;
+    } else if (safeRep === 1) {
+      newIntervalDays = rating === "hard" ? 4 : 6;
+    } else if (rating === "hard") {
+      newIntervalDays = Math.max(1, Math.round(safeInterval * 1.2));
+    } else if (rating === "easy") {
+      newIntervalDays = Math.max(1, Math.round(safeInterval * newEaseFactor * 1.3));
     } else {
-      newIntervalDays = Math.round(intervalDays * newEaseFactor);
+      newIntervalDays = Math.max(1, Math.round(safeInterval * newEaseFactor));
     }
-    newRepetitionCount = repetitionCount + 1;
+
+    newRepetitionCount = safeRep + 1;
   }
 
-  // Calculate next review timestamp
-  const nextReviewAt = new Date();
-  nextReviewAt.setDate(nextReviewAt.getDate() + newIntervalDays);
+  // DST-safe UTC millisecond addition
+  const baseMs = Number.isFinite(now.getTime()) ? now.getTime() : Date.now();
+  const nextReviewAt = new Date(baseMs + newIntervalDays * MS_PER_DAY);
 
   let status: "new" | "learning" | "reviewing" | "mastered" = "learning";
   if (newRepetitionCount >= 5 && newIntervalDays >= 21) {
@@ -77,4 +99,3 @@ export function calculateSM2(
     status,
   };
 }
-

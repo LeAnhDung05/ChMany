@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { Suspense, useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import {
   BookOpen,
@@ -12,29 +12,48 @@ import {
   Award,
   Filter,
   Globe,
-  Sparkles,
   ArrowRight,
-  RotateCw,
   Compass,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { useAuthStore } from "@/stores/auth-store";
+import { useRouteLanguage } from "@/hooks/use-route-language";
+import { siteConfig } from "@/config/site";
 import { DiscoveredResource, TrustTier, LicenseType } from "@/types/research";
 
-export default function StudentLearningResourcesPage() {
-  const { activeLanguage, setActiveLanguage } = useAuthStore();
+function getSafeHostname(rawUrl: string): string {
+  try {
+    return new URL(rawUrl).hostname;
+  } catch {
+    return rawUrl;
+  }
+}
+
+const LEARNING_RESOURCES_PAUSED = false;
+const LEARNING_RESOURCES_PAUSED_MESSAGE =
+  "Kho tài nguyên đang cập nhật dữ liệu.";
+
+function StudentLearningResourcesInner() {
+  const { activeLanguage, setActiveLanguage } = useRouteLanguage();
   const [resources, setResources] = useState<(DiscoveredResource & { isBookmarked?: boolean })[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [resourceError, setResourceError] = useState<string | null>(null);
+  const [loading, setLoading] = useState(!LEARNING_RESOURCES_PAUSED);
+  const [resourceError, setResourceError] = useState<string | null>(
+    LEARNING_RESOURCES_PAUSED ? LEARNING_RESOURCES_PAUSED_MESSAGE : null
+  );
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedLevel, setSelectedLevel] = useState<string>("all");
   const [onlyBookmarked, setOnlyBookmarked] = useState(false);
   const [bookmarkingId, setBookmarkingId] = useState<string | null>(null);
 
-  const fetchResources = async () => {
+  const fetchResources = useCallback(async () => {
+    if (LEARNING_RESOURCES_PAUSED) {
+      setResources([]);
+      setResourceError(LEARNING_RESOURCES_PAUSED_MESSAGE);
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     setResourceError(null);
     try {
@@ -53,11 +72,11 @@ export default function StudentLearningResourcesPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [activeLanguage, searchQuery, onlyBookmarked]);
 
   useEffect(() => {
-    fetchResources();
-  }, [activeLanguage, onlyBookmarked]);
+    void fetchResources();
+  }, [fetchResources]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -99,13 +118,13 @@ export default function StudentLearningResourcesPage() {
   const getTierBadge = (tier: TrustTier) => {
     if (tier === "TIER_A") {
       return (
-        <Badge className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[10px] gap-1 shadow-xs">
+        <Badge className="bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[10px] gap-1 shadow-sm">
           <ShieldCheck className="h-3 w-3" /> Cơ Quan Khảo Thí Chính Thức
         </Badge>
       );
     }
     return (
-      <Badge className="bg-blue-600 hover:bg-blue-700 text-white font-bold text-[10px] gap-1 shadow-xs">
+      <Badge className="bg-blue-600 hover:bg-blue-700 text-white font-bold text-[10px] gap-1 shadow-sm">
         <Award className="h-3 w-3" /> Học Viện Uy Tín
       </Badge>
     );
@@ -178,7 +197,7 @@ export default function StudentLearningResourcesPage() {
       )}
 
       {/* Filter and Search Bar */}
-      <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs space-y-4">
+      <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-sm space-y-4">
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           {/* Search Form */}
           <form onSubmit={handleSearchSubmit} className="flex-1 flex items-center gap-2">
@@ -314,7 +333,7 @@ export default function StudentLearningResourcesPage() {
           {filteredResources.map((resource) => (
             <Card
               key={resource.id}
-              className="border-slate-200 hover:border-slate-300 shadow-xs hover:shadow-md transition-all flex flex-col justify-between overflow-hidden"
+              className="border-slate-200 hover:border-slate-300 shadow-sm hover:shadow-md transition-all flex flex-col justify-between overflow-hidden"
             >
               <CardHeader className="p-5 pb-3">
                 <div className="flex items-start justify-between gap-3">
@@ -378,13 +397,13 @@ export default function StudentLearningResourcesPage() {
                     rel="noopener noreferrer"
                     className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-purple-600 transition-colors"
                   >
-                    <span>Xem nguồn gốc ({new URL(resource.originalUrl).hostname})</span>
+                    <span>Xem nguồn gốc ({getSafeHostname(resource.originalUrl)})</span>
                     <ExternalLink className="h-3.5 w-3.5" />
                   </a>
 
                   <Link href={`/learn?level=${resource.levelMapping?.suggestedLevel || "A1"}`}>
                     <Button size="sm" variant="ghost" className="text-xs font-bold text-purple-600 hover:text-purple-700 gap-1 p-0 h-auto">
-                      Học cùng ChMany <ArrowRight className="h-3 w-3" />
+                      Học cùng {siteConfig.name} <ArrowRight className="h-3 w-3" />
                     </Button>
                   </Link>
                 </div>
@@ -394,5 +413,19 @@ export default function StudentLearningResourcesPage() {
         </div>
       )}
     </div>
+  );
+}
+
+export default function StudentLearningResourcesPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="container max-w-6xl py-12 text-center text-xs text-slate-500">
+          Đang tải kho học liệu tham khảo...
+        </div>
+      }
+    >
+      <StudentLearningResourcesInner />
+    </Suspense>
   );
 }

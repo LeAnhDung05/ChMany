@@ -1,13 +1,11 @@
 "use client";
 
 import { useState } from "react";
-import { useAuthStore } from "@/stores/auth-store";
 import { IssueCategory, IssueContextType, LanguageCode } from "@/types";
 import {
   Dialog,
   DialogContent,
   DialogDescription,
-  DialogHeader,
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
@@ -16,7 +14,6 @@ import {
   AlertCircle,
   CheckCircle2,
   Send,
-  HelpCircle,
   FileQuestion,
   Volume2,
   SpellCheck,
@@ -51,7 +48,6 @@ export function ReportIssueModal({
   language = "de",
   targetLevel,
 }: ReportIssueModalProps) {
-  const { user } = useAuthStore();
   const [category, setCategory] = useState<IssueCategory>("wrong_answer");
   const [description, setDescription] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -179,7 +175,7 @@ export function ReportIssueModal({
                         onClick={() => setCategory(opt.id)}
                         className={`flex items-center gap-2.5 p-2 rounded-xl border text-xs font-medium text-left transition-all ${
                           isSelected
-                            ? "bg-indigo-50 border-primary text-primary font-bold shadow-2xs"
+                            ? "bg-indigo-50 border-primary text-primary font-bold shadow-sm"
                             : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
                         }`}
                       >
@@ -202,7 +198,7 @@ export function ReportIssueModal({
                   onChange={(e) => setDescription(e.target.value)}
                   placeholder="Ví dụ: Câu 3 phần Nghe đáp án A bị thiếu từ 'nicht' hoặc âm thanh bị rè..."
                   required
-                  className="w-full p-2.5 text-xs rounded-xl border border-slate-200 focus:outline-hidden focus:ring-2 focus:ring-primary/20 focus:border-primary resize-none"
+                  className="w-full p-2.5 text-xs rounded-xl border border-slate-200 focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary resize-none"
                 />
               </div>
 

@@ -23,7 +23,6 @@ import {
   VocabularyReview,
   VocabularySourceDocument,
   VocabularyImportBatch,
-  VocabularyStagingItem,
   WritingSubmission,
   XpTransaction,
   ContentSource,
@@ -33,8 +32,6 @@ import {
   ContentProvenance,
   ContentReview,
   ResearchJobLog,
-  SourceChangeHistory,
-  BookmarkedResource,
   ResearchSchedule,
   AiUsageMetric,
   JobStatus,
@@ -90,7 +87,16 @@ import { AIContentPlannerService } from "@/services/curriculum/ai-content-planne
 import { StudentPerformanceIntelligenceService } from "@/services/curriculum/student-performance-intelligence";
 import { calculateSM2 } from "@/services/srs/sm2";
 import { gradeExaminationAttempt } from "@/services/scoring/scoring-engine";
-import { syncToSupabase } from "@/lib/supabase/db-client";
+import { browserLearningClient } from "@/lib/db/browser-learning-client";
+import {
+  EntityNotFoundError,
+  PersistenceUnavailableError,
+  type LessonProgressDetail,
+  type SrsHistoryEntry,
+  type VocabularyBookmarkRecord,
+  type XpAwardSummary,
+} from "@/lib/db/persistence-errors";
+import type { SupabaseLearningAdapter } from "@/lib/db/supabase-learning-adapter";
 import { getWave1Catalog } from "@/lib/curriculum/wave1-curriculum";
 import {
   CENTRAL_PUBLISHED_VOCABULARY,
@@ -98,6 +104,24 @@ import {
   CENTRAL_IMPORT_BATCHES,
   CENTRAL_VOCABULARY_AUDIT_SUMMARY,
 } from "./central-vocabulary-data";
+
+export function shouldUseInMemoryRepository(): boolean {
+  if (process.env.NODE_ENV === "test") return true;
+  if (
+    process.env.NODE_ENV !== "production" &&
+    process.env.CHMANY_ALLOW_IN_MEMORY_LEARNING === "true"
+  ) {
+    return true;
+  }
+  return false;
+}
+
+type ServerAdapterFactory = () => SupabaseLearningAdapter;
+let registeredServerAdapterFactory: ServerAdapterFactory | null = null;
+
+export function registerServerAdapterFactory(factory: ServerAdapterFactory): void {
+  registeredServerAdapterFactory = factory;
+}
 
 const WAVE1_CATALOG = getWave1Catalog();
 
@@ -151,7 +175,10 @@ class ChManyRepository {
   private attempts: Map<string, ExamAttempt> = new Map();
   private results: Map<string, ExamResult> = new Map();
   private srsReviews: Map<string, VocabularyReview> = new Map(); // key: `${userId}_${vocabId}`
+  private srsHistory: Map<string, SrsHistoryEntry[]> = new Map(); // key: userId
+  private vocabularyBookmarks: Map<string, VocabularyBookmarkRecord> = new Map(); // key: `${userId}_${vocabId}`
   private lessonProgress: Map<string, boolean> = new Map(); // key: `${userId}_${lessonId}`
+  private lessonProgressDetails: Map<string, LessonProgressDetail> = new Map(); // key: `${userId}_${lessonId}`
   private streaks: Map<string, UserStreak> = new Map();
   private xpTransactions: XpTransaction[] = [];
   private writingSubmissions: WritingSubmission[] = [];
@@ -293,8 +320,12 @@ class ChManyRepository {
       };
     }
 
-    const durationDays = billingCycle === "yearly" ? 365 : billingCycle === "lifetime" ? 36500 : 30;
-    const expiresAt = new Date(Date.now() + durationDays * 24 * 60 * 60 * 1000).toISOString();
+    const expiresAt =
+      billingCycle === "lifetime"
+        ? undefined
+        : new Date(
+            Date.now() + (billingCycle === "yearly" ? 365 : 30) * 24 * 60 * 60 * 1000
+          ).toISOString();
 
     const updated: Profile = {
       ...p,
@@ -771,6 +802,13 @@ class ChManyRepository {
 
   // Spaced Repetition (SM-2)
   async getSrsQueue(userId: string, language: LanguageCode, frameworkId?: string, levelCode?: string): Promise<VocabularyReview[]> {
+    if (!shouldUseInMemoryRepository()) {
+      if (typeof window !== "undefined") {
+        return browserLearningClient.getSrsQueue(language, frameworkId, levelCode);
+      }
+      return this.getServerAdapter().getSrsQueue(userId, language, frameworkId, levelCode);
+    }
+
     const now = new Date();
     const reviews: VocabularyReview[] = [];
 
@@ -817,7 +855,23 @@ class ChManyRepository {
     return reviews;
   }
 
-  async recordSrsReview(userId: string, vocabularyId: string, rating: ReviewRating): Promise<VocabularyReview> {
+  async recordSrsReview(
+    userId: string,
+    vocabularyId: string,
+    rating: ReviewRating,
+    options?: { idempotencyKey?: string }
+  ): Promise<VocabularyReview> {
+    if (!shouldUseInMemoryRepository()) {
+      if (typeof window !== "undefined") {
+        return browserLearningClient.recordSrsReview(
+          vocabularyId,
+          rating,
+          options?.idempotencyKey
+        );
+      }
+      return this.getServerAdapter().recordSrsReview(userId, vocabularyId, rating, options);
+    }
+
     const key = `${userId}_${vocabularyId}`;
     const existing = this.srsReviews.get(key) || {
       id: `rev_${Date.now()}`,
@@ -840,33 +894,36 @@ class ChManyRepository {
       rating
     );
 
+    const nowIso = new Date().toISOString();
     const updated: VocabularyReview = {
       ...existing,
       repetitionCount: sm2Result.repetitionCount,
       intervalDays: sm2Result.intervalDays,
       easeFactor: sm2Result.easeFactor,
       nextReviewAt: sm2Result.nextReviewAt.toISOString(),
-      lastReviewedAt: new Date().toISOString(),
+      lastReviewedAt: nowIso,
       status: sm2Result.status,
     };
 
     this.srsReviews.set(key, updated);
-    this.awardXp(userId, 5, "Học từ vựng thông minh SRS");
-
-    syncToSupabase(
-      "vocabulary_reviews",
-      {
-        user_id: userId,
-        vocabulary_id: vocabularyId,
-        repetition_count: updated.repetitionCount,
-        interval_days: updated.intervalDays,
-        ease_factor: updated.easeFactor,
-        next_review_at: updated.nextReviewAt,
-        last_reviewed_at: updated.lastReviewedAt,
-        status: updated.status,
-      },
-      "user_id,vocabulary_id"
-    );
+    const list = this.srsHistory.get(userId) ?? [];
+    list.unshift({
+      id: `hist_${Date.now()}`,
+      vocabularyId,
+      vocabularySlug: vocabularyId,
+      languageCode: existing.vocabulary?.languageCode ?? null,
+      rating: rating === "again" ? 1 : rating === "hard" ? 2 : rating === "good" ? 4 : 5,
+      previousStatus: existing.status,
+      newStatus: sm2Result.status,
+      previousIntervalDays: existing.intervalDays,
+      newIntervalDays: sm2Result.intervalDays,
+      previousEaseFactor: existing.easeFactor,
+      newEaseFactor: sm2Result.easeFactor,
+      idempotencyKey: options?.idempotencyKey ?? null,
+      reviewedAt: nowIso,
+    });
+    this.srsHistory.set(userId, list);
+    await this.awardXp(userId, 5, "Học từ vựng thông minh SRS");
 
     return updated;
   }
@@ -982,10 +1039,9 @@ class ChManyRepository {
       sections: exam.sections?.map((sec) => ({
         ...sec,
         questions: sec.questions?.map((q) => {
-          // Destructure to guarantee removal of correct answers and explanations
-          const { correctAnswer, explanationVi, ...safeQ } = q;
+          // Return copy with correct answers and explanations strictly removed
           return {
-            ...safeQ,
+            ...q,
             correctAnswer: undefined,
             explanationVi: undefined,
           };
@@ -1014,8 +1070,33 @@ class ChManyRepository {
     return this.examinations.length < initialLen;
   }
 
+  public getCatalogVocabularySnapshot(): VocabularyItem[] {
+    return this.vocabulary;
+  }
+
+  public getCatalogExaminationsSnapshot(): Examination[] {
+    return this.examinations;
+  }
+
+  private getServerAdapter(): SupabaseLearningAdapter {
+    if (!registeredServerAdapterFactory) {
+      throw new PersistenceUnavailableError(
+        "Server SupabaseLearningAdapter chưa được đăng ký cho phiên làm việc này."
+      );
+    }
+    return registeredServerAdapterFactory();
+  }
+
   // Exam Attempt Lifecycle & Grading
   async createExamAttempt(userId: string, examId: string): Promise<ExamAttempt> {
+    if (!shouldUseInMemoryRepository()) {
+      if (typeof window !== "undefined") {
+        const { attempt } = await browserLearningClient.getOrResumeExamAttempt(examId);
+        return attempt;
+      }
+      return this.getServerAdapter().createExamAttempt(userId, examId);
+    }
+
     const exam = this.examinations.find((e) => e.id === examId);
     if (!exam) throw new Error("Examination not found");
 
@@ -1034,19 +1115,6 @@ class ChManyRepository {
 
     this.attempts.set(attempt.id, attempt);
 
-    syncToSupabase(
-      "examination_attempts",
-      {
-        id: attempt.id,
-        user_id: attempt.userId,
-        examination_id: attempt.examinationId,
-        status: attempt.status,
-        started_at: attempt.startedAt,
-        expires_at: attempt.expiresAt,
-      },
-      "id"
-    );
-
     return attempt;
   }
 
@@ -1058,6 +1126,13 @@ class ChManyRepository {
     userId: string,
     examId: string
   ): Promise<{ attempt: ExamAttempt; isResumed: boolean; remainingSeconds: number }> {
+    if (!shouldUseInMemoryRepository()) {
+      if (typeof window !== "undefined") {
+        return browserLearningClient.getOrResumeExamAttempt(examId);
+      }
+      return this.getServerAdapter().getOrResumeExamAttempt(userId, examId);
+    }
+
     const exam = this.examinations.find((e) => e.id === examId);
     if (!exam) throw new Error("Examination not found");
 
@@ -1088,10 +1163,22 @@ class ChManyRepository {
   }
 
   async getExamAttemptById(attemptId: string): Promise<ExamAttempt | null> {
+    if (!shouldUseInMemoryRepository()) {
+      if (typeof window !== "undefined") {
+        return browserLearningClient.getExamAttemptById(attemptId);
+      }
+      return this.getServerAdapter().getExamAttemptById(null, attemptId);
+    }
     return this.attempts.get(attemptId) || null;
   }
 
   async getExamAttemptsByUserId(userId: string): Promise<ExamAttempt[]> {
+    if (!shouldUseInMemoryRepository()) {
+      if (typeof window !== "undefined") {
+        return browserLearningClient.getExamAttemptsByUser();
+      }
+      return this.getServerAdapter().getExamAttemptsByUserId(userId);
+    }
     return Array.from(this.attempts.values()).filter((a) => a.userId === userId);
   }
 
@@ -1099,6 +1186,13 @@ class ChManyRepository {
     attemptId: string,
     answers: Record<string, { studentAnswer: any; isFlagged: boolean }>
   ): Promise<ExamAttempt> {
+    if (!shouldUseInMemoryRepository()) {
+      if (typeof window !== "undefined") {
+        return browserLearningClient.saveExamAnswers(attemptId, answers);
+      }
+      return this.getServerAdapter().saveExamAnswers(null, attemptId, answers);
+    }
+
     const attempt = this.attempts.get(attemptId);
     if (!attempt) throw new Error("Attempt not found");
 
@@ -1131,6 +1225,13 @@ class ChManyRepository {
     attemptId: string,
     finalAnswers?: Record<string, { studentAnswer: any; isFlagged: boolean }>
   ): Promise<{ result: ExamResult; attempt: ExamAttempt }> {
+    if (!shouldUseInMemoryRepository()) {
+      if (typeof window !== "undefined") {
+        return browserLearningClient.submitExamAttempt(attemptId, finalAnswers);
+      }
+      return this.getServerAdapter().submitExamAttempt(null, attemptId, finalAnswers);
+    }
+
     const attempt = this.attempts.get(attemptId);
     if (!attempt) throw new Error("Attempt not found");
 
@@ -1177,51 +1278,30 @@ class ChManyRepository {
     this.attempts.set(attemptId, attempt);
     this.results.set(attemptId, result);
 
-    syncToSupabase(
-      "examination_results",
-      {
-        id: result.id,
-        attempt_id: result.attemptId,
-        user_id: result.userId,
-        examination_id: result.examinationId,
-        total_score: result.totalScore,
-        max_score: result.maxScore,
-        percentage: result.percentage,
-        is_passed: result.isPassed,
-        section_scores: result.sectionScores,
-        correct_count: result.correctCount,
-        incorrect_count: result.incorrectCount,
-        unanswered_count: result.unansweredCount,
-        graded_at: result.gradedAt,
-      },
-      "id"
-    );
-
-    syncToSupabase(
-      "examination_attempts",
-      {
-        id: attempt.id,
-        user_id: attempt.userId,
-        examination_id: attempt.examinationId,
-        status: attempt.status,
-        started_at: attempt.startedAt,
-        expires_at: attempt.expiresAt,
-        submitted_at: attempt.submittedAt,
-      },
-      "id"
-    );
-
     // Award XP based on exam completion (awarded exactly once)
-    this.awardXp(attempt.userId, result.isPassed ? 100 : 40, `Hoàn thành bài thi ${exam.title}`);
+    await this.awardXp(attempt.userId, result.isPassed ? 100 : 40, `Hoàn thành bài thi ${exam.title}`);
 
     return { result, attempt };
   }
 
   async getExamResultByAttemptId(attemptId: string): Promise<ExamResult | null> {
+    if (!shouldUseInMemoryRepository()) {
+      if (typeof window !== "undefined") {
+        return browserLearningClient.getExamResultByAttemptId(attemptId);
+      }
+      return this.getServerAdapter().getExamResultByAttemptId(null, attemptId);
+    }
     return this.results.get(attemptId) || null;
   }
 
   async getExamResultsByUserId(userId: string): Promise<ExamResult[]> {
+    if (!shouldUseInMemoryRepository()) {
+      if (typeof window !== "undefined") {
+        return browserLearningClient.getExamResultsByUser();
+      }
+      return this.getServerAdapter().getExamResultsByUserId(userId);
+    }
+
     const list: ExamResult[] = [];
     for (const r of this.results.values()) {
       if (r.userId === userId) list.push(r);
@@ -1231,28 +1311,44 @@ class ChManyRepository {
 
   // Progress, Streaks & Gamification
   async saveLessonProgress(userId: string, lessonId: string, isCompleted: boolean): Promise<void> {
-    this.lessonProgress.set(`${userId}_${lessonId}`, isCompleted);
-    if (isCompleted) {
-      this.awardXp(userId, 20, "Hoàn thành bài học mới");
+    if (!shouldUseInMemoryRepository()) {
+      if (typeof window !== "undefined") {
+        await browserLearningClient.saveLessonProgress(lessonId, {
+          isCompleted,
+          completionPercent: isCompleted ? 100 : undefined,
+        });
+        return;
+      }
+      await this.getServerAdapter().saveLessonProgress(userId, lessonId, isCompleted);
+      return;
     }
 
-    syncToSupabase(
-      "lesson_progress",
-      {
-        user_id: userId,
-        lesson_id: lessonId,
-        is_completed: isCompleted,
-        completed_at: isCompleted ? new Date().toISOString() : null,
-      },
-      "user_id,lesson_id"
-    );
+    const key = `${userId}_${lessonId}`;
+    const wasCompleted = this.lessonProgress.get(key) || false;
+    this.lessonProgress.set(key, isCompleted);
+    if (isCompleted && !wasCompleted) {
+      await this.awardXp(userId, 20, "Hoàn thành bài học mới");
+    }
   }
 
   async getLessonProgress(userId: string, lessonId: string): Promise<boolean> {
+    if (!shouldUseInMemoryRepository()) {
+      if (typeof window !== "undefined") {
+        return browserLearningClient.getLessonProgress(lessonId);
+      }
+      return this.getServerAdapter().getLessonProgress(userId, lessonId);
+    }
     return this.lessonProgress.get(`${userId}_${lessonId}`) || false;
   }
 
   async getUserLessonProgress(userId: string): Promise<Record<string, boolean>> {
+    if (!shouldUseInMemoryRepository()) {
+      if (typeof window !== "undefined") {
+        return browserLearningClient.getUserLessonProgress();
+      }
+      return this.getServerAdapter().getUserLessonProgress(userId);
+    }
+
     const result: Record<string, boolean> = {};
     const prefix = `${userId}_`;
     for (const [key, val] of this.lessonProgress.entries()) {
@@ -1265,39 +1361,287 @@ class ChManyRepository {
   }
 
   async getUserStreak(userId: string): Promise<UserStreak> {
+    if (!shouldUseInMemoryRepository()) {
+      if (typeof window !== "undefined") {
+        return browserLearningClient.getUserStreak();
+      }
+      return this.getServerAdapter().getUserStreak(userId);
+    }
+
     return (
       this.streaks.get(userId) || {
         userId,
-        currentStreak: 1,
-        longestStreak: 1,
-        lastActiveDate: new Date().toISOString().split("T")[0],
+        currentStreak: 0,
+        longestStreak: 0,
+        lastActiveDate: "",
       }
     );
   }
 
-  async awardXp(userId: string, amount: number, descriptionVi: string): Promise<void> {
-    this.xpTransactions.push({
-      id: `xp_${Date.now()}_${Math.random()}`,
-      userId,
-      amount,
-      source: "activity",
-      descriptionVi,
-      createdAt: new Date().toISOString(),
-    });
+  async awardXp(
+    userId: string,
+    amount: number,
+    descriptionVi: string,
+    options?: {
+      source?: string;
+      idempotencyKey?: string;
+      metadata?: Record<string, unknown>;
+    }
+  ): Promise<XpAwardSummary> {
+    if (!shouldUseInMemoryRepository()) {
+      if (typeof window !== "undefined") {
+        throw new PersistenceUnavailableError(
+          "Thao tác cộng XP chỉ được thực hiện từ phía máy chủ."
+        );
+      }
+      return this.getServerAdapter().awardXp(userId, amount, descriptionVi, options);
+    }
 
-    syncToSupabase("xp_transactions", {
-      user_id: userId,
-      amount,
-      source: "activity",
-      description_vi: descriptionVi,
-    });
+    const today = new Date().toISOString().split("T")[0];
+    const idempotencyKey = options?.idempotencyKey ?? null;
+    const alreadyExists =
+      Boolean(idempotencyKey) &&
+      this.xpTransactions.some(
+        (t) =>
+          t.userId === userId &&
+          (t as XpTransaction & { idempotencyKey?: string }).idempotencyKey === idempotencyKey
+      );
+
+    if (!alreadyExists) {
+      this.xpTransactions.push({
+        id: `xp_${Date.now()}_${Math.random()}`,
+        userId,
+        amount,
+        source: options?.source || "activity",
+        descriptionVi,
+        createdAt: new Date().toISOString(),
+        ...(idempotencyKey ? { idempotencyKey } : {}),
+      } as XpTransaction);
+
+      const prev = this.streaks.get(userId);
+      if (!prev) {
+        this.streaks.set(userId, {
+          userId,
+          currentStreak: 1,
+          longestStreak: 1,
+          lastActiveDate: today,
+        });
+      } else if (prev.lastActiveDate !== today) {
+        const nextCurrent = prev.currentStreak + 1;
+        this.streaks.set(userId, {
+          userId,
+          currentStreak: nextCurrent,
+          longestStreak: Math.max(prev.longestStreak, nextCurrent),
+          lastActiveDate: today,
+        });
+      }
+    }
+
+    const totalXp = await this.getUserTotalXp(userId);
+    const streak = await this.getUserStreak(userId);
+
+    return {
+      awarded: !alreadyExists,
+      totalXp,
+      currentStreak: streak.currentStreak,
+      longestStreak: streak.longestStreak,
+      lastActiveDate: streak.lastActiveDate || today,
+      idempotencyKey,
+    };
   }
 
-
   async getUserTotalXp(userId: string): Promise<number> {
+    if (!shouldUseInMemoryRepository()) {
+      if (typeof window !== "undefined") {
+        return browserLearningClient.getUserTotalXp();
+      }
+      return this.getServerAdapter().getUserTotalXp(userId);
+    }
+
     return this.xpTransactions
       .filter((t) => t.userId === userId)
-      .reduce((sum, t) => sum + t.amount, 120); // Default base 120 XP
+      .reduce((sum, t) => sum + t.amount, 0);
+  }
+
+  async getXpTransactions(userId: string, limit = 25): Promise<XpTransaction[]> {
+    if (!shouldUseInMemoryRepository()) {
+      if (typeof window !== "undefined") {
+        const summary = await browserLearningClient.getLearningSummary();
+        return summary.recentXpTransactions.slice(0, limit);
+      }
+      return this.getServerAdapter().getXpTransactions(userId, limit);
+    }
+    return this.xpTransactions
+      .filter((t) => t.userId === userId)
+      .slice(-limit)
+      .reverse();
+  }
+
+  async updateLessonProgress(
+    userId: string,
+    lessonId: string,
+    options: {
+      isCompleted: boolean;
+      lastBlockIndex?: number;
+      completionPercent?: number;
+      notesText?: string;
+    }
+  ): Promise<{
+    lessonId: string;
+    lessonSlug: string | null;
+    isCompleted: boolean;
+    status: "not_started" | "in_progress" | "completed";
+    completionPercent: number;
+    xpResult: XpAwardSummary | null;
+  }> {
+    if (!shouldUseInMemoryRepository()) {
+      if (typeof window !== "undefined") {
+        return browserLearningClient.saveLessonProgress(lessonId, options);
+      }
+      return this.getServerAdapter().updateLessonProgress(userId, lessonId, options);
+    }
+
+    const lesson = this.lessons.find((l) => l.id === lessonId);
+    if (!lesson) {
+      throw new EntityNotFoundError(`Không tìm thấy bài học ${lessonId}.`);
+    }
+
+    const key = `${userId}_${lessonId}`;
+    const existing = this.lessonProgressDetails.get(key);
+    const wasCompleted = existing?.isCompleted ?? this.lessonProgress.get(key) ?? false;
+    const effectiveCompleted = wasCompleted || options.isCompleted;
+    this.lessonProgress.set(key, effectiveCompleted);
+
+    const nowIso = new Date().toISOString();
+    const detail: LessonProgressDetail = {
+      lessonId: lesson.id,
+      lessonSlug: lesson.id,
+      courseId: null,
+      isCompleted: effectiveCompleted,
+      status: effectiveCompleted ? "completed" : "in_progress",
+      completionPercent: effectiveCompleted
+        ? 100
+        : Math.max(existing?.completionPercent ?? 0, options.completionPercent ?? 10),
+      lastBlockIndex: Math.max(existing?.lastBlockIndex ?? 0, options.lastBlockIndex ?? 0),
+      notesText: options.notesText !== undefined ? options.notesText : (existing?.notesText ?? null),
+      completedAt: effectiveCompleted ? (existing?.completedAt ?? nowIso) : null,
+      lastAccessedAt: nowIso,
+      updatedAt: nowIso,
+    };
+    this.lessonProgressDetails.set(key, detail);
+
+    if (effectiveCompleted && !wasCompleted) {
+      await this.awardXp(userId, 30, `Hoàn thành bài học ${lesson.titleVi}`);
+    }
+
+    return {
+      lessonId: lesson.id,
+      lessonSlug: lesson.id,
+      isCompleted: detail.isCompleted,
+      status: detail.status,
+      completionPercent: detail.completionPercent,
+      xpResult: null,
+    };
+  }
+
+  async getLessonProgressDetail(userId: string, lessonId: string): Promise<LessonProgressDetail | null> {
+    if (!shouldUseInMemoryRepository()) {
+      if (typeof window !== "undefined") {
+        return browserLearningClient.getLessonProgressDetail(lessonId);
+      }
+      return this.getServerAdapter().getLessonProgressDetail(userId, lessonId);
+    }
+    return this.lessonProgressDetails.get(`${userId}_${lessonId}`) ?? null;
+  }
+
+  async getUserLessonProgressDetails(userId: string): Promise<LessonProgressDetail[]> {
+    if (!shouldUseInMemoryRepository()) {
+      if (typeof window !== "undefined") {
+        return browserLearningClient.getUserLessonProgressDetails();
+      }
+      return this.getServerAdapter().getUserLessonProgressDetails(userId);
+    }
+    const prefix = `${userId}_`;
+    const list: LessonProgressDetail[] = [];
+    for (const [k, v] of this.lessonProgressDetails.entries()) {
+      if (k.startsWith(prefix)) list.push(v);
+    }
+    return list;
+  }
+
+  async getSrsReviewHistory(userId: string, limit = 50): Promise<SrsHistoryEntry[]> {
+    if (!shouldUseInMemoryRepository()) {
+      if (typeof window !== "undefined") {
+        return browserLearningClient.getSrsReviewHistory(limit);
+      }
+      return this.getServerAdapter().getSrsReviewHistory(userId, limit);
+    }
+    return (this.srsHistory.get(userId) ?? []).slice(0, limit);
+  }
+
+  async getAllSrsReviews(userId: string, language?: LanguageCode): Promise<VocabularyReview[]> {
+    if (!shouldUseInMemoryRepository()) {
+      if (typeof window !== "undefined") {
+        const summary = await browserLearningClient.getLearningSummary();
+        return language
+          ? summary.srsReviews.filter((r) => r.vocabulary?.languageCode === language)
+          : summary.srsReviews;
+      }
+      return this.getServerAdapter().getAllSrsReviews(userId, language);
+    }
+    const items: VocabularyReview[] = [];
+    for (const rev of this.srsReviews.values()) {
+      if (rev.userId !== userId) continue;
+      if (language && rev.vocabulary?.languageCode !== language) continue;
+      items.push(rev);
+    }
+    return items;
+  }
+
+  async getVocabularyBookmarks(userId: string, language?: LanguageCode): Promise<VocabularyBookmarkRecord[]> {
+    if (!shouldUseInMemoryRepository()) {
+      if (typeof window !== "undefined") {
+        return browserLearningClient.getVocabularyBookmarks(language);
+      }
+      return this.getServerAdapter().getVocabularyBookmarks(userId, language);
+    }
+    const prefix = `${userId}_`;
+    const out: VocabularyBookmarkRecord[] = [];
+    for (const [k, b] of this.vocabularyBookmarks.entries()) {
+      if (!k.startsWith(prefix)) continue;
+      if (language && b.languageCode !== language) continue;
+      out.push(b);
+    }
+    return out;
+  }
+
+  async toggleVocabularyBookmark(
+    userId: string,
+    vocabularyId: string,
+    patch: { isBookmarked?: boolean; isMastered?: boolean }
+  ): Promise<VocabularyBookmarkRecord> {
+    if (!shouldUseInMemoryRepository()) {
+      if (typeof window !== "undefined") {
+        return browserLearningClient.toggleVocabularyBookmark(vocabularyId, patch);
+      }
+      return this.getServerAdapter().toggleVocabularyBookmark(userId, vocabularyId, patch);
+    }
+    const vocab = this.vocabulary.find((v) => v.id === vocabularyId);
+    if (!vocab) {
+      throw new EntityNotFoundError(`Không tìm thấy từ vựng ${vocabularyId}.`);
+    }
+    const key = `${userId}_${vocabularyId}`;
+    const existing = this.vocabularyBookmarks.get(key);
+    const updated: VocabularyBookmarkRecord = {
+      vocabularyId: vocab.id,
+      vocabularySlug: vocab.id,
+      languageCode: vocab.languageCode,
+      isBookmarked: patch.isBookmarked !== undefined ? patch.isBookmarked : (existing?.isBookmarked ?? false),
+      isMastered: patch.isMastered !== undefined ? patch.isMastered : (existing?.isMastered ?? false),
+      updatedAt: new Date().toISOString(),
+    };
+    this.vocabularyBookmarks.set(key, updated);
+    return updated;
   }
 
   // Writing & Speaking Submissions

@@ -1,8 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
+import { z } from "zod";
 import { repository } from "@/lib/db/repository";
-import { getAuthenticatedUser } from "@/lib/auth/server-auth";
+import { authorizeRoute } from "@/lib/auth/server-auth";
+
+const CURRICULUM_ROLES = ["admin", "super_admin", "teacher", "content_editor"] as const;
+
+const CreatePlanSchema = z.object({
+  gapId: z.string().trim().min(1).max(160),
+});
 
 export async function GET(request: NextRequest) {
+  const auth = await authorizeRoute(request, [...CURRICULUM_ROLES]);
+  if (auth.response) return auth.response;
+
   try {
     const searchParams = request.nextUrl.searchParams;
     const gapId = searchParams.get("gapId") || undefined;
@@ -13,48 +23,52 @@ export async function GET(request: NextRequest) {
       plans,
       total: plans.length,
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     return NextResponse.json(
-      { success: false, error: error.message || "Lỗi máy chủ khi lấy danh sách kế hoạch nội dung" },
+      {
+        success: false,
+        error:
+          error instanceof Error ? error.message : "Lỗi máy chủ khi lấy danh sách kế hoạch nội dung",
+      },
       { status: 500 }
     );
   }
 }
 
 export async function POST(request: NextRequest) {
-  try {
-    const user = await getAuthenticatedUser(request);
-    if (!user) return NextResponse.json({ success: false, error: "Yêu cầu đăng nhập." }, { status: 401 });
-    if (!user.roles.some((role) => ["admin", "super_admin", "teacher", "content_editor"].includes(role))) {
-      return NextResponse.json({ success: false, error: "Yêu cầu quyền quản lý giáo trình." }, { status: 403 });
-    }
-    const body = await request.json();
-    const { gapId } = body;
+  const auth = await authorizeRoute(request, [...CURRICULUM_ROLES]);
+  if (auth.response) return auth.response;
 
-    if (!gapId) {
+  try {
+    const rawBody = await request.json().catch(() => null);
+    const parsed = CreatePlanSchema.safeParse(rawBody);
+
+    if (!parsed.success) {
       return NextResponse.json(
-        { success: false, error: "Vui lòng cung cấp gapId để tạo kế hoạch nội dung" },
+        { success: false, error: "Vui lòng cung cấp gapId hợp lệ để tạo kế hoạch nội dung" },
         { status: 400 }
       );
     }
 
     const actor = {
-      id: user.id,
-      name: user.fullName,
+      id: auth.user.id,
+      name: auth.user.fullName,
     };
 
-    const plan = repository.generateContentPlanForGap(gapId, actor);
+    const plan = repository.generateContentPlanForGap(parsed.data.gapId, actor);
 
     return NextResponse.json({
       success: true,
       plan,
       message: "Tạo kế hoạch biên soạn học liệu thành công",
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     return NextResponse.json(
-      { success: false, error: error.message || "Không thể tạo kế hoạch nội dung" },
+      {
+        success: false,
+        error: error instanceof Error ? error.message : "Không thể tạo kế hoạch nội dung",
+      },
       { status: 500 }
     );
   }
 }
-

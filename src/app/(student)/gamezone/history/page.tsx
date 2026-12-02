@@ -5,7 +5,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 export default function GameHistoryPage() {
   return (
-    <main className="container max-w-3xl px-4 py-8 sm:px-6">
+    <div className="container max-w-3xl px-4 py-8 sm:px-6">
       <Link href="/gamezone" className="mb-6 inline-flex items-center gap-1.5 text-sm font-medium text-slate-600 hover:text-slate-900">
         <ArrowLeft aria-hidden="true" className="h-4 w-4" /> Quay lại GameZone
       </Link>
@@ -24,6 +24,6 @@ export default function GameHistoryPage() {
           <Link href="/gamezone"><Button variant="outline">Xem trò chơi hiện có</Button></Link>
         </CardContent>
       </Card>
-    </main>
+    </div>
   );
 }

@@ -2,8 +2,7 @@ import { Examination, ExamResult, QuestionBankItem } from "@/types";
 
 export interface QuestionGradingInput {
   question: QuestionBankItem;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  studentAnswer: any;
+  studentAnswer: unknown;
   points: number;
 }
 
@@ -12,10 +11,8 @@ export interface QuestionGradingResult {
   isCorrect: boolean;
   scoreEarned: number;
   maxScore: number;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  studentAnswer: any;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  correctAnswer: any;
+  studentAnswer: unknown;
+  correctAnswer: unknown;
   explanationVi?: string;
   isUnanswered: boolean;
   reviewStatus: "graded" | "pending_review";
@@ -25,7 +22,7 @@ export function normalizeText(text: string): string {
   return text
     .trim()
     .toLowerCase()
-    .replace(/[.,!?;:()""'']/g, "")
+    .replace(/[.,!?;:()"'“”‘’„«»。，！？；：（）《》「」【】、]/g, "")
     .replace(/\s+/g, " ");
 }
 
@@ -44,23 +41,33 @@ export function matchesTextAnswer(student: string, correct: string): boolean {
   return normalizeUmlauts(normS) === normalizeUmlauts(normC);
 }
 
+function isAnswerEmpty(studentAnswer: unknown): boolean {
+  if (studentAnswer === undefined || studentAnswer === null) return true;
+  if (typeof studentAnswer === "string") return studentAnswer.trim().length === 0;
+  if (Array.isArray(studentAnswer)) {
+    return studentAnswer.length === 0 || studentAnswer.every((item) => isAnswerEmpty(item));
+  }
+  if (typeof studentAnswer === "object") {
+    const values = Object.values(studentAnswer as Record<string, unknown>);
+    return values.length === 0 || values.every((v) => isAnswerEmpty(v));
+  }
+  return false;
+}
+
 /**
- * Deterministic single-question evaluation engine
+ * Deterministic single-question evaluation engine.
+ * Security: deduplicates multiple_choice answers and clamps partial-credit ratios to [0, 1].
  */
 export function gradeSingleQuestion(input: QuestionGradingInput): QuestionGradingResult {
   const { question, studentAnswer, points } = input;
-  const isUnanswered =
-    studentAnswer === undefined ||
-    studentAnswer === null ||
-    studentAnswer === "" ||
-    (Array.isArray(studentAnswer) && studentAnswer.length === 0);
+  const safePoints = Number.isFinite(points) && points >= 0 ? points : 0;
 
-  if (isUnanswered) {
+  if (isAnswerEmpty(studentAnswer)) {
     return {
       questionId: question.id,
       isCorrect: false,
       scoreEarned: 0,
-      maxScore: points,
+      maxScore: safePoints,
       studentAnswer: null,
       correctAnswer: question.correctAnswer,
       explanationVi: question.explanationVi,
@@ -78,38 +85,47 @@ export function gradeSingleQuestion(input: QuestionGradingInput): QuestionGradin
     case "audio_choice":
     case "image_choice":
     case "reading_comprehension": {
-      const correctStr = String(question.correctAnswer).trim();
-      const studentStr = String(studentAnswer).trim();
-      isCorrect = correctStr.toLowerCase() === studentStr.toLowerCase();
-      scoreEarned = isCorrect ? points : 0;
+      const correctStr = String(question.correctAnswer).trim().toLowerCase();
+      const studentStr = String(studentAnswer).trim().toLowerCase();
+      isCorrect = correctStr === studentStr;
+      scoreEarned = isCorrect ? safePoints : 0;
       break;
     }
 
     case "multiple_choice": {
-      // Expect array of answers
-      const correctArr = Array.isArray(question.correctAnswer)
-        ? question.correctAnswer.map((s: any) => String(s).trim().toLowerCase())
-        : [String(question.correctAnswer).trim().toLowerCase()];
+      // Deduplicate both correct and student choices to block duplicate-pick score inflation
+      const correctSet = new Set(
+        (Array.isArray(question.correctAnswer)
+          ? question.correctAnswer
+          : [question.correctAnswer]
+        )
+          .map((s) => String(s).trim().toLowerCase())
+          .filter(Boolean)
+      );
 
-      const studentArr = Array.isArray(studentAnswer)
-        ? studentAnswer.map((s: any) => String(s).trim().toLowerCase())
-        : [String(studentAnswer).trim().toLowerCase()];
+      const studentSet = new Set(
+        (Array.isArray(studentAnswer) ? studentAnswer : [studentAnswer])
+          .map((s) => String(s).trim().toLowerCase())
+          .filter(Boolean)
+      );
 
-      // Check match
+      const correctArr = Array.from(correctSet);
+      const studentArr = Array.from(studentSet);
+
       const allCorrectMatched =
+        correctArr.length > 0 &&
         correctArr.length === studentArr.length &&
-        correctArr.every((ans) => studentArr.includes(ans));
+        correctArr.every((ans) => studentSet.has(ans));
 
       if (allCorrectMatched) {
         isCorrect = true;
-        scoreEarned = points;
-      } else {
-        // Partial credit: calculate ratio of correct choices minus incorrect penalties
-        const correctPicks = studentArr.filter((ans) => correctArr.includes(ans)).length;
-        const incorrectPicks = studentArr.filter((ans) => !correctArr.includes(ans)).length;
-        const ratio = Math.max(0, (correctPicks - incorrectPicks) / correctArr.length);
-        scoreEarned = parseFloat((points * ratio).toFixed(2));
-        isCorrect = ratio >= 0.99;
+        scoreEarned = safePoints;
+      } else if (correctArr.length > 0) {
+        const correctPicks = studentArr.filter((ans) => correctSet.has(ans)).length;
+        const incorrectPicks = studentArr.filter((ans) => !correctSet.has(ans)).length;
+        const ratio = Math.min(1, Math.max(0, (correctPicks - incorrectPicks) / correctArr.length));
+        scoreEarned = parseFloat((safePoints * ratio).toFixed(2));
+        isCorrect = ratio >= 0.99 && incorrectPicks === 0 && correctPicks === correctArr.length;
       }
       break;
     }
@@ -118,79 +134,90 @@ export function gradeSingleQuestion(input: QuestionGradingInput): QuestionGradin
     case "fill_in_blank": {
       const studentStr = String(studentAnswer);
       if (Array.isArray(question.correctAnswer)) {
-        isCorrect = question.correctAnswer.some(
-          (ans: string) => matchesTextAnswer(studentStr, String(ans))
+        isCorrect = question.correctAnswer.some((ans) =>
+          matchesTextAnswer(studentStr, String(ans))
         );
       } else {
         isCorrect = matchesTextAnswer(studentStr, String(question.correctAnswer));
       }
-      scoreEarned = isCorrect ? points : 0;
+      scoreEarned = isCorrect ? safePoints : 0;
       break;
     }
 
     case "sentence_order":
     case "word_order": {
       const studentStr = Array.isArray(studentAnswer)
-        ? studentAnswer.join(" ").trim().toLowerCase()
-        : String(studentAnswer).trim().toLowerCase();
+        ? studentAnswer.map((s) => String(s)).join(" ")
+        : String(studentAnswer);
       const correctStr = Array.isArray(question.correctAnswer)
-        ? question.correctAnswer.join(" ").trim().toLowerCase()
-        : String(question.correctAnswer).trim().toLowerCase();
+        ? question.correctAnswer.map((s) => String(s)).join(" ")
+        : String(question.correctAnswer);
 
-      isCorrect = studentStr === correctStr;
-      scoreEarned = isCorrect ? points : 0;
+      isCorrect = matchesTextAnswer(studentStr, correctStr);
+      scoreEarned = isCorrect ? safePoints : 0;
       break;
     }
 
     case "matching": {
-      // matching maps key -> value
-      if (typeof question.correctAnswer === "object" && typeof studentAnswer === "object" && question.correctAnswer && studentAnswer) {
-        const correctKeys = Object.keys(question.correctAnswer);
+      if (
+        typeof question.correctAnswer === "object" &&
+        typeof studentAnswer === "object" &&
+        question.correctAnswer !== null &&
+        studentAnswer !== null &&
+        !Array.isArray(question.correctAnswer) &&
+        !Array.isArray(studentAnswer)
+      ) {
+        const correctObj = question.correctAnswer as Record<string, unknown>;
+        const studentObj = studentAnswer as Record<string, unknown>;
+        const correctKeys = Object.keys(correctObj);
         let correctMatches = 0;
         for (const key of correctKeys) {
-          const studentVal = String(studentAnswer[key] || "").trim().toLowerCase();
-          const correctVal = String(question.correctAnswer[key] || "").trim().toLowerCase();
-          if (studentVal === correctVal) {
+          const studentVal = String(studentObj[key] ?? "").trim().toLowerCase();
+          const correctVal = String(correctObj[key] ?? "").trim().toLowerCase();
+          if (studentVal && studentVal === correctVal) {
             correctMatches++;
           }
         }
-        const ratio = correctKeys.length > 0 ? correctMatches / correctKeys.length : 0;
-        scoreEarned = parseFloat((points * ratio).toFixed(2));
+        const ratio = correctKeys.length > 0 ? Math.min(1, correctMatches / correctKeys.length) : 0;
+        scoreEarned = parseFloat((safePoints * ratio).toFixed(2));
         isCorrect = ratio >= 0.99;
       }
       break;
     }
 
     case "cloze": {
-      // Cloze can have an object of blanks { [blankId: string]: string } or an array of string answers
       if (typeof question.correctAnswer === "object" && question.correctAnswer !== null) {
         if (Array.isArray(question.correctAnswer)) {
-          const correctArr = question.correctAnswer.map((a: any) => String(a).trim().toLowerCase());
+          const correctArr = question.correctAnswer.map((a) => String(a));
           const studentArr = Array.isArray(studentAnswer)
-            ? studentAnswer.map((a: any) => String(a).trim().toLowerCase())
+            ? studentAnswer.map((a) => String(a))
             : [];
           let matchCount = 0;
           correctArr.forEach((cVal, idx) => {
-            if (studentArr[idx] && studentArr[idx] === cVal) {
+            if (studentArr[idx] && matchesTextAnswer(studentArr[idx], cVal)) {
               matchCount++;
             }
           });
-          const ratio = correctArr.length > 0 ? matchCount / correctArr.length : 0;
-          scoreEarned = parseFloat((points * ratio).toFixed(2));
+          const ratio = correctArr.length > 0 ? Math.min(1, matchCount / correctArr.length) : 0;
+          scoreEarned = parseFloat((safePoints * ratio).toFixed(2));
           isCorrect = ratio >= 0.99;
         } else {
-          // Object format: { blank_1: "val", blank_2: "val" }
-          const blankKeys = Object.keys(question.correctAnswer);
+          const correctObj = question.correctAnswer as Record<string, unknown>;
+          const studentObj =
+            typeof studentAnswer === "object" && studentAnswer !== null
+              ? (studentAnswer as Record<string, unknown>)
+              : {};
+          const blankKeys = Object.keys(correctObj);
           let matchCount = 0;
           for (const key of blankKeys) {
-            const studentVal = String(studentAnswer?.[key] || "").trim().toLowerCase();
-            const correctVal = String(question.correctAnswer[key] || "").trim().toLowerCase();
-            if (studentVal === correctVal) {
+            const studentVal = String(studentObj[key] ?? "");
+            const correctVal = String(correctObj[key] ?? "");
+            if (studentVal.trim() && matchesTextAnswer(studentVal, correctVal)) {
               matchCount++;
             }
           }
-          const ratio = blankKeys.length > 0 ? matchCount / blankKeys.length : 0;
-          scoreEarned = parseFloat((points * ratio).toFixed(2));
+          const ratio = blankKeys.length > 0 ? Math.min(1, matchCount / blankKeys.length) : 0;
+          scoreEarned = parseFloat((safePoints * ratio).toFixed(2));
           isCorrect = ratio >= 0.99;
         }
       }
@@ -204,7 +231,7 @@ export function gradeSingleQuestion(input: QuestionGradingInput): QuestionGradin
         questionId: question.id,
         isCorrect: false,
         scoreEarned: 0,
-        maxScore: points,
+        maxScore: safePoints,
         studentAnswer,
         correctAnswer: question.correctAnswer,
         explanationVi: question.explanationVi,
@@ -214,18 +241,16 @@ export function gradeSingleQuestion(input: QuestionGradingInput): QuestionGradin
     }
 
     default: {
-      const c = String(question.correctAnswer).trim().toLowerCase();
-      const s = String(studentAnswer).trim().toLowerCase();
-      isCorrect = c === s;
-      scoreEarned = isCorrect ? points : 0;
+      isCorrect = matchesTextAnswer(String(studentAnswer), String(question.correctAnswer));
+      scoreEarned = isCorrect ? safePoints : 0;
     }
   }
 
   return {
     questionId: question.id,
     isCorrect,
-    scoreEarned,
-    maxScore: points,
+    scoreEarned: Math.min(safePoints, Math.max(0, scoreEarned)),
+    maxScore: safePoints,
     studentAnswer,
     correctAnswer: question.correctAnswer,
     explanationVi: question.explanationVi,
@@ -239,7 +264,7 @@ export function gradeSingleQuestion(input: QuestionGradingInput): QuestionGradin
  */
 export function gradeExaminationAttempt(
   exam: Examination,
-  studentAnswers: Record<string, { studentAnswer: any; isFlagged?: boolean }>,
+  studentAnswers: Record<string, { studentAnswer: unknown; isFlagged?: boolean }>,
   attemptId: string,
   userId: string
 ): {
@@ -297,7 +322,7 @@ export function gradeExaminationAttempt(
     };
   }
 
-  const finalTotal = parseFloat(totalScoreEarned.toFixed(2));
+  const finalTotal = parseFloat(Math.min(totalMaxScore, totalScoreEarned).toFixed(2));
   const percentage =
     totalMaxScore > 0 ? parseFloat(((finalTotal / totalMaxScore) * 100).toFixed(1)) : 0;
   const gradingStatus = pendingReviewCount > 0 ? "pending_review" : "complete";
@@ -326,4 +351,3 @@ export function gradeExaminationAttempt(
 
   return { result, questionResults };
 }
-
