@@ -81,7 +81,13 @@ const PURPOSE_LABELS: Record<string, string> = {
 export default function StudentDashboardPage() {
   const { user } = useAuthStore();
   const { activeLanguage, setActiveLanguage } = useRouteLanguage();
-  const { plan: todayPlan, loading: loadingTodayPlan } = useTodayLearningPlan(activeLanguage);
+  // P1-01: Do NOT pass Zustand `activeLanguage` on initial load; let server rotation decide.
+  const {
+    plan: todayPlan,
+    explicitLanguage: explicitTodayLanguage,
+    loading: loadingTodayPlan,
+    selectLanguage: selectTodayLanguage,
+  } = useTodayLearningPlan();
 
   const [courses, setCourses] = useState<Course[]>([]);
   const [summary, setSummary] = useState<LearningSummaryResponse | null>(null);
@@ -466,13 +472,17 @@ export default function StudentDashboardPage() {
       {/* TODAY GUIDED LEARNING PANEL (5-Step Learning Loop · 20p · Hybrid) */}
       <TodayLearningPanel
         plan={todayPlan}
+        explicitLanguage={explicitTodayLanguage}
         loading={loadingTodayPlan}
-        activeLanguage={activeLanguage}
+        fallbackLanguage={activeLanguage}
         fallbackTitle={nextLessonInfo.title}
         fallbackFreeHref={nextLessonInfo.href}
         fallbackMinutes={studyPlan.dailyMinutes}
         fallbackSrsDue={stats.dueWords}
-        onSelectLanguage={setActiveLanguage}
+        onSelectLanguage={(lang) => {
+          void selectTodayLanguage(lang);
+          setActiveLanguage(lang);
+        }}
       />
 
       {/* A. WELCOME SECTION + LANGUAGE SWITCHER + STATS STRIP */}

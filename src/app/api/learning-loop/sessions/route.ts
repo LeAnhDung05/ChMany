@@ -12,6 +12,19 @@ import { buildTodayLearningPlan } from "@/lib/learning-loop/server-today";
 
 export const dynamic = "force-dynamic";
 
+function buildLanguageLockedConflict(existingSession: ReturnType<typeof mapGuidedSessionRow>) {
+  const lockedLabel = existingSession.languageCode === "de" ? "Tiếng Đức" : "Tiếng Trung";
+  return NextResponse.json(
+    {
+      error: `Phiên học 20 phút hôm nay đã bắt đầu với ${lockedLabel}. Mỗi ngày chỉ có 1 phiên Guided chung 20 phút để giữ nhịp học bền vững.`,
+      code: "DAILY_SESSION_LANGUAGE_LOCKED",
+      languageLocked: true,
+      session: existingSession,
+    },
+    { status: 409 }
+  );
+}
+
 export async function POST(request: NextRequest) {
   try {
     const authUser = await getAuthenticatedUser(request);
@@ -49,11 +62,15 @@ export async function POST(request: NextRequest) {
       requestedLanguage: parsed.data.languageCode,
     });
 
-    // Idempotent resume: return today's existing session for (user_id, local_date, language_code)
+    // P1-02: Enforce 1 shared Guided Session per (user_id, local_date)
     if (todayPlan.session) {
+      if (todayPlan.session.languageCode !== parsed.data.languageCode) {
+        return buildLanguageLockedConflict(todayPlan.session);
+      }
       return NextResponse.json({
         success: true,
         created: false,
+        languageLocked: true,
         session: todayPlan.session,
       });
     }
@@ -62,8 +79,7 @@ export async function POST(request: NextRequest) {
     const contentRef = parsed.data.contentRef ?? todayPlan.content.contentRef;
     const targetMinutes = parsed.data.targetMinutes ?? todayPlan.targetMinutes;
     const idempotencyKey =
-      parsed.data.idempotencyKey ??
-      `guided:${todayPlan.localDate}:${parsed.data.languageCode}`;
+      parsed.data.idempotencyKey ?? `guided:${todayPlan.localDate}`;
     const nowIso = new Date().toISOString();
 
     const { data: inserted, error: insertErr } = await supabase
@@ -80,6 +96,8 @@ export async function POST(request: NextRequest) {
         elapsed_seconds: 0,
         steps_json: createDefaultStepsMap(),
         idempotency_key: idempotencyKey,
+        xp_awarded: 0,
+        xp_reward_status: "pending",
         started_at: nowIso,
         last_active_at: nowIso,
         updated_at: nowIso,
@@ -87,21 +105,25 @@ export async function POST(request: NextRequest) {
       .select("*")
       .single();
 
-    // Handle race condition: concurrent POST for same (user_id, local_date, language_code)
+    // Handle race condition: concurrent POST for same (user_id, local_date)
     if (insertErr && insertErr.code === "23505") {
       const { data: existing, error: fetchErr } = await supabase
         .from("guided_learning_sessions")
         .select("*")
         .eq("user_id", authUser.id)
         .eq("local_date", todayPlan.localDate)
-        .eq("language_code", parsed.data.languageCode)
         .maybeSingle();
 
       if (!fetchErr && existing) {
+        const mapped = mapGuidedSessionRow(existing as Record<string, unknown>);
+        if (mapped.languageCode !== parsed.data.languageCode) {
+          return buildLanguageLockedConflict(mapped);
+        }
         return NextResponse.json({
           success: true,
           created: false,
-          session: mapGuidedSessionRow(existing as Record<string, unknown>),
+          languageLocked: true,
+          session: mapped,
         });
       }
     }
@@ -120,6 +142,7 @@ export async function POST(request: NextRequest) {
       {
         success: true,
         created: true,
+        languageLocked: true,
         session: mapGuidedSessionRow(inserted as Record<string, unknown>),
       },
       { status: 201 }

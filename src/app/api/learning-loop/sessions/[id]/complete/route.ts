@@ -58,7 +58,91 @@ export async function POST(
 
     const supabase = createClient();
 
-    // Strict ownership check (alongside RLS)
+    // P1-03 Primary Path: Single atomic PostgreSQL transaction RPC
+    // Validates steps, awards idempotent XP (`guided_loop:<id>`), and marks completed atomically.
+    const { data: atomicResult, error: atomicErr } = await supabase.rpc(
+      "complete_guided_learning_session",
+      {
+        p_session_id: sessionId,
+        p_elapsed_seconds: parsed.data.elapsedSeconds ?? null,
+      }
+    );
+
+    if (!atomicErr && atomicResult && typeof atomicResult === "object") {
+      const payload = atomicResult as {
+        already_completed?: boolean;
+        xp_awarded?: number;
+        completed_count?: number;
+        skipped_count?: number;
+        is_full_completion?: boolean;
+        session?: Record<string, unknown>;
+      };
+
+      if (payload.session) {
+        const mapped = mapGuidedSessionRow(payload.session);
+        const evaluation = evaluateSessionCompletion(mapped.steps);
+        return NextResponse.json({
+          success: true,
+          alreadyCompleted: Boolean(payload.already_completed),
+          session: mapped,
+          completion: {
+            ...evaluation,
+            completedCount: payload.completed_count ?? evaluation.completedCount,
+            skippedCount: payload.skipped_count ?? evaluation.skippedCount,
+            isFullCompletion: payload.is_full_completion ?? evaluation.isFullCompletion,
+          },
+          xpAwarded: Number(payload.xp_awarded ?? 0),
+        });
+      }
+    }
+
+    // Handle deterministic business errors raised by the atomic RPC
+    if (atomicErr) {
+      const msg = atomicErr.message || "";
+      if (msg.includes("SESSION_NOT_FOUND")) {
+        return NextResponse.json(
+          { error: "Không tìm thấy phiên học hoặc bạn không có quyền truy cập.", code: "NOT_FOUND" },
+          { status: 404 }
+        );
+      }
+      if (msg.includes("SESSION_INCOMPLETE")) {
+        return NextResponse.json(
+          {
+            error: "Phiên học chưa đủ điều kiện hoàn thành (còn bước chưa hoàn tất).",
+            code: "SESSION_INCOMPLETE",
+          },
+          { status: 400 }
+        );
+      }
+      if (msg.includes("UNAUTHORIZED")) {
+        return NextResponse.json(
+          { error: "Phiên đăng nhập đã hết hạn.", code: "SESSION_EXPIRED" },
+          { status: 401 }
+        );
+      }
+
+      // Only fall back to step-by-step recovery if the RPC itself is not deployed yet
+      const isMissingRpc =
+        atomicErr.code === "42883" ||
+        atomicErr.code === "PGRST202" ||
+        msg.includes("Could not find the function");
+
+      if (!isMissingRpc) {
+        // P1-03 Guarantee: Atomic RPC failed (e.g. XP award error rolled back transaction).
+        // Do NOT mark completed; return 503 so client can safely retry with the same idempotency key.
+        return NextResponse.json(
+          {
+            error: `Chưa thể hoàn tất và cộng XP cho phiên học: ${msg}. Tiến độ vẫn được giữ nguyên để bạn thử lại.`,
+            code: "XP_REWARD_RETRY_REQUIRED",
+          },
+          { status: 503 }
+        );
+      }
+    }
+
+    // Safe ordered fallback when atomic RPC is unavailable:
+    // Award XP FIRST with idempotency key `guided_loop:<session.id>` BEFORE setting status='completed',
+    // so if XP fails the session remains resumable/retryable without permanently losing XP.
     const { data: existingRow, error: fetchErr } = await supabase
       .from("guided_learning_sessions")
       .select("*")
@@ -83,8 +167,11 @@ export async function POST(
     const existingSession = mapGuidedSessionRow(existingRow as Record<string, unknown>);
     const evaluation = evaluateSessionCompletion(existingSession.steps);
 
-    // Idempotent completion: second call returns existing completed session with 0 extra XP
-    if (existingSession.status === "completed") {
+    // Strictly idempotent ONLY when BOTH completed AND XP reward has already been recorded
+    if (
+      existingSession.status === "completed" &&
+      existingSession.xpRewardStatus === "awarded"
+    ) {
       return NextResponse.json({
         success: true,
         alreadyCompleted: true,
@@ -105,6 +192,47 @@ export async function POST(
       );
     }
 
+    const serverXpAmount = evaluation.isFullCompletion
+      ? FULL_COMPLETION_XP
+      : PARTIAL_COMPLETION_XP;
+
+    const { data: xpData, error: xpErr } = await supabase.rpc(
+      "award_xp_and_update_streak",
+      {
+        p_amount: serverXpAmount,
+        p_source: "practice_activity",
+        p_description_vi: `Hoàn thành phiên 5-Step Learning Loop (${existingSession.languageCode.toUpperCase()})`,
+        p_idempotency_key: `guided_loop:${existingSession.id}`,
+        p_metadata: {
+          guidedSessionId: existingSession.id,
+          languageCode: existingSession.languageCode,
+          contentType: existingSession.contentType,
+          contentRef: existingSession.contentRef,
+          completedSteps: evaluation.completedCount,
+          skippedSteps: evaluation.skippedCount,
+        },
+      }
+    );
+
+    if (xpErr) {
+      // P1-03: Never mark session completed when XP RPC fails; allow clean retry with same key
+      return NextResponse.json(
+        {
+          error: `Chưa thể cộng XP hoàn thành phiên (${xpErr.message}). Vui lòng thử lại để không mất điểm thưởng.`,
+          code: "XP_REWARD_RETRY_REQUIRED",
+        },
+        { status: 503 }
+      );
+    }
+
+    const xpRow = Array.isArray(xpData) ? xpData[0] : xpData;
+    const xpAwarded =
+      xpRow && typeof xpRow.xp_awarded === "number"
+        ? xpRow.xp_awarded
+        : xpRow && xpRow.awarded === true
+          ? serverXpAmount
+          : 0;
+
     const nowIso = new Date().toISOString();
     const nextElapsed =
       parsed.data.elapsedSeconds !== undefined
@@ -116,7 +244,9 @@ export async function POST(
       .update({
         status: "completed",
         elapsed_seconds: nextElapsed,
-        completed_at: nowIso,
+        completed_at: existingSession.completedAt ?? nowIso,
+        xp_awarded: Math.max(existingSession.xpAwarded, xpAwarded),
+        xp_reward_status: "awarded",
         last_active_at: nowIso,
         updated_at: nowIso,
       })
@@ -128,48 +258,11 @@ export async function POST(
     if (updateErr || !completedRow) {
       return NextResponse.json(
         {
-          error: `Không thể hoàn thành phiên học: ${updateErr?.message || "Database error"}`,
+          error: `Không thể lưu trạng thái hoàn thành phiên học: ${updateErr?.message || "Database error"}`,
           code: "DATABASE_ERROR",
         },
         { status: 500 }
       );
-    }
-
-    // Server-authoritative XP reward via existing idempotent RPC (never from client)
-    const serverXpAmount = evaluation.isFullCompletion
-      ? FULL_COMPLETION_XP
-      : PARTIAL_COMPLETION_XP;
-    let xpAwarded = 0;
-
-    try {
-      const { data: xpData, error: xpErr } = await supabase.rpc(
-        "award_xp_and_update_streak",
-        {
-          p_amount: serverXpAmount,
-          p_source: "practice_activity",
-          p_description_vi: `Hoàn thành phiên 5-Step Learning Loop (${existingSession.languageCode.toUpperCase()})`,
-          p_idempotency_key: `guided_loop:${existingSession.id}`,
-          p_metadata: {
-            guidedSessionId: existingSession.id,
-            languageCode: existingSession.languageCode,
-            contentType: existingSession.contentType,
-            contentRef: existingSession.contentRef,
-            completedSteps: evaluation.completedCount,
-            skippedSteps: evaluation.skippedCount,
-          },
-        }
-      );
-
-      if (!xpErr && xpData) {
-        const xpRow = Array.isArray(xpData) ? xpData[0] : xpData;
-        if (xpRow && typeof xpRow.xp_awarded === "number") {
-          xpAwarded = xpRow.xp_awarded;
-        } else if (xpRow && xpRow.awarded === true) {
-          xpAwarded = serverXpAmount;
-        }
-      }
-    } catch {
-      // Non-fatal: session completion is already durably saved
     }
 
     return NextResponse.json({

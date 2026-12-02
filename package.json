@@ -10,6 +10,7 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "test:e2e": "node tests/e2e/critical-journeys.mjs",
+    "test:e2e:learning-loop": "node tests/e2e/guided-learning-loop.mjs",
     "content:seed:wave1": "node scripts/build-wave1-seed.mjs",
     "typecheck": "tsc --noEmit"
   },

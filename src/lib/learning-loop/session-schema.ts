@@ -201,6 +201,8 @@ export function mapGuidedSessionRow(row: Record<string, unknown>): GuidedLearnin
     elapsedSeconds: Math.max(0, Number(row.elapsed_seconds) || 0),
     steps: normalizeStepsJson(row.steps_json),
     idempotencyKey: String(row.idempotency_key || ""),
+    xpAwarded: Math.max(0, Number(row.xp_awarded) || 0),
+    xpRewardStatus: row.xp_reward_status === "awarded" ? "awarded" : "pending",
     startedAt: String(row.started_at || row.created_at || new Date().toISOString()),
     lastActiveAt: String(row.last_active_at || row.updated_at || new Date().toISOString()),
     completedAt: row.completed_at ? String(row.completed_at) : null,

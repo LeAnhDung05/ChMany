@@ -25,6 +25,13 @@ export function isValidUuid(value: string): boolean {
  * from Supabase tables (profiles, enrollments, user_settings, study_plans,
  * beginner_step_progress, lesson_progress, vocabulary_reviews, guided_learning_sessions)
  * combined with the published course/lesson catalog.
+ *
+ * P1-01 & P1-02 guarantees:
+ * - Enforces ONE shared 20-minute Guided Session per (user_id, local_date).
+ * - If a session already exists today, `selectedLanguage` is locked to that session's
+ *   language (`languageLockedForToday: true`) regardless of query override.
+ * - If no session exists yet today and no explicit `requestedLanguage` is passed,
+ *   uses `recommendDailyLanguage()` based on the user's profile timezone.
  */
 export async function buildTodayLearningPlan(params: {
   supabase: SupabaseClient;
@@ -76,6 +83,19 @@ export async function buildTodayLearningPlan(params: {
 
   const { localDate, timezone } = resolveLocalDateAndWeekday(now, rawTimezone);
 
+  // P1-02: Fetch today's single shared Guided Session by (user_id, local_date)
+  let session: GuidedLearningSession | null = null;
+  const sessionRes = await supabase
+    .from("guided_learning_sessions")
+    .select("*")
+    .eq("user_id", userId)
+    .eq("local_date", localDate)
+    .maybeSingle();
+
+  if (!sessionRes.error && sessionRes.data) {
+    session = mapGuidedSessionRow(sessionRes.data as Record<string, unknown>);
+  }
+
   const enrolledLanguages: LanguageCode[] = [];
   if (!enrollmentsRes.error && Array.isArray(enrollmentsRes.data)) {
     for (const row of enrollmentsRes.data) {
@@ -120,7 +140,17 @@ export async function buildTodayLearningPlan(params: {
     },
   });
 
-  const selectedLanguage: LanguageCode = requestedLanguage ?? rotation.recommendedLanguage;
+  // P1-02: Once today's session starts, lock today's Guided Session language
+  const languageLockedForToday = Boolean(session);
+  const selectedLanguage: LanguageCode = session
+    ? session.languageCode
+    : (requestedLanguage ?? rotation.recommendedLanguage);
+
+  const lockedLanguageReasonVi = session
+    ? `Phiên 20 phút hôm nay đã cố định với ${
+        session.languageCode === "de" ? "Tiếng Đức" : "Tiếng Trung"
+      } (mỗi ngày 1 phiên Guided chung 20 phút). Bạn vẫn có thể mở trang học tự do của ngôn ngữ còn lại bất cứ lúc nào.`
+    : null;
 
   const studyPlans = !studyPlansRes.error && Array.isArray(studyPlansRes.data) ? studyPlansRes.data : [];
   const selectedPlanRow = studyPlans.find((p) => p.language_code === selectedLanguage);
@@ -174,25 +204,14 @@ export async function buildTodayLearningPlan(params: {
     courseLessons,
   });
 
-  let session: GuidedLearningSession | null = null;
-  const sessionRes = await supabase
-    .from("guided_learning_sessions")
-    .select("*")
-    .eq("user_id", userId)
-    .eq("local_date", localDate)
-    .eq("language_code", selectedLanguage)
-    .maybeSingle();
-
-  if (!sessionRes.error && sessionRes.data) {
-    session = mapGuidedSessionRow(sessionRes.data as Record<string, unknown>);
-  }
-
   return {
     localDate,
     timezone,
     targetMinutes,
     selectedLanguage,
     enrolledLanguages,
+    languageLockedForToday,
+    lockedLanguageReasonVi,
     rotation,
     content,
     srsDueCount: srsDueByLanguage[selectedLanguage],

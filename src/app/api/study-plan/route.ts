@@ -247,18 +247,34 @@ export async function POST(request: NextRequest) {
           { onConflict: "user_id,language_code" }
         );
 
-      // Upsert user_settings (Migration 016) if available
-      await supabase
+      // Upsert user_settings (Migration 016 + P2-01 daily_goal_customized flag in Migration 020)
+      const { error: settingsCustomErr } = await supabase
         .from("user_settings")
         .upsert(
           {
             user_id: authUser.id,
             daily_goal_minutes: record.dailyMinutes,
+            daily_goal_customized: true,
             show_on_leaderboard: record.showOnLeaderboard,
             updated_at: nowIso,
           },
           { onConflict: "user_id" }
         );
+
+      if (settingsCustomErr) {
+        // Graceful compatibility before Migration 020 adds daily_goal_customized
+        await supabase
+          .from("user_settings")
+          .upsert(
+            {
+              user_id: authUser.id,
+              daily_goal_minutes: record.dailyMinutes,
+              show_on_leaderboard: record.showOnLeaderboard,
+              updated_at: nowIso,
+            },
+            { onConflict: "user_id" }
+          );
+      }
 
       // Also persist into user_language_enrollments so existing dashboards & legacy migrations stay 100% synced
       await supabase

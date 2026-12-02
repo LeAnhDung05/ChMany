@@ -100,17 +100,30 @@ export function useGuidedLearningSession(initialLanguage?: LanguageCode) {
         );
         setTodayPlan(plan);
 
-        const lang = languageOverride ?? plan.selectedLanguage;
-
-        // Create or resume today's durable Guided Learning Session
-        const sessionRes = await browserLearningClient.createOrResumeGuidedSession({
-          languageCode: lang,
-          contentType: plan.content.contentType,
-          contentRef: plan.content.contentRef,
-          targetMinutes: plan.targetMinutes,
-        });
-
-        const activeSession = sessionRes.session;
+        // P1-02: If a session already exists today, resume it directly (language locked for today).
+        let activeSession: GuidedLearningSession;
+        if (plan.session) {
+          activeSession = plan.session;
+        } else {
+          const lang = languageOverride ?? plan.selectedLanguage;
+          const sessionRes = await browserLearningClient.createOrResumeGuidedSession({
+            languageCode: lang,
+            contentType: plan.content.contentType,
+            contentRef: plan.content.contentRef,
+            targetMinutes: plan.targetMinutes,
+          });
+          activeSession = sessionRes.session;
+          // Refresh plan lock state immediately after starting today's session
+          setTodayPlan({
+            ...plan,
+            selectedLanguage: activeSession.languageCode,
+            languageLockedForToday: true,
+            lockedLanguageReasonVi: `Phiên 20 phút hôm nay đã cố định với ${
+              activeSession.languageCode === "de" ? "Tiếng Đức" : "Tiếng Trung"
+            } (mỗi ngày 1 phiên Guided chung 20 phút). Bạn vẫn có thể mở trang học tự do của ngôn ngữ còn lại bất cứ lúc nào.`,
+            session: activeSession,
+          });
+        }
         setSession(activeSession);
         setElapsedSeconds(activeSession.elapsedSeconds);
         setActiveStep(getFirstUnresolvedStep(activeSession));

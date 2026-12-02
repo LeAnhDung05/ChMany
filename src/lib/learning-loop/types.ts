@@ -37,6 +37,8 @@ export interface GuidedLearningSession {
   elapsedSeconds: number;
   steps: GuidedStepsMap;
   idempotencyKey: string;
+  xpAwarded: number;
+  xpRewardStatus: "pending" | "awarded";
   startedAt: string;
   lastActiveAt: string;
   completedAt: string | null;
@@ -71,6 +73,8 @@ export interface TodayLearningPlanResponse {
   targetMinutes: number;
   selectedLanguage: LanguageCode;
   enrolledLanguages: LanguageCode[];
+  languageLockedForToday: boolean;
+  lockedLanguageReasonVi: string | null;
   rotation: LanguageRotationRecommendation;
   content: ResolvedGuidedContentSummary;
   srsDueCount: number;

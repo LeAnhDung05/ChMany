@@ -27,8 +27,9 @@ const STEP_SHORT_LABELS: Record<(typeof GUIDED_STEP_ORDER)[number], string> = {
 
 interface TodayLearningPanelProps {
   plan: TodayLearningPlanResponse | null;
+  explicitLanguage: LanguageCode | null;
   loading: boolean;
-  activeLanguage: LanguageCode;
+  fallbackLanguage: LanguageCode;
   fallbackTitle: string;
   fallbackFreeHref: string;
   fallbackMinutes: number;
@@ -38,15 +39,16 @@ interface TodayLearningPanelProps {
 
 export function TodayLearningPanel({
   plan,
+  explicitLanguage,
   loading,
-  activeLanguage,
+  fallbackLanguage,
   fallbackTitle,
   fallbackFreeHref,
   fallbackMinutes,
   fallbackSrsDue,
   onSelectLanguage,
 }: TodayLearningPanelProps) {
-  const selectedLanguage = plan?.selectedLanguage ?? activeLanguage;
+  const selectedLanguage = plan?.selectedLanguage ?? fallbackLanguage;
   const targetMinutes = plan?.targetMinutes ?? fallbackMinutes;
   const srsDueCount = plan?.srsDueCount ?? fallbackSrsDue;
   const contentTitle = plan?.content.titleVi ?? fallbackTitle;
@@ -54,6 +56,7 @@ export function TodayLearningPanel({
     plan?.content.subtitleVi ?? "Phiên 5 bước có hướng dẫn: Học → Nghe → Hiểu → Luyện → Nhớ lại";
   const freeLearningHref = plan?.content.freeLearningHref ?? fallbackFreeHref;
   const session = plan?.session ?? null;
+  const languageLocked = Boolean(plan?.languageLockedForToday);
 
   const completedSteps = session
     ? GUIDED_STEP_ORDER.filter((k) => session.steps[k]?.status === "completed").length
@@ -73,6 +76,13 @@ export function TodayLearningPanel({
     : isResumable
       ? `Tiếp tục phiên học (${resolvedSteps}/5 bước)`
       : `Bắt đầu phiên học ${targetMinutes} phút`;
+
+  // Only pass ?lang= when user explicitly chose a language before today's session started;
+  // otherwise let /learning-loop honor server rotation or today's locked session.
+  const guidedSessionHref =
+    !languageLocked && explicitLanguage
+      ? `/learning-loop?lang=${explicitLanguage}`
+      : "/learning-loop";
 
   return (
     <Card className="border-primary/25 bg-gradient-to-br from-indigo-50/70 via-white to-slate-50 shadow-sm overflow-hidden">
@@ -109,6 +119,9 @@ export function TodayLearningPanel({
         <DailyLanguagePicker
           selectedLanguage={selectedLanguage}
           rotation={plan?.rotation}
+          locked={languageLocked}
+          lockedReasonVi={plan?.lockedLanguageReasonVi}
+          disabled={loading}
           onSelectLanguage={onSelectLanguage}
         />
 
@@ -165,7 +178,7 @@ export function TodayLearningPanel({
           </div>
 
           <div className="flex flex-col sm:flex-row lg:flex-col gap-2 shrink-0">
-            <Link href={`/learning-loop?lang=${selectedLanguage}`}>
+            <Link href={guidedSessionHref}>
               <Button className="w-full sm:w-auto lg:w-full h-11 px-5 text-xs sm:text-sm font-bold gap-2 shadow-sm">
                 <PlayCircle className="h-4 w-4" />
                 <span>{ctaLabel}</span>

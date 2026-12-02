@@ -107,6 +107,7 @@ export async function PATCH(
 
     const nextStatus = parsed.data.status ?? existingSession.status;
 
+    // P1-04: Conditional UPDATE prevents a stale PATCH from ever overwriting a completed session
     const { data: updatedRow, error: updateErr } = await supabase
       .from("guided_learning_sessions")
       .update({
@@ -118,16 +119,62 @@ export async function PATCH(
       })
       .eq("id", sessionId)
       .eq("user_id", authUser.id)
+      .neq("status", "completed")
       .select("*")
-      .single();
+      .maybeSingle();
 
-    if (updateErr || !updatedRow) {
+    if (updateErr) {
+      if (updateErr.message?.includes("SESSION_ALREADY_COMPLETED")) {
+        const { data: latestRow } = await supabase
+          .from("guided_learning_sessions")
+          .select("*")
+          .eq("id", sessionId)
+          .eq("user_id", authUser.id)
+          .maybeSingle();
+        return NextResponse.json(
+          {
+            error: "Phiên học vừa được hoàn thành bởi một yêu cầu khác và không thể ghi đè.",
+            code: "SESSION_ALREADY_COMPLETED",
+            session: latestRow
+              ? mapGuidedSessionRow(latestRow as Record<string, unknown>)
+              : existingSession,
+          },
+          { status: 409 }
+        );
+      }
+
       return NextResponse.json(
         {
-          error: `Không thể lưu tiến độ phiên học: ${updateErr?.message || "Database error"}`,
+          error: `Không thể lưu tiến độ phiên học: ${updateErr.message}`,
           code: "DATABASE_ERROR",
         },
         { status: 500 }
+      );
+    }
+
+    // 0 rows matched `.neq("status", "completed")` -> concurrent complete beat this stale PATCH
+    if (!updatedRow) {
+      const { data: latestRow } = await supabase
+        .from("guided_learning_sessions")
+        .select("*")
+        .eq("id", sessionId)
+        .eq("user_id", authUser.id)
+        .maybeSingle();
+
+      if (latestRow && latestRow.status === "completed") {
+        return NextResponse.json(
+          {
+            error: "Phiên học vừa được hoàn thành và không thể ghi đè bởi cập nhật cũ.",
+            code: "SESSION_ALREADY_COMPLETED",
+            session: mapGuidedSessionRow(latestRow as Record<string, unknown>),
+          },
+          { status: 409 }
+        );
+      }
+
+      return NextResponse.json(
+        { error: "Không tìm thấy phiên học cần cập nhật.", code: "NOT_FOUND" },
+        { status: 404 }
       );
     }
 

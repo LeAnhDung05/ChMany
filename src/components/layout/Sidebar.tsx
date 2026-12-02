@@ -185,7 +185,7 @@ export function Sidebar() {
           <p className="text-[11px] text-slate-600 mt-1 leading-snug">
             5 bước gọn mỗi ngày: Học → Nghe → Hiểu → Luyện → Nhớ lại (SRS) để ghi nhớ bền vững.
           </p>
-          <Link href={`/learning-loop?lang=${activeLanguage}`} className="block mt-2.5">
+          <Link href="/learning-loop" className="block mt-2.5">
             <Button
               size="sm"
               className="w-full h-7 bg-primary hover:bg-primary/90 text-white font-bold text-[11px] gap-1 shadow-sm"

@@ -133,6 +133,13 @@ function LearningLoopContent() {
       <DailyLanguagePicker
         selectedLanguage={session.languageCode}
         rotation={todayPlan?.rotation}
+        locked={true}
+        lockedReasonVi={
+          todayPlan?.lockedLanguageReasonVi ??
+          `Phiên 20 phút hôm nay đã cố định với ${
+            session.languageCode === "de" ? "Tiếng Đức" : "Tiếng Trung"
+          } (mỗi ngày 1 phiên Guided chung 20 phút).`
+        }
         onSelectLanguage={handleSwitchLanguage}
         disabled={savingStep}
       />
