@@ -4,18 +4,22 @@ import { useEffect, useState, useCallback, useMemo } from "react";
 import Link from "next/link";
 import { useAuthStore } from "@/stores/auth-store";
 import { useRouteLanguage } from "@/hooks/use-route-language";
+import { useTodayLearningPlan } from "@/hooks/use-today-learning-plan";
+import { siteConfig } from "@/config/site";
 import { repository } from "@/lib/db/repository";
 import {
   browserLearningClient,
   type LearningSummaryResponse,
 } from "@/lib/db/browser-learning-client";
 import { summarizeExamSkills } from "@/lib/analytics-summary";
+import { DEFAULT_DAILY_GOAL_MINUTES } from "@/lib/learning-loop/profile-enrollments";
 import type { Course, VocabularyItem, VocabularyReview } from "@/types";
 import {
   classifyPersistenceError,
   PersistenceStatusBanner,
   type PersistenceStatusInfo,
 } from "@/components/shared/PersistenceStatusBanner";
+import { TodayLearningPanel } from "@/components/learning-loop/TodayLearningPanel";
 import { AudioPronounceButton } from "@/components/ui/audio-pronounce-button";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -77,6 +81,13 @@ const PURPOSE_LABELS: Record<string, string> = {
 export default function StudentDashboardPage() {
   const { user } = useAuthStore();
   const { activeLanguage, setActiveLanguage } = useRouteLanguage();
+  // P1-01: Do NOT pass Zustand `activeLanguage` on initial load; let server rotation decide.
+  const {
+    plan: todayPlan,
+    explicitLanguage: explicitTodayLanguage,
+    loading: loadingTodayPlan,
+    selectLanguage: selectTodayLanguage,
+  } = useTodayLearningPlan();
 
   const [courses, setCourses] = useState<Course[]>([]);
   const [summary, setSummary] = useState<LearningSummaryResponse | null>(null);
@@ -89,7 +100,7 @@ export default function StudentDashboardPage() {
   const [studyPlan, setStudyPlan] = useState<StudyPlanState>({
     currentLevel: activeLanguage === "de" ? "A1" : "HSK 1",
     targetLevel: activeLanguage === "de" ? "A2" : "HSK 2",
-    dailyMinutes: 15,
+    dailyMinutes: DEFAULT_DAILY_GOAL_MINUTES,
     learningPurpose: "communication",
   });
   const [savingGoal, setSavingGoal] = useState(false);
@@ -177,7 +188,10 @@ export default function StudentDashboardPage() {
           setStudyPlan({
             currentLevel: planRes.plan.currentLevel || (activeLanguage === "de" ? "A1" : "HSK 1"),
             targetLevel: planRes.plan.targetLevel || (activeLanguage === "de" ? "A2" : "HSK 2"),
-            dailyMinutes: planRes.plan.dailyMinutes || 15,
+            dailyMinutes:
+              planRes.settings?.dailyGoalMinutes ??
+              planRes.plan.dailyMinutes ??
+              DEFAULT_DAILY_GOAL_MINUTES,
             learningPurpose: planRes.plan.learningPurpose || "communication",
           });
         }
@@ -338,11 +352,12 @@ export default function StudentDashboardPage() {
   };
 
   const handleChangeDailyGoal = async (minutes: number) => {
+    const previousMinutes = studyPlan.dailyMinutes;
     setStudyPlan((prev) => ({ ...prev, dailyMinutes: minutes }));
     if (!user) return;
     setSavingGoal(true);
     try {
-      await fetch("/api/study-plan", {
+      const res = await fetch("/api/study-plan", {
         method: "POST",
         credentials: "include",
         headers: { "Content-Type": "application/json" },
@@ -355,6 +370,11 @@ export default function StudentDashboardPage() {
           learningPurpose: studyPlan.learningPurpose,
         }),
       });
+      if (!res.ok) {
+        setStudyPlan((prev) => ({ ...prev, dailyMinutes: previousMinutes }));
+      }
+    } catch {
+      setStudyPlan((prev) => ({ ...prev, dailyMinutes: previousMinutes }));
     } finally {
       setSavingGoal(false);
     }
@@ -449,6 +469,22 @@ export default function StudentDashboardPage() {
         <PersistenceStatusBanner status={persistenceStatus} onRetry={() => void loadData()} />
       )}
 
+      {/* TODAY GUIDED LEARNING PANEL (5-Step Learning Loop · 20p · Hybrid) */}
+      <TodayLearningPanel
+        plan={todayPlan}
+        explicitLanguage={explicitTodayLanguage}
+        loading={loadingTodayPlan}
+        fallbackLanguage={activeLanguage}
+        fallbackTitle={nextLessonInfo.title}
+        fallbackFreeHref={nextLessonInfo.href}
+        fallbackMinutes={studyPlan.dailyMinutes}
+        fallbackSrsDue={stats.dueWords}
+        onSelectLanguage={(lang) => {
+          void selectTodayLanguage(lang);
+          setActiveLanguage(lang);
+        }}
+      />
+
       {/* A. WELCOME SECTION + LANGUAGE SWITCHER + STATS STRIP */}
       <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-2xs space-y-5">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
@@ -467,7 +503,7 @@ export default function StudentDashboardPage() {
               </Badge>
             </div>
             <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-              Xin chào, {user?.fullName || "Học viên ChMany"}
+              Xin chào, {user?.fullName || `Học viên ${siteConfig.name}`}
             </h1>
             <p className="text-xs text-slate-600">
               {stats.dueWords > 0

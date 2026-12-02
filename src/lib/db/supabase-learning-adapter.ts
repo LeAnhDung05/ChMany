@@ -1351,12 +1351,30 @@ export class SupabaseLearningAdapter {
     const dbExam = await this.resolveExamination(String(attemptRow.examination_id));
     const fullExam = await this.loadExaminationForGrading(dbExam);
 
+    const totalExamQuestions = (fullExam.sections || []).reduce(
+      (sum, sec) => sum + (sec.questions?.length ?? 0),
+      0
+    );
+    if (!fullExam.sections || fullExam.sections.length === 0 || totalExamQuestions === 0) {
+      throw new PersistenceError(
+        "Dữ liệu câu hỏi của đề thi không hợp lệ hoặc đang bị thiếu. Vui lòng thử lại sau.",
+        "INVALID_EXAM_DATA",
+        422
+      );
+    }
+
     // Server-authoritative deterministic scoring
     const { result } = gradeExaminationAttempt(fullExam, mergedAnswers, attemptId, verifiedUserId);
 
     const nowIso = new Date().toISOString();
     const startedMs = new Date(String(attemptRow.started_at)).getTime();
-    const durationSeconds = Math.max(0, Math.round((nowMs - startedMs) / 1000));
+    const durationSeconds = Number.isFinite(startedMs)
+      ? Math.max(0, Math.round((nowMs - startedMs) / 1000))
+      : 0;
+    const isPassedBoolean = Boolean(result.isPassed);
+    const safeTotalScore = Number.isFinite(result.totalScore) ? result.totalScore : 0;
+    const safeMaxScore = Number.isFinite(result.maxScore) ? result.maxScore : 0;
+    const safePercentage = Number.isFinite(result.percentage) ? result.percentage : 0;
 
     const { client: writer } = this.getPrivilegedWriter();
 
@@ -1370,10 +1388,10 @@ export class SupabaseLearningAdapter {
       exam_title: fullExam.title,
       language_code: fullExam.languageCode,
       level_code: fullExam.levelCode,
-      total_score: result.totalScore,
-      max_score: result.maxScore,
-      percentage: result.percentage,
-      is_passed: result.isPassed,
+      total_score: safeTotalScore,
+      max_score: safeMaxScore,
+      percentage: safePercentage,
+      is_passed: isPassedBoolean,
       grading_status: result.gradingStatus ?? "complete",
       pending_review_count: result.pendingReviewCount ?? 0,
       section_scores: result.sectionScores,
@@ -1454,9 +1472,13 @@ export class SupabaseLearningAdapter {
       totalScore: Number(row.total_score),
       maxScore: Number(row.max_score),
       percentage: Number(row.percentage),
-      isPassed: row.is_passed === null || row.is_passed === undefined ? null : Boolean(row.is_passed),
+      isPassed: Boolean(row.is_passed),
       gradingStatus: (row.grading_status as "complete" | "pending_review") ?? "complete",
       pendingReviewCount: Number(row.pending_review_count ?? 0),
+      durationSeconds:
+        row.duration_seconds !== null && row.duration_seconds !== undefined
+          ? Number(row.duration_seconds)
+          : undefined,
       sectionScores: (row.section_scores as ExamResult["sectionScores"]) ?? {},
       correctCount: Number(row.correct_count),
       incorrectCount: Number(row.incorrect_count),

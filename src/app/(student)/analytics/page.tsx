@@ -211,7 +211,11 @@ export default function AnalyticsPage() {
                   <div className="flex items-center gap-3">
                     <span className="text-sm font-bold text-slate-900">{r.totalScore} / {r.maxScore}đ ({r.percentage}%)</span>
                     <Badge variant={r.gradingStatus === "pending_review" ? "warning" : r.isPassed ? "success" : "destructive"} className="text-[10px]">
-                      {r.gradingStatus === "pending_review" ? `Chờ chấm (${r.pendingReviewCount ?? 0})` : r.isPassed ? "Đạt" : "Chưa đạt"}
+                      {r.gradingStatus === "pending_review"
+                        ? `Chờ chấm – Chưa xác định kết quả (${r.pendingReviewCount ?? 0})`
+                        : r.isPassed
+                          ? "Đạt"
+                          : "Chưa đạt"}
                     </Badge>
                   </div>
                 </div>

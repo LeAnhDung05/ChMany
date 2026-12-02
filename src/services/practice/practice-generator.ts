@@ -5,6 +5,7 @@ import {
   SEED_LESSONS,
 } from "@/lib/db/seed-data";
 import type { LanguageCode } from "@/types";
+import { validateSentenceOrderAnswer } from "@/lib/grammar/german-word-order";
 
 export type PracticeExerciseMode =
   | "mixed"
@@ -97,6 +98,7 @@ export const PRACTICE_MODES: PracticeModeMeta[] = [
 
 export interface GeneratedPracticeItem {
   id: string;
+  languageCode?: LanguageCode;
   mode: Exclude<PracticeExerciseMode, "mixed">;
   skill: "vocabulary" | "grammar" | "listening" | "reading" | "writing";
   topicLabel: string;
@@ -134,6 +136,20 @@ export function evaluatePracticeAnswer(item: GeneratedPracticeItem, userAnswer: 
   if (!normUser) return false;
   const accepted = [item.correctAnswer, ...(item.acceptedAnswers ?? [])].map(normalizePracticeAnswer);
   if (accepted.includes(normUser)) return true;
+
+  if (
+    (item.mode === "sentence_order" || item.mode === "sentence_construction") &&
+    item.languageCode
+  ) {
+    const validation = validateSentenceOrderAnswer({
+      studentAnswer: userAnswer,
+      correctAnswer: item.correctAnswer,
+      acceptedAnswers: item.acceptedAnswers,
+      languageCode: item.languageCode,
+    });
+    if (validation.isCorrect) return true;
+  }
+
   // For Chinese without spaces between characters
   const compactUser = normUser.replace(/\s+/g, "");
   return accepted.some((ans) => ans.replace(/\s+/g, "") === compactUser);
@@ -544,5 +560,7 @@ export function generatePracticeSession(params: {
     makeListeningComprehension();
   }
 
-  return shuffle(candidates).slice(0, count);
+  return shuffle(candidates)
+    .slice(0, count)
+    .map((item) => ({ ...item, languageCode: item.languageCode ?? language }));
 }

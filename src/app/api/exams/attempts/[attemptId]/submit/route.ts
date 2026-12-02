@@ -122,6 +122,12 @@ export async function POST(
           { status: 409 }
         );
       }
+      if (error.message.includes("INVALID_EXAM_DATA")) {
+        return NextResponse.json(
+          { error: error.message.replace(/^INVALID_EXAM_DATA:\s*/i, ""), code: "INVALID_EXAM_DATA" },
+          { status: 422 }
+        );
+      }
       if (/expired/i.test(error.message)) {
         return NextResponse.json(
           { error: error.message, code: "ATTEMPT_EXPIRED" },

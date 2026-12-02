@@ -3,7 +3,9 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuthStore } from "@/stores/auth-store";
+import { siteConfig } from "@/config/site";
 import { browserLearningClient } from "@/lib/db/browser-learning-client";
+import { DEFAULT_DAILY_GOAL_MINUTES } from "@/lib/learning-loop/profile-enrollments";
 import { studentDataReadiness } from "@/config/student-data-readiness";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
@@ -115,6 +117,7 @@ export default function OnboardingPage() {
   const [currentLevel, setCurrentLevel] = useState("beginner");
   const [placementAnswers, setPlacementAnswers] = useState<Record<string, string>>({});
   const [isSaving, setIsSaving] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
 
   const totalSteps = 5;
   const progressPercent = (step / totalSteps) * 100;
@@ -162,8 +165,16 @@ export default function OnboardingPage() {
 
   const handleFinish = async (destinationHref = "/dashboard") => {
     setIsSaving(true);
+    setSaveError(null);
 
     const enrollments = [];
+    const enrollmentsPayload: Array<{
+      languageCode: "de" | "zh";
+      targetFramework: string;
+      targetLevel: string;
+      learningGoal: string;
+    }> = [];
+
     if (chosenLanguage === "de" || chosenLanguage === "both") {
       enrollments.push({
         id: "enr_de",
@@ -174,6 +185,12 @@ export default function OnboardingPage() {
         learningGoal,
         isActive: true,
         createdAt: new Date().toISOString(),
+      });
+      enrollmentsPayload.push({
+        languageCode: "de",
+        targetFramework: "cefr",
+        targetLevel: recommendedDeLevel,
+        learningGoal,
       });
     }
     if (chosenLanguage === "zh" || chosenLanguage === "both") {
@@ -187,30 +204,42 @@ export default function OnboardingPage() {
         isActive: true,
         createdAt: new Date().toISOString(),
       });
+      enrollmentsPayload.push({
+        languageCode: "zh",
+        targetFramework: "hsk_legacy",
+        targetLevel: recommendedZhLevel,
+        learningGoal,
+      });
     }
 
     const primaryLang = chosenLanguage === "zh" ? "zh" : "de";
+    const primaryPayload =
+      enrollmentsPayload.find((e) => e.languageCode === primaryLang) ?? enrollmentsPayload[0];
+
     setEnrollments(enrollments);
     setActiveLanguage(primaryLang);
 
     if (user && studentDataReadiness.durablePersistence) {
       try {
         const res = await browserLearningClient.updateUserProfile({
-          fullName: user.fullName || "Học viên ChMany",
+          fullName: user.fullName || `Học viên ${siteConfig.name}`,
           preferredChineseScript: user.preferredChineseScript || "simplified",
           timezone: user.timezone || "Asia/Ho_Chi_Minh",
-          activeEnrollment: {
-            languageCode: primaryLang,
-            targetFramework: primaryLang === "zh" ? "hsk_legacy" : "cefr",
-            targetLevel: primaryLang === "zh" ? recommendedZhLevel : recommendedDeLevel,
-            learningGoal,
-          },
+          activeEnrollment: primaryPayload,
+          enrollments: enrollmentsPayload,
+          dailyGoalMinutes: DEFAULT_DAILY_GOAL_MINUTES,
         });
         if (Array.isArray(res.enrollments) && res.enrollments.length > 0) {
           setEnrollments(res.enrollments as typeof enrollments);
         }
-      } catch {
-        // Proceed even if network sync fails temporarily
+      } catch (err) {
+        setIsSaving(false);
+        setSaveError(
+          err instanceof Error
+            ? `Chưa lưu được lộ trình lên máy chủ: ${err.message}. Vui lòng thử lại.`
+            : "Chưa lưu được lộ trình lên máy chủ. Vui lòng kiểm tra kết nối và thử lại."
+        );
+        return;
       }
     }
 
@@ -533,19 +562,56 @@ export default function OnboardingPage() {
                 {user?.fullName || "bạn"} được gợi ý lộ trình:
               </p>
 
-              <div className="rounded-2xl border border-primary/20 bg-indigo-50/50 p-6 max-w-md mx-auto text-left space-y-3">
-                <div className="flex items-center justify-between">
+              <div className="rounded-2xl border border-primary/20 bg-indigo-50/50 p-6 max-w-lg mx-auto text-left space-y-3.5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <span className="text-xs font-semibold text-slate-500">Lộ trình khởi đầu:</span>
-                  <Badge variant="default" className="text-xs">
-                    {recommendedCourseBadge}
-                  </Badge>
+                  {chosenLanguage === "both" ? (
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <Badge variant="german" className="text-xs">
+                        🇩🇪 Đức {recommendedDeLevel}
+                      </Badge>
+                      <Badge variant="chinese" className="text-xs">
+                        🇨🇳 Trung {recommendedZhLevel}
+                      </Badge>
+                    </div>
+                  ) : (
+                    <Badge variant="default" className="text-xs">
+                      {recommendedCourseBadge}
+                    </Badge>
+                  )}
                 </div>
-                <div className="space-y-2 text-xs text-slate-700">
-                  <p>✓ Phòng học tương tác 4 chế độ (Toàn diện, Tập trung, Nhập vai, Tổng ôn)</p>
-                  <p>✓ Kho từ vựng cốt lõi tích hợp lặp lại ngắt quãng SM-2</p>
+
+                <div className="rounded-xl border border-indigo-200/80 bg-white p-3.5 space-y-1.5 text-xs">
+                  <div className="flex flex-wrap items-center justify-between gap-1">
+                    <span className="font-bold text-slate-900">
+                      5-Step Learning Loop · {DEFAULT_DAILY_GOAL_MINUTES} phút/ngày · Hybrid
+                    </span>
+                    <Badge variant="secondary" className="text-[10px]">
+                      Mặc định
+                    </Badge>
+                  </div>
+                  <p className="text-[11px] text-slate-600 leading-relaxed">
+                    Mỗi ngày hoàn thành 5 bước gọn: <strong>Học → Nghe → Hiểu → Luyện → Nhớ lại (SRS)</strong>. Bạn luôn có thể chuyển sang học tự do bất cứ lúc nào.
+                  </p>
+                  {chosenLanguage === "both" && (
+                    <p className="text-[11px] text-indigo-900 bg-indigo-50/70 rounded-lg px-2.5 py-1.5 border border-indigo-100">
+                      <strong>Lịch song ngữ ({DEFAULT_DAILY_GOAL_MINUTES} phút tổng/ngày):</strong> T2/T4/T6 Tiếng Đức · T3/T5/T7 Tiếng Trung · Chủ nhật tự chọn (không nhân đôi thành 40 phút; tiến độ 2 ngôn ngữ tách riêng).
+                    </p>
+                  )}
+                </div>
+
+                <div className="space-y-1.5 text-xs text-slate-700">
+                  <p>✓ 12 bước nhập môn từ Số 0 &amp; giáo trình tương tác theo cấp độ</p>
+                  <p>✓ Kho từ vựng chuẩn hóa tích hợp ôn tập lặp lại ngắt quãng SM-2</p>
                   <p>✓ Đề thi thử bấm giờ tự động chấm điểm kèm giải thích chi tiết</p>
-                  <p>✓ Mục tiêu hàng ngày: 20 phút / 15 từ vựng</p>
                 </div>
+
+                {saveError && (
+                  <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-[11px] font-medium text-rose-800">
+                    {saveError}
+                  </div>
+                )}
+
                 <div className="pt-2 border-t border-indigo-100">
                   <Button
                     type="button"

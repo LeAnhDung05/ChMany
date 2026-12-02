@@ -60,7 +60,7 @@ const ICON_MAP: Record<string, LucideIcon> = {
 const STUDENT_NAV_GROUPS = [
   {
     label: "1. Bàn học & Giáo trình",
-    hrefs: ["/dashboard", "/beginner", "/learn", "/courses"],
+    hrefs: ["/dashboard", "/learning-loop", "/beginner", "/learn", "/courses"],
   },
   {
     label: "2. Ôn tập & Học liệu",
@@ -180,17 +180,17 @@ export function Sidebar() {
         <div className="mt-4 p-3.5 rounded-xl bg-gradient-to-br from-indigo-50 via-white to-amber-50/40 border border-indigo-200/80 shadow-sm">
           <div className="flex items-center gap-1.5 text-xs font-bold text-indigo-950">
             <Sparkles className="h-3.5 w-3.5 text-primary" />
-            <span>Mẹo Học Dễ Dàng 15 Phút</span>
+            <span>Mục Tiêu Học 20 Phút / Ngày</span>
           </div>
           <p className="text-[11px] text-slate-600 mt-1 leading-snug">
-            1. Ôn 5 thẻ SRS → 2. Học 1 bài mới → 3. Luyện Phản xạ 60s để nhớ từ lâu gấp 3 lần.
+            5 bước gọn mỗi ngày: Học → Nghe → Hiểu → Luyện → Nhớ lại (SRS) để ghi nhớ bền vững.
           </p>
-          <Link href={`/courses?lang=${activeLanguage}`} className="block mt-2.5">
+          <Link href="/learning-loop" className="block mt-2.5">
             <Button
               size="sm"
               className="w-full h-7 bg-primary hover:bg-primary/90 text-white font-bold text-[11px] gap-1 shadow-sm"
             >
-              <span>Vào bài học ngay</span>
+              <span>Bắt đầu phiên 20 phút</span>
               <ArrowRight className="h-3 w-3" />
             </Button>
           </Link>

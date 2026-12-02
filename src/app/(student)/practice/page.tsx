@@ -12,6 +12,11 @@ import {
   type GeneratedPracticeItem,
 } from "@/services/practice/practice-generator";
 import { AudioPronounceButton } from "@/components/ui/audio-pronounce-button";
+import { SentenceReorderWidget } from "@/components/shared/SentenceReorderWidget";
+import {
+  extractWordOrderTokens,
+  getGermanAcceptedPreviewVariants,
+} from "@/lib/grammar/german-word-order";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
@@ -61,7 +66,6 @@ export default function PracticeCenterPage() {
   const [questions, setQuestions] = useState<GeneratedPracticeItem[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [textAnswer, setTextAnswer] = useState("");
-  const [selectedTileIndices, setSelectedTileIndices] = useState<number[]>([]);
   const [submittedAnswer, setSubmittedAnswer] = useState<string | null>(null);
   const [isCurrentCorrect, setIsCurrentCorrect] = useState<boolean | null>(null);
   const [resultsLog, setResultsLog] = useState<
@@ -142,7 +146,6 @@ export default function PracticeCenterPage() {
     setCurrentIndex(0);
     setResultsLog([]);
     setTextAnswer("");
-    setSelectedTileIndices([]);
     setSubmittedAnswer(null);
     setIsCurrentCorrect(null);
     setElapsedSeconds(0);
@@ -159,19 +162,6 @@ export default function PracticeCenterPage() {
     setIsCurrentCorrect(isRight);
     setResultsLog((prev) => [...prev, { item: currentQuestion, userAnswer: rawAns, isCorrect: isRight }]);
   };
-
-  const handleTileToggle = (tileIdx: number) => {
-    if (submittedAnswer !== null) return;
-    setSelectedTileIndices((prev) =>
-      prev.includes(tileIdx) ? prev.filter((i) => i !== tileIdx) : [...prev, tileIdx]
-    );
-  };
-
-  const assembledTilesText = currentQuestion?.tiles
-    ? selectedTileIndices
-        .map((i) => currentQuestion.tiles![i])
-        .join(currentQuestion.mode === "dialogue_order" ? " | " : isGerman ? " " : "")
-    : "";
 
   const finishAndSaveSession = async (
     finalLog: { item: GeneratedPracticeItem; userAnswer: string; isCorrect: boolean }[]
@@ -219,7 +209,6 @@ export default function PracticeCenterPage() {
     if (currentIndex + 1 < questions.length) {
       setCurrentIndex((i) => i + 1);
       setTextAnswer("");
-      setSelectedTileIndices([]);
       setSubmittedAnswer(null);
       setIsCurrentCorrect(null);
     } else {
@@ -561,75 +550,61 @@ export default function PracticeCenterPage() {
             )}
 
             {/* INPUT TYPE: TILES (Sentence order / Dialogue order / Sentence construction) */}
-            {currentQuestion.inputType === "tiles" && currentQuestion.tiles && (
-              <div className="space-y-4">
-                <div className="min-h-[68px] rounded-xl border-2 border-dashed border-indigo-200 bg-indigo-50/30 p-3 flex flex-wrap items-center gap-2">
-                  {selectedTileIndices.length === 0 ? (
-                    <span className="text-xs text-slate-400">
-                      Bấm lần lượt các thẻ bên dưới để sắp xếp theo đúng thứ tự...
-                    </span>
-                  ) : (
-                    selectedTileIndices.map((tileIdx, orderIdx) => (
-                      <button
-                        key={`${tileIdx}-${orderIdx}`}
-                        type="button"
-                        disabled={submittedAnswer !== null}
-                        onClick={() => handleTileToggle(tileIdx)}
-                        className="rounded-lg bg-primary text-white px-3 py-1.5 text-xs font-bold shadow-2xs hover:bg-primary/90"
-                      >
-                        {currentQuestion.mode === "dialogue_order" && `${orderIdx + 1}. `}
-                        {currentQuestion.tiles![tileIdx]}
-                      </button>
-                    ))
-                  )}
-                </div>
+            {currentQuestion.inputType === "tiles" && (
+              <SentenceReorderWidget
+                questionId={currentQuestion.id}
+                tokens={extractWordOrderTokens({
+                  options: currentQuestion.tiles,
+                  promptVi: currentQuestion.promptVi,
+                  correctAnswer: currentQuestion.correctAnswer,
+                  languageCode: activeLanguage,
+                })}
+                languageCode={activeLanguage}
+                joinSeparator={
+                  currentQuestion.mode === "dialogue_order"
+                    ? " | "
+                    : isGerman
+                      ? " "
+                      : ""
+                }
+                numbered={currentQuestion.mode === "dialogue_order"}
+                disabled={submittedAnswer !== null}
+                submitLabel="Kiểm tra đáp án"
+                onSubmit={(assembled) => submitAnswer(assembled)}
+                feedback={
+                  submittedAnswer !== null
+                    ? {
+                        isCorrect: Boolean(isCurrentCorrect),
+                        canonicalAnswer: currentQuestion.correctAnswer,
+                        acceptedVariants:
+                          isGerman && currentQuestion.mode !== "dialogue_order"
+                            ? getGermanAcceptedPreviewVariants(currentQuestion.correctAnswer)
+                            : undefined,
+                        explanationVi: currentQuestion.explanationVi,
+                      }
+                    : null
+                }
+              />
+            )}
 
-                <div className="flex flex-wrap gap-2">
-                  {currentQuestion.tiles.map((tile, idx) => {
-                    const isUsed = selectedTileIndices.includes(idx);
-                    return (
-                      <button
-                        key={idx}
-                        type="button"
-                        disabled={submittedAnswer !== null || isUsed}
-                        onClick={() => handleTileToggle(idx)}
-                        className={`rounded-lg border px-3 py-2 text-xs font-semibold transition-all ${
-                          isUsed
-                            ? "border-slate-200 bg-slate-100 text-slate-300 cursor-not-allowed"
-                            : "border-slate-200 bg-white text-slate-800 hover:border-primary hover:bg-indigo-50/50"
-                        }`}
-                      >
-                        {tile}
-                      </button>
-                    );
-                  })}
-                </div>
-
-                <div className="flex items-center gap-2">
-                  <Button
-                    type="button"
-                    disabled={submittedAnswer !== null || selectedTileIndices.length === 0}
-                    onClick={() => submitAnswer(assembledTilesText)}
-                    className="text-xs font-bold"
-                  >
-                    Kiểm tra đáp án
-                  </Button>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    disabled={submittedAnswer !== null || selectedTileIndices.length === 0}
-                    onClick={() => setSelectedTileIndices([])}
-                    className="text-xs gap-1"
-                  >
-                    <RotateCcw className="h-3.5 w-3.5" />
-                    Xếp lại
-                  </Button>
-                </div>
+            {submittedAnswer !== null && currentQuestion.inputType === "tiles" && (
+              <div className="pt-1">
+                <Button
+                  type="button"
+                  size="sm"
+                  onClick={handleNextQuestion}
+                  className="gap-1.5 text-xs font-bold"
+                >
+                  <span>
+                    {currentIndex + 1 < questions.length ? "Câu tiếp theo" : "Xem tổng kết kết quả"}
+                  </span>
+                  <ArrowRight className="h-3.5 w-3.5" />
+                </Button>
               </div>
             )}
 
-            {/* FEEDBACK & EXPLANATION */}
-            {submittedAnswer !== null && (
+            {/* FEEDBACK & EXPLANATION (for non-tile question modes; tiles render rich feedback inline) */}
+            {submittedAnswer !== null && currentQuestion.inputType !== "tiles" && (
               <div
                 className={`rounded-xl border p-4 space-y-2 text-xs leading-relaxed ${
                   isCurrentCorrect

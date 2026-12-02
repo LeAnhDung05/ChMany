@@ -4,6 +4,7 @@ import { useEffect, useState, useMemo } from "react";
 import Link from "next/link";
 import { useAuthStore } from "@/stores/auth-store";
 import { useRouteLanguage } from "@/hooks/use-route-language";
+import { DEFAULT_DAILY_GOAL_MINUTES } from "@/lib/learning-loop/profile-enrollments";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -33,7 +34,7 @@ export default function StudyPlanPage() {
 
   const [currentLevel, setCurrentLevel] = useState(isGerman ? "A1" : "HSK 1");
   const [targetLevel, setTargetLevel] = useState(isGerman ? "A2" : "HSK 2");
-  const [dailyMinutes, setDailyMinutes] = useState<number>(15);
+  const [dailyMinutes, setDailyMinutes] = useState<number>(DEFAULT_DAILY_GOAL_MINUTES);
   const [targetDate, setTargetDate] = useState<string>(() => {
     const d = new Date(Date.now() + 90 * 86_400_000);
     return d.toISOString().slice(0, 10);
@@ -57,10 +58,14 @@ export default function StudyPlanPage() {
         if (json?.plan) {
           setCurrentLevel(json.plan.currentLevel || (isGerman ? "A1" : "HSK 1"));
           setTargetLevel(json.plan.targetLevel || (isGerman ? "A2" : "HSK 2"));
-          setDailyMinutes(json.plan.dailyMinutes || 15);
+          setDailyMinutes(
+            json?.settings?.dailyGoalMinutes ?? json.plan.dailyMinutes ?? DEFAULT_DAILY_GOAL_MINUTES
+          );
           if (json.plan.targetDate) setTargetDate(json.plan.targetDate);
           setPurpose(json.plan.learningPurpose || "communication");
-          setShowOnLeaderboard(json.plan.showOnLeaderboard ?? true);
+          setShowOnLeaderboard(
+            json?.settings?.showOnLeaderboard ?? json.plan.showOnLeaderboard ?? true
+          );
         }
       })
       .catch(() => {});
@@ -200,9 +205,12 @@ export default function StudyPlanPage() {
             </div>
 
             <div>
-              <label className="text-xs font-semibold text-slate-700 block mb-2">
-                Thời gian cam kết mỗi ngày
+              <label className="text-xs font-semibold text-slate-700 block mb-1">
+                Thời gian cam kết mỗi ngày (mục tiêu chung toàn tài khoản)
               </label>
+              <p className="text-[11px] text-slate-500 mb-2">
+                Mặc định 20 phút/ngày tổng cộng. Nếu học song ngữ Đức – Trung, hai ngôn ngữ luân phiên trong cùng quỹ thời gian này thay vì nhân đôi.
+              </p>
               <div className="grid grid-cols-5 gap-2">
                 {[10, 15, 20, 30, 45].map((m) => (
                   <button

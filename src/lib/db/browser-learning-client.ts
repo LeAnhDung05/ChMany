@@ -18,8 +18,13 @@ import type {
   ExamAttempt,
   Examination,
   ExamResult,
+  GuidedContentType,
+  GuidedLearningSession,
+  GuidedStepKey,
+  GuidedStepStatus,
   LanguageCode,
   ReviewRating,
+  TodayLearningPlanResponse,
   UserStreak,
   VocabularyReview,
   XpTransaction,
@@ -327,6 +332,13 @@ export const browserLearningClient = {
       targetLevel: string;
       learningGoal?: string;
     };
+    enrollments?: Array<{
+      languageCode: LanguageCode;
+      targetFramework: string;
+      targetLevel: string;
+      learningGoal?: string;
+    }>;
+    dailyGoalMinutes?: number;
   }): Promise<{
     profile: Record<string, unknown>;
     enrollments: unknown[];
@@ -334,6 +346,69 @@ export const browserLearningClient = {
     return apiJson("/api/user/profile", {
       method: "PATCH",
       body: JSON.stringify(payload),
+    });
+  },
+
+  async getTodayLearningPlan(language?: LanguageCode): Promise<TodayLearningPlanResponse> {
+    const query = language ? `?language=${encodeURIComponent(language)}` : "";
+    return apiJson(`/api/learning-loop/today${query}`);
+  },
+
+  async createOrResumeGuidedSession(payload: {
+    languageCode: LanguageCode;
+    contentType?: GuidedContentType;
+    contentRef?: string;
+    targetMinutes?: number;
+    idempotencyKey?: string;
+  }): Promise<{
+    success: boolean;
+    created: boolean;
+    session: GuidedLearningSession;
+  }> {
+    return apiJson("/api/learning-loop/sessions", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async updateGuidedSessionStep(
+    sessionId: string,
+    payload: {
+      stepKey?: GuidedStepKey;
+      stepStatus?: GuidedStepStatus;
+      stepDurationSeconds?: number;
+      elapsedSeconds?: number;
+      status?: "in_progress" | "abandoned";
+    }
+  ): Promise<{
+    success: boolean;
+    session: GuidedLearningSession;
+  }> {
+    return apiJson(`/api/learning-loop/sessions/${encodeURIComponent(sessionId)}`, {
+      method: "PATCH",
+      body: JSON.stringify(payload),
+    });
+  },
+
+  async completeGuidedSession(
+    sessionId: string,
+    payload?: { elapsedSeconds?: number }
+  ): Promise<{
+    success: boolean;
+    alreadyCompleted: boolean;
+    session: GuidedLearningSession;
+    completion: {
+      canComplete: boolean;
+      isFullCompletion: boolean;
+      completedCount: number;
+      skippedCount: number;
+      unresolvedSteps: GuidedStepKey[];
+    };
+    xpAwarded: number;
+  }> {
+    return apiJson(`/api/learning-loop/sessions/${encodeURIComponent(sessionId)}/complete`, {
+      method: "POST",
+      body: JSON.stringify(payload ?? {}),
     });
   },
 };

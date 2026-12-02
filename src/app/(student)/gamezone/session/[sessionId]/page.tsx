@@ -29,6 +29,8 @@ import {
   GameEvaluationResult,
   GameSessionSummary,
 } from "@/types/gamezone";
+import { SentenceReorderWidget } from "@/components/shared/SentenceReorderWidget";
+import { extractWordOrderTokens } from "@/lib/grammar/german-word-order";
 
 export default function GameSessionPage() {
   const params = useParams();
@@ -43,7 +45,6 @@ export default function GameSessionPage() {
   const [currentIdx, setCurrentIdx] = useState(0);
   const [selectedOption, setSelectedOption] = useState<string>("");
   const [assembledWords, setAssembledWords] = useState<string[]>([]);
-  const [availableWords, setAvailableWords] = useState<string[]>([]);
   const [showHint, setShowHint] = useState(false);
   const [hintText, setHintText] = useState("");
   const [hintError, setHintError] = useState("");
@@ -87,32 +88,12 @@ export default function GameSessionPage() {
     setHintError("");
     setIsPlayingAudio(false);
 
-    if (q?.questionType === "sentence_order" && q.scrambledWords) {
+    if (q?.questionType === "sentence_order") {
       setAssembledWords([]);
-      setAvailableWords([...q.scrambledWords]);
     }
   };
 
   const currentQ = session?.questions[currentIdx];
-
-  // Sentence Builder helpers
-  const handleSelectWord = (word: string, indexInAvailable: number) => {
-    if (evalResult) return;
-    setAssembledWords((prev) => [...prev, word]);
-    setAvailableWords((prev) => prev.filter((_, i) => i !== indexInAvailable));
-  };
-
-  const handleRemoveWord = (word: string, indexInAssembled: number) => {
-    if (evalResult) return;
-    setAssembledWords((prev) => prev.filter((_, i) => i !== indexInAssembled));
-    setAvailableWords((prev) => [...prev, word]);
-  };
-
-  const handleResetWords = () => {
-    if (evalResult || !currentQ?.scrambledWords) return;
-    setAssembledWords([]);
-    setAvailableWords([...currentQ.scrambledWords]);
-  };
 
   const handleRequestHint = async () => {
     if (!currentQ || showHint) return;
@@ -392,59 +373,20 @@ export default function GameSessionPage() {
             </div>
           )}
 
-          {/* MODE A: SENTENCE BUILDER (WORD ORDERING CHIPS) */}
+          {/* MODE A: SENTENCE BUILDER (WORD ORDERING CHIPS — DnD + Tap + Keyboard + Undo/Clear/Reset) */}
           {currentQ.questionType === "sentence_order" && (
-            <div className="space-y-5">
-              {/* Drop / Assemble Zone */}
-              <div className="min-h-16 rounded-2xl border-2 border-dashed border-indigo-200 bg-indigo-50/30 p-3.5 flex flex-wrap items-center gap-2 transition-all">
-                {assembledWords.length === 0 ? (
-                  <span className="text-xs text-slate-400 font-medium italic">
-                    Chạm vào các từ bên dưới theo đúng thứ tự ngữ pháp để ghép thành câu...
-                  </span>
-                ) : (
-                  assembledWords.map((word, wIdx) => (
-                    <button
-                      key={wIdx}
-                      type="button"
-                      onClick={() => handleRemoveWord(word, wIdx)}
-                      className="px-3.5 py-2 rounded-xl bg-white border border-indigo-200 text-indigo-950 font-bold text-xs sm:text-sm shadow-sm hover:bg-red-50 hover:border-red-300 hover:text-red-700 transition-all cursor-pointer animate-in zoom-in-95"
-                    >
-                      {word}
-                    </button>
-                  ))
-                )}
-              </div>
-
-              {/* Available Words Zone */}
-              <div className="space-y-2">
-                <div className="flex items-center justify-between text-[11px] font-bold text-slate-500 uppercase">
-                  <span>Mảnh ghép từ vựng có sẵn:</span>
-                  {assembledWords.length > 0 && !evalResult && (
-                    <button
-                      type="button"
-                      onClick={handleResetWords}
-                      className="text-indigo-600 hover:text-indigo-800 flex items-center gap-1 cursor-pointer font-semibold"
-                    >
-                      <RotateCcw className="h-3 w-3" />
-                      <span>Đặt lại</span>
-                    </button>
-                  )}
-                </div>
-
-                <div className="flex flex-wrap gap-2">
-                  {availableWords.map((word, aIdx) => (
-                    <button
-                      key={aIdx}
-                      type="button"
-                      onClick={() => handleSelectWord(word, aIdx)}
-                      className="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-indigo-100 hover:text-indigo-900 border border-slate-200/80 text-slate-800 font-bold text-xs sm:text-sm transition-all cursor-pointer active:scale-95 shadow-sm"
-                    >
-                      {word}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
+            <SentenceReorderWidget
+              questionId={currentQ.id}
+              tokens={extractWordOrderTokens({
+                options: currentQ.scrambledWords ?? currentQ.options,
+                promptVi: currentQ.prompt,
+                languageCode: currentQ.language,
+              })}
+              value={assembledWords.join(currentQ.language === "zh" ? "" : " ")}
+              languageCode={currentQ.language}
+              disabled={Boolean(evalResult)}
+              onChange={(_assembled, ordered) => setAssembledWords(ordered)}
+            />
           )}
 
           {/* MODE B: MULTIPLE CHOICE (Word Master / Listening Detective / Grammar Boss) */}

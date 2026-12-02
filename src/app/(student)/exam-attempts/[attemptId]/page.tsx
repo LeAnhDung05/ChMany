@@ -44,7 +44,7 @@ export default function ExamResultPage() {
         setAttempt(att);
         setExam(reviewedExam ?? null);
 
-        if (res.isPassed) {
+        if (res.isPassed && res.gradingStatus !== "pending_review") {
           confetti({
             particleCount: 100,
             spread: 70,
@@ -127,7 +127,11 @@ export default function ExamResultPage() {
                   : "bg-rose-600 hover:bg-rose-600 text-white"
               }`}
           >
-            {needsReview ? `ĐANG CHỜ CHẤM (${pendingReviewCount})` : result.isPassed ? "ĐẠT YÊU CẦU" : "CHƯA ĐẠT"}
+            {needsReview
+              ? `Chờ chấm – Chưa xác định kết quả (${pendingReviewCount} câu)`
+              : result.isPassed
+                ? "ĐẠT YÊU CẦU"
+                : "CHƯA ĐẠT"}
           </Badge>
 
           <h1 className="text-2xl sm:text-3xl font-extrabold text-slate-900">
@@ -145,7 +149,9 @@ export default function ExamResultPage() {
           </div>
 
           {needsReview ? (
-            <p className="text-[11px] text-amber-800">Điểm đã chấm cho câu trắc nghiệm; {pendingReviewCount} câu viết hoặc ghi âm cần người chấm. Chưa có kết luận đạt/chưa đạt.</p>
+            <p className="text-xs font-medium text-amber-800">
+              Chờ chấm – Chưa xác định kết quả. Điểm tạm tính trên phần trắc nghiệm ({result.totalScore}/{result.maxScore}); còn {pendingReviewCount} câu viết hoặc nói đang chờ chấm nên chưa kết luận Đạt hay Chưa đạt.
+            </p>
           ) : null}
 
           <p className="text-xs text-slate-600 max-w-md mx-auto">

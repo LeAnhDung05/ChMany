@@ -153,7 +153,9 @@ export default function ProgressPage() {
   const systemLabel = isGerman ? "Tiếng Đức (CEFR A1–C2)" : "Tiếng Trung (HSK & TOCFL)";
   const totalSrsCards = filteredSrsReviews.length;
   const masteredSrsCards = filteredSrsReviews.filter((r) => r.status === "mastered").length;
-  const passedExams = filteredExamResults.filter((r) => r.isPassed === true).length;
+  const passedExams = filteredExamResults.filter(
+    (r) => r.gradingStatus !== "pending_review" && r.isPassed === true
+  ).length;
 
   return (
     <div className="mx-auto max-w-5xl space-y-8 pb-12">
@@ -305,8 +307,19 @@ export default function ProgressPage() {
                     <div className="flex items-center gap-2 text-[11px] text-slate-500">
                       <Calendar className="h-3 w-3" />
                       <span>{formatDate(r.gradedAt)}</span>
-                      <Badge variant={r.isPassed ? "success" : "secondary"} className="text-[10px]">
-                        {r.percentage.toFixed(0)}%
+                      <Badge
+                        variant={
+                          r.gradingStatus === "pending_review"
+                            ? "warning"
+                            : r.isPassed
+                              ? "success"
+                              : "secondary"
+                        }
+                        className="text-[10px]"
+                      >
+                        {r.gradingStatus === "pending_review"
+                          ? "Chờ chấm – Chưa xác định kết quả"
+                          : `${r.percentage.toFixed(0)}%`}
                       </Badge>
                     </div>
                   </div>

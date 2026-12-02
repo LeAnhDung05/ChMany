@@ -1,4 +1,5 @@
 import { Examination, ExamResult, QuestionBankItem } from "@/types";
+import { validateSentenceOrderAnswer } from "@/lib/grammar/german-word-order";
 
 export interface QuestionGradingInput {
   question: QuestionBankItem;
@@ -146,14 +147,20 @@ export function gradeSingleQuestion(input: QuestionGradingInput): QuestionGradin
 
     case "sentence_order":
     case "word_order": {
-      const studentStr = Array.isArray(studentAnswer)
-        ? studentAnswer.map((s) => String(s)).join(" ")
+      const normalizedStudent = Array.isArray(studentAnswer)
+        ? studentAnswer.map((s) => String(s))
         : String(studentAnswer);
-      const correctStr = Array.isArray(question.correctAnswer)
-        ? question.correctAnswer.map((s) => String(s)).join(" ")
+      const normalizedCorrect = Array.isArray(question.correctAnswer)
+        ? question.correctAnswer.map((s) => String(s))
         : String(question.correctAnswer);
 
-      isCorrect = matchesTextAnswer(studentStr, correctStr);
+      const validation = validateSentenceOrderAnswer({
+        studentAnswer: normalizedStudent,
+        correctAnswer: normalizedCorrect,
+        languageCode: question.languageCode,
+      });
+
+      isCorrect = validation.isCorrect;
       scoreEarned = isCorrect ? safePoints : 0;
       break;
     }
@@ -260,6 +267,133 @@ export function gradeSingleQuestion(input: QuestionGradingInput): QuestionGradin
 }
 
 /**
+ * Per-exam-framework and per-level passing threshold ratios.
+ * German (CEFR / Goethe / telc / TestDaF) and Chinese (HSK 2.0 / HSK 3.0 / TOCFL)
+ * are strictly configured by framework and level code without mixing rules.
+ */
+export const EXAM_FRAMEWORK_PASSING_RATIOS: Record<string, number> = {
+  goethe: 0.6,
+  telc: 0.6,
+  testdaf: 0.65,
+  cefr: 0.6,
+  hsk: 0.6,
+  hsk2: 0.6,
+  hsk_legacy: 0.6,
+  hsk3: 0.6,
+  tocfl: 0.6,
+};
+
+export const EXAM_LEVEL_PASSING_RATIOS: Record<string, Record<string, number>> = {
+  goethe: {
+    A1: 0.6,
+    A2: 0.6,
+    B1: 0.6,
+    B2: 0.6,
+    C1: 0.6,
+    C2: 0.6,
+  },
+  telc: {
+    A1: 0.6,
+    A2: 0.6,
+    B1: 0.6,
+    B2: 0.6,
+    C1: 0.6,
+  },
+  testdaf: {
+    B2: 0.6,
+    TDN3: 0.6,
+    C1: 0.7,
+    TDN4: 0.7,
+    TDN5: 0.8,
+  },
+  cefr: {
+    A1: 0.6,
+    A2: 0.6,
+    B1: 0.6,
+    B2: 0.6,
+    C1: 0.6,
+    C2: 0.6,
+  },
+  hsk: {
+    "HSK 1": 0.6,
+    "HSK 2": 0.6,
+    "HSK 3": 0.6,
+    "HSK 4": 0.6,
+    "HSK 5": 0.6,
+    "HSK 6": 0.6,
+  },
+  hsk_legacy: {
+    "HSK 1": 0.6,
+    "HSK 2": 0.6,
+    "HSK 3": 0.6,
+    "HSK 4": 0.6,
+    "HSK 5": 0.6,
+    "HSK 6": 0.6,
+  },
+  hsk3: {
+    "HSK 1": 0.6,
+    "HSK 2": 0.6,
+    "HSK 3": 0.6,
+    "HSK 4": 0.6,
+    "HSK 5": 0.6,
+    "HSK 6": 0.6,
+    "HSK 7-9": 0.65,
+  },
+  tocfl: {
+    "BAND A": 0.6,
+    "A1": 0.6,
+    "A2": 0.6,
+    "BAND B": 0.625,
+    "B1": 0.625,
+    "B2": 0.625,
+    "BAND C": 0.65,
+    "C1": 0.65,
+    "C2": 0.65,
+  },
+};
+
+/**
+ * Resolves a deterministic numeric passing threshold for an examination using
+ * explicit exam.passingScore when valid, or the per-framework + per-level ratio.
+ * Never returns NaN or an impossible score > maxScore.
+ */
+export function resolveExamPassingThreshold(
+  exam: Pick<Examination, "passingScore" | "totalScore" | "examFramework"> & {
+    levelCode?: string;
+  },
+  computedMaxScore: number
+): number {
+  const effectiveMax =
+    Number.isFinite(computedMaxScore) && computedMaxScore > 0
+      ? computedMaxScore
+      : Number.isFinite(exam.totalScore) && exam.totalScore > 0
+        ? exam.totalScore
+        : 0;
+
+  if (effectiveMax <= 0) {
+    return 0;
+  }
+
+  if (
+    typeof exam.passingScore === "number" &&
+    Number.isFinite(exam.passingScore) &&
+    exam.passingScore > 0 &&
+    exam.passingScore <= effectiveMax
+  ) {
+    return parseFloat(exam.passingScore.toFixed(2));
+  }
+
+  const frameworkKey = (exam.examFramework || "").trim().toLowerCase();
+  const levelKey = (exam.levelCode || "").trim().toUpperCase().replace(/\s+/g, " ");
+  const levelMap = EXAM_LEVEL_PASSING_RATIOS[frameworkKey];
+  const ratio =
+    (levelMap && levelKey ? levelMap[levelKey] : undefined) ??
+    EXAM_FRAMEWORK_PASSING_RATIOS[frameworkKey] ??
+    0.6;
+  return parseFloat((effectiveMax * ratio).toFixed(2));
+}
+
+/**
  * Full Examination Grading Orchestrator
  */
 export function gradeExaminationAttempt(
@@ -271,6 +405,13 @@ export function gradeExaminationAttempt(
   result: ExamResult;
   questionResults: QuestionGradingResult[];
 } {
+  if (!exam || typeof exam.id !== "string" || exam.id.trim().length === 0) {
+    throw new Error("INVALID_EXAM_DATA: Thiếu thông tin đề thi hợp lệ để chấm điểm.");
+  }
+
+  const safeAnswers = studentAnswers && typeof studentAnswers === "object" ? studentAnswers : {};
+  const sections = Array.isArray(exam.sections) ? exam.sections : [];
+
   let totalScoreEarned = 0;
   let totalMaxScore = 0;
   let correctCount = 0;
@@ -281,18 +422,21 @@ export function gradeExaminationAttempt(
   const sectionScores: ExamResult["sectionScores"] = {};
   const questionResults: QuestionGradingResult[] = [];
 
-  for (const section of exam.sections || []) {
+  for (const section of sections) {
     let sectionEarned = 0;
     let sectionMax = 0;
 
     for (const q of section.questions || []) {
-      const answerRecord = studentAnswers[q.id];
+      const answerRecord = safeAnswers[q.id];
       const studentAns = answerRecord ? answerRecord.studentAnswer : null;
+
+      const rawPoints = Number(q.points || q.defaultPoints || 1.0);
+      const safeQuestionPoints = Number.isFinite(rawPoints) && rawPoints > 0 ? rawPoints : 1.0;
 
       const graded = gradeSingleQuestion({
         question: q,
         studentAnswer: studentAns,
-        points: q.points || q.defaultPoints || 1.0,
+        points: safeQuestionPoints,
       });
 
       questionResults.push(graded);
@@ -317,16 +461,34 @@ export function gradeExaminationAttempt(
       titleVi: section.titleVi,
       skill: section.skill,
       score: parseFloat(sectionEarned.toFixed(2)),
-      maxScore: sectionMax,
+      maxScore: parseFloat(sectionMax.toFixed(2)),
       percentage: sectionMax > 0 ? parseFloat(((sectionEarned / sectionMax) * 100).toFixed(1)) : 0,
     };
   }
 
-  const finalTotal = parseFloat(Math.min(totalMaxScore, totalScoreEarned).toFixed(2));
+  const finalTotal =
+    Number.isFinite(totalScoreEarned) && totalMaxScore > 0
+      ? parseFloat(Math.min(totalMaxScore, Math.max(0, totalScoreEarned)).toFixed(2))
+      : 0;
+  const safeMaxScore =
+    Number.isFinite(totalMaxScore) && totalMaxScore > 0
+      ? parseFloat(totalMaxScore.toFixed(2))
+      : 0;
   const percentage =
-    totalMaxScore > 0 ? parseFloat(((finalTotal / totalMaxScore) * 100).toFixed(1)) : 0;
-  const gradingStatus = pendingReviewCount > 0 ? "pending_review" : "complete";
-  const isPassed = pendingReviewCount > 0 ? null : finalTotal >= exam.passingScore;
+    safeMaxScore > 0 ? parseFloat(((finalTotal / safeMaxScore) * 100).toFixed(1)) : 0;
+  const gradingStatus: "complete" | "pending_review" =
+    pendingReviewCount > 0 ? "pending_review" : "complete";
+  const effectivePassingScore = resolveExamPassingThreshold(exam, safeMaxScore);
+
+  // P0-2: Always compute a deterministic boolean isPassed (never null) so
+  // `examination_results.is_passed NOT NULL` is always satisfied truthfully.
+  // For pending_review exams, `isPassed` reflects whether confirmed auto-graded
+  // points have already reached `effectivePassingScore`, while `gradingStatus`
+  // clearly indicates manual review is still pending.
+  const isPassed: boolean =
+    safeMaxScore > 0 && effectivePassingScore > 0
+      ? finalTotal >= effectivePassingScore
+      : false;
 
   const result: ExamResult = {
     id: `result_${attemptId}`,
@@ -334,9 +496,10 @@ export function gradeExaminationAttempt(
     userId,
     examinationId: exam.id,
     totalScore: finalTotal,
-    maxScore: totalMaxScore,
+    maxScore: safeMaxScore,
     percentage,
     isPassed,
+    passingScore: effectivePassingScore,
     gradingStatus,
     pendingReviewCount,
     sectionScores,
@@ -345,6 +508,7 @@ export function gradeExaminationAttempt(
     unansweredCount,
     gradedAt: new Date().toISOString(),
     examinationTitle: exam.title,
+    examFramework: exam.examFramework,
     languageCode: exam.languageCode,
     levelCode: exam.levelCode,
   };

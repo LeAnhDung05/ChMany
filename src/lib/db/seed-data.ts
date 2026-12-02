@@ -5121,7 +5121,7 @@ export const SEED_QUESTIONS: QuestionBankItem[] = [
     questionType: "sentence_order",
     difficulty: "medium",
     promptVi: "Sắp xếp các từ sau thành câu trần thuật hoàn chỉnh đúng vị trí động từ V2: [lerne / Deutsch / Heute / ich]",
-    options: ["Heute", "lerne", "ich", "Deutsch"],
+    options: ["lerne", "Deutsch", "Heute", "ich"],
     correctAnswer: "Heute lerne ich Deutsch",
     explanationVi: "Khi trạng từ 'Heute' đứng đầu câu (vị trí 1), động từ 'lerne' phải đứng ở vị trí 2, theo sau bởi chủ ngữ 'ich'.",
     defaultPoints: 1.5,
