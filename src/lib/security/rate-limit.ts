@@ -5,6 +5,8 @@ interface BucketEntry {
   resetAt: number;
 }
 
+export type RateLimitBackend = "upstash_redis" | "supabase_postgres" | "memory";
+
 export interface RateLimitConfig {
   /** Logical bucket namespace, e.g. "auth:login" or "ai:tutor" */
   namespace: string;
@@ -20,16 +22,43 @@ export interface RateLimitResult {
   remaining: number;
   resetAt: number;
   retryAfterSeconds: number;
-  backend?: "memory" | "upstash_redis";
+  backend?: RateLimitBackend;
 }
 
 const MAX_STORE_KEYS = 10_000;
 const buckets = new Map<string, BucketEntry>();
 
+function getUpstashConfig(): { url: string; token: string } | null {
+  const url =
+    process.env.UPSTASH_REDIS_REST_URL?.trim() ||
+    process.env.KV_REST_API_URL?.trim();
+  const token =
+    process.env.UPSTASH_REDIS_REST_TOKEN?.trim() ||
+    process.env.KV_REST_API_TOKEN?.trim();
+  if (!url || !token) return null;
+  return { url, token };
+}
+
+function getSupabaseAdminRestConfig(): { url: string; serviceKey: string } | null {
+  const url =
+    process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() ||
+    process.env.SUPABASE_URL?.trim();
+  const serviceKey =
+    process.env.SUPABASE_SECRET_KEY?.trim() ||
+    process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+  if (!url || !serviceKey) return null;
+  if (url.includes("placeholder") || serviceKey.includes("placeholder")) return null;
+  return { url, serviceKey };
+}
+
+export function getDistributedRateLimitBackend(): RateLimitBackend {
+  if (getUpstashConfig()) return "upstash_redis";
+  if (getSupabaseAdminRestConfig()) return "supabase_postgres";
+  return "memory";
+}
+
 export function isDistributedRateLimitConfigured(): boolean {
-  return Boolean(
-    process.env.UPSTASH_REDIS_REST_URL?.trim() && process.env.UPSTASH_REDIS_REST_TOKEN?.trim()
-  );
+  return getDistributedRateLimitBackend() !== "memory";
 }
 
 function pruneExpired(now: number): void {
@@ -98,68 +127,119 @@ export function checkRateLimit(
 }
 
 /**
- * Distributed rate limit check backed by Upstash Redis REST pipeline when configured,
- * transparently falling back to local sliding-window memory buckets.
+ * Distributed rate limit check:
+ *   Tier 1: Upstash Redis REST pipeline (UPSTASH_REDIS_REST_* or KV_REST_API_*)
+ *   Tier 2: Supabase PostgreSQL atomic RPC (public.consume_rate_limit)
+ *   Tier 3: Local sliding-window memory fallback (dev / offline / transient network error)
  */
 export async function checkRateLimitAsync(
   identifier: string,
   config: RateLimitConfig,
   now: number = Date.now()
 ): Promise<RateLimitResult> {
-  const redisUrl = process.env.UPSTASH_REDIS_REST_URL?.trim();
-  const redisToken = process.env.UPSTASH_REDIS_REST_TOKEN?.trim();
-
-  if (!redisUrl || !redisToken) {
-    return checkRateLimit(identifier, config, now);
-  }
-
   const key = `chmany:rl:${config.namespace}:${identifier}`;
-  try {
-    const res = await fetch(`${redisUrl.replace(/\/+$/, "")}/pipeline`, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${redisToken}`,
-        "Content-Type": "application/json",
-      },
-      signal: AbortSignal.timeout(3000),
-      body: JSON.stringify([
-        ["INCR", key],
-        ["PEXPIRE", key, String(config.windowMs), "NX"],
-        ["PTTL", key],
-      ]),
-    });
 
-    if (!res.ok) {
-      return checkRateLimit(identifier, config, now);
+  // Tier 1: Upstash Redis REST
+  const upstash = getUpstashConfig();
+  if (upstash) {
+    try {
+      const res = await fetch(`${upstash.url.replace(/\/+$/, "")}/pipeline`, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${upstash.token}`,
+          "Content-Type": "application/json",
+        },
+        signal: AbortSignal.timeout(3000),
+        body: JSON.stringify([
+          ["INCR", key],
+          ["PEXPIRE", key, String(config.windowMs), "NX"],
+          ["PTTL", key],
+        ]),
+      });
+
+      if (res.ok) {
+        const pipeline = (await res.json()) as Array<{ result?: number }>;
+        const count = Number(pipeline?.[0]?.result ?? 1);
+        const ttlMs = Math.max(1000, Number(pipeline?.[2]?.result ?? config.windowMs));
+        const resetAt = now + ttlMs;
+
+        if (count > config.limit) {
+          return {
+            allowed: false,
+            limit: config.limit,
+            remaining: 0,
+            resetAt,
+            retryAfterSeconds: Math.max(1, Math.ceil(ttlMs / 1000)),
+            backend: "upstash_redis",
+          };
+        }
+
+        return {
+          allowed: true,
+          limit: config.limit,
+          remaining: Math.max(0, config.limit - count),
+          resetAt,
+          retryAfterSeconds: 0,
+          backend: "upstash_redis",
+        };
+      }
+    } catch {
+      // Fall through to next tier
     }
-
-    const pipeline = (await res.json()) as Array<{ result?: number }>;
-    const count = Number(pipeline?.[0]?.result ?? 1);
-    const ttlMs = Math.max(1000, Number(pipeline?.[2]?.result ?? config.windowMs));
-    const resetAt = now + ttlMs;
-
-    if (count > config.limit) {
-      return {
-        allowed: false,
-        limit: config.limit,
-        remaining: 0,
-        resetAt,
-        retryAfterSeconds: Math.max(1, Math.ceil(ttlMs / 1000)),
-        backend: "upstash_redis",
-      };
-    }
-
-    return {
-      allowed: true,
-      limit: config.limit,
-      remaining: Math.max(0, config.limit - count),
-      resetAt,
-      retryAfterSeconds: 0,
-      backend: "upstash_redis",
-    };
-  } catch {
-    return checkRateLimit(identifier, config, now);
   }
+
+  // Tier 2: Supabase PostgreSQL atomic RPC (shared across all Vercel Serverless instances)
+  const supabaseRest = getSupabaseAdminRestConfig();
+  if (supabaseRest) {
+    try {
+      const res = await fetch(
+        `${supabaseRest.url.replace(/\/+$/, "")}/rest/v1/rpc/consume_rate_limit`,
+        {
+          method: "POST",
+          headers: {
+            apikey: supabaseRest.serviceKey,
+            Authorization: `Bearer ${supabaseRest.serviceKey}`,
+            "Content-Type": "application/json",
+          },
+          signal: AbortSignal.timeout(3000),
+          body: JSON.stringify({
+            p_bucket_key: key,
+            p_limit: config.limit,
+            p_window_ms: config.windowMs,
+          }),
+        }
+      );
+
+      if (res.ok) {
+        const rows = (await res.json()) as Array<{
+          allowed?: boolean;
+          current_count?: number;
+          reset_at?: string;
+        }>;
+        const row = Array.isArray(rows) ? rows[0] : undefined;
+        if (row && typeof row.allowed === "boolean") {
+          const count = Number(row.current_count ?? 1);
+          const resetAt = row.reset_at ? Date.parse(row.reset_at) : now + config.windowMs;
+          const retryAfterSeconds = row.allowed
+            ? 0
+            : Math.max(1, Math.ceil((resetAt - now) / 1000));
+          return {
+            allowed: row.allowed,
+            limit: config.limit,
+            remaining: Math.max(0, config.limit - count),
+            resetAt,
+            retryAfterSeconds,
+            backend: "supabase_postgres",
+          };
+        }
+      }
+    } catch {
+      // Fall through to Tier 3 memory fallback
+    }
+  }
+
+  // Tier 3: In-memory sliding-window fallback
+  return checkRateLimit(identifier, config, now);
 }
 
 function buildRateLimitedResponse(result: RateLimitResult): NextResponse {

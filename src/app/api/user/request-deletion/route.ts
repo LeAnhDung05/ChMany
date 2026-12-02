@@ -4,7 +4,7 @@ import { getAuthenticatedUser } from "@/lib/auth/server-auth";
 import { shouldUseInMemoryRepository } from "@/lib/db/repository";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
-import { enforceRateLimit } from "@/lib/security/rate-limit";
+import { enforceRateLimitAsync } from "@/lib/security/rate-limit";
 
 const DeletionRequestSchema = z
   .object({
@@ -29,7 +29,7 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const rateLimited = enforceRateLimit(
+  const rateLimited = await enforceRateLimitAsync(
     request,
     { namespace: "user:request-deletion", limit: 3, windowMs: 60 * 60_000 },
     authUser.id

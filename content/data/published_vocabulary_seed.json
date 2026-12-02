@@ -21068,7 +21068,10 @@
     "contentVersion": "v1.1.0",
     "isPublished": true,
     "pronunciation": "de",
-    "zhZhuyin": "˙ㄉㄜ"
+    "zhZhuyin": "˙ㄉㄜ",
+    "additionalMeanings": [
+      "dì (ㄉㄧˋ) — Đất, mặt đất, địa điểm (VD: 地球 dìqiú – Trái Đất; 地方 dìfang – nơi chốn)"
+    ]
   },
   {
     "id": "voc_zh_hsk3_00089",
@@ -21096,7 +21099,10 @@
     "contentVersion": "v1.1.0",
     "isPublished": true,
     "pronunciation": "ba",
-    "zhZhuyin": "˙ㄅㄚ"
+    "zhZhuyin": "˙ㄅㄚ",
+    "additionalMeanings": [
+      "bā (ㄅㄚ) — Quán bar, từ tượng thanh (VD: 酒吧 jiǔbā – quán bar; 网吧 wǎngbā – quán net)"
+    ]
   },
   {
     "id": "voc_zh_hsk3_00091",
@@ -21628,7 +21634,10 @@
     "contentVersion": "v1.1.0",
     "isPublished": true,
     "pronunciation": "bié",
-    "zhZhuyin": "ㄅㄧㄝˊ"
+    "zhZhuyin": "ㄅㄧㄝˊ",
+    "additionalMeanings": [
+      "biè (ㄅㄧㄝˋ) — Ngang bướng, gượng gạo (VD: 别扭 bièniu – khó chịu, gượng gạo)"
+    ]
   },
   {
     "id": "voc_zh_hsk3_00457",
@@ -21824,7 +21833,10 @@
     "contentVersion": "v1.1.0",
     "isPublished": true,
     "pronunciation": "bù",
-    "zhZhuyin": "ㄅㄨˋ"
+    "zhZhuyin": "ㄅㄨˋ",
+    "additionalMeanings": [
+      "bú (ㄅㄨˊ) — Biến điệu thanh 2 khi đứng trước âm tiết thanh 4 (VD: 不是 bú shì – không phải; 不要 bú yào – đừng)"
+    ]
   },
   {
     "id": "voc_zh_hsk3_00695",
@@ -21908,7 +21920,11 @@
     "contentVersion": "v1.1.0",
     "isPublished": true,
     "pronunciation": "chà",
-    "zhZhuyin": "ㄔㄚˋ"
+    "zhZhuyin": "ㄔㄚˋ",
+    "additionalMeanings": [
+      "chā (ㄔㄚ) — Sự khác biệt, sai số (VD: 差别 chābié – sự khác biệt; 差距 chājù – khoảng cách)",
+      "chāi (ㄔㄞ) — Phái đi, công tác (VD: 出差 chūchāi – đi công tác)"
+    ]
   },
   {
     "id": "voc_zh_hsk3_00836",
@@ -22160,7 +22176,10 @@
     "contentVersion": "v1.1.0",
     "isPublished": true,
     "pronunciation": "dǎ",
-    "zhZhuyin": "ㄉㄚˇ"
+    "zhZhuyin": "ㄉㄚˇ",
+    "additionalMeanings": [
+      "dá (ㄉㄚˊ) — Tá (12 chiếc) (VD: 一打铅笔 yì dá qiānbǐ – một tá bút chì)"
+    ]
   },
   {
     "id": "voc_zh_hsk3_01447",
@@ -22188,7 +22207,10 @@
     "isPublished": true,
     "zhStage": "elementary",
     "pronunciation": "dà",
-    "zhZhuyin": "ㄉㄚˋ"
+    "zhZhuyin": "ㄉㄚˋ",
+    "additionalMeanings": [
+      "dài (ㄉㄞˋ) — Bác sĩ (chỉ dùng trong 大夫 dàifu – bác sĩ)"
+    ]
   },
   {
     "id": "voc_zh_hsk3_01473",
@@ -22272,7 +22294,11 @@
     "contentVersion": "v1.1.0",
     "isPublished": true,
     "pronunciation": "de",
-    "zhZhuyin": "˙ㄉㄜ"
+    "zhZhuyin": "˙ㄉㄜ",
+    "additionalMeanings": [
+      "dé (ㄉㄜˊ) — Đạt được, nhận được (VD: 得到 dédào – đạt được; 觉得 juéde – cảm thấy)",
+      "děi (ㄉㄟˇ) — Phải, cần phải (VD: 我得走了 wǒ děi zǒu le – Tôi phải đi rồi)"
+    ]
   },
   {
     "id": "voc_zh_hsk3_01811",
@@ -22944,7 +22970,10 @@
     "contentVersion": "v1.1.0",
     "isPublished": true,
     "pronunciation": "guò",
-    "zhZhuyin": "ㄍㄨㄛˋ"
+    "zhZhuyin": "ㄍㄨㄛˋ",
+    "additionalMeanings": [
+      "guo (˙ㄍㄨㄛ) — Trợ từ động thái biểu thị trải nghiệm đã từng (VD: 去过 qùguo – đã từng đi)"
+    ]
   },
   {
     "id": "voc_zh_hsk3_03138",
@@ -22972,7 +23001,10 @@
     "contentVersion": "v1.1.0",
     "isPublished": true,
     "pronunciation": "hái",
-    "zhZhuyin": "ㄏㄞˊ"
+    "zhZhuyin": "ㄏㄞˊ",
+    "additionalMeanings": [
+      "huán (ㄏㄨㄢˊ) — Trả lại, hoàn trả (VD: 还书 huán shū – trả sách; 还钱 huán qián – trả tiền)"
+    ]
   },
   {
     "id": "voc_zh_hsk3_03141",
@@ -23056,7 +23088,10 @@
     "contentVersion": "v1.1.0",
     "isPublished": true,
     "pronunciation": "hǎo",
-    "zhZhuyin": "ㄏㄠˇ"
+    "zhZhuyin": "ㄏㄠˇ",
+    "additionalMeanings": [
+      "hào (ㄏㄠˋ) — Thích, ham mê (VD: 爱好 àihào – sở thích; 好奇 hàoqí – tò mò)"
+    ]
   },
   {
     "id": "voc_zh_hsk3_03219",
@@ -23112,7 +23147,10 @@
     "contentVersion": "v1.1.0",
     "isPublished": true,
     "pronunciation": "hào",
-    "zhZhuyin": "ㄏㄠˋ"
+    "zhZhuyin": "ㄏㄠˋ",
+    "additionalMeanings": [
+      "háo (ㄏㄠˊ) — Gào khóc, gầm thét (VD: 哀号 āiháo – than khóc)"
+    ]
   },
   {
     "id": "voc_zh_hsk3_03259",
@@ -23140,7 +23178,10 @@
     "contentVersion": "v1.1.0",
     "isPublished": true,
     "pronunciation": "hē",
-    "zhZhuyin": "ㄏㄜ"
+    "zhZhuyin": "ㄏㄜ",
+    "additionalMeanings": [
+      "hè (ㄏㄜˋ) — Hô lớn, reo hò (VD: 喝彩 hècǎi – vỗ tay hoan hô)"
+    ]
   },
   {
     "id": "voc_zh_hsk3_03345",
@@ -23392,7 +23433,10 @@
     "isPublished": true,
     "zhStage": "elementary",
     "pronunciation": "huì",
-    "zhZhuyin": "ㄏㄨㄟˋ"
+    "zhZhuyin": "ㄏㄨㄟˋ",
+    "additionalMeanings": [
+      "kuài (ㄎㄨㄞˋ) — Kế toán, tính toán (VD: 会计 kuàijì – kế toán)"
+    ]
   },
   {
     "id": "voc_zh_hsk3_03678",
@@ -23672,7 +23716,10 @@
     "contentVersion": "v1.1.0",
     "isPublished": true,
     "pronunciation": "kàn",
-    "zhZhuyin": "ㄎㄢˋ"
+    "zhZhuyin": "ㄎㄢˋ",
+    "additionalMeanings": [
+      "kān (ㄎㄢ) — Trông coi, giữ gìn (VD: 看门 kānmén – trông cửa; 看守 kānshǒu – canh giữ)"
+    ]
   },
   {
     "id": "voc_zh_hsk3_04641",
@@ -24036,7 +24083,10 @@
     "contentVersion": "v1.1.0",
     "isPublished": true,
     "pronunciation": "le",
-    "zhZhuyin": "˙ㄌㄜ"
+    "zhZhuyin": "˙ㄌㄜ",
+    "additionalMeanings": [
+      "liǎo (ㄌㄧㄠˇ) — Xong, hiểu rõ, có thể (VD: 了解 liǎojiě – hiểu rõ; 受不了 shòubuliǎo – không chịu nổi)"
+    ]
   },
   {
     "id": "voc_zh_hsk3_04997",
@@ -24288,7 +24338,10 @@
     "contentVersion": "v1.1.0",
     "isPublished": true,
     "pronunciation": "nà",
-    "zhZhuyin": "ㄋㄚˋ"
+    "zhZhuyin": "ㄋㄚˋ",
+    "additionalMeanings": [
+      "nèi (ㄋㄟˋ) — Cách đọc khẩu ngữ trước lượng từ (VD: 那个 nèi ge – cái kia)"
+    ]
   },
   {
     "id": "voc_zh_hsk3_05746",
@@ -24344,7 +24397,11 @@
     "contentVersion": "v1.1.0",
     "isPublished": true,
     "pronunciation": "nǎ",
-    "zhZhuyin": "ㄋㄚˇ"
+    "zhZhuyin": "ㄋㄚˇ",
+    "additionalMeanings": [
+      "něi (ㄋㄟˇ) — Cách đọc khẩu ngữ khi đi với lượng từ (VD: 哪个 něi ge – cái nào)",
+      "na (˙ㄋㄚ) — Trợ từ ngữ khí cuối câu (biến âm của 啊)"
+    ]
   },
   {
     "id": "voc_zh_hsk3_05767",
@@ -24428,7 +24485,10 @@
     "contentVersion": "v1.1.0",
     "isPublished": true,
     "pronunciation": "nán",
-    "zhZhuyin": "ㄋㄢˊ"
+    "zhZhuyin": "ㄋㄢˊ",
+    "additionalMeanings": [
+      "nàn (ㄋㄢˋ) — Tai nạn, hoạn nạn (VD: 灾难 zāinàn – tai họa; 遇难 yùnàn – gặp nạn)"
+    ]
   },
   {
     "id": "voc_zh_hsk3_05815",
@@ -24456,7 +24516,10 @@
     "contentVersion": "v1.1.0",
     "isPublished": true,
     "pronunciation": "ne",
-    "zhZhuyin": "˙ㄋㄜ"
+    "zhZhuyin": "˙ㄋㄜ",
+    "additionalMeanings": [
+      "ní (ㄋㄧˊ) — Vải dạ, nỉ (VD: 毛呢 máoní – vải dạ len)"
+    ]
   },
   {
     "id": "voc_zh_hsk3_05833",
@@ -24904,7 +24967,10 @@
     "contentVersion": "v1.1.0",
     "isPublished": true,
     "pronunciation": "shéi",
-    "zhZhuyin": "ㄕㄟˊ"
+    "zhZhuyin": "ㄕㄟˊ",
+    "additionalMeanings": [
+      "shuí (ㄕㄨㄟˊ) — Cách đọc chuẩn văn viết đồng nghĩa (VD: 谁知道 shuí zhīdào – ai biết được)"
+    ]
   },
   {
     "id": "voc_zh_hsk3_07058",
@@ -26024,7 +26090,10 @@
     "contentVersion": "v1.1.0",
     "isPublished": true,
     "pronunciation": "zhè",
-    "zhZhuyin": "ㄓㄜˋ"
+    "zhZhuyin": "ㄓㄜˋ",
+    "additionalMeanings": [
+      "zhèi (ㄓㄟˋ) — Cách đọc khẩu ngữ trước lượng từ (VD: 这个 zhèi ge – cái này)"
+    ]
   },
   {
     "id": "voc_zh_hsk3_10610",
@@ -26370,7 +26439,10 @@
     "editorialStatus": "approved",
     "verificationStatus": "published",
     "contentVersion": "v1.1.0",
-    "isPublished": true
+    "isPublished": true,
+    "additionalMeanings": [
+      "zhòng (ㄓㄨㄥˋ) — Trúng, mắc phải (VD: 中奖 zhòngjiǎng – trúng thưởng; 中毒 zhòngdú – ngộ độc)"
+    ]
   },
   {
     "id": "voc_zh_hsk3_00470",
@@ -26880,7 +26952,10 @@
     "editorialStatus": "approved",
     "verificationStatus": "published",
     "contentVersion": "v1.1.0",
-    "isPublished": true
+    "isPublished": true,
+    "additionalMeanings": [
+      "duó (ㄉㄨㄛˊ) — Suy đoán, cân nhắc (VD: 猜度 cāiduó – phỏng đoán)"
+    ]
   },
   {
     "id": "voc_zh_hsk3_01823",
@@ -27060,7 +27135,10 @@
     "editorialStatus": "approved",
     "verificationStatus": "published",
     "contentVersion": "v1.1.0",
-    "isPublished": true
+    "isPublished": true,
+    "additionalMeanings": [
+      "fèn (ㄈㄣˋ) — Thành phần, bổn phận, phần (VD: 成分 chéngfèn – thành phần; 过分 guòfèn – quá đáng)"
+    ]
   },
   {
     "id": "voc_zh_hsk3_02343",
@@ -27570,7 +27648,10 @@
     "editorialStatus": "approved",
     "verificationStatus": "published",
     "contentVersion": "v1.1.0",
-    "isPublished": true
+    "isPublished": true,
+    "additionalMeanings": [
+      "jiàn (ㄐㄧㄢˋ) — Xen kẽ, gián tiếp, khoảng cách (VD: 间接 jiànjiē – gián tiếp; 间隔 jiàngé – khoảng cách)"
+    ]
   },
   {
     "id": "voc_zh_hsk3_03459",
@@ -27660,7 +27741,10 @@
     "editorialStatus": "approved",
     "verificationStatus": "published",
     "contentVersion": "v1.1.0",
-    "isPublished": true
+    "isPublished": true,
+    "additionalMeanings": [
+      "jiào (ㄐㄧㄠˋ) — Giáo dục, tôn giáo, hướng dẫn (VD: 教室 jiàoshì – phòng học; 教育 jiàoyù – giáo dục)"
+    ]
   },
   {
     "id": "voc_zh_hsk3_03616",
@@ -29040,7 +29124,10 @@
     "editorialStatus": "approved",
     "verificationStatus": "published",
     "contentVersion": "v1.1.0",
-    "isPublished": true
+    "isPublished": true,
+    "additionalMeanings": [
+      "shuì (ㄕㄨㄟˋ) — Thuyết phục (VD: 游说 yóushuì – vận động hành lang)"
+    ]
   },
   {
     "id": "voc_zh_hsk3_06620",
@@ -30060,7 +30147,11 @@
     "editorialStatus": "approved",
     "verificationStatus": "published",
     "contentVersion": "v1.1.0",
-    "isPublished": true
+    "isPublished": true,
+    "additionalMeanings": [
+      "zháo (ㄓㄠˊ) — Trúng, bắt lửa, ngủ được (VD: 睡着 shuìzháo – ngủ thiếp đi; 着急 zháojí – sốt ruột)",
+      "zhuó (ㄓㄨㄛˊ) — Mặc, đặt vào, tiếp xúc (VD: 穿着 chuānzhuó – cách ăn mặc)"
+    ]
   },
   {
     "id": "voc_zh_hsk3_08389",
@@ -30330,7 +30421,10 @@
     "editorialStatus": "approved",
     "verificationStatus": "published",
     "contentVersion": "v1.1.0",
-    "isPublished": true
+    "isPublished": true,
+    "additionalMeanings": [
+      "chóng (ㄔㄨㄥˊ) — Lặp lại, trùng lặp (VD: 重新 chóngxīn – làm lại từ đầu; 重复 chóngfù – lặp lại)"
+    ]
   },
   {
     "id": "voc_zh_hsk3_08881",
@@ -30570,7 +30664,10 @@
     "editorialStatus": "approved",
     "verificationStatus": "published",
     "contentVersion": "v1.1.0",
-    "isPublished": true
+    "isPublished": true,
+    "additionalMeanings": [
+      "dàng (ㄉㄤˋ) — Coi là, thích đáng, cầm đồ (VD: 上当 shàngdàng – bị lừa; 适当 shìdàng – thích hợp)"
+    ]
   },
   {
     "id": "voc_zh_hsk3_00105",
@@ -30810,7 +30907,10 @@
     "editorialStatus": "approved",
     "verificationStatus": "published",
     "contentVersion": "v1.1.0",
-    "isPublished": true
+    "isPublished": true,
+    "additionalMeanings": [
+      "bēi (ㄅㄟ) — Cõng, đeo trên lưng, gánh vác (VD: 背书包 bēi shūbāo – đeo cặp sách)"
+    ]
   },
   {
     "id": "voc_zh_hsk3_00318",
@@ -31590,7 +31690,10 @@
     "editorialStatus": "approved",
     "verificationStatus": "published",
     "contentVersion": "v1.1.0",
-    "isPublished": true
+    "isPublished": true,
+    "additionalMeanings": [
+      "zhī (ㄓ) — Lượng từ cho động vật hoặc 1 chiếc trong đôi (VD: 一只猫 yì zhī māo – một con mèo; 一只鞋 yì zhī xié – một chiếc giày)"
+    ]
   },
   {
     "id": "voc_zh_hsk3_00691",
@@ -31680,7 +31783,10 @@
     "editorialStatus": "approved",
     "verificationStatus": "published",
     "contentVersion": "v1.1.0",
-    "isPublished": true
+    "isPublished": true,
+    "additionalMeanings": [
+      "zhā (ㄓㄚ) — Họ Tra (VD: 查先生 Zhā xiānsheng – ông Tra)"
+    ]
   },
   {
     "id": "voc_zh_hsk3_00740",
@@ -32460,7 +32566,10 @@
     "editorialStatus": "approved",
     "verificationStatus": "published",
     "contentVersion": "v1.1.0",
-    "isPublished": true
+    "isPublished": true,
+    "additionalMeanings": [
+      "dǎo (ㄉㄠˇ) — Ngã, đổ sập, đóng cửa (VD: 摔倒 shuāidǎo – bị ngã; 倒闭 dǎobì – phá sản)"
+    ]
   },
   {
     "id": "voc_zh_hsk3_01524",
@@ -33030,7 +33139,10 @@
     "editorialStatus": "approved",
     "verificationStatus": "published",
     "contentVersion": "v1.1.0",
-    "isPublished": true
+    "isPublished": true,
+    "additionalMeanings": [
+      "fà (ㄈㄚˋ) — Tóc (Phồn thể: 髮) (VD: 头发 tóufa – tóc; 理发 lǐfà – cắt tóc)"
+    ]
   },
   {
     "id": "voc_zh_hsk3_02045",
@@ -34140,7 +34252,10 @@
     "editorialStatus": "approved",
     "verificationStatus": "published",
     "contentVersion": "v1.1.0",
-    "isPublished": true
+    "isPublished": true,
+    "additionalMeanings": [
+      "jià (ㄐㄧㄚˋ) — Kỳ nghỉ, ngày nghỉ (VD: 放假 fàngjià – nghỉ lễ; 请假 qǐngjià – xin nghỉ phép)"
+    ]
   },
   {
     "id": "voc_zh_hsk3_03385",
@@ -34380,7 +34495,10 @@
     "editorialStatus": "approved",
     "verificationStatus": "published",
     "contentVersion": "v1.1.0",
-    "isPublished": true
+    "isPublished": true,
+    "additionalMeanings": [
+      "jué (ㄐㄩㄝˊ) — Vai diễn, nhân vật (VD: 角色 juésè – vai diễn; 主角 zhǔjué – nhân vật chính)"
+    ]
   },
   {
     "id": "voc_zh_hsk3_03584",
@@ -35250,7 +35368,10 @@
     "editorialStatus": "approved",
     "verificationStatus": "published",
     "contentVersion": "v1.1.0",
-    "isPublished": true
+    "isPublished": true,
+    "additionalMeanings": [
+      "lá (ㄌㄚˊ) — Cắt, khứa nhẹ (VD: 拉口子 lá kǒuzi – bị rách/đứt tay)"
+    ]
   },
   {
     "id": "voc_zh_hsk3_04367",
@@ -35520,7 +35641,10 @@
     "editorialStatus": "approved",
     "verificationStatus": "published",
     "contentVersion": "v1.1.0",
-    "isPublished": true
+    "isPublished": true,
+    "additionalMeanings": [
+      "liàng (ㄌㄧㄤˋ) — Để nguội bớt (VD: 把茶凉一凉 bǎ chá liàng yi liàng – để trà nguội bớt)"
+    ]
   },
   {
     "id": "voc_zh_hsk3_04615",

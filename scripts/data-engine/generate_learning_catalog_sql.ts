@@ -404,6 +404,7 @@ ON CONFLICT (code) DO NOTHING;`);
   level_code = EXCLUDED.level_code,
   word = EXCLUDED.word,
   translation_vi = EXCLUDED.translation_vi,
+  additional_meanings = COALESCE(EXCLUDED.additional_meanings, public.vocabulary_items.additional_meanings),
   part_of_speech = COALESCE(EXCLUDED.part_of_speech, public.vocabulary_items.part_of_speech),
   topic = COALESCE(EXCLUDED.topic, public.vocabulary_items.topic),
   pronunciation = COALESCE(EXCLUDED.pronunciation, public.vocabulary_items.pronunciation),

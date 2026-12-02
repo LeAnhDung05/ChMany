@@ -2,14 +2,14 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured, authUnavailableMessage, getSiteUrl } from "@/lib/supabase/config";
-import { enforceRateLimit } from "@/lib/security/rate-limit";
+import { enforceRateLimitAsync } from "@/lib/security/rate-limit";
 
 const ResendSchema = z.object({
   email: z.string().email("Địa chỉ email không hợp lệ").max(254),
 });
 
 export async function POST(request: NextRequest) {
-  const limited = enforceRateLimit(request, {
+  const limited = await enforceRateLimitAsync(request, {
     namespace: "auth:resend-verification",
     limit: 5,
     windowMs: 15 * 60 * 1000,

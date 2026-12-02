@@ -2,12 +2,12 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { authUnavailableMessage, isSupabaseConfigured, getSiteUrl } from "@/lib/supabase/config";
-import { enforceRateLimit } from "@/lib/security/rate-limit";
+import { enforceRateLimitAsync } from "@/lib/security/rate-limit";
 
 const RecoverySchema = z.object({ email: z.string().email().max(254) });
 
 export async function POST(request: NextRequest) {
-  const limited = enforceRateLimit(request, {
+  const limited = await enforceRateLimitAsync(request, {
     namespace: "auth:recover",
     limit: 5,
     windowMs: 15 * 60 * 1000,

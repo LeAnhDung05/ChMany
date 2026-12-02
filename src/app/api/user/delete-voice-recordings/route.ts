@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getAuthenticatedUser } from "@/lib/auth/server-auth";
 import { repository, shouldUseInMemoryRepository } from "@/lib/db/repository";
 import { createAdminClient, hasAdminSecretConfigured } from "@/lib/supabase/admin";
-import { enforceRateLimit } from "@/lib/security/rate-limit";
+import { enforceRateLimitAsync } from "@/lib/security/rate-limit";
 
 export async function POST(request: NextRequest) {
   const authUser = await getAuthenticatedUser(request);
@@ -13,7 +13,7 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const rateLimited = enforceRateLimit(
+  const rateLimited = await enforceRateLimitAsync(
     request,
     { namespace: "user:delete-voice", limit: 5, windowMs: 15 * 60_000 },
     authUser.id

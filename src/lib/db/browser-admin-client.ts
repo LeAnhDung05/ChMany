@@ -18,21 +18,30 @@ import type {
 export interface VocabularyAuditSummary {
   generatedAt: string;
   germanPdf: {
+    source?: string;
     sourceTitle: string;
     totalExtracted: number;
     publishedCount: number;
     stagedCount: number;
+    stagingMappedToPublished?: number;
+    needsReviewCount?: number;
+    rejectedCount?: number;
     flaggedCount: number;
     totalTopics: number;
+    levelCounts?: Record<string, number>;
     duplicateWordCount: number;
     entriesWithoutVietnameseMeaning: number;
     entriesMissingGermanArticle: number;
   };
   chineseHsk: {
+    source?: string;
     sourceTitle: string;
     totalExtracted: number;
     publishedCount: number;
     stagedCount: number;
+    stagingMappedToPublished?: number;
+    needsReviewCount?: number;
+    rejectedCount?: number;
     flaggedCount: number;
     levelCounts: Record<string, number>;
     unclassifiedCount: number;
@@ -40,11 +49,31 @@ export interface VocabularyAuditSummary {
     entriesMissingPinyin: number;
     entriesMissingVietnameseMeaning: number;
   };
+  chineseTocfl?: {
+    source?: string;
+    sourceTitle: string;
+    authoredCount: number;
+    publishedCount: number;
+    needsReviewCount: number;
+    rejectedCount: number;
+    levelCounts: Record<string, number>;
+  };
+  baselineSeed?: {
+    germanCefr: number;
+    chineseHskLegacy: number;
+    chineseTocfl: number;
+    totalBaseline: number;
+  };
   totals: {
     totalExtracted: number;
     totalPublished: number;
+    totalPublishedCentral?: number;
     totalStaged: number;
+    totalStagingMappedToPublished?: number;
+    totalNeedsReview?: number;
+    totalRejected?: number;
     totalFlagged: number;
+    totalBatches?: number;
   };
 }
 

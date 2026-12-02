@@ -71,6 +71,8 @@ export default function AdminVocabularyPage() {
       totalExtracted: 0,
       publishedCount: 0,
       stagedCount: 0,
+      needsReviewCount: 0,
+      rejectedCount: 0,
       flaggedCount: 0,
       levelCounts: {},
       unclassifiedCount: 0,
@@ -78,10 +80,21 @@ export default function AdminVocabularyPage() {
       entriesMissingPinyin: 0,
       entriesMissingVietnameseMeaning: 0,
     },
+    chineseTocfl: {
+      sourceTitle: "",
+      authoredCount: 0,
+      publishedCount: 0,
+      needsReviewCount: 0,
+      rejectedCount: 0,
+      levelCounts: {},
+    },
     totals: {
       totalExtracted: 0,
       totalPublished: 0,
+      totalPublishedCentral: 0,
       totalStaged: 0,
+      totalNeedsReview: 0,
+      totalRejected: 0,
       totalFlagged: 0,
     },
   });
@@ -478,7 +491,7 @@ export default function AdminVocabularyPage() {
               {(auditSummary.germanPdf.totalExtracted + auditSummary.chineseHsk.totalExtracted).toLocaleString()}
             </div>
             <p className="text-[10px] text-slate-500">
-              Đức: {auditSummary.germanPdf.totalExtracted.toLocaleString()} (A1 {auditSummary.germanPdf.totalTopics} chủ đề) · Trung: {auditSummary.chineseHsk.totalExtracted.toLocaleString()} (HSK 1-9)
+              Đức: {auditSummary.germanPdf.totalExtracted.toLocaleString()} (CEFR A1–B1, {auditSummary.germanPdf.totalTopics} chủ đề) · Trung: {auditSummary.chineseHsk.totalExtracted.toLocaleString()} (HSK 3.0)
             </p>
           </CardContent>
         </Card>
@@ -493,7 +506,7 @@ export default function AdminVocabularyPage() {
               {items.length.toLocaleString()}
             </div>
             <p className="text-[10px] text-slate-500">
-              Đức: {auditSummary.germanPdf.publishedCount} (A1 chuẩn) · Trung: {auditSummary.chineseHsk.publishedCount} (HSK 1-2 cốt lõi)
+              Đức: {auditSummary.germanPdf.publishedCount} (A1–B1) · Trung: {auditSummary.chineseHsk.publishedCount} HSK 3.0 + {auditSummary.chineseTocfl?.publishedCount ?? 0} TOCFL
             </p>
           </CardContent>
         </Card>
@@ -505,10 +518,10 @@ export default function AdminVocabularyPage() {
               <Clock className="h-4 w-4 text-amber-600" />
             </div>
             <div className="text-2xl font-black text-amber-600">
-              {(auditSummary.totals.totalStaged - auditSummary.totals.totalPublished).toLocaleString()}
+              {(auditSummary.totals.totalNeedsReview ?? 0).toLocaleString()}
             </div>
             <p className="text-[10px] text-slate-500">
-              Trung HSK 3-9: {(auditSummary.chineseHsk.stagedCount - auditSummary.chineseHsk.publishedCount).toLocaleString()} · Đức mở rộng: {(auditSummary.germanPdf.stagedCount - auditSummary.germanPdf.publishedCount).toLocaleString()}
+              Trung HSK 3–9: {(auditSummary.chineseHsk.needsReviewCount ?? 0).toLocaleString()} · Đức: {(auditSummary.germanPdf.needsReviewCount ?? 0).toLocaleString()} · Loại OCR: {(auditSummary.totals.totalRejected ?? 0).toLocaleString()}
             </p>
           </CardContent>
         </Card>
@@ -520,7 +533,7 @@ export default function AdminVocabularyPage() {
               <FileText className="h-4 w-4 text-indigo-600" />
             </div>
             <div className="text-2xl font-black text-indigo-900">
-              {sourceDocs.length || 2} Nguồn
+              {sourceDocs.length || 3} Nguồn
             </div>
             <p className="text-[10px] text-slate-500">
               349 trang gốc · 2 đợt nhập chuẩn hóa

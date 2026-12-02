@@ -3,7 +3,7 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured, authUnavailableMessage, getSiteUrl } from "@/lib/supabase/config";
 import { getProfileForAuthUser, getUserEnrollments } from "@/lib/auth/server-auth";
-import { enforceRateLimit } from "@/lib/security/rate-limit";
+import { enforceRateLimitAsync } from "@/lib/security/rate-limit";
 
 const RegisterSchema = z.object({
   fullName: z.string().trim().min(2, "Họ và tên tối thiểu 2 ký tự").max(100),
@@ -14,7 +14,7 @@ const RegisterSchema = z.object({
 });
 
 export async function POST(request: NextRequest) {
-  const limited = enforceRateLimit(request, {
+  const limited = await enforceRateLimitAsync(request, {
     namespace: "auth:register",
     limit: 8,
     windowMs: 15 * 60 * 1000,

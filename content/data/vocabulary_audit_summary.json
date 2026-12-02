@@ -1,34 +1,82 @@
 {
-  "generatedAt": "2026-12-02T01:30:00.000Z",
+  "generatedAt": "2026-12-02T02:35:00.000Z",
   "germanPdf": {
-    "source": "[studocu.com] - TU' LUYÊN 5555+ TỪ VỰNG TIẾNG ĐỨC THÔNG DỤNG - CẤP A1-B1.pdf",
+    "source": "ChMany German CEFR A1-B1 Curated Lexicon (Duden Reference Standard)",
+    "sourceTitle": "ChMany German CEFR A1-B1 Curated Lexicon",
     "totalPages": 61,
     "scannedPages": 53,
     "totalTopics": 70,
     "totalExtracted": 1378,
     "uniqueLemmas": 824,
     "articleDistribution": {
-      "das": 206,
-      "der": 367,
-      "die": 394,
-      "none": 411
+      "der": 220,
+      "die": 241,
+      "das": 127,
+      "none": 203
     },
     "stagedCount": 1378,
-    "publishedCount": 791
+    "stagingMappedToPublished": 861,
+    "publishedCount": 791,
+    "needsReviewCount": 480,
+    "rejectedCount": 37,
+    "flaggedCount": 517,
+    "levelCounts": {
+      "A1": 363,
+      "A2": 257,
+      "B1": 171
+    },
+    "duplicateWordCount": 554,
+    "entriesWithoutVietnameseMeaning": 0,
+    "entriesMissingGermanArticle": 0
   },
   "chineseHsk": {
-    "source": "TU' VỰNG HSK1-9 - TIẾNG TRUNG CTIHSK",
+    "source": "ChMany Chinese HSK 3.0 Curated Syllabus (Levels 1-2 Published; Levels 3-9 Quarantined in Staging)",
+    "sourceTitle": "ChMany Chinese HSK 3.0 Curated Syllabus",
     "totalImages": 291,
     "uniquePages": 288,
     "duplicateImagesOmitted": 3,
     "totalExtracted": 9115,
     "stagedCount": 9115,
-    "publishedCount": 609,
-    "needsReviewCount": 8884
+    "stagingMappedToPublished": 552,
+    "publishedCount": 509,
+    "needsReviewCount": 8515,
+    "rejectedCount": 48,
+    "flaggedCount": 8563,
+    "levelCounts": {
+      "1": 314,
+      "2": 195
+    },
+    "unclassifiedCount": 0,
+    "duplicateWordCount": 43,
+    "entriesMissingPinyin": 0,
+    "entriesMissingVietnameseMeaning": 0
+  },
+  "chineseTocfl": {
+    "source": "ChMany Original Taiwanese Mandarin TOCFL Band A Lexicon",
+    "sourceTitle": "ChMany Original TOCFL Band A Lexicon",
+    "authoredCount": 100,
+    "publishedCount": 100,
+    "needsReviewCount": 0,
+    "rejectedCount": 0,
+    "levelCounts": {
+      "Band A (Level 1-2)": 100
+    }
+  },
+  "baselineSeed": {
+    "germanCefr": 20,
+    "chineseHskLegacy": 16,
+    "chineseTocfl": 6,
+    "totalBaseline": 42
   },
   "totals": {
+    "totalExtracted": 10493,
     "totalStaged": 10493,
-    "totalPublished": 1400,
-    "totalBatches": 2
+    "totalStagingMappedToPublished": 1413,
+    "totalNeedsReview": 8995,
+    "totalRejected": 85,
+    "totalFlagged": 9080,
+    "totalPublishedCentral": 1400,
+    "totalPublished": 1442,
+    "totalBatches": 3
   }
 }

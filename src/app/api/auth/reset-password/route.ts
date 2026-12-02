@@ -2,12 +2,12 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { authUnavailableMessage, isSupabaseConfigured } from "@/lib/supabase/config";
-import { enforceRateLimit } from "@/lib/security/rate-limit";
+import { enforceRateLimitAsync } from "@/lib/security/rate-limit";
 
 const ResetSchema = z.object({ password: z.string().min(8).max(128) });
 
 export async function POST(request: NextRequest) {
-  const limited = enforceRateLimit(request, {
+  const limited = await enforceRateLimitAsync(request, {
     namespace: "auth:reset-password",
     limit: 10,
     windowMs: 15 * 60 * 1000,

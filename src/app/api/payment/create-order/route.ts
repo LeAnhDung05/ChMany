@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getAuthenticatedUser } from "@/lib/auth/server-auth";
 import { paymentService } from "@/services/payment/payment-service";
 import { getEffectivePaymentConfig } from "@/lib/settings/platform-settings";
-import { enforceRateLimit } from "@/lib/security/rate-limit";
+import { enforceRateLimitAsync } from "@/lib/security/rate-limit";
 import { isUserLifetimePro } from "@/lib/subscription";
 import { z } from "zod";
 
@@ -28,7 +28,7 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const rateLimited = enforceRateLimit(request, {
+  const rateLimited = await enforceRateLimitAsync(request, {
     namespace: "payment:create-order",
     limit: 10,
     windowMs: 10 * 60 * 1000,

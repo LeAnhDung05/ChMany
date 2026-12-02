@@ -1,55 +1,45 @@
-# CHMANY — CHECKLIST BIẾN MÔI TRƯỜNG & SẴN SÀNG PRODUCTION (PHASE 01A)
+# CHMANY — CHECKLIST BIẾN MÔI TRƯỜNG & SẴN SÀNG PRODUCTION
 
-> **Hệ thống:** `https://chmany.vercel.app` (Project Vercel: `wearefarmers/chmany`)  
-> **Project Supabase Cloud:** `irdetobgivbrjjxpbejn` (`https://irdetobgivbrjjxpbejn.supabase.co`)  
-> **Cập nhật sau kiểm tra thực tế:** 12/11/2026
+> **Hệ thống Production:** `https://chmany.vercel.app` (Project Vercel: `wearefarmers/chmany`, ID: `prj_PFYtBsB8obM7C419cOg5wOU56kza`)  
+> **Project Supabase Cloud:** `nxmxpzmeunsmxfgyxdkn` (`ap-southeast-1`, `https://nxmxpzmeunsmxfgyxdkn.supabase.co`)  
+> **Cập nhật sau kiểm tra thực tế:** 02/12/2026
 
 ---
 
-## 1. TRẠNG THÁI BIẾN MÔI TRƯỜNG (VERCEL & LOCAL)
+## 1. TRẠNG THÁI BIẾN MÔI TRƯỜNG (VERCEL PRODUCTION)
 
-Kiểm tra thực tế qua `vercel env ls --non-interactive` và `/api/auth/status`:
+Xác minh trực tiếp qua `vercel env ls --environment production` và `GET https://chmany.vercel.app/api/health`:
 
-| Biến môi trường | Bắt buộc? | Local (`.env.local`) | Vercel Production | Vercel Preview | Ghi chú kỹ thuật |
-| :--- | :---: | :---: | :---: | :---: | :--- |
-| `NEXT_PUBLIC_SUPABASE_URL` | **Có** | Đã cấu hình | **Đã cấu hình** | **Đã cấu hình** | Endpoint Supabase Cloud |
-| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | **Có** | Đã cấu hình | **Đã cấu hình** | **Đã cấu hình** | Public anon key chạy cùng SSR cookies & RLS |
-| `NEXT_PUBLIC_SITE_URL` | **Có** | *Dùng `NEXT_PUBLIC_APP_URL`* | **Đã cấu hình** | **Đã cấu hình** | `https://chmany.vercel.app` cho Auth callbacks |
-| `SUPABASE_SECRET_KEY` *(hoặc `SUPABASE_SERVICE_ROLE_KEY`)* | **Tùy chọn server admin** | Chưa đặt | **Chưa đặt** | **Chưa đặt** | **Lưu trữ học viên A–G chạy bằng JWT + RLS nên hoạt động bình thường không cần biến này.** Chỉ bắt buộc khi kích hoạt các job/API admin gọi `createAdminClient()` (`src/lib/supabase/admin.ts`). Tuyệt đối không gắn tiền tố `NEXT_PUBLIC_`. |
-| `GEMINI_API_KEY` | **Tùy chọn AI** | Chưa đặt | Chưa đặt | Chưa đặt | Khi chưa đặt, API AI trả `503` minh bạch (không mock giả). |
+| Biến môi trường | Bắt buộc? | Vercel Production | Ghi chú kỹ thuật |
+| :--- | :---: | :---: | :--- |
+| `NEXT_PUBLIC_SUPABASE_URL` | **Có** | **Đã cấu hình** | Trỏ trực tiếp tới `nxmxpzmeunsmxfgyxdkn.supabase.co` |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | **Có** | **Đã cấu hình** | Public publishable key dùng cho SSR cookies & RLS |
+| `SUPABASE_SECRET_KEY` | **Có (Admin & Distributed RL)** | **Đã cấu hình (Secret)** | Không có tiền tố `NEXT_PUBLIC_`; dùng cho `createAdminClient()` và RPC `consume_rate_limit` (CM-007) |
+| `NEXT_PUBLIC_APP_URL` / `NEXT_PUBLIC_SITE_URL` | **Có** | **Đã cấu hình** | `https://chmany.vercel.app` cho Auth callback & SEO metadata |
+| `ADMIN_EMAILS` | **Có** | **Đã cấu hình** | Danh sách email quản trị viên được phép truy cập CMS |
+| `NEXT_PUBLIC_STORAGE_BUCKET` | **Có** | **Đã cấu hình** | `chmany-assets` |
+| `UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN` *(hoặc `KV_REST_API_*`)* | **Tùy chọn nâng cao** | Chưa gắn *(đang chạy Tier 2: `supabase_postgres`)* | Hệ thống Rate Limit phân tán đã chạy **atomic PostgreSQL RPC (`supabase_postgres`)** trên toàn bộ Vercel Serverless instances; nếu gắn thêm Upstash Redis sẽ tự động ưu tiên Tier 1 (`upstash_redis`). |
+| `GEMINI_API_KEY` | **Quản lý qua DB Runtime** | **Đã cấu hình trong `public.platform_settings`** | `GET /api/health` xác nhận `ai.writingAvailable: true`, `speakingAvailable: true`, `tutorAiAvailable: true`. |
 
 ---
 
 ## 2. TRẠNG THÁI DATABASE MIGRATIONS TRÊN SUPABASE CLOUD
 
-Kiểm tra thực tế bằng `/opt/homebrew/bin/node scripts/verify_supabase_persistence.mjs`:
-
-- [x] **001 – 009 + 012:** Các bảng nền tảng (`profiles`, `lesson_progress`, `vocabulary_reviews`, `examination_attempts`, `examination_answers`, `examination_results`, `xp_transactions`, `user_streaks`) đã tồn tại trên Cloud và **chặn hoàn toàn anon SELECT (`HTTP 401`)**.
-- [ ] **013_persistent_learning_data.sql:** **CHƯA CHẠY TRÊN CLOUD** *(xác nhận cột `lessons.slug` chưa tồn tại và bảng `vocabulary_review_history` trả `404`)*.
-- [ ] **014_seed_learning_catalog.sql:** **CHƯA CHẠY TRÊN CLOUD** *(Cloud `courses`, `lessons`, `vocabulary_items`, `examinations` đang có 0 dòng; nếu chưa chạy 014, mọi thao tác ghi `lesson_progress`/`examination_attempts` sẽ gặp lỗi khóa ngoại `23503`)*.
+- [x] **001 – 012:** Schema cốt lõi, RLS, phân quyền, thanh toán, hỗ trợ, provenance từ vựng — **APPLIED**.
+- [x] **013_persistent_learning_data.sql:** Slug-to-UUID, bảng lịch sử SRS/bookmark, RPC `award_xp_and_update_streak` & `complete_lesson_progress` — **APPLIED**.
+- [x] **014_seed_learning_catalog.sql:** Catalog đầy đủ (`18` khóa học, `61` bài học, `1.442` từ vựng đã kiểm định, `10` đề thi) — **SEEDED & VERIFIED**.
+- [x] **015 – 017:** Security RLS hardening, `guard_*` triggers, atomic exam merge RPC, learning ecosystem — **APPLIED**.
+- [x] **018_platform_runtime_settings.sql:** Cấu hình runtime AI & Payment lưu DB — **APPLIED (`2` rows)**.
+- [x] **019_distributed_rate_limit.sql:** Bảng `public.rate_limit_buckets` + RPC `public.consume_rate_limit` — **APPLIED & TESTED LIVE**.
 
 ---
 
-## 3. QUY TRÌNH PHÁT HÀNH LÊN PRODUCTION (SAU KHI ĐƯỢC CHỦ DỰ ÁN PHÊ DUYỆT)
+## 3. TRẠNG THÁI BẢO MẬT & KIỂM ĐỊNH (CM-001 → CM-009)
 
-Thực hiện **theo đúng thứ tự** dưới đây:
-
-1. **Bước 1 — Chạy SQL Migrations trên Supabase Cloud SQL Editor:**
-   - Chạy `supabase/migrations/013_persistent_learning_data.sql` trước.
-   - Chạy `supabase/migrations/014_seed_learning_catalog.sql` ngay sau đó.
-   - Chạy `scripts/verify_supabase_persistence.mjs` tại máy trạm để xác nhận:
-     - `lessons?select=id,slug` trả HTTP `200` với tổng `49` bài học.
-     - `vocabulary_items?select=id,slug` trả HTTP `200` với `764` từ.
-     - `examinations?select=id,slug` trả HTTP `200` với `10` đề thi.
-     - Toàn bộ bảng riêng tư vẫn trả HTTP `401` với anon key.
-2. **Bước 2 — Cấu hình Environment Variables (nếu cần tác vụ Admin Secret Key):**
-   - Nếu cần sử dụng tính năng elevated admin server jobs:
-     ```bash
-     npx vercel env add SUPABASE_SECRET_KEY production
-     ```
-3. **Bước 3 — Hợp nhất nhánh & Chạy Release Gate:**
-   - `npm run typecheck && npm run lint && npm run build && npm test`
-   - Kiểm tra `/api/auth/status` trên Production sau deploy phải báo `checks.learning_persistence_migrated: true` và `checks.catalog_seeded: true`.
-4. **Bước 4 — Xác nhận không còn fallback tạm trên Production:**
-   - Vì `shouldUseInMemoryRepository()` luôn trả `false` khi `NODE_ENV === "production"`, **không deploy mã nguồn Phase 01A lên Production trước khi hoàn tất Bước 1 (chạy migration `013` + `014`)**, nếu không học viên lưu tiến độ trên live sẽ nhận thông báo lỗi cơ sở dữ liệu (`503` / `500`) thay vì lưu thành công.
-
+- [x] **CM-001:** Migrations `001`–`019` và catalog `1.442` từ đã xác minh trực tiếp trên Supabase Cloud `nxmxpzmeunsmxfgyxdkn`.
+- [x] **CM-004:** Thống kê trong `content/data/vocabulary_audit_summary.json` khớp 100% toán học, tách riêng `HSK 3.0 (509)` và `TOCFL (100)`.
+- [x] **CM-005:** Đã bổ sung giải nghĩa đa âm tự (`多音字`) cho `40` chữ đa âm HSK 1–2 trên JSON, UI và Supabase Cloud.
+- [x] **CM-006:** Đã tách sạch metadata nguồn bên thứ 3 và ban hành `CHMANY_CONTENT_PROVENANCE_AND_LICENSING.md`.
+- [x] **CM-007:** Đã triển khai Rate Limit phân tán 3 tầng (`upstash_redis` → `supabase_postgres` → `memory`) trên toàn bộ `14` API routes bảo vệ.
+- [x] **CM-008:** Đã bỏ `'unsafe-eval'` khỏi `Content-Security-Policy` trong `next.config.js` trên môi trường Production và bật `upgrade-insecure-requests`.
+- [x] **CM-002 / CM-003 / CM-009:** Đã kiểm chứng API & bảo vệ route trực tiếp trên Production `https://chmany.vercel.app` (xem chi tiết tại `CHMANY_LEARNING_DATA_TEST.md`).

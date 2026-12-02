@@ -3,7 +3,7 @@ import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured, authUnavailableMessage } from "@/lib/supabase/config";
 import { getProfileForAuthUser, getUserEnrollments } from "@/lib/auth/server-auth";
-import { enforceRateLimit } from "@/lib/security/rate-limit";
+import { enforceRateLimitAsync } from "@/lib/security/rate-limit";
 
 const LoginSchema = z.object({
   email: z.string().email("Địa chỉ email không hợp lệ").max(254),
@@ -11,7 +11,7 @@ const LoginSchema = z.object({
 });
 
 export async function POST(request: NextRequest) {
-  const ipLimited = enforceRateLimit(request, {
+  const ipLimited = await enforceRateLimitAsync(request, {
     namespace: "auth:login:ip",
     limit: 20,
     windowMs: 5 * 60 * 1000,
@@ -28,7 +28,7 @@ export async function POST(request: NextRequest) {
   }
 
   const normalizedEmail = parsed.data.email.trim().toLowerCase();
-  const emailLimited = enforceRateLimit(
+  const emailLimited = await enforceRateLimitAsync(
     request,
     { namespace: "auth:login:email", limit: 10, windowMs: 15 * 60 * 1000 },
     normalizedEmail

@@ -3,9 +3,13 @@ import { NextRequest, NextResponse } from "next/server";
 import { isSupabaseConfigured, getSupabaseUrl, getSupabaseAnonKey } from "@/lib/supabase/config";
 import { isConfiguredAdminEmail } from "@/lib/auth/server-auth";
 
+const IS_DEV = process.env.NODE_ENV === "development" && !process.env.VERCEL;
+
 const CSP_HEADER = [
   "default-src 'self'",
-  "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+  IS_DEV
+    ? "script-src 'self' 'unsafe-inline' 'unsafe-eval'"
+    : "script-src 'self' 'unsafe-inline'",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' data: https://fonts.gstatic.com",
   "img-src 'self' data: blob: https://*.supabase.co https://img.vietqr.io",
@@ -15,6 +19,7 @@ const CSP_HEADER = [
   "base-uri 'self'",
   "form-action 'self'",
   "object-src 'none'",
+  ...(IS_DEV ? [] : ["upgrade-insecure-requests"]),
 ].join("; ");
 
 function addSecurityHeaders(response: NextResponse): NextResponse {

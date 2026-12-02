@@ -1,76 +1,53 @@
-# CHMANY — TÀI LIỆU MIGRATION CƠ SỞ DỮ LIỆU (PHASE 01A)
+# CHMANY — TÀI LIỆU MIGRATION CƠ SỞ DỮ LIỆU (CẬP NHẬT 02/12/2026)
 
-> **Migrations mới bổ sung:** `013_persistent_learning_data.sql` và `014_seed_learning_catalog.sql`  
-> **Tính chất:** Cộng thêm (additive), bảo toàn dữ liệu hiện có, chạy lại nhiều lần an toàn (`IF NOT EXISTS` / `ON CONFLICT`).  
-> **Trạng thái Supabase Cloud (`irdetobgivbrjjxpbejn`) tại thời điểm kiểm tra:** **Chưa áp dụng trên Cloud** *(xác nhận qua `scripts/verify_supabase_persistence.mjs`: `lessons.slug` trả HTTP 400 `column lessons.slug does not exist` và `vocabulary_review_history` trả 404)*.
-
----
-
-## 1. CHI TIẾT MIGRATION `013_persistent_learning_data.sql` (559 dòng)
-
-### 1.1. Ánh xạ Slug -> UUID trên các bảng danh mục
-Do mã nguồn & URL dùng slug chuỗi (ví dụ `lesson_de_hello`, `exam_goethe_a1_mock`, `voc_de_a1_0001`) trong khi khóa ngoại Postgres dùng kiểu `UUID`:
-- Bổ sung cột `slug TEXT` + Partial Unique Index (`WHERE slug IS NOT NULL`) cho:
-  - `public.courses` (`uq_courses_slug`)
-  - `public.course_units` (`uq_course_units_slug`)
-  - `public.lessons` (`uq_lessons_slug`, thêm `course_id`, `program_id`)
-  - `public.vocabulary_items` (`uq_vocabulary_items_slug`)
-  - `public.examinations` (`uq_examinations_slug`, thêm `program_id`)
-  - `public.question_bank` (`uq_question_bank_slug`)
-
-### 1.2. Mở rộng & Tạo mới bảng dữ liệu học tập A–G
-1. **`public.lesson_progress`:** Thêm `course_id`, `lesson_slug`, `status` (`not_started` / `in_progress` / `completed`), `completion_percent` (`0..100`), `notes_text`, `last_accessed_at`, `updated_at`; backfill dòng cũ; thêm index `(user_id, updated_at DESC)`.
-2. **`public.vocabulary_reviews`:** Thêm `language_code`, `framework_id`, `level_code`, `vocabulary_slug`, `last_rating` (`1..5`), `updated_at` và index `(user_id, next_review_at)`.
-3. **Bảng mới `public.vocabulary_review_history`:** Lưu nhật ký từng lần ôn thẻ (`rating`, `previous_status`, `new_status`, `previous_interval_days`, `new_interval_days`, `previous_ease_factor`, `new_ease_factor`, `idempotency_key`, `reviewed_at`) + Unique Index `uq_vocab_review_history_idempotency(user_id, idempotency_key)`.
-4. **Bảng mới `public.user_vocabulary_bookmarks`:** Lưu trạng thái đánh dấu yêu thích (`is_bookmarked`) và tự đánh giá thuộc (`is_mastered`) theo `UNIQUE(user_id, vocabulary_id)`.
-5. **`public.examination_attempts`:**
-   - Cập nhật CHECK constraint `status` hỗ trợ đầy đủ: `('in_progress', 'submitted', 'abandoned', 'graded', 'expired', 'timed_out')`.
-   - Thêm `exam_slug`, `answers_json JSONB`, `last_autosaved_at`, `duration_seconds`, `updated_at`.
-   - Thêm Partial Unique Index `uq_exam_attempt_active_per_user ON public.examination_attempts(user_id, examination_id) WHERE status = 'in_progress'`.
-6. **`public.examination_results`:** Cho phép `is_passed` nullable (cho bài có câu tự luận chờ chấm); thêm `exam_slug`, `exam_title`, `language_code`, `level_code`, `grading_status`, `pending_review_count`, `duration_seconds`.
-7. **`public.xp_transactions` & `public.user_streaks`:** Thêm `idempotency_key` + `metadata` JSONB + Unique Index `uq_xp_transactions_idempotency(user_id, idempotency_key)`; thêm `updated_at` trên `user_streaks`.
-
-### 1.3. Server-Side PostgreSQL RPCs (`SECURITY DEFINER`)
-1. **`public.award_xp_and_update_streak(p_amount, p_source, p_description_vi, p_idempotency_key, p_metadata)`**
-   - Luôn lấy `v_user_id := auth.uid()` từ JWT (không bao giờ nhận `p_user_id` từ client).
-   - Khóa tuần tự theo user bằng `pg_advisory_xact_lock(hashtext(v_user_id::text))`.
-   - Tính ngày theo múi giờ IANA `profiles.timezone` (kiểm tra hợp lệ qua `pg_timezone_names`, fallback `Asia/Ho_Chi_Minh`).
-   - Kiểm tra `ON CONFLICT (user_id, idempotency_key) DO NOTHING`: chỉ cộng XP và cập nhật chuỗi ngày khi thực sự ghi nhận giao dịch mới.
-2. **`public.complete_lesson_progress(p_lesson_slug_or_id, p_is_completed, p_last_block_index, p_completion_percent, p_notes_text)`**
-   - Lấy `auth.uid()`, tra cứu bài học qua `id` hoặc `slug` trong `public.lessons` (nếu không tồn tại thì ném `'LESSON_NOT_FOUND'`).
-   - Upsert `public.lesson_progress` và gọi `award_xp_and_update_streak(30, ...)` duy nhất trong lần hoàn thành đầu tiên (`idempotency_key = 'lesson_complete:' || v_lesson.id::text`).
+> **Migrations đã áp dụng trên Production:** `001` → `019` (bao gồm `013_persistent_learning_data.sql`, `014_seed_learning_catalog.sql`, `015_security_rls_atomic_rpcs_and_indexes.sql`, `016_chmany_learning_ecosystem.sql`, `017_production_readiness_persistence.sql`, `018_platform_runtime_settings.sql`, `019_distributed_rate_limit.sql`).  
+> **Project Supabase Cloud Production:** `nxmxpzmeunsmxfgyxdkn` (`ap-southeast-1`, `https://nxmxpzmeunsmxfgyxdkn.supabase.co`).  
+> **Trạng thái xác minh trực tiếp (02/12/2026):** **ĐÃ ÁP DỤNG HOÀN TẤT 100% TRÊN SUPABASE CLOUD** *(xác nhận qua `supabase_mcp:list_migrations` và truy vấn SQL trực tiếp trên Production).*
 
 ---
 
-## 2. CHI TIẾT MIGRATION `014_seed_learning_catalog.sql` (1.518 dòng)
+## 1. LỊCH SỬ MIGRATION ĐÃ XÁC MINH TRÊN SUPABASE CLOUD (`nxmxpzmeunsmxfgyxdkn`)
 
-Sinh tự động bằng `scripts/data-engine/generate_learning_catalog_sql.ts` sử dụng hàm `toCatalogUuid()` tất định để ánh xạ toàn bộ danh mục học liệu đang chạy trên UI thành hàng thật trong PostgreSQL giúp các khóa ngoại (FK) không bị lỗi `23503`:
-- **Proficiency Levels:** 19 cấp độ (CEFR A1–C2, HSK 1–6, HSK 3.0 Level 1–2, TOCFL)
-- **Courses:** 18 khóa học Đức & Trung
-- **Course Units:** 38 chương học
-- **Lessons:** 49 bài học (kèm 253 Lesson Blocks)
-- **Vocabulary Items:** 764 mục từ đã xuất bản (kèm `vocab_source_documents` & `vocab_import_batches`)
-- **Question Bank:** 100 câu hỏi chấm tự động & tự luận (gồm cả các câu hỏi nhúng trong đề thi)
-- **Examinations:** 10 đề thi thử, 25 sections, 43 bản ghi `examination_questions`
-
----
-
-## 3. HƯỚNG DẪN CHẠY TRÊN SUPABASE CLOUD PRODUCTION
-
-> Do máy trạm không có mật khẩu Postgres trực tiếp hoặc `supabase`/`psql` CLI được xác thực sẵn, cần thực thi thủ công 2 bước sau trong **Supabase Dashboard -> SQL Editor** của dự án `irdetobgivbrjjxpbejn`:
-
-1. Mở tệp `supabase/migrations/013_persistent_learning_data.sql`, copy toàn bộ nội dung -> dán vào SQL Editor -> bấm **Run** (chỉ định vai trò thực thi mặc định `postgres`).
-2. Mở tệp `supabase/migrations/014_seed_learning_catalog.sql` (648 KB), copy toàn bộ nội dung -> dán vào SQL Editor -> bấm **Run**.
-3. Kiểm chứng lại ngay bằng lệnh local:
-   ```bash
-   /opt/homebrew/bin/node scripts/verify_supabase_persistence.mjs
-   ```
-   Và kiểm tra endpoint `/api/auth/status`: `checks.learning_persistence_migrated` và `checks.catalog_seeded` phải cùng chuyển từ `false` sang `true`.
+| Version trên Cloud | Tên Migration | Phạm vi chính | Trạng thái |
+| :--- | :--- | :--- | :---: |
+| `20261201122913` | `001_initial_schema` | Core tables (`profiles`, `courses`, `lessons`, `vocabulary_items`, `examinations`, `examination_attempts`) | **APPLIED** |
+| `20261201123138` | `002_005_core_engines_and_rls` | RLS policies, triggers, GameZone & AI research tables | **APPLIED** |
+| `20261201123246` | `006_012_payments_support_auth_catalog_vocab` | Payments, support reports, `public` schema grants, central vocabulary provenance | **APPLIED** |
+| `20261201123409` | `013_015_016_017_persistence_security_ecosystem` | Slug-to-UUID indexes, `vocabulary_review_history`, `user_vocabulary_bookmarks`, atomic RPCs, `guard_*` triggers, ecosystem tables | **APPLIED** |
+| `20261201135237` | `018_platform_runtime_settings` | Bảng `public.platform_settings` lưu cấu hình runtime AI & Payment (RLS strict) | **APPLIED** |
+| `019` (02/12/2026) | `019_distributed_rate_limit` | Bảng `public.rate_limit_buckets` + atomic RPC `public.consume_rate_limit` (CM-007) | **APPLIED** |
 
 ---
 
-## 4. PHƯƠNG ÁN ROLLBACK AN TOÀN
+## 2. XÁC MINH SCHEMA, RPC & DỮ LIỆU SEED TRỰC TIẾP (02/12/2026)
 
-- Nếu cần quay lại schema trước 013 mà không mất dữ liệu cũ: các cột mới đều additive hoặc nullable (`slug`, `answers_json`, `notes_text`, `idempotency_key`), không xóa dữ liệu bảng gốc; có thể `DROP FUNCTION IF EXISTS public.complete_lesson_progress(...); DROP FUNCTION IF EXISTS public.award_xp_and_update_streak(...); DROP TABLE IF EXISTS public.vocabulary_review_history; DROP TABLE IF EXISTS public.user_vocabulary_bookmarks;`.
-- Toàn bộ git checkpoint trước Phase 01A được giữ nguyên tại nhánh/tag `checkpoint/before-phase-01a` (`5e379cd`).
+Truy vấn trực tiếp trên `nxmxpzmeunsmxfgyxdkn`:
+- **Tổng số bảng `public`:** `80` bảng (bao gồm `public.rate_limit_buckets`).
+- **Atomic RPCs & Security Triggers đang hoạt động (`11` functions):**
+  - `award_xp_and_update_streak`
+  - `complete_lesson_progress`
+  - `consume_rate_limit` *(CM-007 distributed atomic rate limit)*
+  - `get_user_total_xp`
+  - `guard_exam_attempt_student_columns`
+  - `guard_profiles_sensitive_columns`
+  - `handle_auth_user_created`
+  - `is_admin`, `is_content_editor`, `is_teacher`
+  - `merge_exam_attempt_answers`
+- **Dữ liệu Catalog đang chạy live trên PostgreSQL Cloud:**
+  - **Courses:** `18` khóa học Đức & Trung
+  - **Lessons:** `61` bài học (`364` lesson blocks trong seed `014`)
+  - **Published Vocabulary (`is_published = true`):** **`1.442`** mục từ đã kiểm định (**`811` Tiếng Đức CEFR A1–B2** + **`631` Tiếng Trung HSK 3.0 / HSK Legacy / TOCFL**):
+    - `de_missing_plural = 0`, `de_missing_ipa = 0`
+    - `zh_missing_trad = 0`, `zh_missing_pinyin = 0`, `zh_missing_zhuyin = 0`, `zh_broken_pos = 0`
+    - `missing_example = 0`, `missing_example_vi = 0`
+    - **`40`** chữ đa âm tiếng Trung (`多音字`) đã bổ sung `additional_meanings` kèm Pinyin + Zhuyin + ví dụ ngữ cảnh (CM-005).
+  - **Platform Runtime Settings:** `2` cấu hình live (`ai`, `payment`).
+  - **Dữ liệu học viên thực tế:** `2` tài khoản trong `auth.users` / `profiles` và `2` bản ghi `lesson_progress`.
 
+---
+
+## 3. LƯU Ý BẢO TRÌ & ĐỒNG BỘ SEED
+
+Khi cập nhật kho từ vựng trong `content/data/published_vocabulary_seed.json`:
+1. Chạy `npx tsx scripts/data-engine/generate_learning_catalog_sql.ts` để tái tạo `supabase/migrations/014_seed_learning_catalog.sql`.
+2. Đồng bộ thay đổi lên Supabase Cloud bằng SQL idempotent (`ON CONFLICT (id) DO UPDATE`) và kiểm tra lại bằng truy vấn kiểm định 0 thiếu trường trước khi deploy Vercel Production.

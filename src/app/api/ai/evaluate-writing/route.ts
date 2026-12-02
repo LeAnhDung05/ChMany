@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { aiService } from "@/services/ai/ai-service";
 import { getAuthenticatedUser } from "@/lib/auth/server-auth";
-import { enforceRateLimit } from "@/lib/security/rate-limit";
+import { enforceRateLimitAsync } from "@/lib/security/rate-limit";
 
 export const maxDuration = 60;
 
@@ -33,7 +33,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const rateLimited = enforceRateLimit(
+    const rateLimited = await enforceRateLimitAsync(
       request,
       {
         namespace: "ai:evaluate-writing",

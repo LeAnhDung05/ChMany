@@ -1212,6 +1212,19 @@ export default function VocabularyPage() {
                       </div>
                     )}
 
+                    {activeLanguage === "zh" &&
+                      currentReview.vocabulary?.additionalMeanings &&
+                      currentReview.vocabulary.additionalMeanings.length > 0 && (
+                        <div className="rounded-xl bg-amber-50/90 border border-amber-200 p-3 text-left text-[11px] space-y-1">
+                          <p className="font-bold text-amber-900">Đa âm tự (多音字) &amp; cách đọc khác:</p>
+                          <ul className="space-y-0.5 text-amber-900/90 list-disc pl-4">
+                            {currentReview.vocabulary.additionalMeanings.map((reading, idx) => (
+                              <li key={idx}>{reading}</li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+
                     {currentReview.vocabulary?.exampleSentence && (
                       <div className="mt-4 rounded-xl bg-slate-50 p-4 border border-slate-100 text-left text-xs space-y-1 relative group">
                         <div className="flex items-start justify-between gap-2">
@@ -1618,6 +1631,22 @@ export default function VocabularyPage() {
               </div>
             )}
 
+            {selectedDetailItem?.additionalMeanings &&
+              selectedDetailItem.additionalMeanings.length > 0 && (
+                <div className="p-3 bg-amber-50 rounded-xl border border-amber-200 space-y-1.5">
+                  <span className="text-[10px] uppercase font-bold text-amber-800 block">
+                    {selectedDetailItem.languageCode === "zh"
+                      ? "Đa âm tự (多音字) & Cách đọc theo ngữ cảnh"
+                      : "Nghĩa mở rộng & Ngữ cảnh sử dụng"}
+                  </span>
+                  <ul className="space-y-1 text-xs text-amber-950 list-disc pl-4">
+                    {selectedDetailItem.additionalMeanings.map((entry, idx) => (
+                      <li key={idx}>{entry}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
             {selectedDetailItem?.exampleSentence && (
               <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-1.5">
                 <span className="text-[10px] uppercase font-bold text-slate-400 block">Ví dụ minh họa ngữ cảnh</span>
@@ -1646,10 +1675,12 @@ export default function VocabularyPage() {
                 <span className="text-slate-400">Tài liệu: </span>
                 <span className="font-medium text-slate-800">
                   {selectedDetailItem?.sourceDocId === "src_doc_german_5555_a1_b1"
-                    ? "Tự Luyện 5555+ Từ Vựng Tiếng Đức Thông Dụng (A1-B1)"
+                    ? `Kho Từ Vựng Tiếng Đức CEFR A1–B1 Chuẩn Duden (${siteConfig.name})`
                     : selectedDetailItem?.sourceDocId === "src_doc_chinese_ctihsk_1_9"
-                      ? "Từ Vựng HSK 1-9 - Tiếng Trung CTI HSK (3.0)"
-                      : `Ngân Hàng Học Liệu Chuẩn ${siteConfig.name}`}
+                      ? `Kho Từ Vựng Tiếng Trung HSK 3.0 Chuẩn Hóa (${siteConfig.name})`
+                      : selectedDetailItem?.sourceDocId === "src_doc_chinese_tocfl_band_a"
+                        ? `Kho Từ Vựng Tiếng Trung Phồn Thể TOCFL Band A (${siteConfig.name})`
+                        : `Ngân Hàng Học Liệu Chuẩn ${siteConfig.name}`}
                 </span>
               </p>
               {selectedDetailItem?.zhZhuyin && (

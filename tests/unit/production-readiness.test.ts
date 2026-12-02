@@ -36,7 +36,9 @@ describe("Production Readiness Suite (Groups A, C, D)", () => {
     const json = await res.json();
     expect(json.timestamp).toBeDefined();
     expect(json.subsystems.payment.lifetimePriceVnd).toBe(259000);
-    expect(["memory", "upstash_redis"]).toContain(json.subsystems.rateLimitBackend);
+    expect(["memory", "supabase_postgres", "upstash_redis"]).toContain(
+      json.subsystems.rateLimitBackend
+    );
     expect(JSON.stringify(json)).not.toContain("eyJ");
   });
 
@@ -85,11 +87,21 @@ describe("Production Readiness Suite (Groups A, C, D)", () => {
     expect((await postUpload(mkPost("http://localhost/api/upload"))).status).toBe(401);
   });
 
-  it("supports async rate limiting with clean memory fallback when Upstash is not configured", async () => {
+  it("supports async rate limiting with clean memory fallback when distributed backends are not configured", async () => {
     const prevUrl = process.env.UPSTASH_REDIS_REST_URL;
     const prevTok = process.env.UPSTASH_REDIS_REST_TOKEN;
+    const prevKvUrl = process.env.KV_REST_API_URL;
+    const prevKvTok = process.env.KV_REST_API_TOKEN;
+    const prevSupaUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const prevSupaKey = process.env.SUPABASE_SECRET_KEY;
+    const prevSupaRole = process.env.SUPABASE_SERVICE_ROLE_KEY;
     delete process.env.UPSTASH_REDIS_REST_URL;
     delete process.env.UPSTASH_REDIS_REST_TOKEN;
+    delete process.env.KV_REST_API_URL;
+    delete process.env.KV_REST_API_TOKEN;
+    delete process.env.NEXT_PUBLIC_SUPABASE_URL;
+    delete process.env.SUPABASE_SECRET_KEY;
+    delete process.env.SUPABASE_SERVICE_ROLE_KEY;
 
     try {
       expect(isDistributedRateLimitConfigured()).toBe(false);
@@ -116,6 +128,11 @@ describe("Production Readiness Suite (Groups A, C, D)", () => {
     } finally {
       if (prevUrl !== undefined) process.env.UPSTASH_REDIS_REST_URL = prevUrl;
       if (prevTok !== undefined) process.env.UPSTASH_REDIS_REST_TOKEN = prevTok;
+      if (prevKvUrl !== undefined) process.env.KV_REST_API_URL = prevKvUrl;
+      if (prevKvTok !== undefined) process.env.KV_REST_API_TOKEN = prevKvTok;
+      if (prevSupaUrl !== undefined) process.env.NEXT_PUBLIC_SUPABASE_URL = prevSupaUrl;
+      if (prevSupaKey !== undefined) process.env.SUPABASE_SECRET_KEY = prevSupaKey;
+      if (prevSupaRole !== undefined) process.env.SUPABASE_SERVICE_ROLE_KEY = prevSupaRole;
     }
   });
 

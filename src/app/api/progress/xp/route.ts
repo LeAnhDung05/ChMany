@@ -7,7 +7,7 @@ import {
 } from "@/lib/db/server-learning-adapter";
 import { getAuthenticatedUser } from "@/lib/auth/server-auth";
 import { studentDataReadiness } from "@/config/student-data-readiness";
-import { enforceRateLimit } from "@/lib/security/rate-limit";
+import { enforceRateLimitAsync } from "@/lib/security/rate-limit";
 
 const SERVER_MAX_XP_BY_SOURCE = {
   speed_quiz: 25,
@@ -66,7 +66,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const rateLimited = enforceRateLimit(
+    const rateLimited = await enforceRateLimitAsync(
       request,
       { namespace: "progress:xp", limit: 30, windowMs: 60 * 60 * 1000 },
       authUser.id

@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { authorizeRoute } from "@/lib/auth/server-auth";
 import { createAdminClient, hasAdminSecretConfigured } from "@/lib/supabase/admin";
 import { validateUploadedFile } from "@/lib/validation/upload-security";
-import { enforceRateLimit } from "@/lib/security/rate-limit";
+import { enforceRateLimitAsync } from "@/lib/security/rate-limit";
 
 const UPLOAD_ROLES = ["admin", "super_admin", "content_editor", "teacher"] as const;
 
@@ -10,7 +10,7 @@ export async function POST(request: NextRequest) {
   const auth = await authorizeRoute(request, [...UPLOAD_ROLES]);
   if (auth.response) return auth.response;
 
-  const rateLimited = enforceRateLimit(
+  const rateLimited = await enforceRateLimitAsync(
     request,
     { namespace: "cms:upload", limit: 30, windowMs: 15 * 60_000 },
     auth.user.id

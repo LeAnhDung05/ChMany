@@ -3,7 +3,7 @@ import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { hasAdminSecretConfigured } from "@/lib/supabase/admin";
 import { gameZoneReadiness } from "@/config/gamezone-readiness";
 import { aiService } from "@/services/ai/ai-service";
-import { isDistributedRateLimitConfigured } from "@/lib/security/rate-limit";
+import { getDistributedRateLimitBackend } from "@/lib/security/rate-limit";
 import { getEffectivePaymentConfig } from "@/lib/settings/platform-settings";
 
 export const dynamic = "force-dynamic";
@@ -36,7 +36,7 @@ export async function GET() {
           provider: aiStatus.provider,
           source: aiStatus.source,
         },
-        rateLimitBackend: isDistributedRateLimitConfigured() ? "upstash_redis" : "memory",
+        rateLimitBackend: getDistributedRateLimitBackend(),
       },
     },
     {
