@@ -59,6 +59,7 @@ export default function SpeedQuizPage() {
   const [missedItems, setMissedItems] = useState<VocabularyItem[]>([]);
   const [savedMissedToSrs, setSavedMissedToSrs] = useState(false);
   const [savingMissed, setSavingMissed] = useState(false);
+  const [saveMissedError, setSaveMissedError] = useState<string | null>(null);
   const [selectedAnswer, setSelectedAnswer] = useState<number | null>(null);
   const [isAnswerChecked, setIsAnswerChecked] = useState(false);
   const [autoSpeechEnabled, setAutoSpeechEnabled] = useState(true);
@@ -280,18 +281,25 @@ export default function SpeedQuizPage() {
   const handleSaveMissedToSrs = async () => {
     if (!user || missedItems.length === 0 || savingMissed || savedMissedToSrs) return;
     setSavingMissed(true);
+    setSaveMissedError(null);
     try {
-      await Promise.all(
+      const results = await Promise.allSettled(
         missedItems.slice(0, 15).map((item) =>
-          browserLearningClient
-            .recordSrsReview(
-              item.id,
-              "again",
-              `speed_quiz_missed:${sessionIdRef.current}:${item.id}`
-            )
-            .catch(() => null)
+          browserLearningClient.recordSrsReview(
+            item.id,
+            "again",
+            `speed_quiz_missed:${sessionIdRef.current}:${item.id}`
+          )
         )
       );
+      const succeeded = results.filter((r) => r.status === "fulfilled").length;
+      if (succeeded === 0) {
+        setSaveMissedError("Không thể đồng bộ từ sai vào lịch SRS lúc này. Vui lòng thử lại.");
+        return;
+      }
+      if (succeeded < results.length) {
+        setSaveMissedError(`Đã lưu ${succeeded}/${results.length} từ vào lịch SRS.`);
+      }
       setSavedMissedToSrs(true);
     } finally {
       setSavingMissed(false);
@@ -619,6 +627,9 @@ export default function SpeedQuizPage() {
                   </Button>
                 )}
               </div>
+              {saveMissedError && (
+                <p className="text-[11px] font-medium text-rose-700">{saveMissedError}</p>
+              )}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-48 overflow-y-auto">
                 {missedItems.map((item) => (
                   <div

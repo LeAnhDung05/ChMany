@@ -279,5 +279,19 @@ describe("Phase 1: Expanded Grammar Curriculum & Migration 021", () => {
     expect(sql).toContain("idx_vocab_items_lang_fw_level_diff");
     expect(sql).toContain("NOTIFY pgrst, 'reload schema';");
     expect(sql).toContain("ROLLBACK GUIDE");
+
+    // Also verify Migration 022 seeds all 200 Phase 1 vocabulary items with deterministic UUIDs for SRS FK integrity
+    const seedSql = fs.readFileSync(
+      path.join(process.cwd(), "supabase/migrations/022_seed_phase1_vocabulary_items.sql"),
+      "utf8"
+    );
+    expect(seedSql).toContain("src_doc_phase1_german_b2");
+    expect(seedSql).toContain("src_doc_phase1_chinese_hsk3_4");
+    expect(seedSql).toContain("src_doc_phase1_chinese_tocfl_band_b");
+    expect(seedSql).toContain("voc_de_b2_p1_0001");
+    expect(seedSql).toContain("voc_de_b2_p1_0100");
+    expect(seedSql).toContain("voc_zh_hsk3_p1_0001");
+    expect(seedSql).toContain("voc_zh_tocfl_b_p1_0020");
+    expect(seedSql).toContain("ON CONFLICT (id) DO UPDATE");
   });
 });
