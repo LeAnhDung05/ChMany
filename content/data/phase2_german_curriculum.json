@@ -1,0 +1,914 @@
+{
+  "units": [
+    {
+      "id": "unit_de_b1_3",
+      "courseId": "course_de_b1_ausbildung",
+      "titleVi": "Chương 3: Ngân hàng, Thuê nhà & Du lịch Đường sắt tại Đức",
+      "orderIndex": 3
+    },
+    {
+      "id": "unit_de_b2_3",
+      "courseId": "course_de_b2_professional",
+      "titleVi": "Chương 3: Biến đổi Khí hậu, Bền vững & Văn hóa Tranh luận Học thuật",
+      "orderIndex": 3
+    }
+  ],
+  "lessons": [
+    {
+      "id": "lesson_de_b1_p2_1",
+      "unitId": "unit_de_b1_2",
+      "languageCode": "de",
+      "titleVi": "Bài 4 (B1): Sức khỏe, Bảo hiểm Y tế (Krankenkasse) & Đặt lịch khám bệnh",
+      "topicSlug": "de-b1-gesundheit-krankenkasse",
+      "estimatedMinutes": 25,
+      "orderIndex": 2,
+      "isPublished": true,
+      "skillTags": ["vocabulary", "grammar", "reading", "listening"],
+      "reviewSummaryVi": "Nắm vững thuật ngữ bảo hiểm y tế công (gesetzliche Krankenkasse), quy trình xin giấy nghỉ ốm (AU) và cấu trúc diễn đạt triệu chứng/lời khuyên ở trình độ B1.",
+      "learningObjectivesVi": [
+        "Gọi điện đặt lịch khám bệnh và mô tả chính xác triệu chứng cho bác sĩ gia đình (Hausarzt).",
+        "Hiểu quyền lợi bảo hiểm y tế (Krankenkasse) và quy định nộp giấy nghỉ ốm (Krankschreibung) cho doanh nghiệp Đức.",
+        "Vận dụng cấu trúc 'um ... zu' và 'damit' để diễn đạt mục đích trong tình huống y tế."
+      ],
+      "blocks": [
+        {
+          "id": "b_de_b1_p2_1_intro",
+          "lessonId": "lesson_de_b1_p2_1",
+          "blockType": "rich_text",
+          "orderIndex": 1,
+          "content": {
+            "title": "Hệ thống khám chữa bệnh và Bảo hiểm Y tế tại CHLB Đức",
+            "body": "Khi học tập hoặc làm việc (Ausbildung) tại Đức, mọi cư dân bắt buộc phải tham gia bảo hiểm y tế (die Krankenversicherung). Thông thường bạn sẽ đăng ký một bác sĩ gia đình (der Hausarzt) làm điểm khám ban đầu. Nếu bị ốm và không thể đi làm, bạn phải báo cho nơi làm việc ngay đầu giờ sáng và xin giấy xác nhận nghỉ ốm điện tử (eAU – elektronische Arbeitsunfähigkeitsbescheinigung) từ phòng khám."
+          }
+        },
+        {
+          "id": "b_de_b1_p2_1_vocab",
+          "lessonId": "lesson_de_b1_p2_1",
+          "blockType": "vocabulary_spotlight",
+          "orderIndex": 2,
+          "content": {
+            "title": "Từ vựng trọng tâm: Khám bệnh & Bảo hiểm Y tế",
+            "words": [
+              { "word": "die Krankenkasse", "pronunciation": "/ˈkʁaŋkn̩ˌkasə/", "translation": "hãng bảo hiểm y tế công", "example": "Meine Krankenkasse übernimmt die Kosten für die Untersuchung." },
+              { "word": "die Versichertenkarte", "pronunciation": "/fɛɐ̯ˈzɪçɐtn̩ˌkaʁtə/", "translation": "thẻ bảo hiểm y tế", "example": "Bitte bringen Sie Ihre Versichertenkarte zum Termin mit." },
+              { "word": "die Krankschreibung", "pronunciation": "/ˈkʁaŋkˌʃʁaɪ̯bʊŋ/", "translation": "giấy xác nhận nghỉ ốm", "example": "Ab dem dritten Tag brauche ich eine ärztliche Krankschreibung." },
+              { "word": "das Rezept", "pronunciation": "/ʁeˈtsɛpt/", "translation": "đơn thuốc bác sĩ kê", "example": "Mit dem Rezept holen Sie die Tabletten in der Apotheke ab." },
+              { "word": "die Beschwerden (Pl.)", "pronunciation": "/bəˈʃveːɐ̯dn̩/", "translation": "các triệu chứng khó chịu", "example": "Seit wann haben Sie diese Beschwerden?" },
+              { "word": "überweisen", "pronunciation": "/yːbɐˈvaɪ̯zn̩/", "translation": "chuyển tuyến (sang bác sĩ chuyên khoa)", "example": "Der Hausarzt überweist mich an einen Facharzt." }
+            ]
+          }
+        },
+        {
+          "id": "b_de_b1_p2_1_gram",
+          "lessonId": "lesson_de_b1_p2_1",
+          "blockType": "grammar_breakdown",
+          "orderIndex": 3,
+          "content": {
+            "title": "Diễn đạt mục đích với 'um ... zu' (cùng chủ ngữ) và 'damit' (khác chủ ngữ)",
+            "explanation": "Trong tiếng Đức B1, khi cả hai vế có CÙNG một chủ ngữ, ta dùng cấu trúc 'um ... zu + Infinitiv'. Khi hai vế có HAI chủ ngữ khác nhau, bắt buộc phải dùng liên từ 'damit' (động từ chia đẩy xuống cuối mệnh đề phụ).",
+            "table": [
+              { "gender": "Cùng chủ ngữ", "article": "um ... zu + Infinitiv", "example": "Ich gehe zum Arzt, um ein Rezept zu bekommen.", "plural": "Tôi đi khám để lấy đơn thuốc." },
+              { "gender": "Khác chủ ngữ", "article": "damit + Subjekt + ... + Verb", "example": "Ich rufe die Praxis an, damit der Arzt mich untersucht.", "plural": "Tôi gọi phòng khám để bác sĩ khám cho tôi." },
+              { "gender": "Động từ tách với 'zu'", "article": "Tiền tố + zu + gốc động từ", "example": "Er bleibt zu Hause, um sich auszuruhen.", "plural": "ausruhen -> auszuruhen" }
+            ]
+          }
+        },
+        {
+          "id": "b_de_b1_p2_1_dlg",
+          "lessonId": "lesson_de_b1_p2_1",
+          "blockType": "dialogue",
+          "orderIndex": 4,
+          "content": {
+            "title": "Hội thoại: Gọi điện đặt lịch khám cấp tốc tại phòng khám gia đình",
+            "lines": [
+              { "speaker": "Arzthelferin", "text": "Praxis Dr. Schneider, guten Morgen! Wie kann ich Ihnen helfen?", "translationVi": "Phòng khám bác sĩ Schneider xin chào buổi sáng! Tôi có thể giúp gì cho anh/chị?" },
+              { "speaker": "Minh", "text": "Guten Morgen, hier spricht Minh Nguyen. Ich habe seit gestern starkes Fieber und Halsschmerzen.", "translationVi": "Chào buổi sáng, tôi là Minh Nguyễn. Từ hôm qua tôi bị sốt cao và đau họng." },
+              { "speaker": "Arzthelferin", "text": "Waren Sie schon einmal bei uns in der Praxis? Und bei welcher Krankenkasse sind Sie versichert?", "translationVi": "Anh đã từng khám ở phòng khám chúng tôi chưa? Và anh tham gia hãng bảo hiểm y tế nào?" },
+              { "speaker": "Minh", "text": "Ja, ich bin seit letztem Jahr Patient bei Ihnen und bin gesetzlich bei der TK versichert.", "translationVi": "Vâng, tôi là bệnh nhân ở đây từ năm ngoái và đóng bảo hiểm công của hãng TK." },
+              { "speaker": "Arzthelferin", "text": "Alles klar. Kommen Sie bitte heute um 11:15 Uhr in die Akutsprechstunde und bringen Sie Ihre Versichertenkarte mit.", "translationVi": "Rõ rồi ạ. Mời anh đến khung giờ khám cấp tốc lúc 11:15 hôm nay và nhớ mang theo thẻ bảo hiểm y tế." },
+              { "speaker": "Minh", "text": "Vielen Dank! Ich brauche wahrscheinlich auch eine Krankschreibung für meinen Ausbildungsbetrieb.", "translationVi": "Cảm ơn rất nhiều! Có lẽ tôi cũng cần giấy nghỉ ốm cho cơ sở thực tập nghề của mình." }
+            ]
+          }
+        },
+        {
+          "id": "b_de_b1_p2_1_read",
+          "lessonId": "lesson_de_b1_p2_1",
+          "blockType": "rich_text",
+          "orderIndex": 5,
+          "content": {
+            "title": "Bài đọc hiểu ngắn (Lesen): Thông báo nội bộ tại nơi thực tập",
+            "body": "Liebe Auszubildende, sollten Sie krank werden, melden Sie sich bitte vor Arbeitsbeginn telefonisch bei Ihrer Teamleitung. Ab dem dritten Krankheitstag ist eine ärztliche Bescheinigung erforderlich. Da die elektronische Krankschreibung (eAU) direkt von der Krankenkasse abgerufen wird, müssen Sie kein Papierformular mehr per Post einsenden. Bitte informieren Sie uns dennoch über die voraussichtliche Dauer Ihrer Abwesenheit, damit wir den Dienstplan rechtzeitig anpassen können."
+          }
+        },
+        {
+          "id": "b_de_b1_p2_1_tip",
+          "lessonId": "lesson_de_b1_p2_1",
+          "blockType": "tip",
+          "orderIndex": 6,
+          "content": {
+            "title": "Mẹo văn hóa & Giao tiếp Đức: Đừng tự ý mua kháng sinh",
+            "text": "Tại Đức, phần lớn thuốc kháng sinh (Antibiotika) là thuốc kê đơn (verschreibungspflichtig). Bạn không thể tự mua ở hiệu thuốc (Apotheke) nếu không có đơn (das Rezept) từ bác sĩ. Với bảo hiểm công, bạn thường chỉ đồng chi trả 5–10 Euro cho mỗi đơn thuốc."
+          }
+        },
+        {
+          "id": "b_de_b1_p2_1_ex1",
+          "lessonId": "lesson_de_b1_p2_1",
+          "blockType": "exercise_embed",
+          "orderIndex": 7,
+          "content": {
+            "title": "Bài tập kiểm tra 1: Chọn cấu trúc mục đích đúng",
+            "prompt": "Hoàn thành câu: 'Ich rufe meinen Chef früh an, ___ er den Dienstplan rechtzeitig ändern kann.'",
+            "questionType": "single_choice",
+            "options": ["damit", "um", "weil", "obwohl"],
+            "correctAnswer": "damit",
+            "explanationVi": "Hai vế có hai chủ ngữ khác nhau ('ich' và 'er') để chỉ mục đích nên bắt buộc phải dùng liên từ 'damit'."
+          }
+        },
+        {
+          "id": "b_de_b1_p2_1_ex2",
+          "lessonId": "lesson_de_b1_p2_1",
+          "blockType": "exercise_embed",
+          "orderIndex": 8,
+          "content": {
+            "title": "Bài tập kiểm tra 2: Đọc hiểu quy định eAU",
+            "prompt": "Theo thông báo nội bộ ở phần Lesen, thực tập sinh cần làm gì khi bị ốm?",
+            "questionType": "single_choice",
+            "options": [
+              "Gọi điện báo quản lý trước giờ làm và thông báo thời gian dự kiến vắng mặt",
+              "Gửi giấy nghỉ ốm bản cứng qua bưu điện ngay ngày đầu tiên",
+              "Chờ đến ngày thứ năm mới cần báo cho phòng nhân sự",
+              "Tự tìm người làm thay mà không cần báo quản lý"
+            ],
+            "correctAnswer": "Gọi điện báo quản lý trước giờ làm và thông báo thời gian dự kiến vắng mặt",
+            "explanationVi": "Bài đọc nêu rõ phải gọi báo trước giờ làm ('vor Arbeitsbeginn telefonisch') và thông báo thời gian dự kiến nghỉ, còn giấy eAU được hãng bảo hiểm truyền điện tử."
+          }
+        },
+        {
+          "id": "b_de_b1_p2_1_ex3",
+          "lessonId": "lesson_de_b1_p2_1",
+          "blockType": "exercise_embed",
+          "orderIndex": 9,
+          "content": {
+            "title": "Bài tập tổng kết chủ đề: Động từ tách với 'um ... zu'",
+            "prompt": "Chọn câu viết đúng ngữ pháp với động từ tách 'abholen' (lấy thuốc):",
+            "questionType": "single_choice",
+            "options": [
+              "Ich gehe in die Apotheke, um mein Medikament abzuholen.",
+              "Ich gehe in die Apotheke, um mein Medikament zu abholen.",
+              "Ich gehe in die Apotheke, damit mein Medikament abzuholen.",
+              "Ich gehe in die Apotheke, um abzuholen mein Medikament."
+            ],
+            "correctAnswer": "Ich gehe in die Apotheke, um mein Medikament abzuholen.",
+            "explanationVi": "Với động từ tách 'abholen', tiểu từ 'zu' đứng xen giữa tiền tố và gốc động từ tạo thành 'abzuholen' ở cuối câu."
+          }
+        }
+      ]
+    },
+    {
+      "id": "lesson_de_b1_p2_2",
+      "unitId": "unit_de_b1_3",
+      "languageCode": "de",
+      "titleVi": "Bài 5 (B1): Ngân hàng, Hợp đồng Thuê nhà (Mietvertrag) & Đăng ký Cư trú",
+      "topicSlug": "de-b1-bank-mietvertrag-anmeldung",
+      "estimatedMinutes": 25,
+      "orderIndex": 1,
+      "isPublished": true,
+      "skillTags": ["vocabulary", "grammar", "reading", "writing"],
+      "reviewSummaryVi": "Thành thạo thuật ngữ thuê nhà (Kaltmiete, Warmmiete, Kaution, Nebenkosten), thủ tục đăng ký cư trú (Anmeldung) và cách mở tài khoản ngân hàng Girokonto tại Đức.",
+      "learningObjectivesVi": [
+        "Phân biệt chính xác Kaltmiete, Warmmiete, Nebenkosten và Kaution trong hợp đồng thuê nhà Đức.",
+        "Hiểu quy trình đăng ký địa chỉ cư trú (Anmeldung) tại Bürgeramt trong vòng 14 ngày.",
+        "Sử dụng mệnh đề quan hệ (Relativsatz) để mô tả căn hộ và điều khoản hợp đồng."
+      ],
+      "blocks": [
+        {
+          "id": "b_de_b1_p2_2_intro",
+          "lessonId": "lesson_de_b1_p2_2",
+          "blockType": "rich_text",
+          "orderIndex": 1,
+          "content": {
+            "title": "Ba thủ tục sống còn khi mới định cư tại Đức",
+            "body": "Ngay khi ký hợp đồng thuê nhà (der Mietvertrag) và dọn vào ở, bạn phải lấy giấy xác nhận chủ nhà (die Wohnungsgeberbestätigung) để đăng ký hộ khẩu tạm trú (die Anmeldung) tại cơ quan hành chính địa phương (das Bürgeramt) trong vòng 14 ngày. Chỉ khi có giấy Anmeldung và mã số thuế (Steuer-ID), bạn mới mở tài khoản ngân hàng (das Girokonto) và nhận lương thuận lợi."
+          }
+        },
+        {
+          "id": "b_de_b1_p2_2_vocab",
+          "lessonId": "lesson_de_b1_p2_2",
+          "blockType": "vocabulary_spotlight",
+          "orderIndex": 2,
+          "content": {
+            "title": "Từ vựng trọng tâm: Thuê nhà & Ngân hàng",
+            "words": [
+              { "word": "die Kaltmiete", "pronunciation": "/ˈkaltˌmiːtə/", "translation": "tiền thuê nhà thô (chưa gồm điện nước, sưởi)", "example": "Die Kaltmiete für das Zimmer beträgt 480 Euro." },
+              { "word": "die Nebenkosten (Pl.)", "pronunciation": "/ˈneːbn̩ˌkɔstn̩/", "translation": "chi phí phụ (nước, rác, vệ sinh tòa nhà, sưởi)", "example": "In den Nebenkosten sind Heizung und Wasser enthalten." },
+              { "word": "die Kaution", "pronunciation": "/kaʊ̯ˈtsi̯oːn/", "translation": "tiền đặt cọc thuê nhà (tối đa 3 tháng Kaltmiete)", "example": "Die Kaution darf man in drei Raten überweisen." },
+              { "word": "das Girokonto", "pronunciation": "/ˈʒiːʁoˌkɔnto/", "translation": "tài khoản thanh toán cá nhân", "example": "Für das Gehalt brauche ich ein deutsches Girokonto." },
+              { "word": "der Dauerauftrag", "pronunciation": "/ˈdaʊ̯ɐˌʔaʊ̯ftʁaːk/", "translation": "lệnh chuyển khoản định kỳ hằng tháng", "example": "Ich richte einen Dauerauftrag für die monatliche Miete ein." },
+              { "word": "die Kündigungsfrist", "pronunciation": "/ˈkʏndɪɡʊŋsˌfʁɪst/", "translation": "thời hạn báo trước khi hủy hợp đồng", "example": "Die gesetzliche Kündigungsfrist beträgt drei Monate." }
+            ]
+          }
+        },
+        {
+          "id": "b_de_b1_p2_2_gram",
+          "lessonId": "lesson_de_b1_p2_2",
+          "blockType": "grammar_breakdown",
+          "orderIndex": 3,
+          "content": {
+            "title": "Mệnh đề quan hệ (Relativsatz) ở Nominativ, Akkusativ và Dativ",
+            "explanation": "Đại từ quan hệ (der/die/das/den/dem/denen) lấy GIỐNG và SỐ từ danh từ nó bổ nghĩa ở mệnh đề chính, nhưng lấy CÁCH (Kasus) dựa theo chức năng của nó trong chính mệnh đề quan hệ.",
+            "table": [
+              { "gender": "Nominativ (Chủ ngữ)", "article": "der / die / das / die", "example": "Das ist die Wohnung, die sehr hell ist.", "plural": "die = chủ ngữ của 'ist'" },
+              { "gender": "Akkusativ (Tân ngữ trực tiếp)", "article": "den / die / das / die", "example": "Der Vertrag, den ich gestern unterschrieben habe, gilt ab Mai.", "plural": "den = tân ngữ của 'unterschreiben'" },
+              { "gender": "Dativ (Tân ngữ gián tiếp / Giới từ)", "article": "dem / der / dem / denen", "example": "Die Bank, bei der ich mein Konto habe, liegt im Zentrum.", "plural": "bei + Dativ -> bei der" }
+            ]
+          }
+        },
+        {
+          "id": "b_de_b1_p2_2_dlg",
+          "lessonId": "lesson_de_b1_p2_2",
+          "blockType": "dialogue",
+          "orderIndex": 4,
+          "content": {
+            "title": "Hội thoại: Xem nhà và hỏi rõ điều khoản hợp đồng thuê",
+            "lines": [
+              { "speaker": "Vermieter", "text": "Das ist das Zimmer, das ab dem ersten Oktober frei wird. Es hat 18 Quadratmeter.", "translationVi": "Đây là căn phòng sẽ trống từ ngày 1 tháng 10. Phòng rộng 18 mét vuông." },
+              { "speaker": "Lan", "text": "Das Zimmer gefällt mir sehr gut! Wie hoch ist die Warmmiete inklusive aller Nebenkosten?", "translationVi": "Em rất thích căn phòng này! Tiền thuê trọn gói bao gồm toàn bộ chi phí phụ là bao nhiêu ạ?" },
+              { "speaker": "Vermieter", "text": "Die Kaltmiete liegt bei 420 Euro, dazu kommen 110 Euro Nebenkosten. Strom und Internet teilen Sie mit der WG.", "translationVi": "Tiền thuê thô là 420 Euro, cộng thêm 110 Euro chi phí phụ. Tiền điện và Internet bạn chia chung với nhóm ở ghép WG." },
+              { "speaker": "Lan", "text": "Und wie viel Kaution muss ich hinterlegen? Kann ich sie per Überweisung bezahlen?", "translationVi": "Và em phải đặt cọc bao nhiêu ạ? Em có thể trả bằng chuyển khoản được không?" },
+              { "speaker": "Vermieter", "text": "Die Kaution beträgt 840 Euro, also zwei Kaltmieten. Natürlich können Sie das Geld auf das Kautionskonto überweisen.", "translationVi": "Tiền cọc là 840 Euro, tức hai tháng tiền nhà thô. Tất nhiên bạn có thể chuyển khoản vào tài khoản ký quỹ." },
+              { "speaker": "Lan", "text": "Super! Bekomme ich nach der Unterschrift auch die Wohnungsgeberbestätigung für meine Anmeldung?", "translationVi": "Tuyệt quá! Sau khi ký hợp đồng em có nhận được giấy xác nhận chủ nhà để đi đăng ký cư trú không ạ?" }
+            ]
+          }
+        },
+        {
+          "id": "b_de_b1_p2_2_read",
+          "lessonId": "lesson_de_b1_p2_2",
+          "blockType": "rich_text",
+          "orderIndex": 5,
+          "content": {
+            "title": "Bài đọc hiểu ngắn (Lesen): Mẹo quản lý tài chính sinh viên tại Đức",
+            "body": "Wer ein neues Girokonto eröffnet, sollte nicht nur auf die monatlichen Kontoführungsgebühren achten. Für Studierende und Auszubildende bieten viele Banken kostenlose Konten an. Besonders praktisch ist ein Dauerauftrag, mit dem die Miete jeden Monat automatisch und pünktlich überwiesen wird. Prüfen Sie außerdem immer die Nebenkostenabrechnung am Jahresende, da man bei sparsamem Heizen oft Geld zurückbekommt."
+          }
+        },
+        {
+          "id": "b_de_b1_p2_2_tip",
+          "lessonId": "lesson_de_b1_p2_2",
+          "blockType": "tip",
+          "orderIndex": 6,
+          "content": {
+            "title": "Mẹo văn hóa & Pháp lý Đức: Luôn lập biên bản bàn giao nhà (Übergabeprotokoll)",
+            "text": "Khi nhận chìa khóa nhà thuê ở Đức, hãy cùng chủ nhà kiểm tra kỹ tường, sàn, cửa sổ, đồng hồ điện/nước và ghi mọi vết trầy xước sẵn có vào biên bản bàn giao (das Übergabeprotokoll). Điều này giúp bạn nhận lại đủ 100% tiền cọc Kaution khi trả nhà."
+          }
+        },
+        {
+          "id": "b_de_b1_p2_2_ex1",
+          "lessonId": "lesson_de_b1_p2_2",
+          "blockType": "exercise_embed",
+          "orderIndex": 7,
+          "content": {
+            "title": "Bài tập kiểm tra 1: Đại từ quan hệ Akkusativ",
+            "prompt": "Chọn đại từ quan hệ đúng: 'Der Mietvertrag, ___ wir heute unterschreiben, hat eine Kündigungsfrist von drei Monaten.'",
+            "questionType": "single_choice",
+            "options": ["den", "der", "dem", "dessen"],
+            "correctAnswer": "den",
+            "explanationVi": "'der Mietvertrag' là danh từ giống đực số ít, đóng vai trò tân ngữ trực tiếp (Akkusativ) của động từ 'unterschreiben' -> dùng 'den'."
+          }
+        },
+        {
+          "id": "b_de_b1_p2_2_ex2",
+          "lessonId": "lesson_de_b1_p2_2",
+          "blockType": "exercise_embed",
+          "orderIndex": 8,
+          "content": {
+            "title": "Bài tập kiểm tra 2: Thuật ngữ ngân hàng",
+            "prompt": "Để tiền thuê nhà tự động chuyển khoản đúng ngày cố định hằng tháng, bạn nên thiết lập tính năng nào?",
+            "questionType": "single_choice",
+            "options": ["einen Dauerauftrag", "eine Kaution", "eine Kündigungsfrist", "eine Nebenkostenabrechnung"],
+            "correctAnswer": "einen Dauerauftrag",
+            "explanationVi": "'der Dauerauftrag' là lệnh chuyển khoản định kỳ tự động hằng tháng cho các khoản cố định như tiền nhà."
+          }
+        },
+        {
+          "id": "b_de_b1_p2_2_ex3",
+          "lessonId": "lesson_de_b1_p2_2",
+          "blockType": "exercise_embed",
+          "orderIndex": 9,
+          "content": {
+            "title": "Bài tập tổng kết chủ đề: Đại từ quan hệ đi với giới từ Dativ",
+            "prompt": "Chọn đáp án đúng: 'Die Nachbarn, mit ___ ich im dritten Stock wohne, sind sehr hilfsbereit.'",
+            "questionType": "single_choice",
+            "options": ["denen", "die", "dem", "der"],
+            "correctAnswer": "denen",
+            "explanationVi": "'die Nachbarn' là số nhiều, đi sau giới từ 'mit' (luôn đòi hỏi Dativ) nên đại từ quan hệ số nhiều ở Dativ là 'denen'."
+          }
+        }
+      ]
+    },
+    {
+      "id": "lesson_de_b1_p2_3",
+      "unitId": "unit_de_b1_3",
+      "languageCode": "de",
+      "titleVi": "Bài 6 (B1): Du lịch Đường sắt Deutsche Bahn, Khiếu nại & Ôn tập tổng hợp B1",
+      "topicSlug": "de-b1-reisen-bahn-reklamation",
+      "estimatedMinutes": 25,
+      "orderIndex": 2,
+      "isPublished": true,
+      "skillTags": ["vocabulary", "grammar", "listening", "writing"],
+      "reviewSummaryVi": "Xử lý tình huống trễ tàu, đổi chuyến (Anschlusszug), viết email khiếu nại lịch sự với Konjunktiv II và tổng kết cấu trúc trọng tâm B1.",
+      "learningObjectivesVi": [
+        "Hiểu thông báo loa tại ga tàu Đức về đổi sân ga (Gleiswechsel) và trễ chuyến (Verspätung).",
+        "Sử dụng Konjunktiv II (hätte, wäre, würde, könnte) để đề nghị hỗ trợ hoặc khiếu nại lịch sự.",
+        "Nắm quyền hành khách đường sắt Đức (Fahrgastrechte) khi tàu trễ từ 60 phút trở lên."
+      ],
+      "blocks": [
+        {
+          "id": "b_de_b1_p2_3_intro",
+          "lessonId": "lesson_de_b1_p2_3",
+          "blockType": "rich_text",
+          "orderIndex": 1,
+          "content": {
+            "title": "Di chuyển liên thành phố bằng tàu hỏa tại Đức",
+            "body": "Mạng lưới đường sắt Deutsche Bahn kết nối hầu hết các thành phố ở Đức qua tàu địa phương (RE, RB, S-Bahn — đi được bằng Deutschlandticket) và tàu cao tốc đường dài (IC, ICE). Khi tàu ICE bị trễ và khiến bạn lỡ chuyến nối tiếp (der Anschlusszug), điều quan trọng là biết cách hỏi nhân viên quầy thông tin (DB Information) và yêu cầu bồi hoàn vé."
+          }
+        },
+        {
+          "id": "b_de_b1_p2_3_vocab",
+          "lessonId": "lesson_de_b1_p2_3",
+          "blockType": "vocabulary_spotlight",
+          "orderIndex": 2,
+          "content": {
+            "title": "Từ vựng trọng tâm: Ga tàu & Khiếu nại dịch vụ",
+            "words": [
+              { "word": "die Verspätung", "pronunciation": "/fɛɐ̯ˈʃpɛːtʊŋ/", "translation": "sự chậm trễ", "example": "Der ICE nach Frankfurt hat heute 25 Minuten Verspätung." },
+              { "word": "der Anschlusszug", "pronunciation": "/ˈanʃlʊsˌtsuːk/", "translation": "chuyến tàu nối tiếp", "example": "Wegen der Verspätung habe ich meinen Anschlusszug verpasst." },
+              { "word": "der Gleiswechsel", "pronunciation": "/ˈɡlaɪ̯sˌvɛksl̩/", "translation": "sự thay đổi sân ga / đường ray", "example": "Achtung, Gleiswechsel! Der Zug fährt heute von Gleis 9 ab." },
+              { "word": "die Zugbindung", "pronunciation": "/ˈtsuːkˌbɪndʊŋ/", "translation": "quy định ràng buộc đúng chuyến tàu (vé Sparpreis)", "example": "Bei mehr als 20 Minuten Verspätung wird die Zugbindung aufgehoben." },
+              { "word": "die Entschädigung", "pronunciation": "/ɛntˈʃɛːdɪɡʊŋ/", "translation": "khoản bồi thường", "example": "Ab 60 Minuten Verspätung erhalten Sie 25 Prozent Entschädigung." },
+              { "word": "umsteigen", "pronunciation": "/ˈʊmˌʃtaɪ̯ɡn̩/", "translation": "chuyển tàu / đổi chuyến", "example": "In Hannover müssen wir in den Zug nach Hamburg umsteigen." }
+            ]
+          }
+        },
+        {
+          "id": "b_de_b1_p2_3_gram",
+          "lessonId": "lesson_de_b1_p2_3",
+          "blockType": "grammar_breakdown",
+          "orderIndex": 3,
+          "content": {
+            "title": "Giả định cách lịch sự (Konjunktiv II) trong yêu cầu & khiếu nại",
+            "explanation": "Trong văn hóa dịch vụ Đức, dùng Konjunktiv II (könnten, würden, hätten, wären) giúp câu đề nghị hoặc khiếu nại nghe chuyên nghiệp, tôn trọng và dễ nhận được hỗ trợ hơn hẳn câu mệnh lệnh trực tiếp.",
+            "table": [
+              { "gender": "Đề nghị lịch sự", "article": "Könnten Sie bitte ...?", "example": "Könnten Sie mir bitte die Verspätung schriftlich bestätigen?", "plural": "Ông/bà có thể xác nhận trễ chuyến bằng văn bản không?" },
+              { "gender": "Mong muốn / Khiếu nại", "article": "Ich hätte gern / Ich würde gern ...", "example": "Ich würde gern den nächsten ICE ohne Aufpreis nehmen.", "plural": "Tôi muốn đi chuyến ICE kế tiếp không mất phụ phí." },
+              { "gender": "Điều kiện giả định", "article": "Wenn ..., wäre / hätte ...", "example": "Wenn der Zug pünktlich wäre, hätte ich den Termin erreicht.", "plural": "Nếu tàu đúng giờ thì tôi đã kịp cuộc hẹn." }
+            ]
+          }
+        },
+        {
+          "id": "b_de_b1_p2_3_dlg",
+          "lessonId": "lesson_de_b1_p2_3",
+          "blockType": "dialogue",
+          "orderIndex": 4,
+          "content": {
+            "title": "Hội thoại: Xử lý lỡ chuyến tại quầy DB Information",
+            "lines": [
+              { "speaker": "Nam", "text": "Entschuldigung, mein Zug aus Leipzig hatte 35 Minuten Verspätung und ich habe meinen Anschlusszug nach Köln verpasst.", "translationVi": "Xin lỗi, chuyến tàu của tôi từ Leipzig bị trễ 35 phút và tôi đã lỡ chuyến nối đi Köln." },
+              { "speaker": "Mitarbeiterin", "text": "Zeigen Sie mir bitte kurz Ihre Fahrkarte. Ah, Sie haben ein Sparpreis-Ticket mit Zugbindung.", "translationVi": "Anh vui lòng cho tôi xem nhanh vé tàu. À, anh mua vé tiết kiệm có ràng buộc chuyến." },
+              { "speaker": "Nam", "text": "Genau. Darf ich jetzt trotzdem den nächsten ICE nehmen, oder müsste ich eine neue Fahrkarte kaufen?", "translationVi": "Đúng vậy ạ. Bây giờ tôi vẫn được đi chuyến ICE kế tiếp hay phải mua vé mới ạ?" },
+              { "speaker": "Mitarbeiterin", "text": "Keine Sorge! Weil die Verspätung über 20 Minuten liegt, ist Ihre Zugbindung automatisch aufgehoben.", "translationVi": "Đừng lo! Vì trễ quá 20 phút nên điều kiện ràng buộc chuyến của anh tự động được gỡ bỏ." },
+              { "speaker": "Nam", "text": "Das ist sehr beruhigend. Von welchem Gleis fährt der nächste ICE nach Köln ab?", "translationVi": "Nghe vậy tôi yên tâm quá. Chuyến ICE tiếp theo đi Köln xuất phát từ sân ga nào ạ?" },
+              { "speaker": "Mitarbeiterin", "text": "Um 15:42 Uhr von Gleis 7. Falls Sie mehr als eine Stunde zu spät ankommen, können Sie online eine Entschädigung beantragen.", "translationVi": "Lúc 15:42 từ sân ga số 7. Nếu anh đến đích trễ hơn một tiếng, anh có thể nộp đơn xin bồi thường trực tuyến." }
+            ]
+          }
+        },
+        {
+          "id": "b_de_b1_p2_3_read",
+          "lessonId": "lesson_de_b1_p2_3",
+          "blockType": "rich_text",
+          "orderIndex": 5,
+          "content": {
+            "title": "Bài đọc hiểu ngắn (Lesen): Thông báo loa sân ga (Durchsage)",
+            "body": "Meine Damen und Herren an Gleis 4, bitte beachten Sie eine wichtige Durchsage: Der ICE 572 nach München Hauptbahnhof über Nürnberg, planmäßige Abfahrt 14:18 Uhr, fährt heute wegen einer technischen Störung am Zug etwa 30 Minuten später ab und startet abweichend von Gleis 8. Wir bitten um Ihr Verständnis und wünschen Ihnen dennoch eine angenehme Weiterreise."
+          }
+        },
+        {
+          "id": "b_de_b1_p2_3_tip",
+          "lessonId": "lesson_de_b1_p2_3",
+          "blockType": "tip",
+          "orderIndex": 6,
+          "content": {
+            "title": "Mẹo nghe loa ga tàu Đức (Thi Nghe Goethe B1)",
+            "text": "Trong bài thi Nghe Goethe B1 Teil 1 rất hay có thông báo ga tàu. Hãy chú ý 3 từ khóa vàng: 'abweichend von Gleis ...' (đổi sang sân ga khác), 'fällt aus' (bị hủy chuyến) và 'hält nicht in ...' (không dừng ở ga...)."
+          }
+        },
+        {
+          "id": "b_de_b1_p2_3_ex1",
+          "lessonId": "lesson_de_b1_p2_3",
+          "blockType": "exercise_embed",
+          "orderIndex": 7,
+          "content": {
+            "title": "Bài tập kiểm tra 1: Đọc hiểu thông báo sân ga",
+            "prompt": "Theo thông báo Durchsage ở trên, hành khách đi chuyến ICE 572 cần làm gì?",
+            "questionType": "single_choice",
+            "options": [
+              "Di chuyển sang sân ga số 8 và chờ tàu khởi hành muộn khoảng 30 phút",
+              "Đứng yên tại sân ga số 4 vì tàu chạy đúng 14:18",
+              "Mua vé xe buýt vì chuyến ICE 572 bị hủy hoàn toàn",
+              "Xuống ga Nürnberg rồi đi bộ"
+            ],
+            "correctAnswer": "Di chuyển sang sân ga số 8 và chờ tàu khởi hành muộn khoảng 30 phút",
+            "explanationVi": "Thông báo nêu rõ 'etwa 30 Minuten später ab' (muộn khoảng 30 phút) và 'abweichend von Gleis 8' (đổi sang xuất phát ở sân ga 8)."
+          }
+        },
+        {
+          "id": "b_de_b1_p2_3_ex2",
+          "lessonId": "lesson_de_b1_p2_3",
+          "blockType": "exercise_embed",
+          "orderIndex": 8,
+          "content": {
+            "title": "Bài tập kiểm tra 2: Konjunktiv II trong khiếu nại",
+            "prompt": "Chọn câu đề nghị lịch sự đúng ngữ pháp nhất:",
+            "questionType": "single_choice",
+            "options": [
+              "Könnten Sie mir bitte sagen, wann der nächste Zug fährt?",
+              "Können Sie mir sagen müssen, wann fährt der nächste Zug?",
+              "Würden Sie mir bitte sagt, wann der nächste Zug fährt?",
+              "Hätten Sie mir bitte sagen, wann der nächste Zug fährt?"
+            ],
+            "correctAnswer": "Könnten Sie mir bitte sagen, wann der nächste Zug fährt?",
+            "explanationVi": "'Könnten Sie ... + Infinitiv (sagen)' kết hợp câu hỏi gián tiếp 'wann ... fährt' (động từ ở cuối) là chuẩn mực B1."
+          }
+        },
+        {
+          "id": "b_de_b1_p2_3_ex3",
+          "lessonId": "lesson_de_b1_p2_3",
+          "blockType": "exercise_embed",
+          "orderIndex": 9,
+          "content": {
+            "title": "Bài tập tổng kết B1: Quyền lợi hành khách",
+            "prompt": "Cụm từ 'die Zugbindung wird aufgehoben' có nghĩa là gì?",
+            "questionType": "single_choice",
+            "options": [
+              "Điều kiện bắt buộc đi đúng chuyến tàu in trên vé được gỡ bỏ",
+              "Chuyến tàu được chạy nhanh hơn bình thường",
+              "Hành khách phải trả thêm tiền đặt chỗ ngồi",
+              "Vé tàu bị mất hiệu lực ngay lập tức"
+            ],
+            "correctAnswer": "Điều kiện bắt buộc đi đúng chuyến tàu in trên vé được gỡ bỏ",
+            "explanationVi": "Khi tàu trễ quá 20 phút, 'die Zugbindung' (sự ràng buộc chuyến) được hủy bỏ ('aufgehoben'), cho phép bạn chuyển sang chuyến tương đương khác."
+          }
+        }
+      ]
+    },
+    {
+      "id": "lesson_de_b2_p2_1",
+      "unitId": "unit_de_b2_2",
+      "languageCode": "de",
+      "titleVi": "Bài 3 (B2): Chuyển đổi số, Bảo vệ Dữ liệu (Datenschutz) & Thảo luận Công nghệ",
+      "topicSlug": "de-b2-digitalisierung-datenschutz",
+      "estimatedMinutes": 30,
+      "orderIndex": 2,
+      "isPublished": true,
+      "skillTags": ["vocabulary", "grammar", "reading", "writing"],
+      "reviewSummaryVi": "Phân tích ưu nhược điểm của chuyển đổi số và bảo vệ dữ liệu cá nhân (DSGVO/Datenschutz), đồng thời ứng dụng liên từ kép (zweiteilige Konnektoren) để viết bài luận B2 mạch lạc.",
+      "learningObjectivesVi": [
+        "Sử dụng chính xác hệ thống từ vựng học thuật về số hóa, trí tuệ nhân tạo và bảo mật dữ liệu.",
+        "Vận dụng thành thạo liên từ kép B2: sowohl ... als auch, weder ... noch, nicht nur ... sondern auch, zwar ... aber.",
+        "Trình bày quan điểm cân bằng hai chiều (Pro- und Kontra-Argumentation) cho đề viết & nói Goethe B2."
+      ],
+      "blocks": [
+        {
+          "id": "b_de_b2_p2_1_intro",
+          "lessonId": "lesson_de_b2_p2_1",
+          "blockType": "rich_text",
+          "orderIndex": 1,
+          "content": {
+            "title": "Chuyển đổi số và văn hóa bảo vệ quyền riêng tư tại Đức",
+            "body": "Đức là một trong những quốc gia có quy định bảo vệ dữ liệu cá nhân (der Datenschutz) chặt chẽ nhất châu Âu theo luật DSGVO. Chủ đề 'Digitalisierung in Beruf und Alltag' (Số hóa trong công việc và đời sống) là chủ đề xuất hiện với tần suất rất cao trong đề thi Goethe-Zertifikat B2 (đặc biệt ở phần Schreiben Teil 1 – viết bài bình luận diễn đàn và Sprechen Teil 1 – thuyết trình ngắn)."
+          }
+        },
+        {
+          "id": "b_de_b2_p2_1_vocab",
+          "lessonId": "lesson_de_b2_p2_1",
+          "blockType": "vocabulary_spotlight",
+          "orderIndex": 2,
+          "content": {
+            "title": "Từ vựng B2: Công nghệ & Bảo mật dữ liệu",
+            "words": [
+              { "word": "die Digitalisierung", "pronunciation": "/diɡitaliˈziːʁʊŋ/", "translation": "sự số hóa / chuyển đổi số", "example": "Die Digitalisierung verändert sowohl die Arbeitswelt als auch die Bildung." },
+              { "word": "der Datenschutz", "pronunciation": "/ˈdaːtn̩ˌʃʊts/", "translation": "bảo vệ dữ liệu cá nhân", "example": "Viele Nutzer achten bei neuen Apps streng auf den Datenschutz." },
+              { "word": "die Überwachung", "pronunciation": "/yːbɐˈvaxʊŋ/", "translation": "sự giám sát / theo dõi", "example": "Kritiker warnen vor einer zunehmenden digitalen Überwachung." },
+              { "word": "vertraulich", "pronunciation": "/fɛɐ̯ˈtʁaʊ̯lɪç/", "translation": "bảo mật / tuyệt mật", "example": "Alle Kundendaten werden streng vertraulich behandelt." },
+              { "word": "verbreiten", "pronunciation": "/fɛɐ̯ˈbʁaɪ̯tn̩/", "translation": "lan truyền / phát tán", "example": "Falschmeldungen verbreiten sich in sozialen Netzwerken oft sehr schnell." },
+              { "word": "vernetzen", "pronunciation": "/fɛɐ̯ˈnɛtsn̩/", "translation": "kết nối mạng lưới / liên kết", "example": "Durch digitale Plattformen können sich Fachleute weltweit vernetzen." }
+            ]
+          }
+        },
+        {
+          "id": "b_de_b2_p2_1_gram",
+          "lessonId": "lesson_de_b2_p2_1",
+          "blockType": "grammar_breakdown",
+          "orderIndex": 3,
+          "content": {
+            "title": "Liên từ kép hai vế (Zweiteilige Konnektoren) cho lập luận B2",
+            "explanation": "Để đạt điểm cao tiêu chí 'Kohärenz' (tính mạch lạc) ở B2, thay vì lặp lại 'und / aber', hãy dùng cặp liên từ kép để đối chiếu hoặc bổ sung ý một cách sắc bén.",
+            "table": [
+              { "gender": "Bổ sung nhấn mạnh", "article": "nicht nur ..., sondern auch ...", "example": "KI erleichtert nicht nur Routineaufgaben, sondern beschleunigt auch die Forschung.", "plural": "không những ... mà còn ..." },
+              { "gender": "Phủ định kép", "article": "weder ... noch ...", "example": "Die App speichert weder Passwörter noch Standortdaten.", "plural": "không ... cũng không ..." },
+              { "gender": "Nhượng bộ cân bằng", "article": "zwar ..., aber ...", "example": "Homeoffice spart zwar Pendelzeit, aber der persönliche Austausch fehlt manchmal.", "plural": "tuy là ... nhưng ..." },
+              { "gender": "Tương quan tỉ lệ", "article": "je + So sánh hơn ..., desto + So sánh hơn ...", "example": "Je transparenter die Regeln sind, desto größer ist das Vertrauen der Nutzer.", "plural": "càng ... càng ..." }
+            ]
+          }
+        },
+        {
+          "id": "b_de_b2_p2_1_dlg",
+          "lessonId": "lesson_de_b2_p2_1",
+          "blockType": "dialogue",
+          "orderIndex": 4,
+          "content": {
+            "title": "Hội thoại B2: Thảo luận trong nhóm dự án về công cụ AI tại văn phòng",
+            "lines": [
+              { "speaker": "Katrin", "text": "Ich finde, wir sollten KI-Tools für unsere Berichte einsetzen. Das spart enorm viel Zeit bei der Recherche.", "translationVi": "Tôi nghĩ chúng ta nên dùng công cụ AI cho báo cáo. Điều đó tiết kiệm cực kỳ nhiều thời gian tra cứu." },
+              { "speaker": "Tuan", "text": "Da stimme ich dir zwar grundsätzlich zu, aber wir müssen unbedingt den Datenschutz im Blick behalten.", "translationVi": "Về nguyên tắc tôi tuy đồng ý với bạn, nhưng chúng ta nhất thiết phải chú ý đến bảo vệ dữ liệu." },
+              { "speaker": "Katrin", "text": "Wichtiger Punkt. Wir dürfen natürlich weder vertrauliche Kundendaten noch interne Verträge in offene Systeme hochladen.", "translationVi": "Ý rất quan trọng. Đương nhiên chúng ta không được tải lên hệ thống mở cả dữ liệu mật của khách hàng lẫn hợp đồng nội bộ." },
+              { "speaker": "Tuan", "text": "Genau. Außerdem sollten Mitarbeiter geschult werden, damit sie Ergebnisse kritisch prüfen können.", "translationVi": "Chính xác. Ngoài ra nhân viên cần được đào tạo để có thể kiểm chứng kết quả một cách phản biện." },
+              { "speaker": "Katrin", "text": "Je klarer unsere internen Richtlinien formuliert sind, desto sicherer können alle Teams arbeiten.", "translationVi": "Quy định nội bộ của chúng ta càng được diễn đạt rõ ràng bao nhiêu thì các nhóm càng làm việc an toàn bấy nhiêu." },
+              { "speaker": "Tuan", "text": "Einverstanden! Lass uns gemeinsam einen kurzen Leitfaden für die nächste Besprechung vorbereiten.", "translationVi": "Nhất trí! Hãy cùng nhau chuẩn bị một bản hướng dẫn ngắn cho cuộc họp tiếp theo nhé." }
+            ]
+          }
+        },
+        {
+          "id": "b_de_b2_p2_1_read",
+          "lessonId": "lesson_de_b2_p2_1",
+          "blockType": "rich_text",
+          "orderIndex": 5,
+          "content": {
+            "title": "Bài đọc hiểu học thuật (Lesen B2): Cơ hội và rủi ro của số hóa hành chính",
+            "body": "Während Behördengänge in vielen Ländern bereits vollständig online erledigt werden können, schreitet die Digitalisierung der öffentlichen Verwaltung in Deutschland nur schrittweise voran. Ein Grund dafür sind hohe Sicherheitsanforderungen sowie unterschiedliche Zuständigkeiten zwischen Bund, Ländern und Kommunen. Befürworter betonen, dass digitale Anträge nicht nur Papier und Wartezeiten sparen, sondern auch Menschen mit eingeschränkter Mobilität entlasten. Gleichzeitig weisen Experten darauf hin, dass analoge Beratungsangebote erhalten bleiben müssen, damit ältere Bürger nicht ausgeschlossen werden."
+          }
+        },
+        {
+          "id": "b_de_b2_p2_1_tip",
+          "lessonId": "lesson_de_b2_p2_1",
+          "blockType": "tip",
+          "orderIndex": 6,
+          "content": {
+            "title": "Mẹo viết bài luận diễn đàn Goethe B2 (Schreiben Teil 1)",
+            "text": "Đừng viết một chiều! Cấu trúc an toàn để đạt điểm tốt luôn gồm 4 phần: (1) Nêu lý do quan tâm chủ đề, (2) Đưa 1–2 ưu điểm bằng 'Einerseits / Nicht nur ... sondern auch', (3) Đưa 1 hạn chế bằng 'Andererseits / Zwar ... aber', và (4) Kết luận đề xuất giải pháp thực tế."
+          }
+        },
+        {
+          "id": "b_de_b2_p2_1_ex1",
+          "lessonId": "lesson_de_b2_p2_1",
+          "blockType": "exercise_embed",
+          "orderIndex": 7,
+          "content": {
+            "title": "Bài tập kiểm tra 1: Cấu trúc 'je ... desto ...'",
+            "prompt": "Chọn câu đúng trật tự động từ với cặp liên từ 'je ... desto ...':",
+            "questionType": "single_choice",
+            "options": [
+              "Je sicherer die Plattform ist, desto mehr Nutzer vertrauen ihr.",
+              "Je sicherer ist die Plattform, desto mehr Nutzer ihr vertrauen.",
+              "Je die Plattform sicherer ist, desto vertrauen ihr mehr Nutzer.",
+              "Je sicherer die Plattform ist, desto ihr mehr Nutzer vertrauen."
+            ],
+            "correctAnswer": "Je sicherer die Plattform ist, desto mehr Nutzer vertrauen ihr.",
+            "explanationVi": "Vế 'je' là mệnh đề phụ (động từ 'ist' đứng cuối); vế 'desto' là mệnh đề chính với động từ đứng ngay sau cụm so sánh ('desto mehr Nutzer vertrauen ...')."
+          }
+        },
+        {
+          "id": "b_de_b2_p2_1_ex2",
+          "lessonId": "lesson_de_b2_p2_1",
+          "blockType": "exercise_embed",
+          "orderIndex": 8,
+          "content": {
+            "title": "Bài tập kiểm tra 2: Đọc hiểu B2",
+            "prompt": "Theo đoạn đọc hiểu, tại sao các chuyên gia cho rằng vẫn cần duy trì kênh tư vấn trực tiếp (analog)?",
+            "questionType": "single_choice",
+            "options": [
+              "Để người dân lớn tuổi không bị bỏ lại phía sau trong quá trình số hóa",
+              "Vì thủ tục trực tuyến tốn nhiều giấy tờ hơn",
+              "Vì pháp luật cấm hoàn toàn việc nộp hồ sơ qua mạng",
+              "Vì người trẻ không thích dùng ứng dụng điện thoại"
+            ],
+            "correctAnswer": "Để người dân lớn tuổi không bị bỏ lại phía sau trong quá trình số hóa",
+            "explanationVi": "Câu cuối ghi rõ: 'damit ältere Bürger nicht ausgeschlossen werden' (để công dân lớn tuổi không bị gạt ra ngoài)."
+          }
+        },
+        {
+          "id": "b_de_b2_p2_1_ex3",
+          "lessonId": "lesson_de_b2_p2_1",
+          "blockType": "exercise_embed",
+          "orderIndex": 9,
+          "content": {
+            "title": "Bài tập tổng kết B2: Phủ định kép 'weder ... noch ...'",
+            "prompt": "Hoàn thành câu: 'Aus Sicherheitsgründen speichern wir ___ Ihre Bankdaten ___ Ihre private Adresse.'",
+            "questionType": "single_choice",
+            "options": ["weder ... noch", "entweder ... oder", "sowohl ... als auch", "zwar ... aber"],
+            "correctAnswer": "weder ... noch",
+            "explanationVi": "'weder ... noch ...' mang nghĩa phủ định cả hai đối tượng ('không lưu cả dữ liệu ngân hàng lẫn địa chỉ nhà riêng')."
+          }
+        }
+      ]
+    },
+    {
+      "id": "lesson_de_b2_p2_2",
+      "unitId": "unit_de_b2_3",
+      "languageCode": "de",
+      "titleVi": "Bài 4 (B2): Biến đổi Khí hậu, Tính bền vững (Nachhaltigkeit) & Danh từ hóa",
+      "topicSlug": "de-b2-klima-nachhaltigkeit-nominalisierung",
+      "estimatedMinutes": 30,
+      "orderIndex": 1,
+      "isPublished": true,
+      "skillTags": ["vocabulary", "grammar", "reading", "writing"],
+      "reviewSummaryVi": "Vận dụng kho từ vựng Môi trường B2 (Klimawandel, Schadstoff, Maßnahme, Ressourcen) kết hợp kỹ thuật Danh từ hóa (Nominalisierung) để nâng cấp văn phong học thuật.",
+      "learningObjectivesVi": [
+        "Nắm vững 6+ từ khóa và collocation chuẩn chủ đề Môi trường & Năng lượng tái tạo ở cấp B2.",
+        "Chuyển đổi linh hoạt giữa mệnh đề phụ (Verbalstil) và cụm danh từ với giới từ Genitiv (Nominalstil).",
+        "Diễn đạt nguyên nhân, hệ quả và đề xuất biện pháp bảo vệ môi trường bằng tiếng Đức chuẩn."
+      ],
+      "blocks": [
+        {
+          "id": "b_de_b2_p2_2_intro",
+          "lessonId": "lesson_de_b2_p2_2",
+          "blockType": "rich_text",
+          "orderIndex": 1,
+          "content": {
+            "title": "Văn phong báo chí & học thuật Đức về Môi trường",
+            "body": "Trên báo chí Đức (Tagesschau, Süddeutsche Zeitung) và trong đề đọc hiểu Goethe B2/C1, tác giả rất ưa chuộng phong cách danh từ hóa (Nominalstil) — dùng giới từ đi với cách 2 (wegen, trotz, aufgrund, anhand) cộng cụm danh từ thay cho các mệnh đề dài dòng với weil, obwohl hay wenn."
+          }
+        },
+        {
+          "id": "b_de_b2_p2_2_vocab",
+          "lessonId": "lesson_de_b2_p2_2",
+          "blockType": "vocabulary_spotlight",
+          "orderIndex": 2,
+          "content": {
+            "title": "Từ vựng trọng tâm: Khí hậu & Tính bền vững",
+            "words": [
+              { "word": "die Nachhaltigkeit", "pronunciation": "/ˈnaːxhaltɪçkaɪ̯t/", "translation": "tính bền vững", "example": "Nachhaltigkeit spielt bei modernen Bauprojekten eine Schlüsselrolle." },
+              { "word": "der Klimawandel", "pronunciation": "/ˈkliːmaˌvandl̩/", "translation": "biến đổi khí hậu", "example": "Die Folgen des Klimawandels sind weltweit spürbar." },
+              { "word": "die Maßnahme", "pronunciation": "/ˈmaːsˌnaːmə/", "translation": "biện pháp", "example": "Die Regierung muss wirksame Maßnahmen gegen den Schadstoffausstoß ergreifen." },
+              { "word": "die Ressource", "pronunciation": "/ʁɛˈsʊʁsə/", "translation": "tài nguyên / nguồn lực", "example": "Wir müssen sparsamer mit natürlichen Ressourcen umgehen." },
+              { "word": "einsparen", "pronunciation": "/ˈaɪ̯nˌʃpaːʁən/", "translation": "tiết kiệm / cắt giảm tiêu thụ", "example": "Durch moderne Heizungen lässt sich viel Energie einsparen." },
+              { "word": "erneuerbar", "pronunciation": "/ɛɐ̯ˈnɔɪ̯ɐbaːɐ̯/", "translation": "có thể tái tạo", "example": "Der Ausbau erneuerbarer Energien schreitet schnell voran." }
+            ]
+          }
+        },
+        {
+          "id": "b_de_b2_p2_2_gram",
+          "lessonId": "lesson_de_b2_p2_2",
+          "blockType": "grammar_breakdown",
+          "orderIndex": 3,
+          "content": {
+            "title": "Chuyển đổi Verbalstil → Nominalstil với giới từ Genitiv",
+            "explanation": "Danh từ hóa giúp câu văn B2 cô đọng, khách quan và chuẩn học thuật. Luôn kiểm tra giống danh từ và biến đổi mạo từ ở Genitiv (des + -(e)s cho giống đực/trung; der cho giống cái/số nhiều).",
+            "table": [
+              { "gender": "Nguyên nhân (weil -> wegen / aufgrund)", "article": "aufgrund + Genitiv", "example": "Aufgrund der steigenden Temperaturen schmelzen die Gletscher.", "plural": "Do nhiệt độ tăng cao..." },
+              { "gender": "Nhượng bộ (obwohl -> trotz)", "article": "trotz + Genitiv", "example": "Trotz strenger Vorschriften bleibt der CO2-Ausstoß hoch.", "plural": "Bất chấp các quy định nghiêm ngặt..." },
+              { "gender": "Phương tiện (indem -> durch)", "article": "durch + Akkusativ", "example": "Durch die Senkung des Stromverbrauchs sparen Familien Geld.", "plural": "Thông qua việc giảm tiêu thụ điện..." }
+            ]
+          }
+        },
+        {
+          "id": "b_de_b2_p2_2_dlg",
+          "lessonId": "lesson_de_b2_p2_2",
+          "blockType": "dialogue",
+          "orderIndex": 4,
+          "content": {
+            "title": "Hội thoại B2: Trao đổi về dự án 'Văn phòng xanh' tại công ty",
+            "lines": [
+              { "speaker": "Sabine", "text": "Unsere Geschäftsführung möchte dieses Jahr konkrete Maßnahmen für mehr Nachhaltigkeit im Büro umsetzen.", "translationVi": "Ban giám đốc muốn triển khai các biện pháp cụ thể trong năm nay để văn phòng bền vững hơn." },
+              { "speaker": "Hoang", "text": "Eine tolle Initiative! Wo sehen Sie denn das größte Potenzial, um Ressourcen einzusparen?", "translationVi": "Một sáng kiến tuyệt vời! Chị thấy tiềm năng lớn nhất để tiết kiệm tài nguyên nằm ở đâu?" },
+              { "speaker": "Sabine", "text": "Allein durch den Verzicht auf unnötige Ausdrucke könnten wir unseren Papierverbrauch halbieren.", "translationVi": "Chỉ riêng việc bỏ in ấn không cần thiết thôi đã có thể giảm một nửa lượng giấy tiêu thụ của chúng ta." },
+              { "speaker": "Hoang", "text": "Zusätzlich könnten wir ein Jobticket fördern, damit weniger Kollegen täglich mit dem Auto pendeln.", "translationVi": "Ngoài ra chúng ta có thể hỗ trợ vé tàu xe công cộng đi làm để ít đồng nghiệp phải lái ô tô hằng ngày hơn." },
+              { "speaker": "Sabine", "text": "Genau! Trotz anfänglicher Kosten lohnt sich eine solche Investition langfristig sowohl ökologisch als auch für das Image.", "translationVi": "Chính xác! Bất chấp chi phí ban đầu, khoản đầu tư như vậy về lâu dài vừa có lợi cho môi trường vừa tốt cho hình ảnh công ty." },
+              { "speaker": "Hoang", "text": "Dann stelle ich dazu bis Freitag eine kurze Kosten-Nutzen-Übersicht zusammen.", "translationVi": "Vậy trước thứ Sáu tôi sẽ tổng hợp một bảng phân tích chi phí – lợi ích ngắn gọn về việc này." }
+            ]
+          }
+        },
+        {
+          "id": "b_de_b2_p2_2_read",
+          "lessonId": "lesson_de_b2_p2_2",
+          "blockType": "rich_text",
+          "orderIndex": 5,
+          "content": {
+            "title": "Bài đọc hiểu học thuật (Lesen B2): Kinh tế tuần hoàn (Kreislaufwirtschaft)",
+            "body": "Das klassische Modell 'produzieren, nutzen, wegwerfen' stößt angesichts begrenzter Rohstoffe an seine Grenzen. In einer modernen Kreislaufwirtschaft werden Produkte bereits in der Planungsphase so gestaltet, dass sie leicht repariert, wiederverwendet oder sortenrein recycelt werden können. Viele europäische Städte testen inzwischen Reparatur-Cafés und Pfandsysteme für Mehrwegverpackungen, um Abfallmengen deutlich zu reduzieren."
+          }
+        },
+        {
+          "id": "b_de_b2_p2_2_tip",
+          "lessonId": "lesson_de_b2_p2_2",
+          "blockType": "tip",
+          "orderIndex": 6,
+          "content": {
+            "title": "Collocation ăn điểm B2: Danh từ + Động từ cố định (Funktionsverbgefüge)",
+            "text": "Người Đức nói 'Maßnahmen ergreifen' (áp dụng biện pháp), 'einen Beitrag leisten' (đóng góp một phần), và 'eine Rolle spielen' (đóng vai trò). Dùng đúng cụm động từ cố định thay cho động từ đơn lẻ giúp bài viết B2 tự nhiên như người bản xứ."
+          }
+        },
+        {
+          "id": "b_de_b2_p2_2_ex1",
+          "lessonId": "lesson_de_b2_p2_2",
+          "blockType": "exercise_embed",
+          "orderIndex": 7,
+          "content": {
+            "title": "Bài tập kiểm tra 1: Giới từ Genitiv trong danh từ hóa",
+            "prompt": "Chọn câu chuyển đổi chuẩn từ 'Obwohl die Kosten hoch sind, investiert die Stadt in Windenergie.':",
+            "questionType": "single_choice",
+            "options": [
+              "Trotz der hohen Kosten investiert die Stadt in Windenergie.",
+              "Wegen der hohen Kosten investiert die Stadt in Windenergie.",
+              "Trotz die hohen Kosten investiert die Stadt in Windenergie.",
+              "Während der hohen Kosten investiert die Stadt in Windenergie."
+            ],
+            "correctAnswer": "Trotz der hohen Kosten investiert die Stadt in Windenergie.",
+            "explanationVi": "'obwohl' (mặc dù) tương ứng giới từ 'trotz + Genitiv'. 'Kosten' là danh từ số nhiều -> Genitiv số nhiều là 'der hohen Kosten'."
+          }
+        },
+        {
+          "id": "b_de_b2_p2_2_ex2",
+          "lessonId": "lesson_de_b2_p2_2",
+          "blockType": "exercise_embed",
+          "orderIndex": 8,
+          "content": {
+            "title": "Bài tập kiểm tra 2: Collocation B2",
+            "prompt": "Động từ nào kết hợp tự nhiên nhất với danh từ 'Maßnahmen'?",
+            "questionType": "single_choice",
+            "options": ["ergreifen", "kochen", "fahren", "wohnen"],
+            "correctAnswer": "ergreifen",
+            "explanationVi": "Cụm từ cố định chuẩn B2 là 'Maßnahmen ergreifen' (thực thi/áp dụng các biện pháp)."
+          }
+        },
+        {
+          "id": "b_de_b2_p2_2_ex3",
+          "lessonId": "lesson_de_b2_p2_2",
+          "blockType": "exercise_embed",
+          "orderIndex": 9,
+          "content": {
+            "title": "Bài tập tổng kết chủ đề: Hiểu khái niệm Kreislaufwirtschaft",
+            "prompt": "Đặc trưng cốt lõi của 'Kreislaufwirtschaft' (kinh tế tuần hoàn) theo bài đọc là gì?",
+            "questionType": "single_choice",
+            "options": [
+              "Thiết kế sản phẩm ngay từ đầu để dễ sửa chữa, tái sử dụng và tái chế",
+              "Sản xuất thật nhiều hàng dùng một lần để giảm giá thành",
+              "Cấm hoàn toàn việc sửa chữa đồ điện tử cũ",
+              "Chỉ xuất khẩu rác thải sang các thành phố khác"
+            ],
+            "correctAnswer": "Thiết kế sản phẩm ngay từ đầu để dễ sửa chữa, tái sử dụng và tái chế",
+            "explanationVi": "Bài đọc nêu rõ: 'bereits in der Planungsphase so gestaltet, dass sie leicht repariert, wiederverwendet oder sortenrein recycelt werden können'."
+          }
+        }
+      ]
+    },
+    {
+      "id": "lesson_de_b2_p2_3",
+      "unitId": "unit_de_b2_3",
+      "languageCode": "de",
+      "titleVi": "Bài 5 (B2): Văn hóa Công sở, Phản biện Lịch sự & Tổng kết Chương trình B2",
+      "topicSlug": "de-b2-diskussion-verben-praepositionen",
+      "estimatedMinutes": 30,
+      "orderIndex": 2,
+      "isPublished": true,
+      "skillTags": ["vocabulary", "grammar", "speaking", "writing"],
+      "reviewSummaryVi": "Hoàn thiện kỹ năng tranh luận văn minh (zustimmen, widersprechen, überzeugen), làm chủ động từ đi với giới từ cố định (Verben mit Präpositionen) và sẵn sàng cho kỳ thi Goethe B2.",
+      "learningObjectivesVi": [
+        "Sử dụng chính xác các mẫu câu đồng tình, phản bác lịch sự và tìm điểm thỏa hiệp (Kompromiss) khi thảo luận.",
+        "Thành thạo động từ + giới từ cố định kèm đại từ trạng ngữ 'da(r)- / wo(r)-' (sich freuen auf, überzeugen von, verzichten auf).",
+        "Tổng hợp chiến lược làm bài đủ 4 kỹ năng cho chuẩn CEFR B2."
+      ],
+      "blocks": [
+        {
+          "id": "b_de_b2_p2_3_intro",
+          "lessonId": "lesson_de_b2_p2_3",
+          "blockType": "rich_text",
+          "orderIndex": 1,
+          "content": {
+            "title": "Nghệ thuật tranh luận khách quan (Sachlich diskutieren) trong môi trường Đức",
+            "body": "Trong các cuộc họp tại Đức cũng như phần thi Nói Goethe B2 Teil 2 (Diskussion), người nói được đánh giá cao khi biết lắng nghe, phản hồi trực tiếp ý của đối phương, phản bác một cách khách quan (sachlich) thay vì công kích cá nhân, và cùng nhau chốt một phương án thỏa hiệp (einen Kompromiss finden)."
+          }
+        },
+        {
+          "id": "b_de_b2_p2_3_vocab",
+          "lessonId": "lesson_de_b2_p2_3",
+          "blockType": "vocabulary_spotlight",
+          "orderIndex": 2,
+          "content": {
+            "title": "Từ vựng B2: Tranh luận & Giao tiếp chuyên nghiệp",
+            "words": [
+              { "word": "überzeugen", "pronunciation": "/yːbɐˈtsɔɪ̯ɡn̩/", "translation": "thuyết phục (von + Dativ)", "example": "Mit klaren Zahlen konnte sie das Team von ihrem Vorschlag überzeugen." },
+              { "word": "widersprechen", "pronunciation": "/viːdɐˈʃpʁɛçn̩/", "translation": "phản đối / phản bác (+ Dativ)", "example": "In diesem Punkt muss ich meinem Vorredner höflich widersprechen." },
+              { "word": "zustimmen", "pronunciation": "/ˈtsuːˌʃtɪmən/", "translation": "đồng tình / tán thành (+ Dativ)", "example": "Alle Abteilungen stimmten dem Kompromiss schließlich zu." },
+              { "word": "der Kompromiss", "pronunciation": "/kɔmpʁoˈmɪs/", "translation": "sự thỏa hiệp / phương án dung hòa", "example": "Nach langer Debatte fanden wir einen tragfähigen Kompromiss." },
+              { "word": "sachlich", "pronunciation": "/ˈzaxlɪç/", "translation": "khách quan / đi vào trọng tâm", "example": "Bleiben wir bitte ruhig und sachlich bei den Fakten." },
+              { "word": "das Missverständnis", "pronunciation": "/ˈmɪsfɛɐ̯ˌʃtɛntnɪs/", "translation": "sự hiểu lầm", "example": "Durch offene Kommunikation lassen sich viele Missverständnisse vermeiden." }
+            ]
+          }
+        },
+        {
+          "id": "b_de_b2_p2_3_gram",
+          "lessonId": "lesson_de_b2_p2_3",
+          "blockType": "grammar_breakdown",
+          "orderIndex": 3,
+          "content": {
+            "title": "Động từ đi với giới từ cố định & Pronominaladverbien (da-/wo-)",
+            "explanation": "Khi hỏi hoặc thay thế cho một SỰ VIỆC (không phải người) đi sau động từ có giới từ cố định, tiếng Đức ghép 'wo(r)- + giới từ' để hỏi và 'da(r)- + giới từ' để thay thế/nối với mệnh đề 'dass' hoặc 'zu + Infinitiv'.",
+            "table": [
+              { "gender": "überzeugen von + D", "article": "wovon / davon", "example": "Ich bin davon überzeugt, dass flexible Arbeitszeiten die Motivation steigern.", "plural": "Tôi tin chắc rằng..." },
+              { "gender": "verzichten auf + A", "article": "worauf / darauf", "example": "Worauf könnten wir in der Übergangsphase verzichten?", "plural": "Chúng ta có thể bỏ qua điều gì?" },
+              { "gender": "sich engagieren für + A", "article": "wofür / dafür", "example": "Sie engagiert sich dafür, faire Arbeitsbedingungen zu schaffen.", "plural": "Cô ấy dấn thân vì..." }
+            ]
+          }
+        },
+        {
+          "id": "b_de_b2_p2_3_dlg",
+          "lessonId": "lesson_de_b2_p2_3",
+          "blockType": "dialogue",
+          "orderIndex": 4,
+          "content": {
+            "title": "Hội thoại B2 (Mẫu Sprechen Teil 2): Tranh luận về tuần làm việc 4 ngày",
+            "lines": [
+              { "speaker": "Lukas", "text": "Was hältst du eigentlich von der Vier-Tage-Woche? Ich bin davon überzeugt, dass Mitarbeiter dadurch erholter und produktiver wären.", "translationVi": "Bạn nghĩ sao về tuần làm việc 4 ngày? Tôi tin chắc nhân viên nhờ đó sẽ khỏe khoắn và năng suất hơn." },
+              { "speaker": "Mai", "text": "Da hast du zwar einen wichtigen Punkt, aber ich möchte in einem Bereich widersprechen: In Krankenhäusern oder im Kundenservice lässt sich das kaum umsetzen.", "translationVi": "Ở điểm đó bạn tuy nói đúng, nhưng tôi muốn phản biện ở một khía cạnh: trong bệnh viện hay chăm sóc khách hàng thì rất khó áp dụng." },
+              { "speaker": "Lukas", "text": "Das stimmt natürlich. Gerade im Schichtdienst entsteht schnell Personalmangel, wenn man nicht gut plant.", "translationVi": "Đúng thế thật. Đặc biệt trong công việc theo ca sẽ dễ thiếu nhân lực nếu không lên kế hoạch tốt." },
+              { "speaker": "Mai", "text": "Wie wäre es mit einem Kompromiss? Statt einer starren Regel könnten Unternehmen flexible Arbeitszeitmodelle anbieten.", "translationVi": "Thế còn phương án dung hòa thì sao? Thay vì một quy định cứng nhắc, doanh nghiệp có thể đưa ra các mô hình giờ làm linh hoạt." },
+              { "speaker": "Lukas", "text": "Dem Vorschlag stimme ich voll und ganz zu! Wer konzentriert in vier Tagen arbeitet, wählt das Modell – andere bleiben bei fünf kürzeren Tagen.", "translationVi": "Tôi hoàn toàn tán thành đề xuất đó! Ai muốn làm tập trung 4 ngày thì chọn mô hình đó, người khác vẫn giữ 5 ngày ngắn hơn." },
+              { "speaker": "Mai", "text": "Genau, so profitieren sowohl die Betriebe als auch die Familien.", "translationVi": "Chính xác, như vậy cả doanh nghiệp lẫn các gia đình đều được hưởng lợi." }
+            ]
+          }
+        },
+        {
+          "id": "b_de_b2_p2_3_read",
+          "lessonId": "lesson_de_b2_p2_3",
+          "blockType": "rich_text",
+          "orderIndex": 5,
+          "content": {
+            "title": "Bài đọc tổng kết (Lesen B2): Giao tiếp trực tiếp trong văn hóa doanh nghiệp Đức",
+            "body": "Wer aus einer eher indirekten Kommunikationskultur kommt, empfindet deutsches Feedback im Arbeitsalltag anfangs manchmal als ungewöhnlich direkt. Tatsächlich gilt sachliche Kritik in deutschen Unternehmen jedoch nicht als persönliche Abwertung, sondern als Zeichen von Professionalität und Vertrauen. Wer lernt, Kritik konstruktiv anzunehmen und eigene Einwände klar zu begründen, gewinnt im Team schnell Anerkennung."
+          }
+        },
+        {
+          "id": "b_de_b2_p2_3_tip",
+          "lessonId": "lesson_de_b2_p2_3",
+          "blockType": "tip",
+          "orderIndex": 6,
+          "content": {
+            "title": "Bộ khung Redemittel ghi điểm tuyệt đối phần Nói Goethe B2",
+            "text": "Hãy ghi nhớ 4 mẫu câu phản xạ nhanh: (1) 'Ich bin davon überzeugt, dass...', (2) 'In diesem Punkt stimme ich dir zu, allerdings...', (3) 'Dem möchte ich entgegenhalten, dass...', và (4) 'Lass uns einen Kompromiss finden: Wie wäre es, wenn...?'."
+          }
+        },
+        {
+          "id": "b_de_b2_p2_3_ex1",
+          "lessonId": "lesson_de_b2_p2_3",
+          "blockType": "exercise_embed",
+          "orderIndex": 7,
+          "content": {
+            "title": "Bài tập kiểm tra 1: Đại từ trạng ngữ 'da(r)-'",
+            "prompt": "Hoàn thành câu: 'Wir sind fest ___ überzeugt, dass dieses Projekt ein großer Erfolg wird.'",
+            "questionType": "single_choice",
+            "options": ["davon", "darauf", "dafür", "darüber"],
+            "correctAnswer": "davon",
+            "explanationVi": "Cấu trúc cố định là 'von etwas überzeugt sein' -> khi nối với mệnh đề 'dass' ta dùng 'davon'."
+          }
+        },
+        {
+          "id": "b_de_b2_p2_3_ex2",
+          "lessonId": "lesson_de_b2_p2_3",
+          "blockType": "exercise_embed",
+          "orderIndex": 8,
+          "content": {
+            "title": "Bài tập kiểm tra 2: Cách (Kasus) sau 'widersprechen' và 'zustimmen'",
+            "prompt": "Chọn câu đúng ngữ pháp:",
+            "questionType": "single_choice",
+            "options": [
+              "Ich stimme Ihrem Vorschlag vollständig zu.",
+              "Ich stimme Ihren Vorschlag vollständig zu.",
+              "Ich stimme über Ihren Vorschlag vollständig zu.",
+              "Ich stimme für Ihren Vorschlag vollständig zu."
+            ],
+            "correctAnswer": "Ich stimme Ihrem Vorschlag vollständig zu.",
+            "explanationVi": "Động từ tách 'zustimmen' đi trực tiếp với tân ngữ ở Dativ ('der Vorschlag' -> 'Ihrem Vorschlag')."
+          }
+        },
+        {
+          "id": "b_de_b2_p2_3_ex3",
+          "lessonId": "lesson_de_b2_p2_3",
+          "blockType": "exercise_embed",
+          "orderIndex": 9,
+          "content": {
+            "title": "Bài tập tổng kết chương trình B2: Văn hóa phản hồi Đức",
+            "prompt": "Theo đoạn đọc hiểu, lời phê bình khách quan (sachliche Kritik) tại công ty Đức thường thể hiện điều gì?",
+            "questionType": "single_choice",
+            "options": [
+              "Sự chuyên nghiệp và tin tưởng vào năng lực cải thiện của đồng nghiệp",
+              "Sự hạ thấp cá nhân hoặc xung đột không thể hòa giải",
+              "Dấu hiệu sắp bị chấm dứt hợp đồng lao động",
+              "Sự thiếu lịch sự trong giao tiếp văn phòng"
+            ],
+            "correctAnswer": "Sự chuyên nghiệp và tin tưởng vào năng lực cải thiện của đồng nghiệp",
+            "explanationVi": "Bài đọc giải thích rõ: 'nicht als persönliche Abwertung, sondern als Zeichen von Professionalität und Vertrauen'."
+          }
+        }
+      ]
+    }
+  ]
+}

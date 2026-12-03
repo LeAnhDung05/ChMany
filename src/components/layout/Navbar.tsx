@@ -14,7 +14,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { UserAvatar } from "@/components/shared/UserAvatar";
 import {
   GraduationCap,
   ShieldCheck,
@@ -327,27 +327,19 @@ export function Navbar() {
                         : "border-slate-200/90 bg-slate-50/90 hover:bg-slate-100"
                     }`}
                   >
-                    <Avatar
-                      className={`h-7 w-7 text-xs ${
+                    <UserAvatar
+                      fullName={user.fullName}
+                      email={user.email}
+                      avatarUrl={user.avatarUrl}
+                      useRoleAccent={isSuperAdmin ? "admin" : isTeacher ? "teacher" : "student"}
+                      className={`h-7 w-7 ${
                         isSuperAdmin
                           ? "ring-2 ring-purple-500/40"
                           : isTeacher
                           ? "ring-2 ring-emerald-500/40"
                           : "ring-2 ring-indigo-500/40"
                       }`}
-                    >
-                      <AvatarFallback
-                        className={`font-bold text-xs ${
-                          isSuperAdmin
-                            ? "bg-purple-700 text-white"
-                            : isTeacher
-                            ? "bg-emerald-600 text-white"
-                            : "bg-primary text-white"
-                        }`}
-                      >
-                        {user.fullName.substring(0, 2).toUpperCase()}
-                      </AvatarFallback>
-                    </Avatar>
+                    />
 
                     {/* User Name & Role Pill */}
                     <div className="hidden xl:flex flex-col text-left leading-tight">
@@ -391,19 +383,14 @@ export function Navbar() {
                     }`}
                   >
                     <div className="flex items-center gap-3">
-                      <Avatar className="h-10 w-10 text-sm shadow-sm">
-                        <AvatarFallback
-                          className={`font-bold text-sm ${
-                            isSuperAdmin
-                              ? "bg-purple-700 text-white"
-                              : isTeacher
-                              ? "bg-emerald-600 text-white"
-                              : "bg-primary text-white"
-                          }`}
-                        >
-                          {user.fullName.substring(0, 2).toUpperCase()}
-                        </AvatarFallback>
-                      </Avatar>
+                      <UserAvatar
+                        fullName={user.fullName}
+                        email={user.email}
+                        avatarUrl={user.avatarUrl}
+                        useRoleAccent={isSuperAdmin ? "admin" : isTeacher ? "teacher" : "student"}
+                        className="h-10 w-10 shadow-sm"
+                        fallbackClassName="text-xs"
+                      />
                       <div className="flex-1 min-w-0">
                         <div className="flex items-center justify-between gap-1">
                           <p className="font-bold text-xs text-slate-900 truncate">

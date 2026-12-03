@@ -104,6 +104,10 @@ import {
   CENTRAL_IMPORT_BATCHES,
   CENTRAL_VOCABULARY_AUDIT_SUMMARY,
 } from "./central-vocabulary-data";
+import {
+  PHASE2_EXPANSION_LESSONS,
+  PHASE2_EXPANSION_UNITS,
+} from "./phase2-curriculum-data";
 
 export function shouldUseInMemoryRepository(): boolean {
   if (process.env.NODE_ENV === "test") return true;
@@ -147,8 +151,8 @@ class ChManyRepository {
       levelCode: course.levelCode || level?.levelCode,
     };
   });
-  private units: CourseUnit[] = [...SEED_UNITS, ...WAVE1_CATALOG.units];
-  private lessons: Lesson[] = [...SEED_LESSONS, ...WAVE1_CATALOG.lessons];
+  private units: CourseUnit[] = [...SEED_UNITS, ...PHASE2_EXPANSION_UNITS, ...WAVE1_CATALOG.units];
+  private lessons: Lesson[] = [...SEED_LESSONS, ...PHASE2_EXPANSION_LESSONS, ...WAVE1_CATALOG.lessons];
   private vocabularySourceDocuments: VocabularySourceDocument[] = [...CENTRAL_SOURCE_DOCUMENTS];
   private vocabularyImportBatches: VocabularyImportBatch[] = [...CENTRAL_IMPORT_BATCHES];
   private vocabulary: VocabularyItem[] = (() => {

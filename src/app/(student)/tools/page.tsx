@@ -2,13 +2,13 @@
 
 import { useMemo, useState } from "react";
 import { useRouteLanguage } from "@/hooks/use-route-language";
-import { SEED_VOCABULARY } from "@/lib/db/seed-data";
 import {
   convertPinyinNumbersToMarks,
   convertChineseScript,
   GERMAN_VERB_CONJUGATIONS,
   lookupGermanArticle,
 } from "@/lib/tools/language-tools";
+import { SemanticDictionaryPanel } from "@/components/tools/SemanticDictionaryPanel";
 import { AudioPronounceButton } from "@/components/ui/audio-pronounce-button";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -40,9 +40,6 @@ export default function StudyToolsPage() {
   const { activeLanguage, setActiveLanguage } = useRouteLanguage();
   const isGerman = activeLanguage === "de";
 
-  // Shared dictionary query
-  const [dictQuery, setDictQuery] = useState("");
-
   // German tools state
   const [articleInput, setArticleInput] = useState("Wohnung");
   const [verbQuery, setVerbQuery] = useState("");
@@ -53,21 +50,6 @@ export default function StudyToolsPage() {
   const [pinyinInput, setPinyinInput] = useState("ni3 hao3, wo3 xue2xi2 Han4yu3. zhe4 shi4 lv4 cha2!");
   const [scriptInput, setScriptInput] = useState("我学习汉语，喜欢去台湾旅游。");
   const [scriptDirection, setScriptDirection] = useState<"s2t" | "t2s">("s2t");
-
-  const dictResults = useMemo(() => {
-    const q = dictQuery.trim().toLowerCase();
-    const pool = SEED_VOCABULARY.filter((v) => v.languageCode === activeLanguage);
-    if (!q) return pool.slice(0, 12);
-    return pool
-      .filter(
-        (v) =>
-          v.word.toLowerCase().includes(q) ||
-          v.translationVi.toLowerCase().includes(q) ||
-          (v.zhPinyin && v.zhPinyin.toLowerCase().includes(q)) ||
-          (v.zhTraditional && v.zhTraditional.includes(dictQuery.trim()))
-      )
-      .slice(0, 24);
-  }, [dictQuery, activeLanguage]);
 
   const articleResult = useMemo(() => lookupGermanArticle(articleInput), [articleInput]);
 
@@ -138,8 +120,12 @@ export default function StudyToolsPage() {
 
       {/* GERMAN TOOLS */}
       {isGerman ? (
-        <Tabs defaultValue="article" className="space-y-5">
+        <Tabs defaultValue="dict" className="space-y-5">
           <TabsList className="bg-slate-100 p-1 flex-wrap h-auto">
+            <TabsTrigger value="dict" className="text-xs gap-1.5">
+              <BookOpen className="h-3.5 w-3.5" />
+              <span>Từ điển &amp; Ngữ nghĩa Đức – Việt</span>
+            </TabsTrigger>
             <TabsTrigger value="article" className="text-xs gap-1.5">
               <span>Tra giống der/die/das</span>
             </TabsTrigger>
@@ -149,10 +135,6 @@ export default function StudyToolsPage() {
             <TabsTrigger value="umlaut" className="text-xs gap-1.5">
               <Keyboard className="h-3.5 w-3.5" />
               <span>Bàn phím Umlaut (ä ö ü ß)</span>
-            </TabsTrigger>
-            <TabsTrigger value="dict" className="text-xs gap-1.5">
-              <BookOpen className="h-3.5 w-3.5" />
-              <span>Từ điển Đức – Việt</span>
             </TabsTrigger>
           </TabsList>
 
@@ -358,42 +340,17 @@ export default function StudyToolsPage() {
 
           {/* 4. DICTIONARY */}
           <TabsContent value="dict">
-            <Card className="border-slate-200 bg-white shadow-2xs">
-              <CardHeader className="p-5 pb-3">
-                <div className="relative">
-                  <Search className="h-4 w-4 text-slate-400 absolute left-3 top-3" />
-                  <Input
-                    value={dictQuery}
-                    onChange={(e) => setDictQuery(e.target.value)}
-                    placeholder="Tra từ tiếng Đức hoặc nghĩa tiếng Việt..."
-                    className="pl-9 h-10 text-sm"
-                  />
-                </div>
-              </CardHeader>
-              <CardContent className="p-5 pt-2 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                {dictResults.map((v) => (
-                  <div key={v.id} className="rounded-xl border border-slate-200 p-3.5 space-y-1">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-bold text-sm text-slate-900">{v.word}</span>
-                      <AudioPronounceButton text={v.word} language="de" size="xs" />
-                    </div>
-                    <div className="text-xs font-semibold text-primary">{v.translationVi}</div>
-                    {v.dePlural && <div className="text-[11px] text-slate-500">Số nhiều: {v.dePlural}</div>}
-                    {v.exampleSentence && (
-                      <div className="text-[11px] text-slate-500 italic pt-1 border-t border-slate-100">
-                        {v.exampleSentence}
-                      </div>
-                    )}
-                  </div>
-                ))}
-              </CardContent>
-            </Card>
+            <SemanticDictionaryPanel language="de" />
           </TabsContent>
         </Tabs>
       ) : (
         /* CHINESE TOOLS */
-        <Tabs defaultValue="pinyin" className="space-y-5">
+        <Tabs defaultValue="dict" className="space-y-5">
           <TabsList className="bg-slate-100 p-1 flex-wrap h-auto">
+            <TabsTrigger value="dict" className="text-xs gap-1.5">
+              <BookOpen className="h-3.5 w-3.5" />
+              <span>Từ điển &amp; Ngữ nghĩa Trung – Việt</span>
+            </TabsTrigger>
             <TabsTrigger value="pinyin" className="text-xs">
               Chuyển Pinyin số → Dấu thanh
             </TabsTrigger>
@@ -404,10 +361,6 @@ export default function StudyToolsPage() {
             <TabsTrigger value="tones" className="text-xs gap-1.5">
               <Volume2 className="h-3.5 w-3.5" />
               <span>Bảng 4 Thanh điệu</span>
-            </TabsTrigger>
-            <TabsTrigger value="dict" className="text-xs gap-1.5">
-              <BookOpen className="h-3.5 w-3.5" />
-              <span>Từ điển Hán – Việt</span>
             </TabsTrigger>
           </TabsList>
 
@@ -557,41 +510,7 @@ export default function StudyToolsPage() {
 
           {/* 4. HANZI DICTIONARY */}
           <TabsContent value="dict">
-            <Card className="border-slate-200 bg-white shadow-2xs">
-              <CardHeader className="p-5 pb-3">
-                <div className="relative">
-                  <Search className="h-4 w-4 text-slate-400 absolute left-3 top-3" />
-                  <Input
-                    value={dictQuery}
-                    onChange={(e) => setDictQuery(e.target.value)}
-                    placeholder="Tra chữ Hán (Giản/Phồn), Pinyin hoặc nghĩa tiếng Việt..."
-                    className="pl-9 h-10 text-sm"
-                  />
-                </div>
-              </CardHeader>
-              <CardContent className="p-5 pt-2 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-                {dictResults.map((v) => (
-                  <div key={v.id} className="rounded-xl border border-slate-200 p-3.5 space-y-1">
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2">
-                        <span className="font-bold text-lg font-chinese text-slate-900">{v.word}</span>
-                        {v.zhTraditional && v.zhTraditional !== v.zhSimplified && (
-                          <span className="text-xs text-slate-400 font-chinese">({v.zhTraditional})</span>
-                        )}
-                      </div>
-                      <AudioPronounceButton text={v.word} language="zh" size="xs" />
-                    </div>
-                    <div className="text-xs font-mono text-primary">{v.zhPinyin || v.pronunciation}</div>
-                    <div className="text-xs font-semibold text-slate-800">{v.translationVi}</div>
-                    {v.exampleSentence && (
-                      <div className="text-[11px] text-slate-500 pt-1 border-t border-slate-100">
-                        {v.exampleSentence}
-                      </div>
-                    )}
-                  </div>
-                ))}
-              </CardContent>
-            </Card>
+            <SemanticDictionaryPanel language="zh" />
           </TabsContent>
         </Tabs>
       )}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useCallback, useRef } from "react";
+import { useEffect, useMemo, useState, useCallback, useRef } from "react";
 import Link from "next/link";
 import { useAuthStore } from "@/stores/auth-store";
 import { useRouteLanguage } from "@/hooks/use-route-language";
@@ -8,9 +8,12 @@ import {
   PRACTICE_MODES,
   generatePracticeSession,
   evaluatePracticeAnswer,
+  getAvailablePracticeTopics,
   type PracticeExerciseMode,
+  type PracticeSkillFilter,
   type GeneratedPracticeItem,
 } from "@/services/practice/practice-generator";
+import type { VocabularyDifficultyTier } from "@/types";
 import { AudioPronounceButton } from "@/components/ui/audio-pronounce-button";
 import { SentenceReorderWidget } from "@/components/shared/SentenceReorderWidget";
 import {
@@ -58,8 +61,12 @@ export default function PracticeCenterPage() {
   const { activeLanguage, setActiveLanguage } = useRouteLanguage();
 
   const [selectedLevel, setSelectedLevel] = useState<string>("all");
+  const [selectedTopic, setSelectedTopic] = useState<string>("all");
+  const [selectedSkill, setSelectedSkill] = useState<PracticeSkillFilter>("all");
+  const [selectedDifficulty, setSelectedDifficulty] = useState<VocabularyDifficultyTier | "all">("all");
+  const [statusFilter, setStatusFilter] = useState<"all" | "unfinished" | "completed" | "review">("all");
   const [selectedMode, setSelectedMode] = useState<PracticeExerciseMode>("mixed");
-  const [questionCount, setQuestionCount] = useState<number>(5);
+  const [questionCount, setQuestionCount] = useState<number>(10);
 
   // Active session state
   const [phase, setPhase] = useState<"setup" | "running" | "summary">("setup");
@@ -90,14 +97,79 @@ export default function PracticeCenterPage() {
       ]
     : [
         { value: "all", label: "Tất cả trình độ (HSK & TOCFL)" },
-        { value: "HSK 1", label: "HSK 1" },
-        { value: "HSK 2", label: "HSK 2" },
-        { value: "HSK 3", label: "HSK 3" },
-        { value: "HSK 4", label: "HSK 4" },
+        { value: "1", label: "HSK 1 / HSK 3.0 Cấp 1" },
+        { value: "2", label: "HSK 2 / HSK 3.0 Cấp 2" },
+        { value: "3", label: "HSK 3 / HSK 3.0 Cấp 3" },
+        { value: "4", label: "HSK 4 / HSK 3.0 Cấp 4" },
+        { value: "Band A", label: "TOCFL Band A (Level 1-2)" },
+        { value: "Band B", label: "TOCFL Band B (Level 3-4)" },
       ];
+
+  const availableTopics = useMemo(
+    () => getAvailablePracticeTopics(activeLanguage, selectedLevel),
+    [activeLanguage, selectedLevel]
+  );
+
+  const completedModeSet = useMemo(() => {
+    const s = new Set<string>();
+    history.forEach((h) => {
+      if (h.scorePercent >= 70) s.add(h.exerciseMode);
+    });
+    return s;
+  }, [history]);
+
+  const weakModeSet = useMemo(() => {
+    const s = new Set<string>();
+    history.forEach((h) => {
+      if (h.scorePercent < 70) s.add(h.exerciseMode);
+    });
+    return s;
+  }, [history]);
+
+  const weakTopicsFromHistory = useMemo(() => {
+    const counts = new Map<string, number>();
+    history.forEach((h) => {
+      (h.weakTopics || []).forEach((t) => counts.set(t, (counts.get(t) || 0) + 1));
+    });
+    return Array.from(counts.entries())
+      .sort((a, b) => b[1] - a[1])
+      .map(([t]) => t);
+  }, [history]);
+
+  const skillProgressSummary = useMemo(() => {
+    const map = new Map<string, { sessions: number; avgScore: number }>();
+    const grouped = new Map<string, number[]>();
+    history.forEach((h) => {
+      const key = h.skill || "mixed";
+      const arr = grouped.get(key) || [];
+      arr.push(h.scorePercent);
+      grouped.set(key, arr);
+    });
+    grouped.forEach((scores, key) => {
+      const avg = Math.round(scores.reduce((a, b) => a + b, 0) / scores.length);
+      map.set(key, { sessions: scores.length, avgScore: avg });
+    });
+    return Array.from(map.entries());
+  }, [history]);
+
+  const filteredModes = useMemo(() => {
+    return PRACTICE_MODES.filter((m) => {
+      if (selectedSkill !== "all" && m.skill !== "mixed" && m.skill !== selectedSkill) {
+        return false;
+      }
+      if (statusFilter === "completed") return completedModeSet.has(m.id);
+      if (statusFilter === "unfinished") return !completedModeSet.has(m.id);
+      if (statusFilter === "review") return weakModeSet.has(m.id) || m.id === "mixed";
+      return true;
+    });
+  }, [selectedSkill, statusFilter, completedModeSet, weakModeSet]);
 
   useEffect(() => {
     setSelectedLevel("all");
+    setSelectedTopic("all");
+    setSelectedSkill("all");
+    setSelectedDifficulty("all");
+    setStatusFilter("all");
     setPhase("setup");
   }, [activeLanguage]);
 
@@ -132,12 +204,21 @@ export default function PracticeCenterPage() {
     return () => clearInterval(timer);
   }, [phase]);
 
-  const startSession = () => {
+  const startSession = (override?: { topic?: string; mode?: PracticeExerciseMode }) => {
+    const activeTopic = override?.topic ?? selectedTopic;
+    const activeMode = override?.mode ?? selectedMode;
+    if (override?.topic) setSelectedTopic(override.topic);
+    if (override?.mode) setSelectedMode(override.mode);
+
     const generated = generatePracticeSession({
       language: activeLanguage,
       levelCode: selectedLevel,
-      mode: selectedMode,
+      mode: activeMode,
       count: questionCount,
+      topic: activeTopic,
+      skill: selectedSkill,
+      difficulty: selectedDifficulty,
+      prioritizeTopics: statusFilter === "review" ? weakTopicsFromHistory : [],
     });
     if (generated.length === 0) return;
 
@@ -229,7 +310,7 @@ export default function PracticeCenterPage() {
         <div>
           <div className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 border border-indigo-200 px-3 py-1 text-[11px] font-bold text-primary mb-1.5">
             <ListChecks className="h-3.5 w-3.5" />
-            <span>Trung Tâm Luyện Tập Tổng Hợp · 10 Dạng Bài</span>
+            <span>Trung Tâm Luyện Tập Tổng Hợp · 12 Dạng Bài · Đa Bộ Lọc</span>
           </div>
           <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
             Luyện Tập Chủ Động {isGerman ? "Tiếng Đức (CEFR)" : "Tiếng Trung (HSK / TOCFL)"}
@@ -267,40 +348,142 @@ export default function PracticeCenterPage() {
       {phase === "setup" && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           <div className="lg:col-span-8 space-y-5">
+            {/* Quick Topic Picker Strip */}
             <Card className="border-slate-200 shadow-2xs bg-white">
-              <CardHeader className="p-5 pb-3 border-b border-slate-100">
+              <CardHeader className="p-4 pb-2.5 border-b border-slate-100 flex flex-row items-center justify-between gap-2">
                 <CardTitle className="text-sm font-bold text-slate-900">
-                  1. Chọn dạng bài luyện tập (10 dạng chuẩn sư phạm)
+                  Chọn nhanh chủ đề để luyện ngay ({availableTopics.length} chủ đề)
                 </CardTitle>
+                <div className="flex items-center gap-1.5">
+                  <Link href={`/vocabulary?lang=${activeLanguage}`}>
+                    <Badge variant="outline" className="text-[10px] hover:bg-indigo-50 cursor-pointer">
+                      Flashcard SRS
+                    </Badge>
+                  </Link>
+                  <Link href={`/speed-quiz?lang=${activeLanguage}`}>
+                    <Badge variant="outline" className="text-[10px] hover:bg-amber-50 cursor-pointer">
+                      Phản xạ 60s
+                    </Badge>
+                  </Link>
+                </div>
               </CardHeader>
-              <CardContent className="p-5 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                {PRACTICE_MODES.map((m) => {
-                  const isActive = selectedMode === m.id;
-                  return (
+              <CardContent className="p-4">
+                <div className="flex flex-wrap gap-1.5" data-testid="practice-topic-chips">
+                  <button
+                    type="button"
+                    onClick={() => setSelectedTopic("all")}
+                    className={`rounded-full px-3 py-1 text-[11px] font-semibold border transition-all ${
+                      selectedTopic === "all"
+                        ? "bg-primary text-white border-primary"
+                        : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
+                    }`}
+                  >
+                    Tất cả chủ đề
+                  </button>
+                  {availableTopics.slice(0, 14).map((t) => {
+                    const isWeak = weakTopicsFromHistory.includes(t.topic);
+                    const isSelected = selectedTopic === t.topic;
+                    return (
+                      <button
+                        key={t.topic}
+                        type="button"
+                        onClick={() => setSelectedTopic(t.topic)}
+                        className={`rounded-full px-3 py-1 text-[11px] font-semibold border transition-all inline-flex items-center gap-1 ${
+                          isSelected
+                            ? "bg-primary text-white border-primary"
+                            : isWeak
+                              ? "bg-amber-50 text-amber-900 border-amber-200 hover:bg-amber-100"
+                              : "bg-white text-slate-700 border-slate-200 hover:bg-slate-50"
+                        }`}
+                      >
+                        <span>{t.topic}</span>
+                        <span className={`text-[10px] ${isSelected ? "text-indigo-100" : "text-slate-400"}`}>
+                          ({t.count})
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </CardContent>
+            </Card>
+
+            <Card className="border-slate-200 shadow-2xs bg-white">
+              <CardHeader className="p-5 pb-3 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                <CardTitle className="text-sm font-bold text-slate-900">
+                  1. Chọn dạng bài luyện tập ({filteredModes.length}/{PRACTICE_MODES.length} dạng)
+                </CardTitle>
+                <div className="flex flex-wrap items-center gap-1">
+                  {(
+                    [
+                      { id: "all", label: "Tất cả" },
+                      { id: "unfinished", label: "Chưa xong" },
+                      { id: "completed", label: "Đã đạt" },
+                      { id: "review", label: "Cần ôn" },
+                    ] as const
+                  ).map((tab) => (
                     <button
-                      key={m.id}
+                      key={tab.id}
                       type="button"
-                      onClick={() => setSelectedMode(m.id)}
-                      className={`text-left rounded-xl border p-3.5 transition-all ${
-                        isActive
-                          ? "border-primary bg-indigo-50/70 ring-1 ring-primary"
-                          : "border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50"
+                      onClick={() => setStatusFilter(tab.id)}
+                      className={`rounded-lg px-2.5 py-1 text-[11px] font-semibold transition-all ${
+                        statusFilter === tab.id
+                          ? "bg-primary text-white"
+                          : "bg-slate-100 text-slate-600 hover:bg-slate-200"
                       }`}
                     >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className={`text-xs font-bold ${isActive ? "text-primary" : "text-slate-900"}`}>
-                          {m.titleVi}
-                        </span>
-                        <Badge variant="outline" className="text-[10px] capitalize">
-                          {m.skill}
-                        </Badge>
-                      </div>
-                      <p className="text-[11px] text-slate-500 mt-1 leading-relaxed">
-                        {m.descriptionVi}
-                      </p>
+                      {tab.label}
                     </button>
-                  );
-                })}
+                  ))}
+                </div>
+              </CardHeader>
+              <CardContent className="p-5 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                {filteredModes.length === 0 ? (
+                  <p className="text-xs text-slate-500 sm:col-span-2 py-4 text-center">
+                    Chưa có dạng bài nào khớp bộ lọc trạng thái hiện tại. Hãy chọn &ldquo;Tất cả&rdquo; để xem toàn bộ 12 dạng bài.
+                  </p>
+                ) : (
+                  filteredModes.map((m) => {
+                    const isActive = selectedMode === m.id;
+                    const isDone = completedModeSet.has(m.id);
+                    const needsReview = weakModeSet.has(m.id);
+                    return (
+                      <button
+                        key={m.id}
+                        type="button"
+                        onClick={() => setSelectedMode(m.id)}
+                        className={`text-left rounded-xl border p-3.5 transition-all ${
+                          isActive
+                            ? "border-primary bg-indigo-50/70 ring-1 ring-primary"
+                            : "border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50"
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <span className={`text-xs font-bold ${isActive ? "text-primary" : "text-slate-900"}`}>
+                            {m.titleVi}
+                          </span>
+                          <div className="flex items-center gap-1 shrink-0">
+                            {isDone && (
+                              <Badge variant="success" className="text-[9px] px-1.5 py-0">
+                                Đã đạt
+                              </Badge>
+                            )}
+                            {!isDone && needsReview && (
+                              <Badge variant="warning" className="text-[9px] px-1.5 py-0">
+                                Cần ôn
+                              </Badge>
+                            )}
+                            <Badge variant="outline" className="text-[10px] capitalize">
+                              {m.skill}
+                            </Badge>
+                          </div>
+                        </div>
+                        <p className="text-[11px] text-slate-500 mt-1 leading-relaxed">
+                          {m.descriptionVi}
+                        </p>
+                      </button>
+                    );
+                  })
+                )}
               </CardContent>
             </Card>
           </div>
@@ -309,17 +492,21 @@ export default function PracticeCenterPage() {
             <Card className="border-slate-200 shadow-xs bg-white">
               <CardHeader className="p-5 pb-3 border-b border-slate-100">
                 <CardTitle className="text-sm font-bold text-slate-900">
-                  2. Thiết lập đề luyện
+                  2. Thiết lập bộ lọc phiên luyện
                 </CardTitle>
               </CardHeader>
-              <CardContent className="p-5 space-y-4">
+              <CardContent className="p-5 space-y-3.5">
                 <div>
-                  <label className="text-xs font-semibold text-slate-700 block mb-1.5">
+                  <label className="text-xs font-semibold text-slate-700 block mb-1">
                     Cấp độ kiến thức
                   </label>
                   <select
+                    data-testid="practice-level-select"
                     value={selectedLevel}
-                    onChange={(e) => setSelectedLevel(e.target.value)}
+                    onChange={(e) => {
+                      setSelectedLevel(e.target.value);
+                      setSelectedTopic("all");
+                    }}
                     className="w-full h-9 rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-800"
                   >
                     {levelOptions.map((opt) => (
@@ -331,11 +518,72 @@ export default function PracticeCenterPage() {
                 </div>
 
                 <div>
+                  <label className="text-xs font-semibold text-slate-700 block mb-1">
+                    Chủ đề trọng tâm
+                  </label>
+                  <select
+                    data-testid="practice-topic-select"
+                    value={selectedTopic}
+                    onChange={(e) => setSelectedTopic(e.target.value)}
+                    className="w-full h-9 rounded-lg border border-slate-200 bg-white px-3 text-xs font-medium text-slate-800"
+                  >
+                    <option value="all">Tất cả chủ đề ({availableTopics.length})</option>
+                    {availableTopics.map((t) => (
+                      <option key={t.topic} value={t.topic}>
+                        {t.topic} ({t.count} từ)
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="grid grid-cols-2 gap-2.5">
+                  <div>
+                    <label className="text-xs font-semibold text-slate-700 block mb-1">
+                      Kỹ năng
+                    </label>
+                    <select
+                      data-testid="practice-skill-select"
+                      value={selectedSkill}
+                      onChange={(e) => setSelectedSkill(e.target.value as PracticeSkillFilter)}
+                      className="w-full h-9 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-800"
+                    >
+                      <option value="all">Tất cả kỹ năng</option>
+                      <option value="vocabulary">Từ vựng</option>
+                      <option value="grammar">Ngữ pháp</option>
+                      <option value="reading">Đọc hiểu</option>
+                      <option value="listening">Nghe hiểu</option>
+                      <option value="writing">Viết & Dịch</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="text-xs font-semibold text-slate-700 block mb-1">
+                      Độ khó
+                    </label>
+                    <select
+                      data-testid="practice-difficulty-select"
+                      value={selectedDifficulty}
+                      onChange={(e) => setSelectedDifficulty(e.target.value as VocabularyDifficultyTier | "all")}
+                      className="w-full h-9 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-800"
+                    >
+                      <option value="all">Mọi độ khó</option>
+                      <option value="easy">Dễ</option>
+                      <option value="medium">Trung bình</option>
+                      <option value="hard">Khó</option>
+                      <option value="advanced">Nâng cao</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div>
                   <label className="text-xs font-semibold text-slate-700 block mb-1.5">
-                    Số lượng câu hỏi
+                    Số lượng câu & Thời lượng ước tính
                   </label>
                   <div className="grid grid-cols-3 gap-2">
-                    {[5, 10, 15].map((cnt) => (
+                    {[
+                      { cnt: 5, mins: "~5p" },
+                      { cnt: 10, mins: "~10p" },
+                      { cnt: 15, mins: "~15p" },
+                    ].map(({ cnt, mins }) => (
                       <button
                         key={cnt}
                         type="button"
@@ -346,7 +594,7 @@ export default function PracticeCenterPage() {
                             : "bg-slate-50 text-slate-700 border-slate-200 hover:bg-slate-100"
                         }`}
                       >
-                        {cnt} câu
+                        {cnt} câu <span className="font-normal opacity-80">({mins})</span>
                       </button>
                     ))}
                   </div>
@@ -354,7 +602,8 @@ export default function PracticeCenterPage() {
 
                 <Button
                   type="button"
-                  onClick={startSession}
+                  data-testid="practice-start-btn"
+                  onClick={() => startSession()}
                   className="w-full gap-2 text-xs font-bold py-5"
                 >
                   <Play className="h-4 w-4" />
@@ -362,6 +611,30 @@ export default function PracticeCenterPage() {
                 </Button>
               </CardContent>
             </Card>
+
+            {/* PER-SKILL PROGRESS SUMMARY */}
+            {skillProgressSummary.length > 0 && (
+              <Card className="border-slate-200 shadow-2xs bg-white">
+                <CardHeader className="p-4 border-b border-slate-100">
+                  <CardTitle className="text-xs font-bold uppercase tracking-wider text-slate-700">
+                    Tiến độ theo kỹ năng
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="p-4 space-y-2.5">
+                  {skillProgressSummary.map(([skillKey, metric]) => (
+                    <div key={skillKey} className="space-y-1">
+                      <div className="flex items-center justify-between text-[11px]">
+                        <span className="font-semibold capitalize text-slate-700">{skillKey}</span>
+                        <span className="text-slate-500">
+                          {metric.avgScore}% ({metric.sessions} phiên)
+                        </span>
+                      </div>
+                      <Progress value={metric.avgScore} className="h-1.5" />
+                    </div>
+                  ))}
+                </CardContent>
+              </Card>
+            )}
 
             {/* PRACTICE HISTORY */}
             <Card className="border-slate-200 shadow-2xs bg-white">
@@ -711,7 +984,7 @@ export default function PracticeCenterPage() {
             </div>
 
             <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-              <Button onClick={startSession} className="gap-1.5 text-xs font-bold">
+              <Button onClick={() => startSession()} className="gap-1.5 text-xs font-bold">
                 <RotateCcw className="h-4 w-4" />
                 <span>Tạo bộ đề mới cùng chế độ</span>
               </Button>

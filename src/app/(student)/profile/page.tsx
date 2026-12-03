@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { UserAvatar } from "@/components/shared/UserAvatar";
 import {
   CheckCircle2,
   Save,
@@ -203,11 +203,13 @@ export default function ProfilePage() {
 
       <Card className="border-slate-200 shadow-sm">
         <CardHeader className="p-6 border-b border-slate-100 flex flex-row items-center gap-4">
-          <Avatar className="h-16 w-16 text-lg">
-            <AvatarFallback className="font-extrabold text-primary">
-              {fullName.substring(0, 2).toUpperCase()}
-            </AvatarFallback>
-          </Avatar>
+          <UserAvatar
+            fullName={fullName}
+            email={user.email}
+            avatarUrl={user.avatarUrl}
+            className="h-16 w-16"
+            fallbackClassName="text-lg"
+          />
           <div>
             <div className="flex items-center gap-2">
               <CardTitle className="text-lg font-bold text-slate-900">{fullName}</CardTitle>

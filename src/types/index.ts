@@ -72,6 +72,7 @@ export interface Course {
   languageCode: LanguageCode;
   frameworkId?: string;
   levelCode?: string;
+  topicSlug?: string;
   titleVi: string;
   descriptionVi: string;
   learningObjectivesVi?: string[];
@@ -124,7 +125,11 @@ export interface Lesson {
   frameworkId?: string;
   levelCode?: string;
   titleVi: string;
+  topicSlug?: string;
   objectives?: string[];
+  learningObjectivesVi?: string[];
+  skillTags?: string[];
+  reviewSummaryVi?: string;
   estimatedMinutes: number;
   orderIndex: number;
   isPublished: boolean;
