@@ -1,0 +1,913 @@
+{
+  "units": [
+    {
+      "id": "unit_zh_hsk3_3",
+      "courseId": "course_zh_hsk3_intermediate",
+      "titleVi": "Chương 3: Sức khỏe, Mua sắm Trực tuyến & Cấu trúc Nhấn mạnh (健康与网购)",
+      "orderIndex": 3
+    },
+    {
+      "id": "unit_zh_hsk4_3",
+      "courseId": "course_zh_hsk4_upper",
+      "titleVi": "Chương 3: Văn hóa, Phong tục & Tranh luận Xã hội Hiện đại (文化与现代社会)",
+      "orderIndex": 3
+    }
+  ],
+  "lessons": [
+    {
+      "id": "lesson_zh_hsk3_p2_1",
+      "unitId": "unit_zh_hsk3_2",
+      "languageCode": "zh",
+      "titleVi": "Bài 3 (HSK 3): Đặt phòng Khách sạn, Tàu cao tốc & Lịch trình Du lịch (预订旅馆与路线)",
+      "topicSlug": "zh-hsk3-travel-hotel-route",
+      "estimatedMinutes": 25,
+      "orderIndex": 2,
+      "isPublished": true,
+      "skillTags": ["vocabulary", "grammar", "reading", "listening"],
+      "reviewSummaryVi": "Giao tiếp tự tin khi đặt phòng khách sạn, hỏi tuyến đường, đổi vé tàu cao tốc và nắm vững cách dùng trợ từ động thái 了 vs 过.",
+      "learningObjectivesVi": [
+        "Nắm 6+ từ vựng chủ đề Du lịch & Giao thông HSK 3 (旅馆, 路线, 到达, 提前, 景色, 海关).",
+        "Phân biệt chính xác cách dùng 了 (hành động hoàn thành) và 过 (từng có trải nghiệm).",
+        "Đọc hiểu và hội thoại xử lý thủ tục nhận phòng khách sạn và lịch trình tàu cao tốc."
+      ],
+      "blocks": [
+        {
+          "id": "b_zh_hsk3_p2_1_intro",
+          "lessonId": "lesson_zh_hsk3_p2_1",
+          "blockType": "rich_text",
+          "orderIndex": 1,
+          "content": {
+            "title": "Du lịch tự túc tại Trung Quốc: Tàu cao tốc (高铁) và đặt phòng",
+            "body": "Khi đi du lịch hoặc công tác tại Trung Quốc, tàu cao tốc (高铁 gāotiě) là phương tiện nhanh và đúng giờ nhất giữa các thành phố lớn. Bạn nên đặt vé và phòng khách sạn trước (提前预订 tíqián yùdìng) vào mùa cao điểm, đồng thời mang theo hộ chiếu bản gốc để làm thủ tục nhận phòng (办理入住 bànlǐ rùzhù)."
+          }
+        },
+        {
+          "id": "b_zh_hsk3_p2_1_vocab",
+          "lessonId": "lesson_zh_hsk3_p2_1",
+          "blockType": "vocabulary_spotlight",
+          "orderIndex": 2,
+          "content": {
+            "title": "Từ vựng trọng tâm HSK 3: Du lịch & Lộ trình",
+            "words": [
+              { "word": "旅馆", "simplified": "旅馆", "traditional": "旅館", "pronunciation": "lǚguǎn", "translation": "khách sạn, nhà nghỉ (lượng từ: 家)", "example": "我们提前在网上预订了一家安静的旅馆。" },
+              { "word": "路线", "simplified": "路线", "traditional": "路線", "pronunciation": "lùxiàn", "translation": "tuyến đường, lộ trình (lượng từ: 条)", "example": "出发前先查好最方便的乘车路线。" },
+              { "word": "到达", "simplified": "到达", "traditional": "到達", "pronunciation": "dàodá", "translation": "đến nơi, cập bến", "example": "高铁预计晚上八点到达上海虹桥站。" },
+              { "word": "提前", "simplified": "提前", "traditional": "提前", "pronunciation": "tíqián", "translation": "sớm hơn dự kiến, làm trước", "example": "坐国际航班要提前两小时到机场。" },
+              { "word": "景色", "simplified": "景色", "traditional": "景色", "pronunciation": "jǐngsè", "translation": "cảnh sắc, phong cảnh", "example": "秋天的西湖景色非常迷人。" },
+              { "word": "海关", "simplified": "海关", "traditional": "海關", "pronunciation": "hǎiguān", "translation": "hải quan, cửa khẩu", "example": "通过海关时请准备好护照。" }
+            ]
+          }
+        },
+        {
+          "id": "b_zh_hsk3_p2_1_gram",
+          "lessonId": "lesson_zh_hsk3_p2_1",
+          "blockType": "grammar_breakdown",
+          "orderIndex": 3,
+          "content": {
+            "title": "Phân biệt trợ từ động thái 了 (hoàn thành) và 过 (từng trải nghiệm)",
+            "explanation": "Người Việt thường dịch cả 了 và 过 là 'đã', nhưng ngữ nghĩa khác nhau rõ rệt: 了 nhấn mạnh hành động đã hoàn thành (kết quả có thể vẫn còn hiện tại), còn 过 nhấn mạnh từng có kinh nghiệm trong quá khứ và trạng thái đó đã kết thúc.",
+            "table": [
+              { "structure": "Động từ + 了", "example": "他去了杭州。(Tā qù le Hángzhōu.)", "note": "Anh ấy đi Hàng Châu rồi (có thể hiện vẫn đang ở đó)." },
+              { "structure": "Động từ + 过", "example": "我去过杭州两次。(Wǒ qù guo Hángzhōu liǎng cì.)", "note": "Tôi từng đến Hàng Châu 2 lần (hiện đã về rồi)." },
+              { "structure": "Phủ định của 过", "example": "我没去过成都。(Wǒ méi qù guo Chéngdū.)", "note": "Phủ định dùng 没/没有 + V + 过 (giữ nguyên 过, khác với 了 phải bỏ 了!)." }
+            ]
+          }
+        },
+        {
+          "id": "b_zh_hsk3_p2_1_dlg",
+          "lessonId": "lesson_zh_hsk3_p2_1",
+          "blockType": "dialogue",
+          "orderIndex": 4,
+          "content": {
+            "title": "Hội thoại: Làm thủ tục nhận phòng và hỏi tuyến xe đi tham quan",
+            "lines": [
+              { "speaker": "前台", "text": "您好，欢迎入住！请问您提前预订房间了吗？", "translationVi": "Xin chào, chào mừng quý khách! Xin hỏi quý khách đã đặt phòng trước chưa ạ?" },
+              { "speaker": "明安", "text": "预订了，我姓阮，订了一间标准间，住三个晚上。", "translationVi": "Tôi đặt rồi, tôi họ Nguyễn, đặt một phòng tiêu chuẩn ở ba đêm." },
+              { "speaker": "前台", "text": "好的，请出示一下您的护照。您的房间在五楼，包含每天的早餐。", "translationVi": "Vâng, xin vui lòng xuất trình hộ chiếu. Phòng của anh ở tầng 5, đã bao gồm bữa sáng hằng ngày." },
+              { "speaker": "明安", "text": "谢谢！请问从这儿去西湖怎么走最方便？我以前没来过杭州。", "translationVi": "Cảm ơn! Xin hỏi từ đây ra Tây Hồ đi đường nào tiện nhất? Trước đây tôi chưa từng đến Hàng Châu." },
+              { "speaker": "前台", "text": "出门右转走五分钟就有地铁站，坐三站就能到达。今天天气好，湖边景色特别美。", "translationVi": "Ra cửa rẽ phải đi bộ 5 phút là có ga tàu điện ngầm, đi 3 trạm là tới nơi. Hôm nay thời tiết đẹp, cảnh ven hồ cực kỳ tuyệt." },
+              { "speaker": "明安", "text": "太好了，我放好行李就出发！", "translationVi": "Tuyệt quá, tôi cất hành lý xong là xuất phát ngay!" }
+            ]
+          }
+        },
+        {
+          "id": "b_zh_hsk3_p2_1_read",
+          "lessonId": "lesson_zh_hsk3_p2_1",
+          "blockType": "rich_text",
+          "orderIndex": 5,
+          "content": {
+            "title": "Bài đọc hiểu ngắn (阅读): Kinh nghiệm đi tàu cao tốc ở Trung Quốc",
+            "body": "在中国旅行，坐高铁既快又舒服。由于节假日乘客非常多，大家最好提前一周在手机应用上买票。到达高铁站后，旅客需要刷护照进站并接受安全检查，所以至少应该提前四十分钟到达车站，以免错过列车。车厢里非常安静，沿途还能欣赏窗外不断变化的城市与乡村景色。"
+          }
+        },
+        {
+          "id": "b_zh_hsk3_p2_1_tip",
+          "lessonId": "lesson_zh_hsk3_p2_1",
+          "blockType": "tip",
+          "orderIndex": 6,
+          "content": {
+            "title": "Mẹo thực tế khi đi tàu cao tốc (高铁) tại Trung Quốc",
+            "text": "Vé tàu cao tốc Trung Quốc hiện đã hoàn toàn dùng vé điện tử gắn với hộ chiếu (电子客票). Bạn không cần in vé giấy, chỉ cần đi vào cửa kiểm soát có nhân viên (人工通道) để quét hộ chiếu."
+          }
+        },
+        {
+          "id": "b_zh_hsk3_p2_1_ex1",
+          "lessonId": "lesson_zh_hsk3_p2_1",
+          "blockType": "exercise_embed",
+          "orderIndex": 7,
+          "content": {
+            "title": "Bài tập kiểm tra 1: Phân biệt 没 + V + 过 và 没 + V",
+            "prompt": "Chọn câu phủ định đúng cho ý 'Tôi chưa từng ăn vịt quay Bắc Kinh':",
+            "questionType": "single_choice",
+            "options": [
+              "我没吃过北京烤鸭。",
+              "我没吃了北京烤鸭。",
+              "我不吃过北京烤鸭。",
+              "我没吃北京烤鸭过。"
+            ],
+            "correctAnswer": "我没吃过北京烤鸭。",
+            "explanationVi": "Phủ định trải nghiệm trong quá khứ dùng '没 + Động từ + 过' (giữ nguyên 过 ngay sau động từ)."
+          }
+        },
+        {
+          "id": "b_zh_hsk3_p2_1_ex2",
+          "lessonId": "lesson_zh_hsk3_p2_1",
+          "blockType": "exercise_embed",
+          "orderIndex": 8,
+          "content": {
+            "title": "Bài tập kiểm tra 2: Đọc hiểu du lịch HSK 3",
+            "prompt": "Theo đoạn đọc hiểu, hành khách nên đến ga tàu cao tốc sớm ít nhất bao lâu?",
+            "questionType": "single_choice",
+            "options": ["40 phút (四十分钟)", "10 phút (十分钟)", "3 tiếng (三个小时)", "1 tuần (一周)"],
+            "correctAnswer": "40 phút (四十分钟)",
+            "explanationVi": "Bài đọc nêu rõ: '至少应该提前四十分钟到达车站' (ít nhất nên đến ga sớm 40 phút để kiểm tra an ninh)."
+          }
+        },
+        {
+          "id": "b_zh_hsk3_p2_1_ex3",
+          "lessonId": "lesson_zh_hsk3_p2_1",
+          "blockType": "exercise_embed",
+          "orderIndex": 9,
+          "content": {
+            "title": "Bài tập tổng kết chủ đề: Lượng từ tiếng Trung",
+            "prompt": "Lượng từ nào dùng chuẩn nhất cho danh từ 路线 (lộ trình/tuyến đường)?",
+            "questionType": "single_choice",
+            "options": ["条 (tiáo)", "张 (zhāng)", "台 (tái)", "位 (wèi)"],
+            "correctAnswer": "条 (tiáo)",
+            "explanationVi": "Các vật/khái niệm dạng dài, tuyến như đường phố (路), lộ trình (路线), dòng sông (河) dùng lượng từ 条 (tiáo)."
+          }
+        }
+      ]
+    },
+    {
+      "id": "lesson_zh_hsk3_p2_2",
+      "unitId": "unit_zh_hsk3_3",
+      "languageCode": "zh",
+      "titleVi": "Bài 4 (HSK 3): Sức khỏe, Vận động & Bổ ngữ Kết quả (健康运动与结果补语)",
+      "topicSlug": "zh-hsk3-health-result-complement",
+      "estimatedMinutes": 25,
+      "orderIndex": 1,
+      "isPublished": true,
+      "skillTags": ["vocabulary", "grammar", "listening", "speaking"],
+      "reviewSummaryVi": "Nắm vững chủ đề rèn luyện sức khỏe, thể thao và vận dụng chuẩn Bổ ngữ kết quả (完, 懂, 见, 到, 好, 错) trong giao tiếp tiếng Trung HSK 3.",
+      "learningObjectivesVi": [
+        "Sử dụng 6+ từ vựng chủ đề Sức khỏe & Thể thao HSK 3 (锻炼, 散步, 精神, 卫生, 比赛, 教练).",
+        "Làm chủ công thức Bổ ngữ kết quả 'Động từ + 完/懂/到/好/错' ở cả thể khẳng định và phủ định.",
+        "Mô tả thói quen rèn luyện thân thể và trao đổi về lịch tập thể thao."
+      ],
+      "blocks": [
+        {
+          "id": "b_zh_hsk3_p2_2_intro",
+          "lessonId": "lesson_zh_hsk3_p2_2",
+          "blockType": "rich_text",
+          "orderIndex": 1,
+          "content": {
+            "title": "Bổ ngữ kết quả – Linh hồn diễn đạt chính xác của tiếng Trung HSK 3",
+            "body": "Khác với tiếng Việt nói 'tôi nghe nhưng không hiểu' hay 'làm xong rồi', tiếng Trung gắn thẳng một động từ hoặc tính từ chỉ kết quả ngay phía sau động từ chính (ví dụ: 听懂 tīngdǒng – nghe hiểu, 做完 zuòwán – làm xong, 买到 mǎidào – mua được). Đây là điểm ngữ pháp trọng tâm bắt buộc để vượt qua HSK 3."
+          }
+        },
+        {
+          "id": "b_zh_hsk3_p2_2_vocab",
+          "lessonId": "lesson_zh_hsk3_p2_2",
+          "blockType": "vocabulary_spotlight",
+          "orderIndex": 2,
+          "content": {
+            "title": "Từ vựng trọng tâm HSK 3: Sức khỏe & Thể thao",
+            "words": [
+              { "word": "散步", "simplified": "散步", "traditional": "散步", "pronunciation": "sànbù", "translation": "đi dạo, tản bộ", "example": "晚饭后去公园散步半小时对消化很好。" },
+              { "word": "精神", "simplified": "精神", "traditional": "精神", "pronunciation": "jīngshén", "translation": "tinh thần, sinh lực", "example": "睡足八个小时后，今天早上精神特别好。" },
+              { "word": "卫生", "simplified": "卫生", "traditional": "衛生", "pronunciation": "wèishēng", "translation": "vệ sinh, sạch sẽ", "example": "养成饭前洗手的习惯有助于保持个人卫生。" },
+              { "word": "比赛", "simplified": "比赛", "traditional": "比賽", "pronunciation": "bǐsài", "translation": "trận đấu, cuộc thi đấu (lượng từ: 场)", "example": "昨晚的羽毛球比赛非常精彩。" },
+              { "word": "教练", "simplified": "教练", "traditional": "教練", "pronunciation": "jiàoliàn", "translation": "huấn luyện viên (lượng từ: 位)", "example": "这位游泳教练耐心指导每个动作。" },
+              { "word": "胜利", "simplified": "胜利", "traditional": "勝利", "pronunciation": "shènglì", "translation": "chiến thắng, thắng lợi", "example": "全队团结一心赢得了比赛的胜利。" }
+            ]
+          }
+        },
+        {
+          "id": "b_zh_hsk3_p2_2_gram",
+          "lessonId": "lesson_zh_hsk3_p2_2",
+          "blockType": "grammar_breakdown",
+          "orderIndex": 3,
+          "content": {
+            "title": "Cấu trúc Bổ ngữ Kết quả (结果补语): V + 完 / 好 / 懂 / 见 / 到 / 错",
+            "explanation": "Động từ + Bổ ngữ kết quả tạo thành một khối gắn chặt — tân ngữ luôn đứng sau cả cụm, KHÔNG chèn vào giữa động từ và bổ ngữ kết quả. Phủ định luôn dùng 没(有) + V + Bổ ngữ (bỏ 了).",
+            "table": [
+              { "structure": "V + 完 (xong)", "example": "我跑完五公里了。(Wǒ pǎowán wǔ gōnglǐ le.)", "note": "Chạy xong 5 km rồi." },
+              { "structure": "V + 好 (ổn thỏa/xong tốt đẹp)", "example": "训练计划已经安排好了。", "note": "Kế hoạch tập luyện đã sắp xếp ổn thỏa." },
+              { "structure": "V + 懂 / 见 / 到", "example": "你听懂教练的话了吗？我没听懂。", "note": "Phủ định dùng 没听懂 (không bỏ 懂!)." }
+            ]
+          }
+        },
+        {
+          "id": "b_zh_hsk3_p2_2_dlg",
+          "lessonId": "lesson_zh_hsk3_p2_2",
+          "blockType": "dialogue",
+          "orderIndex": 4,
+          "content": {
+            "title": "Hội thoại: Rủ nhau chạy bộ và duy trì thói quen sống khỏe",
+            "lines": [
+              { "speaker": "大卫", "text": "小芳，你最近看起来精神特别好，是不是开始规律运动了？", "translationVi": "Tiểu Phương, dạo này trông bạn rất có tinh thần, có phải bắt đầu tập thể thao đều đặn rồi không?" },
+              { "speaker": "小芳", "text": "对呀！以前我总觉得累，现在每天晚饭后都会去河边散步或者慢跑。", "translationVi": "Đúng đấy! Trước đây mình cứ thấy mệt, giờ tối nào ăn cơm xong mình cũng ra bờ sông đi dạo hoặc chạy chậm." },
+              { "speaker": "大卫", "text": "真佩服你的坚持！我上周也报了一个游泳班，但第一个动作还没学好。", "translationVi": "Thật khâm phục sự kiên trì của bạn! Tuần trước mình cũng đăng ký lớp bơi nhưng động tác đầu tiên vẫn chưa học tốt." },
+              { "speaker": "小芳", "text": "别着急，认真听懂教练的讲解，多练习几次就熟练了。", "translationVi": "Đừng vội, cứ nghe hiểu kỹ hướng dẫn của huấn luyện viên, tập thêm vài lần là thuần thục ngay." },
+              { "speaker": "大卫", "text": "对了，这周六下午学校有一场羽毛球比赛，你报名了吗？", "translationVi": "À đúng rồi, chiều thứ Bảy này trường có một trận thi đấu cầu lông, bạn đã đăng ký chưa?" },
+              { "speaker": "小芳", "text": "我早就报好名了！到时候你记得来给我们队加油哦。", "translationVi": "Mình đăng ký xong từ sớm rồi! Đến hôm đó nhớ tới cổ vũ cho đội bọn mình nhé." }
+            ]
+          }
+        },
+        {
+          "id": "b_zh_hsk3_p2_2_read",
+          "lessonId": "lesson_zh_hsk3_p2_2",
+          "blockType": "rich_text",
+          "orderIndex": 5,
+          "content": {
+            "title": "Bài đọc hiểu ngắn (阅读): Thói quen 30 phút vận động mỗi ngày",
+            "body": "现代人每天在电脑前工作很长时间，容易出现腰酸背痛和精力不足的问题。专家建议，即使工作再忙，每天也应该抽出三十分钟做适量运动，比如散步、游泳或者打羽毛球。坚持一个月后，你不仅会发现睡眠质量变好了，白天学习时的注意力也会明显提高。"
+          }
+        },
+        {
+          "id": "b_zh_hsk3_p2_2_tip",
+          "lessonId": "lesson_zh_hsk3_p2_2",
+          "blockType": "tip",
+          "orderIndex": 6,
+          "content": {
+            "title": "Lỗi người Việt hay mắc với động từ ly hợp (离合词) như 散步, 游泳, 报名",
+            "text": "Không nói '散步半小时' mà nên đặt thời lượng vào giữa: '散半小时步' hoặc '去散步，走了半小时'. Tương tự với 报名 + bổ ngữ kết quả 好: nói '报好名了' (đã đăng ký xong), rất tự nhiên trong khẩu ngữ Bắc Kinh và Đài Loan."
+          }
+        },
+        {
+          "id": "b_zh_hsk3_p2_2_ex1",
+          "lessonId": "lesson_zh_hsk3_p2_2",
+          "blockType": "exercise_embed",
+          "orderIndex": 7,
+          "content": {
+            "title": "Bài tập kiểm tra 1: Vị trí tân ngữ với Bổ ngữ kết quả",
+            "prompt": "Chọn câu đúng ngữ pháp cho ý 'Tôi đã làm xong bài tập tối nay rồi':",
+            "questionType": "single_choice",
+            "options": [
+              "我做完今天的作业了。",
+              "我做今天的作业完了。",
+              "我完了做今天的作业。",
+              "我没做完今天的作业了。"
+            ],
+            "correctAnswer": "我做完今天的作业了。",
+            "explanationVi": "Bổ ngữ kết quả '完' phải đứng sát ngay sau động từ '做' -> '做完 + tân ngữ + 了'."
+          }
+        },
+        {
+          "id": "b_zh_hsk3_p2_2_ex2",
+          "lessonId": "lesson_zh_hsk3_p2_2",
+          "blockType": "exercise_embed",
+          "orderIndex": 8,
+          "content": {
+            "title": "Bài tập kiểm tra 2: Phủ định Bổ ngữ kết quả",
+            "prompt": "Chọn câu phủ định đúng cho ý 'Tôi chưa nghe rõ câu hỏi của thầy giáo':",
+            "questionType": "single_choice",
+            "options": [
+              "我没听清楚老师的问题。",
+              "我没听清楚老师的问题了。",
+              "我不听清楚老师的问题。",
+              "我没清楚听老师的问题。"
+            ],
+            "correctAnswer": "我没听清楚老师的问题。",
+            "explanationVi": "Phủ định kết quả chưa đạt được dùng '没 + V + Bổ ngữ kết quả (清楚)' và KHÔNG dùng '了' ở cuối câu."
+          }
+        },
+        {
+          "id": "b_zh_hsk3_p2_2_ex3",
+          "lessonId": "lesson_zh_hsk3_p2_2",
+          "blockType": "exercise_embed",
+          "orderIndex": 9,
+          "content": {
+            "title": "Bài tập tổng kết chủ đề: Đọc hiểu sức khỏe",
+            "prompt": "Theo đoạn đọc hiểu, kiên trì vận động 30 phút mỗi ngày trong một tháng mang lại hai lợi ích nào?",
+            "questionType": "single_choice",
+            "options": [
+              "Chất lượng giấc ngủ tốt hơn và khả năng tập trung ban ngày tăng rõ rệt",
+              "Không cần ăn cơm tối và ngủ ít hơn 4 tiếng",
+              "Biết bơi ngay lập tức không cần huấn luyện viên",
+              "Giảm một nửa thời gian làm việc tại công ty"
+            ],
+            "correctAnswer": "Chất lượng giấc ngủ tốt hơn và khả năng tập trung ban ngày tăng rõ rệt",
+            "explanationVi": "Đoạn văn nêu rõ '睡眠质量变好了' (chất lượng giấc ngủ tốt hơn) và '注意力也会明显提高' (sự tập trung tăng rõ rệt)."
+          }
+        }
+      ]
+    },
+    {
+      "id": "lesson_zh_hsk3_p2_3",
+      "unitId": "unit_zh_hsk3_3",
+      "languageCode": "zh",
+      "titleVi": "Bài 5 (HSK 3): Mua sắm Trực tuyến, Thanh toán & Cấu trúc 是……的 (网购与移动支付)",
+      "topicSlug": "zh-hsk3-ecommerce-shi-de",
+      "estimatedMinutes": 25,
+      "orderIndex": 2,
+      "isPublished": true,
+      "skillTags": ["vocabulary", "grammar", "reading", "writing"],
+      "reviewSummaryVi": "Giao tiếp chủ đề mua sắm online, giá cả, thanh toán di động và nắm vững cấu trúc nhấn mạnh 是……的 cho thời gian, địa điểm, phương thức trong quá khứ.",
+      "learningObjectivesVi": [
+        "Nắm vững từ vựng thương mại điện tử và tiêu dùng HSK 3 (价格, 支付, 消费, 互联网, 市场, 浪费).",
+        "Vận dụng chính xác cấu trúc nhấn mạnh '是 + [Thời gian/Địa điểm/Cách thức] + V + 的'.",
+        "Đọc hiểu tin nhắn xác nhận đơn hàng và so sánh chất lượng, giá cả sản phẩm."
+      ],
+      "blocks": [
+        {
+          "id": "b_zh_hsk3_p2_3_intro",
+          "lessonId": "lesson_zh_hsk3_p2_3",
+          "blockType": "rich_text",
+          "orderIndex": 1,
+          "content": {
+            "title": "Văn hóa thanh toán di động (移动支付) & mua sắm trực tuyến",
+            "body": "Tại Trung Quốc, hầu như mọi giao dịch từ quán ăn nhỏ đến trung tâm thương mại đều sử dụng quét mã QR (扫码支付 sǎomǎ zhīfù) qua WeChat Pay hoặc Alipay. Trong bài này, chúng ta sẽ học từ vựng mua sắm HSK 3 kết hợp cấu trúc nhấn mạnh 是……的 cực kỳ thông dụng khi kể về việc đã xảy ra."
+          }
+        },
+        {
+          "id": "b_zh_hsk3_p2_3_vocab",
+          "lessonId": "lesson_zh_hsk3_p2_3",
+          "blockType": "vocabulary_spotlight",
+          "orderIndex": 2,
+          "content": {
+            "title": "Từ vựng trọng tâm HSK 3: Mua sắm & Thanh toán",
+            "words": [
+              { "word": "价格", "simplified": "价格", "traditional": "價格", "pronunciation": "jiàgé", "translation": "giá cả, mức giá", "example": "这家店不仅质量好，价格也很合理。" },
+              { "word": "支付", "simplified": "支付", "traditional": "支付", "pronunciation": "zhīfù", "translation": "thanh toán, chi trả", "example": "顾客可以直接用手机扫码支付。" },
+              { "word": "消费", "simplified": "消费", "traditional": "消費", "pronunciation": "xiāofèi", "translation": "tiêu dùng, chi tiêu", "example": "年轻人越来越重视理性消费。" },
+              { "word": "互联网", "simplified": "互联网", "traditional": "互聯網", "pronunciation": "hùliánwǎng", "translation": "mạng Internet", "example": "互联网改变了人们的购物方式。" },
+              { "word": "服装", "simplified": "服装", "traditional": "服裝", "pronunciation": "fúzhuāng", "translation": "trang phục, quần áo", "example": "她在网上买了一套简约风格的服装。" },
+              { "word": "浪费", "simplified": "浪费", "traditional": "浪費", "pronunciation": "làngfèi", "translation": "lãng phí", "example": "只买真正需要的东西，不要浪费钱。" }
+            ]
+          }
+        },
+        {
+          "id": "b_zh_hsk3_p2_3_gram",
+          "lessonId": "lesson_zh_hsk3_p2_3",
+          "blockType": "grammar_breakdown",
+          "orderIndex": 3,
+          "content": {
+            "title": "Cấu trúc nhấn mạnh 是……的 cho hành động ĐÃ xảy ra",
+            "explanation": "Khi cả người nói và người nghe đều biết hành động đã xảy ra, ta đặt 是 ngay trước thành phần cần nhấn mạnh (ai, khi nào, ở đâu, bằng cách nào) và đặt 的 ở cuối câu (hoặc trước tân ngữ).",
+            "table": [
+              { "structure": "Nhấn mạnh Địa điểm", "example": "这件外套是我在这家网店买的。", "note": "Cái áo khoác này là tôi mua Ở CỬA HÀNG MẠNG NÀY." },
+              { "structure": "Nhấn mạnh Phương thức", "example": "我是用手机扫码支付的。", "note": "Tôi thanh toán BẰNG QUÉT MÃ ĐIỆN THOẠI." },
+              { "structure": "Phủ định của 是……的", "example": "这双鞋不是昨天买的，是上周买的。", "note": "Phủ định chỉ dùng 不是 (tuyệt đối KHÔNG dùng 没是!)." }
+            ]
+          }
+        },
+        {
+          "id": "b_zh_hsk3_p2_3_dlg",
+          "lessonId": "lesson_zh_hsk3_p2_3",
+          "blockType": "dialogue",
+          "orderIndex": 4,
+          "content": {
+            "title": "Hội thoại: Hỏi chỗ mua đồ và cách tiêu dùng hợp lý",
+            "lines": [
+              { "speaker": "小林", "text": "你今天穿的这件浅蓝色衬衫真好看，是在商场买的吗？", "translationVi": "Chiếc áo sơ mi xanh nhạt hôm nay bạn mặc đẹp quá, mua ở trung tâm thương mại à?" },
+              { "speaker": "阿河", "text": "不是在商场买的，是上周我在一家品牌网店买的，价格比实体店便宜三成。", "translationVi": "Không phải mua ở trung tâm thương mại đâu, là tuần trước mình mua ở một shop online chính hãng, giá rẻ hơn cửa hàng truyền thống 30%." },
+              { "speaker": "小林", "text": "质量看起来也很不错！你是怎么支付的？支持国际银行卡吗？", "translationVi": "Chất lượng trông cũng ổn lắm! Bạn thanh toán thế nào? Có hỗ trợ thẻ ngân hàng quốc tế không?" },
+              { "speaker": "阿河", "text": "我是用移动支付直接付款的，现在很多平台也已经支持绑定国际银行卡了。", "translationVi": "Mình trả trực tiếp bằng thanh toán di động, giờ nhiều sàn cũng đã hỗ trợ liên kết thẻ quốc tế rồi." },
+              { "speaker": "小林", "text": "网上购物确实方便，但有时候看到打折我容易买太多不穿的衣服。", "translationVi": "Mua online đúng là tiện thật, nhưng đôi khi thấy giảm giá mình lại dễ mua quá nhiều đồ không mặc." },
+              { "speaker": "阿河", "text": "所以我每次下单前都会先列清单，坚持理性消费，绝不浪费。", "translationVi": "Vì thế mỗi lần đặt đơn mình đều lập danh sách trước, kiên trì tiêu dùng lý trí, quyết không lãng phí." }
+            ]
+          }
+        },
+        {
+          "id": "b_zh_hsk3_p2_3_read",
+          "lessonId": "lesson_zh_hsk3_p2_3",
+          "blockType": "rich_text",
+          "orderIndex": 5,
+          "content": {
+            "title": "Bài đọc hiểu ngắn (阅读): Tiêu dùng thông minh thời Internet",
+            "body": "随着互联网和移动支付的普及，网上购物已经成为许多人日常生活中不可缺少的一部分。消费者坐在家里就可以对比不同品牌的商品价格和买家评价。不过，专家提醒大家，在遇到促销活动时要保持冷静，根据实际需要来消费，避免因为冲动购物而造成不必要的浪费。"
+          }
+        },
+        {
+          "id": "b_zh_hsk3_p2_3_tip",
+          "lessonId": "lesson_zh_hsk3_p2_3",
+          "blockType": "tip",
+          "orderIndex": 6,
+          "content": {
+            "title": "Cẩn thận cách tính giảm giá (打折 dǎzhé) trong tiếng Trung!",
+            "text": "Ở Trung Quốc và Đài Loan, '打八折 (dǎ bā zhé)' nghĩa là chỉ phải trả 80% giá gốc (tức GIẢM 20%, KHÔNG phải giảm 80%!). Còn '打七折' là trả 70% (giảm 30%). Đây là bẫy rất phổ biến trong bài thi Nghe & Đọc HSK 3."
+          }
+        },
+        {
+          "id": "b_zh_hsk3_p2_3_ex1",
+          "lessonId": "lesson_zh_hsk3_p2_3",
+          "blockType": "exercise_embed",
+          "orderIndex": 7,
+          "content": {
+            "title": "Bài tập kiểm tra 1: Cấu trúc nhấn mạnh 是……的",
+            "prompt": "Chọn câu đúng ngữ pháp để nhấn mạnh 'Tôi mua cuốn từ điển này ở Bắc Kinh':",
+            "questionType": "single_choice",
+            "options": [
+              "这本词典是我在北京买的。",
+              "这本词典是我在北京买了。",
+              "这本词典我是去北京买过。",
+              "这本词典是我去北京的买。"
+            ],
+            "correctAnswer": "这本词典是我在北京买的。",
+            "explanationVi": "Lưu ý cấu trúc chuẩn nhấn mạnh địa điểm trong quá khứ là '是 + 在北京 + 买 + 的' (không dùng cùng 了)."
+          }
+        },
+        {
+          "id": "b_zh_hsk3_p2_3_ex2",
+          "lessonId": "lesson_zh_hsk3_p2_3",
+          "blockType": "exercise_embed",
+          "orderIndex": 8,
+          "content": {
+            "title": "Bài tập kiểm tra 2: Tính giá giảm (打折)",
+            "prompt": "Một chiếc áo giá gốc 200 tệ, cửa hàng treo biển '打八折'. Bạn phải trả bao nhiêu tiền?",
+            "questionType": "single_choice",
+            "options": ["160 tệ", "40 tệ", "120 tệ", "180 tệ"],
+            "correctAnswer": "160 tệ",
+            "explanationVi": "'打八折' = giữ lại 80% giá gốc (giảm 20%) -> 200 × 0.8 = 160 tệ."
+          }
+        },
+        {
+          "id": "b_zh_hsk3_p2_3_ex3",
+          "lessonId": "lesson_zh_hsk3_p2_3",
+          "blockType": "exercise_embed",
+          "orderIndex": 9,
+          "content": {
+            "title": "Bài tập tổng kết HSK 3: Phủ định 是……的",
+            "prompt": "Chọn câu phủ định đúng cho cấu trúc 是……的:",
+            "questionType": "single_choice",
+            "options": [
+              "这件衣服不是昨天买的。",
+              "这件衣服没是昨天买的。",
+              "这件衣服不是昨天买了。",
+              "这件衣服没买的是昨天。"
+            ],
+            "correctAnswer": "这件衣服不是昨天买的。",
+            "explanationVi": "Phủ định của cấu trúc nhấn mạnh '是……的' luôn đặt '不' trước '是' thành '不是……的'."
+          }
+        }
+      ]
+    },
+    {
+      "id": "lesson_zh_hsk4_p2_1",
+      "unitId": "unit_zh_hsk4_2",
+      "languageCode": "zh",
+      "titleVi": "Bài 3 (HSK 4): Kinh tế số, Hiệu suất Công việc & Liên từ 不仅……而且…… / 然而",
+      "topicSlug": "zh-hsk4-digital-economy-bujin",
+      "estimatedMinutes": 30,
+      "orderIndex": 2,
+      "isPublished": true,
+      "skillTags": ["vocabulary", "grammar", "reading", "writing"],
+      "reviewSummaryVi": "Mở rộng vốn từ kinh tế - công nghệ HSK 4 (效率, 投资, 产品, 系统, 智能, 培训) và vận dụng thành thạo liên từ tăng tiến 不仅……而且…… cùng liên từ chuyển ngoặt văn viết 然而.",
+      "learningObjectivesVi": [
+        "Nắm vững 6+ từ vựng công sở & công nghệ cao HSK 4 kèm lượng từ và collocation chuẩn.",
+        "Đặt đúng vị trí chủ ngữ trong cấu trúc 不仅……而且…… (1 chủ ngữ vs 2 chủ ngữ).",
+        "Đọc hiểu và phân tích bài viết ngắn về trí tuệ nhân tạo và nâng cao hiệu suất lao động."
+      ],
+      "blocks": [
+        {
+          "id": "b_zh_hsk4_p2_1_intro",
+          "lessonId": "lesson_zh_hsk4_p2_1",
+          "blockType": "rich_text",
+          "orderIndex": 1,
+          "content": {
+            "title": "Ngôn ngữ công sở & kinh tế số trong đề thi HSK 4",
+            "body": "Ở cấp độ HSK 4, bài đọc và bài viết không còn dừng lại ở sinh hoạt cá nhân mà chuyển sang chủ đề công việc, quản lý thời gian, đào tạo nhân sự (培训), hiệu suất (效率) và đổi mới công nghệ (智能系统). Việc sử dụng chính xác liên từ phức (不仅……而且……, 然而, 因此) là chìa khóa tạo nên đoạn văn mạch lạc."
+          }
+        },
+        {
+          "id": "b_zh_hsk4_p2_1_vocab",
+          "lessonId": "lesson_zh_hsk4_p2_1",
+          "blockType": "vocabulary_spotlight",
+          "orderIndex": 2,
+          "content": {
+            "title": "Từ vựng trọng tâm HSK 4: Công việc & Công nghệ",
+            "words": [
+              { "word": "效率", "simplified": "效率", "traditional": "效率", "pronunciation": "xiàolǜ", "translation": "hiệu suất, năng suất", "example": "合理安排时间可以显著提高工作效率。" },
+              { "word": "培训", "simplified": "培训", "traditional": "培訓", "pronunciation": "péixùn", "translation": "đào tạo, huấn luyện nghiệp vụ", "example": "新员工入职前都需要参加岗前培训。" },
+              { "word": "投资", "simplified": "投资", "traditional": "投資", "pronunciation": "tóuzī", "translation": "đầu tư", "example": "投资新项目前必须充分评估风险。" },
+              { "word": "产品", "simplified": "产品", "traditional": "產品", "pronunciation": "chǎnpǐn", "translation": "sản phẩm (lượng từ: 款)", "example": "这款智能产品在市场上很受欢迎。" },
+              { "word": "系统", "simplified": "系统", "traditional": "系統", "pronunciation": "xìtǒng", "translation": "hệ thống (lượng từ: 套)", "example": "公司升级了全新的客户管理系统。" },
+              { "word": "然而", "simplified": "然而", "traditional": "然而", "pronunciation": "rán'ér", "translation": "tuy nhiên, thế nhưng (văn viết trang trọng)", "example": "方案看起来简单，然而实际执行却很复杂。" }
+            ]
+          }
+        },
+        {
+          "id": "b_zh_hsk4_p2_1_gram",
+          "lessonId": "lesson_zh_hsk4_p2_1",
+          "blockType": "grammar_breakdown",
+          "orderIndex": 3,
+          "content": {
+            "title": "Quy tắc vị trí chủ ngữ với 不仅……而且…… (Không những ... mà còn ...)",
+            "explanation": "Đây là điểm ngữ pháp bẫy cực phổ biến trong đề sắp xếp câu HSK 4: Nếu hai vế CÙNG 1 chủ ngữ -> Chủ ngữ đứng TRƯỚC 不仅. Nếu hai vế có 2 chủ ngữ KHÁC nhau -> Chủ ngữ 1 đứng SAU 不仅, Chủ ngữ 2 đứng SAU 而且.",
+            "table": [
+              { "structure": "Cùng 1 chủ ngữ: S + 不仅……，而且……", "example": "新系统不仅提高了效率，而且减少了人为错误。", "note": "Cùng chủ ngữ '新系统' -> đứng trước 不仅." },
+              { "structure": "Khác chủ ngữ: 不仅 + S1……，而且 + S2……", "example": "不仅技术团队参加了培训，而且市场部员工也来了。", "note": "Hai chủ ngữ khác nhau -> mỗi chủ ngữ đứng sau liên từ." },
+              { "structure": "Liên từ chuyển ngoặt văn viết: ……，然而……", "example": "很多人想马上创业，然而缺乏足够的市场经验。", "note": "Trang trọng hơn 但是, rất hay dùng trong bài viết HSK 4." }
+            ]
+          }
+        },
+        {
+          "id": "b_zh_hsk4_p2_1_dlg",
+          "lessonId": "lesson_zh_hsk4_p2_1",
+          "blockType": "dialogue",
+          "orderIndex": 4,
+          "content": {
+            "title": "Hội thoại HSK 4: Đánh giá nâng cấp hệ thống làm việc tại công ty",
+            "lines": [
+              { "speaker": "张经理", "text": "小阮，新上线的智能管理系统试运行两周了，团队反馈怎么样？", "translationVi": "Tiểu Nguyễn, hệ thống quản lý thông minh mới vận hành thử hai tuần rồi, phản hồi của nhóm thế nào?" },
+              { "speaker": "小阮", "text": "总体来说效果很好。它不仅帮我们节省了大量整理数据的时间，而且让跨部门沟通更透明了。", "translationVi": "Nhìn chung hiệu quả rất tốt ạ. Nó không chỉ giúp chúng em tiết kiệm rất nhiều thời gian tổng hợp dữ liệu mà còn giúp giao tiếp liên phòng ban minh bạch hơn." },
+              { "speaker": "张经理", "text": "听起来不错。不过，在推广过程中有没有遇到什么困难？", "translationVi": "Nghe ổn đấy. Tuy nhiên trong quá trình phổ biến có gặp khó khăn gì không?" },
+              { "speaker": "小阮", "text": "系统功能虽然强大，然而部分老员工还不熟悉新的操作流程，偶尔会出现输入错误。", "translationVi": "Tính năng hệ thống tuy mạnh, song một số nhân viên lâu năm vẫn chưa quen quy trình thao tác mới nên thỉnh thoảng nhập nhầm." },
+              { "speaker": "张经理", "text": "那我们下周安排两次专门的技能培训吧，让大家边练习边提问。", "translationVi": "Vậy tuần sau ta sắp xếp hai buổi đào tạo kỹ năng chuyên biệt để mọi người vừa thực hành vừa hỏi đáp nhé." },
+              { "speaker": "小阮", "text": "太好了，只要熟悉了操作，全公司的工作效率肯定还能再上一个台阶。", "translationVi": "Tuyệt quá, chỉ cần quen thao tác thì hiệu suất làm việc toàn công ty chắc chắn sẽ nâng lên một tầm cao mới." }
+            ]
+          }
+        },
+        {
+          "id": "b_zh_hsk4_p2_1_read",
+          "lessonId": "lesson_zh_hsk4_p2_1",
+          "blockType": "rich_text",
+          "orderIndex": 5,
+          "content": {
+            "title": "Bài đọc hiểu học thuật (阅读 HSK 4): Đầu tư vào con người trong thời đại AI",
+            "body": "在人工智能快速发展的背景下，许多企业把大量资金投入到软件和智能设备的升级中。然而，仅靠先进技术并不能自动带来成功。一项针对三百家企业的调查显示，那些同时重视员工持续培训的公司，不仅产品满意度更高，而且员工流失率也明显低于行业平均水平。可见，技术升级与人才培养缺一不可。"
+          }
+        },
+        {
+          "id": "b_zh_hsk4_p2_1_tip",
+          "lessonId": "lesson_zh_hsk4_p2_1",
+          "blockType": "tip",
+          "orderIndex": 6,
+          "content": {
+            "title": "Mẹo đọc nhanh HSK 4: Chú ý tín hiệu chuyển ý '然而 / 不过 / 却'",
+            "text": "Trong bài đọc chọn ý chính HSK 4, câu mở đầu thường nêu hiện tượng phổ biến, còn quan điểm cốt lõi của tác giả gần như luôn nằm ngay phía sau liên từ chuyển ý như '然而' (tuy nhiên), '其实' (thực ra) hoặc kết luận '可见' (có thể thấy rằng)."
+          }
+        },
+        {
+          "id": "b_zh_hsk4_p2_1_ex1",
+          "lessonId": "lesson_zh_hsk4_p2_1",
+          "blockType": "exercise_embed",
+          "orderIndex": 7,
+          "content": {
+            "title": "Bài tập kiểm tra 1: Vị trí chủ ngữ trong 不仅……而且……",
+            "prompt": "Chọn câu đúng ngữ pháp nhất (hai vế cùng chủ ngữ '这款产品'):",
+            "questionType": "single_choice",
+            "options": [
+              "这款产品不仅设计美观，而且操作十分简单。",
+              "不仅这款产品设计美观，而且操作十分简单。",
+              "这款产品设计不仅美观，而且这款产品操作简单。",
+              "不仅设计这款产品美观，而且简单操作。"
+            ],
+            "correctAnswer": "这款产品不仅设计美观，而且操作十分简单。",
+            "explanationVi": "Hai vế có cùng một chủ ngữ '这款产品', nên chủ ngữ phải đặt TRƯỚC '不仅'."
+          }
+        },
+        {
+          "id": "b_zh_hsk4_p2_1_ex2",
+          "lessonId": "lesson_zh_hsk4_p2_1",
+          "blockType": "exercise_embed",
+          "orderIndex": 8,
+          "content": {
+            "title": "Bài tập kiểm tra 2: Đọc hiểu ý chính HSK 4",
+            "prompt": "Kết luận quan trọng nhất của đoạn đọc hiểu về thời đại AI là gì?",
+            "questionType": "single_choice",
+            "options": [
+              "Nâng cấp công nghệ và đào tạo nhân tài đều quan trọng, không thể thiếu một trong hai",
+              "Doanh nghiệp chỉ cần mua thiết bị thông minh là tự động thành công",
+              "Nên ngừng đầu tư vào phần mềm để tiết kiệm chi phí",
+              "Đào tạo nhân viên làm tăng tỷ lệ nghỉ việc"
+            ],
+            "correctAnswer": "Nâng cấp công nghệ và đào tạo nhân tài đều quan trọng, không thể thiếu một trong hai",
+            "explanationVi": "Câu kết nêu rõ: '技术升级与人才培养缺一不可' (nâng cấp công nghệ và bồi dưỡng nhân tài thiếu một cái cũng không được)."
+          }
+        },
+        {
+          "id": "b_zh_hsk4_p2_1_ex3",
+          "lessonId": "lesson_zh_hsk4_p2_1",
+          "blockType": "exercise_embed",
+          "orderIndex": 9,
+          "content": {
+            "title": "Bài tập tổng kết HSK 4: Chọn liên từ văn viết phù hợp",
+            "prompt": "Điền liên từ thích hợp: '这个计划表面上很完美，___ 实际执行时却遇到了资金困难。'",
+            "questionType": "single_choice",
+            "options": ["然而", "因此", "而且", "于是"],
+            "correctAnswer": "然而",
+            "explanationVi": "Hai vế mang quan hệ tương phản mạnh (hoàn hảo bề ngoài >< gặp khó khăn vốn khi thực thi) -> dùng liên từ chuyển ngoặt '然而'."
+          }
+        }
+      ]
+    },
+    {
+      "id": "lesson_zh_hsk4_p2_2",
+      "unitId": "unit_zh_hsk4_3",
+      "languageCode": "zh",
+      "titleVi": "Bài 4 (HSK 4): Văn hóa, Phong tục & Cấu trúc Nhấn mạnh 连……都…… (文化风俗)",
+      "topicSlug": "zh-hsk4-culture-customs-lian-dou",
+      "estimatedMinutes": 30,
+      "orderIndex": 1,
+      "isPublished": true,
+      "skillTags": ["vocabulary", "grammar", "reading", "speaking"],
+      "reviewSummaryVi": "Khám phá chủ đề giao lưu văn hóa, phong tục tập quán và pháp luật đời sống ở HSK 4, kết hợp cấu trúc nhấn mạnh mức độ cực đoan 连……都/也…….",
+      "learningObjectivesVi": [
+        "Vận dụng 6+ từ vựng chủ đề Xã hội & Văn hóa HSK 4 (传统, 风俗, 法律, 解释, 误会, 冷静).",
+        "Đặt câu tự nhiên với cấu trúc '连 + [Đối tượng cực đoan] + 都/也 + ...' (ngay cả ... cũng ...).",
+        "Kể lại và giải thích sự khác biệt văn hóa hoặc hiểu lầm trong giao tiếp liên văn hóa."
+      ],
+      "blocks": [
+        {
+          "id": "b_zh_hsk4_p2_2_intro",
+          "lessonId": "lesson_zh_hsk4_p2_2",
+          "blockType": "rich_text",
+          "orderIndex": 1,
+          "content": {
+            "title": "Tôn trọng phong tục tập quán & tránh hiểu lầm văn hóa",
+            "body": "Thành ngữ Trung Quốc có câu '入乡随俗 (rù xiāng suí sú – nhập gia tùy tục)'. Khi học tập hay làm việc trong môi trường đa văn hóa, việc hiểu phong tục địa phương (风俗习惯), giữ thái độ bình tĩnh (冷静) và thẳng thắn giải thích (解释) giúp hóa giải nhanh chóng những hiểu lầm (误会) không đáng có."
+          }
+        },
+        {
+          "id": "b_zh_hsk4_p2_2_vocab",
+          "lessonId": "lesson_zh_hsk4_p2_2",
+          "blockType": "vocabulary_spotlight",
+          "orderIndex": 2,
+          "content": {
+            "title": "Từ vựng trọng tâm HSK 4: Văn hóa & Giao tiếp",
+            "words": [
+              { "word": "传统", "simplified": "传统", "traditional": "傳統", "pronunciation": "chuántǒng", "translation": "truyền thống", "example": "这座古镇保留着许多珍贵的传统手工艺。" },
+              { "word": "风俗", "simplified": "风俗", "traditional": "風俗", "pronunciation": "fēngsú", "translation": "phong tục, tập quán", "example": "出国旅行时要尊重当地的风俗习惯。" },
+              { "word": "误会", "simplified": "误会", "traditional": "誤會", "pronunciation": "wùhuì", "translation": "hiểu lầm, sự ngộ nhận (lượng từ: 场)", "example": "坦诚交流终于消除了多年的误会。" },
+              { "word": "解释", "simplified": "解释", "traditional": "解釋", "pronunciation": "jiěshì", "translation": "giải thích", "example": "请给我一个机会把事情的经过解释清楚。" },
+              { "word": "冷静", "simplified": "冷静", "traditional": "冷靜", "pronunciation": "lěngjìng", "translation": "bình tĩnh, điềm tĩnh", "example": "遇到突发状况时一定要保持冷静。" },
+              { "word": "法律", "simplified": "法律", "traditional": "法律", "pronunciation": "fǎlǜ", "translation": "pháp luật (lượng từ: 部)", "example": "每个公民都应当自觉遵守法律。" }
+            ]
+          }
+        },
+        {
+          "id": "b_zh_hsk4_p2_2_gram",
+          "lessonId": "lesson_zh_hsk4_p2_2",
+          "blockType": "grammar_breakdown",
+          "orderIndex": 3,
+          "content": {
+            "title": "Cấu trúc nhấn mạnh mức độ: 连 + X + 都 / 也 + Động từ (Ngay cả X cũng ...)",
+            "explanation": "Dùng để nêu một ví dụ cực đoan nhằm nhấn mạnh toàn bộ tình huống. Phía sau 连 có thể là danh từ, đại từ, cụm thời gian hoặc '一 + lượng từ + danh từ' (trong câu phủ định: ngay cả một ... cũng không).",
+            "table": [
+              { "structure": "连 + Danh từ + 都/也", "example": "他在中国住了五年，连当地的方言都听得懂。", "note": "Ngay cả tiếng địa phương anh ấy cũng nghe hiểu được." },
+              { "structure": "连 + 一 + Lượng từ + N + 都/也 + 不/没", "example": "她忙得连一口水都没来得及喝。", "note": "Cô ấy bận đến nỗi ngay cả một ngụm nước cũng chưa kịp uống." },
+              { "structure": "Nhấn mạnh chủ ngữ cực đoan", "example": "连刚上小学的孩子都知道要保护传统建筑。", "note": "Ngay cả trẻ mới vào tiểu học cũng biết..." }
+            ]
+          }
+        },
+        {
+          "id": "b_zh_hsk4_p2_2_dlg",
+          "lessonId": "lesson_zh_hsk4_p2_2",
+          "blockType": "dialogue",
+          "orderIndex": 4,
+          "content": {
+            "title": "Hội thoại HSK 4: Hóa giải một hiểu lầm thú vị khi tặng quà",
+            "lines": [
+              { "speaker": "玛丽", "text": "小李，昨天我去参加同事的生日聚会，本来想买一块漂亮的表送给他，幸好被你拦住了！", "translationVi": "Tiểu Lý, hôm qua mình đi dự tiệc sinh nhật đồng nghiệp, định mua một chiếc đồng hồ đẹp tặng anh ấy, may mà bạn cản lại!" },
+              { "speaker": "小李", "text": "哈哈，因为在中国传统风俗里，'送钟'听起来和'送终'谐音，所以长辈和不少朋友都比较忌讳。", "translationVi": "Haha, vì theo phong tục truyền thống Trung Quốc, 'tặng đồng hồ (送钟)' nghe đồng âm với 'đưa tiễn người mất (送终)', nên người lớn tuổi và nhiều bạn bè khá kiêng kỵ." },
+              { "speaker": "玛丽", "text": "原来如此！如果当时没人提醒我，差点就闹出一场大误会了。", "translationVi": "Hóa ra là thế! Nếu lúc đó không có ai nhắc mình thì suýt nữa gây ra một hiểu lầm lớn rồi." },
+              { "speaker": "小李", "text": "其实年轻人现在都很包容，真有误会只要冷静地解释一下，大家都会理解的。", "translationVi": "Thật ra người trẻ bây giờ rất cởi mở, nếu lỡ có hiểu lầm chỉ cần bình tĩnh giải thích một chút là mọi người đều thông cảm thôi." },
+              { "speaker": "玛丽", "text": "后来我改送了一盒茶叶，他开心得连包装都夸了半天。", "translationVi": "Sau đó mình đổi sang tặng một hộp trà, anh ấy vui đến mức khen cả hộp bao bì suốt hồi lâu." },
+              { "speaker": "小李", "text": "送茶叶既实用又有文化气息，连最讲究礼节的老人家都会喜欢！", "translationVi": "Tặng trà vừa thiết thực vừa có nét văn hóa, ngay cả các cụ già coi trọng lễ nghi nhất cũng sẽ thích!" }
+            ]
+          }
+        },
+        {
+          "id": "b_zh_hsk4_p2_2_read",
+          "lessonId": "lesson_zh_hsk4_p2_2",
+          "blockType": "rich_text",
+          "orderIndex": 5,
+          "content": {
+            "title": "Bài đọc hiểu ngắn (阅读 HSK 4): Gìn giữ văn hóa truyền thống trong đời sống hiện đại",
+            "body": "近年来，越来越多的中国年轻人开始重新热爱传统文化。无论是端午节包粽子、中秋节赏月，还是参观博物馆的古代书画展，都能看到大批年轻人的身影。一些设计师还将传统剪纸与刺绣图案融入日常服装和文创产品中，让古老艺术不再只是玻璃柜里的展品，而是真正走进了现代人的生活。"
+          }
+        },
+        {
+          "id": "b_zh_hsk4_p2_2_tip",
+          "lessonId": "lesson_zh_hsk4_p2_2",
+          "blockType": "tip",
+          "orderIndex": 6,
+          "content": {
+            "title": "Phân biệt sắc thái 误会 (wùhuì) và 误解 (wùjiě)",
+            "text": "Cả hai đều có nghĩa là hiểu lầm, nhưng 误会 thường dùng cho hiểu lầm trong quan hệ giữa người với người (一场误会, 消除误会), còn 误解 hay dùng hơn cho việc hiểu sai ý nghĩa văn bản, chính sách hoặc quan điểm."
+          }
+        },
+        {
+          "id": "b_zh_hsk4_p2_2_ex1",
+          "lessonId": "lesson_zh_hsk4_p2_2",
+          "blockType": "exercise_embed",
+          "orderIndex": 7,
+          "content": {
+            "title": "Bài tập kiểm tra 1: Cấu trúc nhấn mạnh 连……都……",
+            "prompt": "Chọn câu đúng ngữ pháp cho ý 'Anh ấy bận đến nỗi ngay cả bữa trưa cũng chưa ăn':",
+            "questionType": "single_choice",
+            "options": [
+              "他忙得连午饭都没吃。",
+              "他忙得都午饭连没吃。",
+              "他忙得连没吃午饭都。",
+              "他忙得午饭连都吃没。"
+            ],
+            "correctAnswer": "他忙得连午饭都没吃。",
+            "explanationVi": "Cấu trúc chuẩn là '连 + đối tượng nhấn mạnh (午饭) + 都/也 + 没吃'."
+          }
+        },
+        {
+          "id": "b_zh_hsk4_p2_2_ex2",
+          "lessonId": "lesson_zh_hsk4_p2_2",
+          "blockType": "exercise_embed",
+          "orderIndex": 8,
+          "content": {
+            "title": "Bài tập kiểm tra 2: Hiểu phong tục văn hóa Trung Hoa",
+            "prompt": "Vì sao trong hội thoại Tiểu Lý khuyên Mary không nên tặng đồng hồ (送钟)?",
+            "questionType": "single_choice",
+            "options": [
+              "Vì '送钟' đồng âm với '送终' (đưa tiễn người mất), là điều kiêng kỵ trong phong tục truyền thống",
+              "Vì đồng hồ ở Trung Quốc quá đắt tiền",
+              "Vì pháp luật cấm tặng đồng hồ vào ngày sinh nhật",
+              "Vì mọi người bây giờ không xem giờ nữa"
+            ],
+            "correctAnswer": "Vì '送钟' đồng âm với '送终' (đưa tiễn người mất), là điều kiêng kỵ trong phong tục truyền thống",
+            "explanationVi": "Hiện tượng đồng âm (谐音 xiéyīn) rất quan trọng trong văn hóa tặng quà Hoa ngữ."
+          }
+        },
+        {
+          "id": "b_zh_hsk4_p2_2_ex3",
+          "lessonId": "lesson_zh_hsk4_p2_2",
+          "blockType": "exercise_embed",
+          "orderIndex": 9,
+          "content": {
+            "title": "Bài tập tổng kết HSK 4: Chọn từ điền ngữ cảnh",
+            "prompt": "Điền từ thích hợp: '遇到紧急问题时，先 ___ 下来分析原因，不要冲动做决定。'",
+            "questionType": "single_choice",
+            "options": ["冷静", "误会", "风俗", "法律"],
+            "correctAnswer": "冷静",
+            "explanationVi": "'冷静下来' (bình tĩnh lại) là cụm từ cực kỳ phổ biến ở trình độ HSK 4."
+          }
+        }
+      ]
+    },
+    {
+      "id": "lesson_zh_tocfl_b_p2_1",
+      "unitId": "unit_zh_tocfl_b_2",
+      "languageCode": "zh",
+      "titleVi": "Bài 2 (TOCFL Band B): Phỏng vấn Thực tập, Thuyết trình & Giao tiếp Công sở Đài Loan (履歷、簡報與溝通)",
+      "topicSlug": "zh-tocfl-b-taiwan-career-presentation",
+      "estimatedMinutes": 30,
+      "orderIndex": 2,
+      "isPublished": true,
+      "skillTags": ["vocabulary", "grammar", "reading", "speaking"],
+      "reviewSummaryVi": "Sử dụng thuần thục từ vựng Phồn thể đặc trưng công sở Đài Loan (履歷, 簡報, 企劃, 溝通, 軟體, 資訊) và cấu trúc nhượng bộ 即使……也…… trong bài thi TOCFL Band B.",
+      "learningObjectivesVi": [
+        "Phân biệt chuẩn từ vựng văn phòng Đài Loan (TOCFL) với Đại Lục (HSK): 履歷 vs 简历, 簡報 vs PPT报告, 軟體 vs 软件, 資訊 vs 信息.",
+        "Vận dụng cấu trúc nhượng bộ giả định '即使……也……' (cho dù ... cũng ...) trong lập luận công sở.",
+        "Chuẩn bị nội dung trả lời phỏng vấn học bổng và thực tập bằng tiếng Hoa Phồn thể tự nhiên."
+      ],
+      "blocks": [
+        {
+          "id": "b_zh_tocfl_b_p2_1_intro",
+          "lessonId": "lesson_zh_tocfl_b_p2_1",
+          "blockType": "rich_text",
+          "orderIndex": 1,
+          "content": {
+            "title": "Từ vựng công sở & học thuật đặc trưng tại Đài Loan (TOCFL Band B)",
+            "body": "Sinh viên Việt Nam du học hoặc thực tập tại Đài Loan thường gặp bối rối khi thấy nhiều thuật ngữ công sở khác với giáo trình HSK Đại Lục: người Đài Loan gọi CV là 履歷 (lǚlì), slide thuyết trình là 簡報 (jiǎnbào), đề án là 企劃 (qìhuà), phần mềm là 軟體 (ruǎntǐ) và thông tin là 資訊 (zīxùn). Bài học này tách biệt hoàn toàn hệ TOCFL Band B để bạn tự tin sử dụng chuẩn bối cảnh Đài Loan."
+          }
+        },
+        {
+          "id": "b_zh_tocfl_b_p2_1_vocab",
+          "lessonId": "lesson_zh_tocfl_b_p2_1",
+          "blockType": "vocabulary_spotlight",
+          "orderIndex": 2,
+          "content": {
+            "title": "Từ vựng trọng tâm TOCFL Band B (Chữ Phồn thể Đài Loan)",
+            "words": [
+              { "word": "履歷", "simplified": "履历", "traditional": "履歷", "pronunciation": "lǚlì", "translation": "CV, sơ yếu lý lịch xin việc (lượng từ: 份)", "example": "投遞履歷前記得再次檢查聯絡方式。" },
+              { "word": "簡報", "simplified": "简报", "traditional": "簡報", "pronunciation": "jiǎnbào", "translation": "bài thuyết trình, slide trình chiếu (lượng từ: 份)", "example": "明天的客戶提案會由我負責上台做簡報。" },
+              { "word": "企劃", "simplified": "企划", "traditional": "企劃", "pronunciation": "qìhuà", "translation": "đề án, bản kế hoạch (lượng từ: 份)", "example": "行銷團隊完成了這份新品上市企劃案。" },
+              { "word": "溝通", "simplified": "沟通", "traditional": "溝通", "pronunciation": "gōutōng", "translation": "giao tiếp, trao đổi phối hợp", "example": "跨部門合作最重要的是保持順暢的溝通。" },
+              { "word": "軟體", "simplified": "软件", "traditional": "軟體", "pronunciation": "ruǎntǐ", "translation": "phần mềm (Đài Loan)", "example": "請定期將作業系統與防毒軟體更新到最新版。" },
+              { "word": "資訊", "simplified": "资讯", "traditional": "資訊", "pronunciation": "zīxùn", "translation": "thông tin, công nghệ thông tin (Đài Loan)", "example": "我們需要培養辨別網路資訊真假的能力。" }
+            ]
+          }
+        },
+        {
+          "id": "b_zh_tocfl_b_p2_1_gram",
+          "lessonId": "lesson_zh_tocfl_b_p2_1",
+          "blockType": "grammar_breakdown",
+          "orderIndex": 3,
+          "content": {
+            "title": "Cấu trúc nhượng bộ giả định: 即使……，也…… (Cho dù ... cũng ...)",
+            "explanation": "Khác với 雖然……但是…… (dùng cho sự thật ĐÃ xảy ra), 即使……也…… dùng cho tình huống GIẢ ĐỊNH hoặc mức độ cực đoan để thể hiện quyết tâm hay kết quả không thay đổi.",
+            "table": [
+              { "structure": "即使 + Giả định，也 + Kết quả", "example": "即使一開始工作經驗不多，我也會認真學習完成任務。", "note": "Cho dù ban đầu kinh nghiệm chưa nhiều, tôi cũng sẽ học hỏi nghiêm túc." },
+              { "structure": "So sánh với 雖然……但是……", "example": "雖然今天下大雨，但是大家還是準時到場。", "note": "Sự thật hôm nay ĐÃ mưa to -> dùng 雖然." },
+              { "structure": "Dạng khẩu ngữ tương đương ở Đài Loan", "example": "就算時間很緊，我們也要把簡報做好。", "note": "就算……也…… rất phổ biến trong giao tiếp hằng ngày ở Đài Loan." }
+            ]
+          }
+        },
+        {
+          "id": "b_zh_tocfl_b_p2_1_dlg",
+          "lessonId": "lesson_zh_tocfl_b_p2_1",
+          "blockType": "dialogue",
+          "orderIndex": 4,
+          "content": {
+            "title": "Hội thoại TOCFL Band B: Phỏng vấn thực tập tại công ty công nghệ Đài Bắc",
+            "lines": [
+              { "speaker": "人資主管", "text": "您好，我剛剛看過您的履歷，您在大學時主修資訊管理，還做過校園活動企劃，對嗎？", "translationVi": "Chào bạn, tôi vừa xem qua CV của bạn, ở đại học bạn học chuyên ngành Quản lý Thông tin và từng làm đề án sự kiện trường học, đúng không?" },
+              { "speaker": "玉英", "text": "是的，主管您好。我除了熟悉數據分析軟體之外，也很喜歡跨團隊溝通與企劃執行。", "translationVi": "Dạ vâng, chào anh/chị trưởng phòng. Ngoài việc thành thạo phần mềm phân tích dữ liệu, em cũng rất thích giao tiếp liên nhóm và triển khai đề án." },
+              { "speaker": "人資主管", "text": "我們實習生每個月都需要用中文向客戶做一次簡報，您對中文表達有信心嗎？", "translationVi": "Thực tập sinh bên tôi mỗi tháng đều cần thuyết trình bằng tiếng Hoa trước khách hàng một lần, bạn có tự tin với khả năng diễn đạt tiếng Hoa không?" },
+              { "speaker": "玉英", "text": "我已經通過華語文能力測驗進階級，而且即使遇到比較專業的詞彙，我也會提前查資料並反覆練習。", "translationVi": "Em đã đỗ chứng chỉ TOCFL Band B rồi, hơn nữa cho dù gặp từ vựng chuyên môn khó, em cũng sẽ tra cứu tài liệu trước và luyện tập kỹ." },
+              { "speaker": "人資主管", "text": "非常好！您的態度很積極。我們預計下週三前透過電子郵件通知面試結果。", "translationVi": "Rất tốt! Thái độ của bạn rất tích cực. Chúng tôi dự kiến sẽ gửi email thông báo kết quả phỏng vấn trước thứ Tư tuần sau." },
+              { "speaker": "玉英", "text": "非常感謝您今天抽出時間面試，期待有機會加入貴公司！", "translationVi": "Em vô cùng cảm ơn anh/chị đã dành thời gian phỏng vấn hôm nay, mong có cơ hội gia nhập quý công ty ạ!" }
+            ]
+          }
+        },
+        {
+          "id": "b_zh_tocfl_b_p2_1_read",
+          "lessonId": "lesson_zh_tocfl_b_p2_1",
+          "blockType": "rich_text",
+          "orderIndex": 5,
+          "content": {
+            "title": "Bài đọc hiểu ngắn (閱讀 TOCFL Band B): Chuẩn bị bài thuyết trình ấn tượng",
+            "body": "在台灣的職場與大學課堂上，做簡報是一項非常關鍵的能力。一份優秀的簡報不需要把所有文字都塞進投影片裡，而是應該用清晰的圖表呈現重點資訊，並搭配自然流暢的口語說明。即使聽眾背景不同，只要事前了解他們最關心的問題，就能透過有效溝通贏得信任。"
+          }
+        },
+        {
+          "id": "b_zh_tocfl_b_p2_1_tip",
+          "lessonId": "lesson_zh_tocfl_b_p2_1",
+          "blockType": "tip",
+          "orderIndex": 6,
+          "content": {
+            "title": "Mẹo giao tiếp văn phòng Đài Loan: Xưng hô & phép lịch sự",
+            "text": "Tại Đài Loan, thay vì gọi '经理' quá cứng nhắc, nhân viên hay gọi cấp trên là '主管 (zhǔguǎn)' hoặc 'Họ + 總 / Họ + 經理'. Khi gửi email, câu mở đầu lịch sự chuẩn là '您好' và câu kết thường là '再麻煩您了，謝謝！'."
+          }
+        },
+        {
+          "id": "b_zh_tocfl_b_p2_1_ex1",
+          "lessonId": "lesson_zh_tocfl_b_p2_1",
+          "blockType": "exercise_embed",
+          "orderIndex": 7,
+          "content": {
+            "title": "Bài tập kiểm tra 1: Từ vựng chuẩn Đài Loan (TOCFL)",
+            "prompt": "Tại Đài Loan, thuật ngữ nào dùng để chỉ 'phần mềm máy tính'?",
+            "questionType": "single_choice",
+            "options": ["軟體 (ruǎntǐ)", "硬體 (yìngtǐ)", "捷運 (jiéyùn)", "伴手禮 (bànshǒulǐ)"],
+            "correctAnswer": "軟體 (ruǎntǐ)",
+            "explanationVi": "Đài Loan dùng '軟體' (phần mềm) và '硬體' (phần cứng), khác với Đại Lục dùng '软件 / 硬件'."
+          }
+        },
+        {
+          "id": "b_zh_tocfl_b_p2_1_ex2",
+          "lessonId": "lesson_zh_tocfl_b_p2_1",
+          "blockType": "exercise_embed",
+          "orderIndex": 8,
+          "content": {
+            "title": "Bài tập kiểm tra 2: Cấu trúc 即使……也……",
+            "prompt": "Điền cặp liên từ phù hợp: '___ 明天突然下大雨，這場社區志工活動 ___ 會改在室內照常舉行。'",
+            "questionType": "single_choice",
+            "options": ["即使 …… 也", "因為 …… 所以", "不但 …… 而且", "只要 …… 就"],
+            "correctAnswer": "即使 …… 也",
+            "explanationVi": "Mệnh đề đầu là giả định nhượng bộ ('cho dù ngày mai đột ngột mưa lớn'), vế sau kết quả không đổi ('cũng vẫn tổ chức trong nhà') -> dùng '即使……也'."
+          }
+        },
+        {
+          "id": "b_zh_tocfl_b_p2_1_ex3",
+          "lessonId": "lesson_zh_tocfl_b_p2_1",
+          "blockType": "exercise_embed",
+          "orderIndex": 9,
+          "content": {
+            "title": "Bài tập tổng kết TOCFL Band B: Đọc hiểu kỹ năng thuyết trình",
+            "prompt": "Theo đoạn đọc hiểu, một bài thuyết trình (簡報) xuất sắc nên được thiết kế như thế nào?",
+            "questionType": "single_choice",
+            "options": [
+              "Dùng biểu đồ rõ ràng nêu thông tin trọng tâm kết hợp lời trình bày tự nhiên",
+              "Chép toàn bộ văn bản dài vào từng trang slide càng nhiều chữ càng tốt",
+              "Không cần quan tâm khán giả đang muốn nghe điều gì",
+              "Chỉ đọc nguyên văn slide mà không giao tiếp với người nghe"
+            ],
+            "correctAnswer": "Dùng biểu đồ rõ ràng nêu thông tin trọng tâm kết hợp lời trình bày tự nhiên",
+            "explanationVi": "Bài đọc nhấn mạnh: '用清晰的圖表呈現重點資訊，並搭配自然流暢的口語說明'."
+          }
+        }
+      ]
+    }
+  ]
+}

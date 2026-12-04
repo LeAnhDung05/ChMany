@@ -4,7 +4,10 @@ import {
   SEED_QUESTIONS,
   SEED_LESSONS,
 } from "@/lib/db/seed-data";
-import type { LanguageCode } from "@/types";
+import { ALL_CENTRAL_PUBLISHED_VOCABULARY } from "@/lib/db/central-vocabulary-data";
+import { PHASE2_EXPANSION_LESSONS } from "@/lib/db/phase2-curriculum-data";
+import { inferVocabularyDifficultyTier } from "@/lib/vocabulary/vocab-quality-validator";
+import type { LanguageCode, VocabularyDifficultyTier, VocabularyItem } from "@/types";
 import { validateSentenceOrderAnswer } from "@/lib/grammar/german-word-order";
 
 export type PracticeExerciseMode =
@@ -18,7 +21,17 @@ export type PracticeExerciseMode =
   | "vocab_recognition"
   | "grammar_choice"
   | "listening_comprehension"
-  | "sentence_construction";
+  | "sentence_construction"
+  | "true_false"
+  | "vocab_matching";
+
+export type PracticeSkillFilter =
+  | "all"
+  | "vocabulary"
+  | "grammar"
+  | "listening"
+  | "reading"
+  | "writing";
 
 export interface PracticeModeMeta {
   id: PracticeExerciseMode;
@@ -94,11 +107,25 @@ export const PRACTICE_MODES: PracticeModeMeta[] = [
     descriptionVi: "Lắp ráp câu hoàn chỉnh từ các cụm từ cho sẵn theo ngữ cảnh tiếng Việt.",
     skill: "writing",
   },
+  {
+    id: "true_false",
+    titleVi: "11. Đúng / Sai (Richtig / Falsch)",
+    descriptionVi: "Kiểm tra nhanh độ chính xác của nghĩa từ, quán từ hoặc câu ví dụ thực tế.",
+    skill: "reading",
+  },
+  {
+    id: "vocab_matching",
+    titleVi: "12. Ghép từ với nghĩa chuẩn",
+    descriptionVi: "Liên kết nhanh từ vựng mục tiêu (kèm IPA/Pinyin) với định nghĩa tiếng Việt tương ứng.",
+    skill: "vocabulary",
+  },
 ];
 
 export interface GeneratedPracticeItem {
   id: string;
   languageCode?: LanguageCode;
+  difficultyTier?: VocabularyDifficultyTier;
+  levelCode?: string;
   mode: Exclude<PracticeExerciseMode, "mixed">;
   skill: "vocabulary" | "grammar" | "listening" | "reading" | "writing";
   topicLabel: string;
@@ -111,6 +138,38 @@ export interface GeneratedPracticeItem {
   correctAnswer: string;
   acceptedAnswers?: string[];
   explanationVi: string;
+}
+
+function getUnifiedPracticeVocabulary(language: LanguageCode): VocabularyItem[] {
+  const seen = new Set<string>();
+  const merged: VocabularyItem[] = [];
+  for (const item of [...ALL_CENTRAL_PUBLISHED_VOCABULARY, ...SEED_VOCABULARY]) {
+    if (item.languageCode !== language || item.isPublished === false) continue;
+    if (seen.has(item.id)) continue;
+    seen.add(item.id);
+    merged.push({
+      ...item,
+      difficultyTier: inferVocabularyDifficultyTier(item),
+    });
+  }
+  return merged;
+}
+
+export function getAvailablePracticeTopics(
+  language: LanguageCode,
+  levelCode?: string
+): { topic: string; count: number }[] {
+  const counts = new Map<string, number>();
+  const vocab = getUnifiedPracticeVocabulary(language);
+  for (const v of vocab) {
+    if (levelCode && levelCode !== "all" && !matchesLevel(v.levelCode, levelCode)) continue;
+    const topic = v.topic?.trim();
+    if (!topic) continue;
+    counts.set(topic, (counts.get(topic) || 0) + 1);
+  }
+  return Array.from(counts.entries())
+    .map(([topic, count]) => ({ topic, count }))
+    .sort((a, b) => b.count - a.count || a.topic.localeCompare(b.topic, "vi"));
 }
 
 function shuffle<T>(arr: T[]): T[] {
@@ -179,8 +238,8 @@ function tokenizeSentence(sentence: string, language: LanguageCode): string[] {
 function matchesLevel(itemLevel: string | undefined, targetLevel: string): boolean {
   if (!targetLevel || targetLevel === "all") return true;
   if (!itemLevel) return true;
-  const a = itemLevel.toUpperCase().trim();
-  const b = targetLevel.toUpperCase().trim();
+  const a = itemLevel.toUpperCase().trim().replace(/^HSK\s*/i, "");
+  const b = targetLevel.toUpperCase().trim().replace(/^HSK\s*/i, "");
   return a === b || a.startsWith(b) || b.startsWith(a);
 }
 
@@ -189,12 +248,43 @@ export function generatePracticeSession(params: {
   levelCode: string;
   mode: PracticeExerciseMode;
   count: number;
+  topic?: string;
+  skill?: PracticeSkillFilter;
+  difficulty?: VocabularyDifficultyTier | "all";
+  prioritizeTopics?: string[];
 }): GeneratedPracticeItem[] {
-  const { language, levelCode, mode, count } = params;
+  const { language, levelCode, mode, count, topic, skill = "all", difficulty = "all", prioritizeTopics = [] } = params;
 
-  const allLangVocab = SEED_VOCABULARY.filter((v) => v.languageCode === language);
-  const levelVocab = allLangVocab.filter((v) => matchesLevel(v.levelCode, levelCode));
-  const vocabPool = levelVocab.length >= 6 ? levelVocab : allLangVocab;
+  const allLangVocab = getUnifiedPracticeVocabulary(language);
+  let filteredVocab = allLangVocab.filter((v) => matchesLevel(v.levelCode, levelCode));
+  if (topic && topic !== "all") {
+    const topicMatched = filteredVocab.filter(
+      (v) => (v.topic || "").trim().toLowerCase() === topic.trim().toLowerCase()
+    );
+    if (topicMatched.length >= 3) {
+      filteredVocab = topicMatched;
+    } else {
+      const allTopicMatched = allLangVocab.filter(
+        (v) => (v.topic || "").trim().toLowerCase() === topic.trim().toLowerCase()
+      );
+      if (allTopicMatched.length >= 3) filteredVocab = allTopicMatched;
+    }
+  }
+  if (difficulty && difficulty !== "all") {
+    const diffMatched = filteredVocab.filter((v) => inferVocabularyDifficultyTier(v) === difficulty);
+    if (diffMatched.length >= 4) {
+      filteredVocab = diffMatched;
+    }
+  }
+  if (prioritizeTopics.length > 0) {
+    const weakSet = new Set(prioritizeTopics.map((t) => t.toLowerCase()));
+    const weakMatched = filteredVocab.filter((v) => weakSet.has((v.topic || "").toLowerCase()));
+    if (weakMatched.length >= 3) {
+      const rest = filteredVocab.filter((v) => !weakSet.has((v.topic || "").toLowerCase()));
+      filteredVocab = [...weakMatched, ...rest];
+    }
+  }
+  const vocabPool = filteredVocab.length >= 4 ? filteredVocab : allLangVocab;
 
   const allLangGrammar = SEED_GRAMMAR.filter((g) => g.languageCode === language);
   const levelGrammar = allLangGrammar.filter((g) => matchesLevel(g.levelCode, levelCode));
@@ -204,7 +294,7 @@ export function generatePracticeSession(params: {
   const levelQuestions = allLangQuestions.filter((q) => matchesLevel(q.levelCode, levelCode));
   const questionPool = levelQuestions.length >= 3 ? levelQuestions : allLangQuestions;
 
-  const langLessons = SEED_LESSONS.filter(
+  const langLessons = [...SEED_LESSONS, ...PHASE2_EXPANSION_LESSONS].filter(
     (l) => l.languageCode === language || l.id.includes(language === "de" ? "_de_" : "_zh_")
   );
 
@@ -529,16 +619,107 @@ export function generatePracticeSession(params: {
       });
   };
 
+  // 11. True / False (Richtig / Falsch)
+  const makeTrueFalse = () => {
+    const picked = shuffle(vocabPool).slice(0, count + 2);
+    picked.forEach((v, idx) => {
+      const isTrueStatement = idx % 2 === 0;
+      let shownMeaning = v.translationVi;
+      if (!isTrueStatement) {
+        const fake = shuffle(
+          allLangVocab.filter((o) => o.id !== v.id && o.translationVi !== v.translationVi)
+        )[0];
+        if (!fake) return;
+        shownMeaning = fake.translationVi;
+      }
+      const correctLabel = isTrueStatement ? "Đúng" : "Sai";
+      candidates.push({
+        id: `prac_tf_${v.id}_${idx}`,
+        mode: "true_false",
+        skill: "reading",
+        difficultyTier: inferVocabularyDifficultyTier(v),
+        levelCode: v.levelCode,
+        topicLabel: v.topic || "Đúng / Sai",
+        promptVi: `Nhận định sau Đúng hay Sai? "${v.word}"${
+          v.zhPinyin ? ` (${v.zhPinyin})` : v.pronunciation ? ` (${v.pronunciation})` : ""
+        } có nghĩa là "${shownMeaning}".`,
+        passageText: v.exampleSentence ? `Ví dụ: ${v.exampleSentence}` : undefined,
+        audioText: v.word,
+        inputType: "choice",
+        options: ["Đúng", "Sai"],
+        correctAnswer: correctLabel,
+        explanationVi: isTrueStatement
+          ? `Chính xác! "${v.word}" nghĩa là "${v.translationVi}".`
+          : `Sai! "${v.word}" thực tế có nghĩa là "${v.translationVi}", không phải "${shownMeaning}".`,
+      });
+    });
+  };
+
+  // 12. Vocabulary Matching (Pair matching with context)
+  const makeVocabMatching = () => {
+    const picked = shuffle(vocabPool).slice(0, count + 2);
+    picked.forEach((v, idx) => {
+      const distractors = shuffle(
+        allLangVocab.filter((o) => o.id !== v.id && o.word !== v.word && o.translationVi !== v.translationVi)
+      ).slice(0, 3);
+      if (distractors.length < 3) return;
+      const targetWordFormatted = `${v.word}${v.zhPinyin ? ` (${v.zhPinyin})` : v.pronunciationIpa ? ` ${v.pronunciationIpa}` : ""}`;
+      const options = shuffle([
+        targetWordFormatted,
+        ...distractors.map(
+          (d) =>
+            `${d.word}${d.zhPinyin ? ` (${d.zhPinyin})` : d.pronunciationIpa ? ` ${d.pronunciationIpa}` : ""}`
+        ),
+      ]);
+      candidates.push({
+        id: `prac_vm_${v.id}_${idx}`,
+        mode: "vocab_matching",
+        skill: "vocabulary",
+        difficultyTier: inferVocabularyDifficultyTier(v),
+        levelCode: v.levelCode,
+        topicLabel: v.topic || "Ghép từ với nghĩa",
+        promptVi: `Ghép nghĩa tiếng Việt "${v.translationVi}" với từ ${
+          language === "de" ? "tiếng Đức" : "tiếng Trung"
+        } tương ứng:`,
+        audioText: v.word,
+        inputType: "choice",
+        options,
+        correctAnswer: targetWordFormatted,
+        explanationVi: `"${v.translationVi}" ghép đúng với ${targetWordFormatted}.${
+          v.exampleSentence ? ` Ví dụ: ${v.exampleSentence}` : ""
+        }`,
+      });
+    });
+  };
+
   if (mode === "mixed") {
-    makeVocabRecognition();
-    makeGrammarChoice();
-    makeSentenceTiles("sentence_order");
-    makeFillInBlank();
-    makeListeningComprehension();
-    makeTranslation();
-    makeReadingCloze();
+    if (skill === "all" || skill === "vocabulary") {
+      makeVocabRecognition();
+      makeVocabMatching();
+      makeFillInBlank();
+    }
+    if (skill === "all" || skill === "grammar") {
+      makeGrammarChoice();
+      makeSentenceTiles("sentence_order");
+    }
+    if (skill === "all" || skill === "listening") {
+      makeListeningComprehension();
+      if (skill === "listening") makeListeningDictation();
+    }
+    if (skill === "all" || skill === "writing") {
+      makeTranslation();
+      if (skill === "writing") makeSentenceTiles("sentence_construction");
+    }
+    if (skill === "all" || skill === "reading") {
+      makeReadingCloze();
+      makeTrueFalse();
+    }
   } else if (mode === "vocab_recognition") {
     makeVocabRecognition();
+  } else if (mode === "vocab_matching") {
+    makeVocabMatching();
+  } else if (mode === "true_false") {
+    makeTrueFalse();
   } else if (mode === "fill_in_blank") {
     makeFillInBlank();
   } else if (mode === "sentence_order") {
@@ -551,7 +732,7 @@ export function generatePracticeSession(params: {
     makeDialogueOrder();
   } else if (mode === "reading_cloze") {
     makeReadingCloze();
-    makeVocabRecognition();
+    makeTrueFalse();
   } else if (mode === "translation") {
     makeTranslation();
   } else if (mode === "grammar_choice") {

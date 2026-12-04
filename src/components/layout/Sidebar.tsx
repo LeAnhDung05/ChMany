@@ -6,6 +6,7 @@ import { siteConfig } from "@/config/site";
 import { useAuthStore } from "@/stores/auth-store";
 import { useRouteLanguage } from "@/hooks/use-route-language";
 import { Button } from "@/components/ui/button";
+import { UserAvatar } from "@/components/shared/UserAvatar";
 import {
   LayoutDashboard,
   GraduationCap,
@@ -85,6 +86,27 @@ export function Sidebar() {
 
   return (
     <aside className="hidden lg:flex w-64 flex-col border-r border-border bg-white p-4 shrink-0 min-h-[calc(100vh-4rem)]">
+      {/* Compact Learner Profile Chip with Vietnamese Initials Avatar */}
+      {user && (
+        <Link
+          href="/profile"
+          className="mb-3 flex items-center gap-2.5 rounded-xl border border-slate-200 bg-white px-2.5 py-2 hover:bg-slate-50 transition-colors"
+        >
+          <UserAvatar
+            fullName={user.fullName}
+            email={user.email}
+            avatarUrl={user.avatarUrl}
+            className="h-9 w-9 shrink-0"
+          />
+          <div className="min-w-0 flex-1">
+            <p className="truncate text-xs font-bold text-slate-900">
+              {user.fullName || user.email}
+            </p>
+            <p className="truncate text-[10px] text-slate-500">Hồ sơ & Cài đặt</p>
+          </div>
+        </Link>
+      )}
+
       {/* Language Indicator & Quick Switcher */}
       <div className="mb-4 rounded-xl border border-slate-200 bg-slate-50/80 p-3">
         <div className="flex items-center justify-between gap-2 text-xs text-slate-500 mb-2">

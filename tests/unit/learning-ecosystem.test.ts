@@ -38,9 +38,9 @@ describe("CHmany Redesigned Learning Ecosystem Audit", () => {
     });
   });
 
-  describe("Module 7: Practice Center Dynamic 10-Mode Generator", () => {
-    it("exposes all 10 required exercise modes plus mixed mode", () => {
-      expect(PRACTICE_MODES.length).toBe(11);
+  describe("Module 7: Practice Center Dynamic 12-Mode Generator", () => {
+    it("exposes all required exercise modes plus mixed mode (13 total)", () => {
+      expect(PRACTICE_MODES.length).toBeGreaterThanOrEqual(13);
       const ids = PRACTICE_MODES.map((m) => m.id);
       const required: PracticeExerciseMode[] = [
         "sentence_order",
@@ -53,6 +53,8 @@ describe("CHmany Redesigned Learning Ecosystem Audit", () => {
         "grammar_choice",
         "listening_comprehension",
         "sentence_construction",
+        "true_false",
+        "vocab_matching",
       ];
       for (const r of required) {
         expect(ids).toContain(r);

@@ -20,6 +20,7 @@ import {
   type PersistenceStatusInfo,
 } from "@/components/shared/PersistenceStatusBanner";
 import { TodayLearningPanel } from "@/components/learning-loop/TodayLearningPanel";
+import { UserAvatar } from "@/components/shared/UserAvatar";
 import { AudioPronounceButton } from "@/components/ui/audio-pronounce-button";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
@@ -502,9 +503,18 @@ export default function StudentDashboardPage() {
                 Mục tiêu: {PURPOSE_LABELS[studyPlan.learningPurpose] ?? "Giao tiếp"} ({studyPlan.dailyMinutes} phút/ngày)
               </Badge>
             </div>
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-              Xin chào, {user?.fullName || `Học viên ${siteConfig.name}`}
-            </h1>
+            <div className="flex items-center gap-3">
+              <UserAvatar
+                fullName={user?.fullName}
+                email={user?.email}
+                avatarUrl={user?.avatarUrl}
+                className="h-11 w-11 shrink-0"
+                fallbackClassName="text-sm"
+              />
+              <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+                Xin chào, {user?.fullName || `Học viên ${siteConfig.name}`}
+              </h1>
+            </div>
             <p className="text-xs text-slate-600">
               {stats.dueWords > 0
                 ? `Hôm nay bạn có ${stats.dueWords} từ vựng đến hạn ôn tập và bài học "${nextLessonInfo.title}" đang chờ.`
