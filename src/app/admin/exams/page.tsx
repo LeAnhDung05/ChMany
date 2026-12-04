@@ -95,6 +95,18 @@ export default function AdminExamsPage() {
     }
   };
 
+  const handleTogglePublish = async (exam: Examination) => {
+    const nextPublished = !exam.isPublished;
+    const { exam: updated } = await browserAdminClient.updateExamination(exam.id, {
+      ...exam,
+      isPublished: nextPublished,
+      editorialStatus: nextPublished ? "published" : "draft",
+    });
+    if (updated) {
+      setExams(exams.map((e) => (e.id === updated.id ? updated : e)));
+    }
+  };
+
   const handleDelete = async (id: string) => {
     if (confirm("Bạn có chắc chắn muốn xóa đề thi thử này khỏi hệ thống?")) {
       await browserAdminClient.deleteResource("exam", id);
@@ -173,10 +185,19 @@ export default function AdminExamsPage() {
                       <span className="text-emerald-700">{exam.passingScore}</span> / {exam.totalScore}
                     </td>
                     <td className="p-3.5">
-                      <span className="inline-flex items-center gap-1 text-emerald-700 font-semibold">
+                      <button
+                        type="button"
+                        onClick={() => void handleTogglePublish(exam)}
+                        className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[11px] font-semibold transition-colors ${
+                          exam.isPublished
+                            ? "bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
+                            : "bg-amber-50 text-amber-700 hover:bg-amber-100"
+                        }`}
+                        title="Nhấn để chuyển đổi giữa Xuất bản và Bản nháp"
+                      >
                         <CheckCircle2 className="h-3 w-3" />
                         <span>{exam.isPublished ? "Xuất bản" : "Bản nháp"}</span>
-                      </span>
+                      </button>
                     </td>
                     <td className="p-3.5 px-6 text-right space-x-1">
                       <Button

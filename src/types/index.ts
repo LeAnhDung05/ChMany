@@ -426,6 +426,10 @@ export interface Examination {
   sections?: ExaminationSection[];
   materialOrigin?: "official_specification" | "original_practice";
   disclaimerVi?: string;
+  editorialStatus?: ContentEditorialStatus;
+  contentVersion?: string;
+  sourceOrigin?: string;
+  updatedAt?: string;
 }
 
 export interface ExaminationSection {

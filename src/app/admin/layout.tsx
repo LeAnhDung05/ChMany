@@ -107,6 +107,12 @@ const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
         icon: ImageIcon,
         allowedRoles: EDITORIAL_ROLES,
       },
+      {
+        title: "Quản trị Phiên bản & CMS",
+        href: "/admin/content-governance",
+        icon: ShieldCheck,
+        allowedRoles: PORTAL_ROLES,
+      },
     ],
   },
   {

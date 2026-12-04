@@ -600,7 +600,7 @@ class ChManyRepository {
   }
 
   async updateContentEditorialStatus(
-    entityType: "course" | "unit" | "lesson" | "vocabulary" | "grammar" | "question",
+    entityType: "course" | "unit" | "lesson" | "vocabulary" | "grammar" | "question" | "exam",
     entityId: string,
     targetStatus: ContentEditorialStatus,
     reviewerRole?: UserRole
@@ -639,6 +639,11 @@ class ChManyRepository {
       if (!q) throw new Error("Không tìm thấy câu hỏi");
       q.editorialStatus = targetStatus;
       q.isPublished = targetStatus === "published";
+    } else if (entityType === "exam") {
+      const exam = this.examinations.find((item) => item.id === entityId);
+      if (!exam) throw new Error("Không tìm thấy đề thi");
+      exam.editorialStatus = targetStatus;
+      exam.isPublished = targetStatus === "published";
     }
 
     return { success: true, messageVi: `Đã cập nhật trạng thái biên tập thành '${targetStatus}'.` };
@@ -1088,6 +1093,30 @@ class ChManyRepository {
 
   public getCatalogExaminationsSnapshot(): Examination[] {
     return this.examinations;
+  }
+
+  public getCmsCatalogSnapshot() {
+    const unitCourseMap = new Map<string, Course>();
+    for (const unit of this.units) {
+      const course = this.courses.find((c) => c.id === unit.courseId);
+      if (course) unitCourseMap.set(unit.id, course);
+    }
+
+    const enrichedLessons = this.lessons.map((lesson) => {
+      if (lesson.languageCode) return lesson;
+      const course = unitCourseMap.get(lesson.unitId);
+      return course ? { ...lesson, languageCode: course.languageCode } : lesson;
+    });
+
+    return {
+      courses: this.courses,
+      units: this.units,
+      lessons: enrichedLessons,
+      vocabulary: this.vocabulary,
+      grammar: this.grammar,
+      questions: this.questions,
+      exams: this.examinations,
+    };
   }
 
   private getServerAdapter(): SupabaseLearningAdapter {
