@@ -1,14 +1,51 @@
 /**
- * Browser speech synthesis for pronunciation support.
- * No recorded or licensed studio voice is currently configured.
+ * Hybrid Audio Engine for ChMany:
+ * - Primary: Gemini Neural TTS (/api/tts) with Supabase Storage CDN cache + local session cache.
+ * - Automatic Fallback: Browser Web Speech API (offline / rate-limit / unconfigured fallback).
  */
 
-export type VoiceEngineType = "browser_speech";
+export type VoiceEngineType = "gemini_tts" | "browser_speech";
 export type VoiceGenderPreference = "female" | "male" | "auto";
+export type GeminiVoiceName = "Kore" | "Aoede" | "Puck" | "Charon";
+
+export interface GeminiVoiceOption {
+  name: GeminiVoiceName;
+  gender: "female" | "male";
+  labelVi: string;
+  shortDescVi: string;
+}
+
+export const GEMINI_VOICE_OPTIONS: readonly GeminiVoiceOption[] = [
+  {
+    name: "Kore",
+    gender: "female",
+    labelVi: "Kore · Nữ chuẩn (Khuyên dùng)",
+    shortDescVi: "Trong trẻo, rõ âm cuối tiếng Đức & thanh điệu tiếng Trung.",
+  },
+  {
+    name: "Aoede",
+    gender: "female",
+    labelVi: "Aoede · Nữ ấm áp & êm dịu",
+    shortDescVi: "Nhẹ nhàng, tự nhiên, rất dễ nghe cho bài đọc dài.",
+  },
+  {
+    name: "Puck",
+    gender: "male",
+    labelVi: "Puck · Nam tự nhiên",
+    shortDescVi: "Thân thiện, gần gũi cho hội thoại giao tiếp hằng ngày.",
+  },
+  {
+    name: "Charon",
+    gender: "male",
+    labelVi: "Charon · Nam trầm ấm",
+    shortDescVi: "Trầm ổn, rõ ràng cho luyện nghe B1–C2 & HSK 5–6.",
+  },
+] as const;
 
 export interface AudioPreferences {
   voiceEngine: VoiceEngineType;
   gender: VoiceGenderPreference;
+  geminiVoice: GeminiVoiceName;
   speed: number; // 0.75 | 0.85 | 1.0 | 1.25
   preferredVoiceName?: string;
 }
@@ -20,9 +57,10 @@ export interface SpeechOptions {
   variant?: "standard" | "taiwan"; // For Chinese: "standard" -> zh-CN, "taiwan" -> zh-TW
   voiceEngine?: VoiceEngineType;
   gender?: VoiceGenderPreference;
+  geminiVoice?: GeminiVoiceName;
   onStart?: () => void;
   onEnd?: () => void;
-  onError?: (err: any) => void;
+  onError?: (err: unknown) => void;
 }
 
 export interface CategorizedVoice {
@@ -37,10 +75,25 @@ export interface CategorizedVoice {
 const PREFERENCES_STORAGE_KEY = "chmany_audio_preferences";
 
 export const DEFAULT_AUDIO_PREFERENCES: AudioPreferences = {
-  voiceEngine: "browser_speech",
+  voiceEngine: "gemini_tts",
   gender: "female",
+  geminiVoice: "Kore",
   speed: 1.0,
 };
+
+// Client-side session cache so replaying any word/sentence is instant (0 network calls)
+const clientAudioCache = new Map<string, string>();
+let activeAudioElement: HTMLAudioElement | null = null;
+let activeAbortController: AbortController | null = null;
+let activePlaybackToken = 0;
+
+function isValidGeminiVoice(value: unknown): value is GeminiVoiceName {
+  return value === "Kore" || value === "Aoede" || value === "Puck" || value === "Charon";
+}
+
+function isValidEngine(value: unknown): value is VoiceEngineType {
+  return value === "gemini_tts" || value === "browser_speech";
+}
 
 /**
  * Gets user audio preferences from localStorage or default
@@ -51,7 +104,16 @@ export function getAudioPreferences(): AudioPreferences {
     const raw = localStorage.getItem(PREFERENCES_STORAGE_KEY);
     if (raw) {
       const stored = JSON.parse(raw) as Partial<AudioPreferences>;
-      return { ...DEFAULT_AUDIO_PREFERENCES, ...stored, voiceEngine: "browser_speech" };
+      return {
+        ...DEFAULT_AUDIO_PREFERENCES,
+        ...stored,
+        voiceEngine: isValidEngine(stored.voiceEngine)
+          ? stored.voiceEngine
+          : DEFAULT_AUDIO_PREFERENCES.voiceEngine,
+        geminiVoice: isValidGeminiVoice(stored.geminiVoice)
+          ? stored.geminiVoice
+          : DEFAULT_AUDIO_PREFERENCES.geminiVoice,
+      };
     }
   } catch {
     // Ignore storage parse errors
@@ -64,11 +126,20 @@ export function getAudioPreferences(): AudioPreferences {
  */
 export function setAudioPreferences(updates: Partial<AudioPreferences>): AudioPreferences {
   const current = getAudioPreferences();
-  const updated = { ...current, ...updates };
+  const updated: AudioPreferences = {
+    ...current,
+    ...updates,
+    voiceEngine: isValidEngine(updates.voiceEngine) ? updates.voiceEngine : current.voiceEngine,
+    geminiVoice: isValidGeminiVoice(updates.geminiVoice)
+      ? updates.geminiVoice
+      : current.geminiVoice,
+  };
   if (typeof window !== "undefined") {
     try {
       localStorage.setItem(PREFERENCES_STORAGE_KEY, JSON.stringify(updated));
-      window.dispatchEvent(new CustomEvent("chmany_audio_preferences_changed", { detail: updated }));
+      window.dispatchEvent(
+        new CustomEvent("chmany_audio_preferences_changed", { detail: updated })
+      );
     } catch {
       // Ignore storage write errors
     }
@@ -77,20 +148,43 @@ export function setAudioPreferences(updates: Partial<AudioPreferences>): AudioPr
 }
 
 export function isSpeechSupported(): boolean {
-  return typeof window !== "undefined" && "speechSynthesis" in window;
+  if (typeof window === "undefined") return false;
+  return typeof Audio !== "undefined" || "speechSynthesis" in window;
 }
 
 /**
- * Stops browser speech synthesis.
+ * Stops both active Gemini HTMLAudioElement and browser Web Speech synthesis,
+ * and cancels any in-flight TTS fetch request.
  */
 export function stopSpeech(): void {
-  if (typeof window !== "undefined") {
-    if ("speechSynthesis" in window) {
-      try {
-        window.speechSynthesis.cancel();
-      } catch {
-        // Ignore
-      }
+  activePlaybackToken += 1;
+
+  if (activeAbortController) {
+    try {
+      activeAbortController.abort();
+    } catch {
+      // Ignore abort errors
+    }
+    activeAbortController = null;
+  }
+
+  if (activeAudioElement) {
+    try {
+      activeAudioElement.pause();
+      activeAudioElement.currentTime = 0;
+      activeAudioElement.onended = null;
+      activeAudioElement.onerror = null;
+    } catch {
+      // Ignore audio pause errors
+    }
+    activeAudioElement = null;
+  }
+
+  if (typeof window !== "undefined" && "speechSynthesis" in window) {
+    try {
+      window.speechSynthesis.cancel();
+    } catch {
+      // Ignore
     }
   }
 }
@@ -103,7 +197,10 @@ export function cleanTextForSpeech(text: string): string {
   if (!text) return "";
   return text
     // Remove text in parentheses containing Vietnamese characters (e.g. "(cái bàn)", "(phụ nữ)")
-    .replace(/\([^)]*[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ][^)]*\)/gi, "")
+    .replace(
+      /\([^)]*[àáạảãâầấậẩẫăằắặẳẵèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ][^)]*\)/gi,
+      ""
+    )
     // Remove IPA pronunciation brackets like [tɪʃ]
     .replace(/\[[^\]]*\]/g, "")
     // Remove Pinyin tone guides in parentheses when preceded by Hanzi
@@ -116,20 +213,21 @@ export function cleanTextForSpeech(text: string): string {
 }
 
 /**
- * Categorizes a voice to detect gender and neural quality
+ * Categorizes a browser voice to detect gender and neural quality
  */
 export function categorizeVoice(v: SpeechSynthesisVoice): CategorizedVoice {
   const nameLower = v.name.toLowerCase();
   let gender: "female" | "male" | "unknown" = "unknown";
 
-  // Female voice markers
   if (
     /female|katja|anna|helena|marlene|vicki|ting-ting|xiaoxiao|xiaoyi|meijia|hsiaochen|yating|zhiyu|huihui|siri/i.test(
       nameLower
     )
   ) {
     gender = "female";
-  } else if (/male|conrad|yannick|martin|hans|stefan|yunxi|kangkang|yunjhe|danny/i.test(nameLower)) {
+  } else if (
+    /male|conrad|yannick|martin|hans|stefan|yunxi|kangkang|yunjhe|danny/i.test(nameLower)
+  ) {
     gender = "male";
   }
 
@@ -208,23 +306,22 @@ export function playBrowserSpeech(
 
       let selectedVoice: SpeechSynthesisVoice | undefined;
 
-      // 1. Try to find user preferred voice by name
       if (prefs.preferredVoiceName) {
         selectedVoice = matchingVoices.find((v) => v.name === prefs.preferredVoiceName);
       }
 
-      // 2. Filter by gender if preferred
       if (!selectedVoice && targetGender !== "auto") {
-        selectedVoice = matchingVoices.find((v) => {
-          const cat = categorizeVoice(v);
-          return cat.gender === targetGender && cat.isNeural;
-        }) || matchingVoices.find((v) => {
-          const cat = categorizeVoice(v);
-          return cat.gender === targetGender;
-        });
+        selectedVoice =
+          matchingVoices.find((v) => {
+            const cat = categorizeVoice(v);
+            return cat.gender === targetGender && cat.isNeural;
+          }) ||
+          matchingVoices.find((v) => {
+            const cat = categorizeVoice(v);
+            return cat.gender === targetGender;
+          });
       }
 
-      // 3. Fallback to best neural / natural voice
       if (!selectedVoice) {
         selectedVoice = matchingVoices.find((v) =>
           /natural|google|premium|neural|siri|katja|xiaoxiao|anna|ting-ting|yannick/i.test(v.name)
@@ -255,8 +352,166 @@ export function playBrowserSpeech(
   }
 }
 
+function playAudioSrc(
+  src: string,
+  rate: number,
+  token: number,
+  onEnd?: () => void,
+  options?: Partial<SpeechOptions>,
+  fallbackToBrowser?: () => void
+) {
+  if (token !== activePlaybackToken) return;
+  try {
+    const audio = new Audio(src);
+    audio.playbackRate = Math.max(0.5, Math.min(2.0, rate));
+    activeAudioElement = audio;
+
+    audio.onplay = () => {
+      if (token === activePlaybackToken && options?.onStart) {
+        options.onStart();
+      }
+    };
+
+    audio.onended = () => {
+      if (activeAudioElement === audio) {
+        activeAudioElement = null;
+      }
+      if (token === activePlaybackToken) {
+        if (onEnd) onEnd();
+        if (options?.onEnd) options.onEnd();
+      }
+    };
+
+    audio.onerror = () => {
+      if (activeAudioElement === audio) {
+        activeAudioElement = null;
+      }
+      if (token === activePlaybackToken && fallbackToBrowser) {
+        fallbackToBrowser();
+      } else if (token === activePlaybackToken) {
+        if (onEnd) onEnd();
+      }
+    };
+
+    const playPromise = audio.play();
+    if (playPromise && typeof playPromise.catch === "function") {
+      playPromise.catch(() => {
+        if (activeAudioElement === audio) {
+          activeAudioElement = null;
+        }
+        if (token === activePlaybackToken && fallbackToBrowser) {
+          fallbackToBrowser();
+        } else if (token === activePlaybackToken) {
+          if (onEnd) onEnd();
+        }
+      });
+    }
+  } catch {
+    if (token === activePlaybackToken && fallbackToBrowser) {
+      fallbackToBrowser();
+    } else if (onEnd) {
+      onEnd();
+    }
+  }
+}
+
+function playGeminiNeuralSpeech(
+  cleanedText: string,
+  language: "de" | "zh",
+  rate: number,
+  onEnd?: () => void,
+  options?: Partial<SpeechOptions>
+): boolean {
+  if (typeof window === "undefined" || typeof Audio === "undefined") {
+    return playBrowserSpeech(cleanedText, language, rate, onEnd, options);
+  }
+
+  stopSpeech();
+  const token = activePlaybackToken;
+
+  const prefs = getAudioPreferences();
+  const variant = options?.variant ?? "standard";
+  const gender = options?.gender ?? prefs.gender;
+  const voiceName: GeminiVoiceName =
+    options?.geminiVoice ??
+    (options?.gender === "male" && prefs.geminiVoice === "Kore" ? "Puck" : prefs.geminiVoice);
+
+  const cacheKey = `${language}|${variant}|${voiceName}|${cleanedText}`;
+  const fallbackToBrowser = () => {
+    playBrowserSpeech(cleanedText, language, rate, onEnd, options);
+  };
+
+  const cachedSrc = clientAudioCache.get(cacheKey);
+  if (cachedSrc) {
+    playAudioSrc(cachedSrc, rate, token, onEnd, options, fallbackToBrowser);
+    return true;
+  }
+
+  const controller = new AbortController();
+  activeAbortController = controller;
+
+  void fetch("/api/tts", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    signal: controller.signal,
+    body: JSON.stringify({
+      text: cleanedText.slice(0, 1200),
+      language,
+      variant,
+      voiceName,
+      gender,
+    }),
+  })
+    .then(async (res) => {
+      if (token !== activePlaybackToken) return;
+      if (!res.ok) {
+        fallbackToBrowser();
+        return;
+      }
+      const data = (await res.json()) as {
+        audioUrl?: string | null;
+        audioBase64?: string;
+        mimeType?: string;
+      };
+      const src =
+        data.audioUrl ||
+        (data.audioBase64
+          ? `data:${data.mimeType || "audio/wav"};base64,${data.audioBase64}`
+          : null);
+
+      if (!src) {
+        fallbackToBrowser();
+        return;
+      }
+
+      if (clientAudioCache.size > 120) {
+        const firstKey = clientAudioCache.keys().next().value;
+        if (firstKey) clientAudioCache.delete(firstKey);
+      }
+      clientAudioCache.set(cacheKey, src);
+
+      playAudioSrc(src, rate, token, onEnd, options, fallbackToBrowser);
+    })
+    .catch((err: unknown) => {
+      if (err instanceof DOMException && err.name === "AbortError") {
+        return;
+      }
+      if (token === activePlaybackToken) {
+        fallbackToBrowser();
+      }
+    })
+    .finally(() => {
+      if (activeAbortController === controller) {
+        activeAbortController = null;
+      }
+    });
+
+  return true;
+}
+
 /**
- * Main entrypoint. Voice availability and quality depend on the learner's browser/device.
+ * Main entrypoint. Defaults to Gemini Neural TTS with Supabase CDN caching
+ * and automatic transparent fallback to device Web Speech API.
  */
 export function playSpeech(
   text: string,
@@ -273,5 +528,11 @@ export function playSpeech(
 
   const prefs = getAudioPreferences();
   const effectiveRate = options?.rate ?? (rate !== 1.0 ? rate : prefs.speed);
+  const effectiveEngine = options?.voiceEngine ?? prefs.voiceEngine;
+
+  if (effectiveEngine === "gemini_tts") {
+    return playGeminiNeuralSpeech(cleaned, language, effectiveRate, onEnd, options);
+  }
+
   return playBrowserSpeech(cleaned, language, effectiveRate, onEnd, options);
 }

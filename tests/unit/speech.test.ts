@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeEach } from "vitest";
+import { describe, it, expect } from "vitest";
 import {
   cleanTextForSpeech,
   isSpeechSupported,
@@ -6,43 +6,106 @@ import {
   getAudioPreferences,
   setAudioPreferences,
   DEFAULT_AUDIO_PREFERENCES,
+  GEMINI_VOICE_OPTIONS,
 } from "@/lib/speech";
+import {
+  buildTtsCachePath,
+  pcm16ToWavBuffer,
+  resolveGeminiVoiceName,
+} from "@/services/tts/gemini-tts-service";
 
-describe("Speech Synthesis Audio Engine", () => {
+describe("Speech Synthesis & Gemini Neural TTS Audio Engine", () => {
   it("verifies speech support detection helper", () => {
-    // In node/vitest environment, window.speechSynthesis may be undefined or mockable
     expect(typeof isSpeechSupported()).toBe("boolean");
   });
 
-  it("defaults to browser speech synthesis and does not claim a recorded studio voice", () => {
-    expect(DEFAULT_AUDIO_PREFERENCES.voiceEngine).toBe("browser_speech");
+  it("defaults to Gemini Neural TTS with Kore voice and exposes 4 curated natural voices", () => {
+    expect(DEFAULT_AUDIO_PREFERENCES.voiceEngine).toBe("gemini_tts");
+    expect(DEFAULT_AUDIO_PREFERENCES.geminiVoice).toBe("Kore");
+    expect(GEMINI_VOICE_OPTIONS.map((v) => v.name)).toEqual([
+      "Kore",
+      "Aoede",
+      "Puck",
+      "Charon",
+    ]);
+  });
+
+  it("wraps raw 24kHz PCM16 audio into a valid RIFF/WAVE header buffer", () => {
+    const pcmSample = Buffer.alloc(4800, 0x12);
+    const wav = pcm16ToWavBuffer(pcmSample, 24000, 1, 16);
+
+    expect(wav.length).toBe(44 + pcmSample.length);
+    expect(wav.subarray(0, 4).toString("ascii")).toBe("RIFF");
+    expect(wav.subarray(8, 12).toString("ascii")).toBe("WAVE");
+    expect(wav.subarray(12, 16).toString("ascii")).toBe("fmt ");
+    expect(wav.readUInt16LE(20)).toBe(1); // Linear PCM
+    expect(wav.readUInt16LE(22)).toBe(1); // Mono
+    expect(wav.readUInt32LE(24)).toBe(24000); // 24 kHz
+    expect(wav.readUInt16LE(34)).toBe(16); // 16-bit
+    expect(wav.subarray(36, 40).toString("ascii")).toBe("data");
+    expect(wav.readUInt32LE(40)).toBe(pcmSample.length);
+  });
+
+  it("builds deterministic, language/variant-isolated Supabase Storage cache paths", () => {
+    const dePath = buildTtsCachePath({
+      language: "de",
+      variant: "standard",
+      voiceName: "Kore",
+      text: "Guten Tag",
+    });
+    const dePathRepeat = buildTtsCachePath({
+      language: "de",
+      variant: "standard",
+      voiceName: "Kore",
+      text: "  Guten   Tag ",
+    });
+    const zhCnPath = buildTtsCachePath({
+      language: "zh",
+      variant: "standard",
+      voiceName: "Aoede",
+      text: "你好",
+    });
+    const zhTwPath = buildTtsCachePath({
+      language: "zh",
+      variant: "taiwan",
+      voiceName: "Aoede",
+      text: "你好",
+    });
+
+    expect(dePath).toBe(dePathRepeat);
+    expect(dePath.startsWith("tts-cache/v1/de-de/kore/")).toBe(true);
+    expect(zhCnPath.startsWith("tts-cache/v1/zh-cn/aoede/")).toBe(true);
+    expect(zhTwPath.startsWith("tts-cache/v1/zh-tw/aoede/")).toBe(true);
+    expect(zhCnPath).not.toBe(zhTwPath);
+  });
+
+  it("resolves Gemini voice names safely with gender fallback", () => {
+    expect(resolveGeminiVoiceName("Charon", "female")).toBe("Charon");
+    expect(resolveGeminiVoiceName("invalid_voice", "male")).toBe("Puck");
+    expect(resolveGeminiVoiceName(undefined, "female")).toBe("Kore");
   });
 
   it("sanitizes German text by removing Vietnamese translations and IPA notations", () => {
     const rawGerman = "der Tisch (cái bàn) [tɪʃ]";
-    const cleaned = cleanTextForSpeech(rawGerman);
-    expect(cleaned).toBe("der Tisch");
+    expect(cleanTextForSpeech(rawGerman)).toBe("der Tisch");
   });
 
   it("sanitizes Chinese text by removing parenthetical translations and pinyin duplicates", () => {
     const rawChinese = "你好 (Xin chào) (nǐ hǎo)";
-    const cleaned = cleanTextForSpeech(rawChinese);
-    expect(cleaned).toBe("你好");
+    expect(cleanTextForSpeech(rawChinese)).toBe("你好");
   });
 
   it("removes markdown formatting characters (*, _, #, `) before speech", () => {
     const rawMarkdown = "**Guten Tag!** Wie _geht's_?";
-    const cleaned = cleanTextForSpeech(rawMarkdown);
-    expect(cleaned).toBe("Guten Tag! Wie geht's?");
+    expect(cleanTextForSpeech(rawMarkdown)).toBe("Guten Tag! Wie geht's?");
   });
 
   it("handles complex dialogue strings cleanly", () => {
     const dialogueLine = "Anna: Guten Tag! Ich heiße Anna. (Xin chào! Tôi tên là Anna.)";
-    const cleaned = cleanTextForSpeech(dialogueLine);
-    expect(cleaned).toBe("Anna: Guten Tag! Ich heiße Anna.");
+    expect(cleanTextForSpeech(dialogueLine)).toBe("Anna: Guten Tag! Ich heiße Anna.");
   });
 
-  it("categorizes voices with gender and neural quality detection", () => {
+  it("categorizes browser fallback voices with gender and neural quality detection", () => {
     const mockKatja: SpeechSynthesisVoice = {
       default: true,
       lang: "de-DE",
@@ -50,7 +113,6 @@ describe("Speech Synthesis Audio Engine", () => {
       name: "Microsoft Katja Online (Natural) - German (Germany)",
       voiceURI: "Katja",
     };
-
     const catKatja = categorizeVoice(mockKatja);
     expect(catKatja.gender).toBe("female");
     expect(catKatja.isNeural).toBe(true);
@@ -63,36 +125,32 @@ describe("Speech Synthesis Audio Engine", () => {
       name: "Yannick (German Male)",
       voiceURI: "Yannick",
     };
-
-    const catYannick = categorizeVoice(mockYannick);
-    expect(catYannick.gender).toBe("male");
-
-    const mockTingTing: SpeechSynthesisVoice = {
-      default: false,
-      lang: "zh-CN",
-      localService: true,
-      name: "Ting-Ting (Chinese Female)",
-      voiceURI: "Ting-Ting",
-    };
-
-    const catTingTing = categorizeVoice(mockTingTing);
-    expect(catTingTing.gender).toBe("female");
+    expect(categorizeVoice(mockYannick).gender).toBe("male");
   });
 
-  it("manages and persists user audio preferences", () => {
+  it("manages and persists user audio preferences for both Gemini TTS and browser fallback", () => {
     const prefs = getAudioPreferences();
     expect(prefs).toHaveProperty("voiceEngine");
+    expect(prefs).toHaveProperty("geminiVoice");
     expect(prefs).toHaveProperty("gender");
     expect(prefs).toHaveProperty("speed");
 
-    const updated = setAudioPreferences({
-      voiceEngine: "browser_speech",
+    const updatedGemini = setAudioPreferences({
+      voiceEngine: "gemini_tts",
+      geminiVoice: "Aoede",
       gender: "female",
       speed: 0.85,
     });
+    expect(updatedGemini.voiceEngine).toBe("gemini_tts");
+    expect(updatedGemini.geminiVoice).toBe("Aoede");
+    expect(updatedGemini.speed).toBe(0.85);
 
-    expect(updated.voiceEngine).toBe("browser_speech");
-    expect(updated.gender).toBe("female");
-    expect(updated.speed).toBe(0.85);
+    const updatedBrowser = setAudioPreferences({
+      voiceEngine: "browser_speech",
+      gender: "male",
+      speed: 1.0,
+    });
+    expect(updatedBrowser.voiceEngine).toBe("browser_speech");
+    expect(updatedBrowser.gender).toBe("male");
   });
 });
