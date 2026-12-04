@@ -6,11 +6,11 @@
 
 export type VoiceEngineType = "gemini_tts" | "browser_speech";
 export type VoiceGenderPreference = "female" | "male" | "auto";
-export type GeminiVoiceName = "Kore" | "Aoede" | "Puck" | "Charon";
+export type GeminiVoiceName = "Kore" | "Aoede";
 
 export interface GeminiVoiceOption {
   name: GeminiVoiceName;
-  gender: "female" | "male";
+  gender: "female";
   labelVi: string;
   shortDescVi: string;
 }
@@ -19,26 +19,14 @@ export const GEMINI_VOICE_OPTIONS: readonly GeminiVoiceOption[] = [
   {
     name: "Kore",
     gender: "female",
-    labelVi: "Kore · Nữ chuẩn (Khuyên dùng)",
+    labelVi: "Kore · Nữ chuẩn (Sáng & rõ)",
     shortDescVi: "Trong trẻo, rõ âm cuối tiếng Đức & thanh điệu tiếng Trung.",
   },
   {
     name: "Aoede",
     gender: "female",
     labelVi: "Aoede · Nữ ấm áp & êm dịu",
-    shortDescVi: "Nhẹ nhàng, tự nhiên, rất dễ nghe cho bài đọc dài.",
-  },
-  {
-    name: "Puck",
-    gender: "male",
-    labelVi: "Puck · Nam tự nhiên",
-    shortDescVi: "Thân thiện, gần gũi cho hội thoại giao tiếp hằng ngày.",
-  },
-  {
-    name: "Charon",
-    gender: "male",
-    labelVi: "Charon · Nam trầm ấm",
-    shortDescVi: "Trầm ổn, rõ ràng cho luyện nghe B1–C2 & HSK 5–6.",
+    shortDescVi: "Nhẹ nhàng, truyền cảm, rất dễ nghe cho bài đọc và hội thoại.",
   },
 ] as const;
 
@@ -88,7 +76,7 @@ let activeAbortController: AbortController | null = null;
 let activePlaybackToken = 0;
 
 function isValidGeminiVoice(value: unknown): value is GeminiVoiceName {
-  return value === "Kore" || value === "Aoede" || value === "Puck" || value === "Charon";
+  return value === "Kore" || value === "Aoede";
 }
 
 function isValidEngine(value: unknown): value is VoiceEngineType {
@@ -432,9 +420,7 @@ function playGeminiNeuralSpeech(
   const prefs = getAudioPreferences();
   const variant = options?.variant ?? "standard";
   const gender = options?.gender ?? prefs.gender;
-  const voiceName: GeminiVoiceName =
-    options?.geminiVoice ??
-    (options?.gender === "male" && prefs.geminiVoice === "Kore" ? "Puck" : prefs.geminiVoice);
+  const voiceName: GeminiVoiceName = options?.geminiVoice ?? prefs.geminiVoice;
 
   const cacheKey = `${language}|${variant}|${voiceName}|${cleanedText}`;
   const fallbackToBrowser = () => {

@@ -3,11 +3,11 @@ import { createAdminClient, hasAdminSecretConfigured } from "@/lib/supabase/admi
 import { getSupabaseUrl } from "@/lib/supabase/config";
 import { getEffectiveAIConfig } from "@/lib/settings/platform-settings";
 
-export type GeminiVoiceName = "Kore" | "Aoede" | "Puck" | "Charon";
+export type GeminiVoiceName = "Kore" | "Aoede";
 
 export interface GeminiVoiceProfile {
   name: GeminiVoiceName;
-  gender: "female" | "male";
+  gender: "female";
   labelVi: string;
   descriptionVi: string;
 }
@@ -17,25 +17,13 @@ export const GEMINI_TTS_VOICES: readonly GeminiVoiceProfile[] = [
     name: "Kore",
     gender: "female",
     labelVi: "Kore (Nữ chuẩn · Sáng & rõ)",
-    descriptionVi: "Giọng nữ tự nhiên, phát âm rõ ràng — khuyên dùng mặc định cho Đức & Trung.",
+    descriptionVi: "Giọng nữ tự nhiên, phát âm rõ ràng — khuyên dùng cho Tiếng Đức & Tiếng Trung.",
   },
   {
     name: "Aoede",
     gender: "female",
     labelVi: "Aoede (Nữ ấm áp · Êm dịu)",
-    descriptionVi: "Giọng nữ mềm mại, dễ nghe cho bài đọc và đoạn hội thoại dài.",
-  },
-  {
-    name: "Puck",
-    gender: "male",
-    labelVi: "Puck (Nam tự nhiên · Thân thiện)",
-    descriptionVi: "Giọng nam trẻ trung, tự nhiên cho giao tiếp hằng ngày.",
-  },
-  {
-    name: "Charon",
-    gender: "male",
-    labelVi: "Charon (Nam trầm ấm · Rõ âm cuối)",
-    descriptionVi: "Giọng nam trầm ổn, phù hợp luyện nghe B1–C2 và HSK 5–6.",
+    descriptionVi: "Giọng nữ mềm mại, truyền cảm — rất dễ nghe cho bài đọc và hội thoại dài.",
   },
 ] as const;
 
@@ -48,18 +36,11 @@ const STORAGE_BUCKET = "chmany-assets";
 const CACHE_PREFIX = "tts-cache/v1";
 
 export function resolveGeminiVoiceName(
-  voiceName?: string,
-  gender?: "female" | "male" | "auto"
+  voiceName?: string
 ): GeminiVoiceName {
-  if (
-    voiceName === "Kore" ||
-    voiceName === "Aoede" ||
-    voiceName === "Puck" ||
-    voiceName === "Charon"
-  ) {
-    return voiceName;
+  if (voiceName === "Aoede") {
+    return "Aoede";
   }
-  if (gender === "male") return "Puck";
   return "Kore";
 }
 
@@ -192,7 +173,7 @@ export async function synthesizeWithGeminiTts(params: {
   gender?: "female" | "male" | "auto";
 }): Promise<SynthesizeGeminiTtsResult> {
   const variant = params.variant ?? "standard";
-  const voiceName = resolveGeminiVoiceName(params.voiceName, params.gender);
+  const voiceName = resolveGeminiVoiceName(params.voiceName);
   const cleanText = params.text.trim();
 
   if (!cleanText) {

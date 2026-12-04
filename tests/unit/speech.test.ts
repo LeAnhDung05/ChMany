@@ -19,15 +19,10 @@ describe("Speech Synthesis & Gemini Neural TTS Audio Engine", () => {
     expect(typeof isSpeechSupported()).toBe("boolean");
   });
 
-  it("defaults to Gemini Neural TTS with Kore voice and exposes 4 curated natural voices", () => {
+  it("defaults to Gemini Neural TTS with Kore voice and exposes 2 curated voices (Kore, Aoede)", () => {
     expect(DEFAULT_AUDIO_PREFERENCES.voiceEngine).toBe("gemini_tts");
     expect(DEFAULT_AUDIO_PREFERENCES.geminiVoice).toBe("Kore");
-    expect(GEMINI_VOICE_OPTIONS.map((v) => v.name)).toEqual([
-      "Kore",
-      "Aoede",
-      "Puck",
-      "Charon",
-    ]);
+    expect(GEMINI_VOICE_OPTIONS.map((v) => v.name)).toEqual(["Kore", "Aoede"]);
   });
 
   it("wraps raw 24kHz PCM16 audio into a valid RIFF/WAVE header buffer", () => {
@@ -79,10 +74,11 @@ describe("Speech Synthesis & Gemini Neural TTS Audio Engine", () => {
     expect(zhCnPath).not.toBe(zhTwPath);
   });
 
-  it("resolves Gemini voice names safely with gender fallback", () => {
-    expect(resolveGeminiVoiceName("Charon", "female")).toBe("Charon");
-    expect(resolveGeminiVoiceName("invalid_voice", "male")).toBe("Puck");
-    expect(resolveGeminiVoiceName(undefined, "female")).toBe("Kore");
+  it("resolves Gemini voice names safely to Kore or Aoede", () => {
+    expect(resolveGeminiVoiceName("Aoede")).toBe("Aoede");
+    expect(resolveGeminiVoiceName("Kore")).toBe("Kore");
+    expect(resolveGeminiVoiceName("Puck")).toBe("Kore");
+    expect(resolveGeminiVoiceName(undefined)).toBe("Kore");
   });
 
   it("sanitizes German text by removing Vietnamese translations and IPA notations", () => {
