@@ -6,11 +6,13 @@ import {
   stopSpeech,
   getAudioPreferences,
   setAudioPreferences,
-  AudioPreferences,
-  VoiceEngineType,
-  VoiceGenderPreference,
+  GEMINI_VOICE_OPTIONS,
+  type AudioPreferences,
+  type GeminiVoiceName,
+  type VoiceEngineType,
+  type VoiceGenderPreference,
 } from "@/lib/speech";
-import { Volume2, Sparkles, SlidersHorizontal, Check } from "lucide-react";
+import { Volume2, Sparkles, SlidersHorizontal, Check, Loader2 } from "lucide-react";
 
 interface AudioPronounceButtonProps {
   text: string;
@@ -36,13 +38,15 @@ export function AudioPronounceButton({
   label,
 }: AudioPronounceButtonProps) {
   const [isPlaying, setIsPlaying] = useState(false);
+  const [isLoadingAudio, setIsLoadingAudio] = useState(false);
   const [prefs, setPrefs] = useState<AudioPreferences>(getAudioPreferences());
   const [showMenu, setShowMenu] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    const handlePrefsChange = (e: any) => {
-      setPrefs(e.detail || getAudioPreferences());
+    const handlePrefsChange = (e: Event) => {
+      const custom = e as CustomEvent<AudioPreferences>;
+      setPrefs(custom.detail || getAudioPreferences());
     };
     if (typeof window !== "undefined") {
       window.addEventListener("chmany_audio_preferences_changed", handlePrefsChange);
@@ -52,7 +56,6 @@ export function AudioPronounceButton({
     }
   }, []);
 
-  // Close menu on click outside
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
       if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
@@ -67,20 +70,32 @@ export function AudioPronounceButton({
     }
   }, [showMenu]);
 
-  const handlePlay = (e: React.MouseEvent, overrideSpeed?: number, overrideEngine?: VoiceEngineType, overrideGender?: VoiceGenderPreference) => {
+  const handlePlay = (
+    e: React.MouseEvent,
+    overrideSpeed?: number,
+    overrideEngine?: VoiceEngineType,
+    overrideGender?: VoiceGenderPreference,
+    overrideGeminiVoice?: GeminiVoiceName
+  ) => {
     e.stopPropagation();
 
-    if (isPlaying) {
+    if (isPlaying || isLoadingAudio) {
       stopSpeech();
       setIsPlaying(false);
+      setIsLoadingAudio(false);
       return;
     }
 
     const currentSpeed = overrideSpeed ?? rate ?? prefs.speed;
     const currentEngine = overrideEngine ?? prefs.voiceEngine;
     const currentGender = overrideGender ?? prefs.gender;
+    const currentGeminiVoice = overrideGeminiVoice ?? prefs.geminiVoice;
 
-    setIsPlaying(true);
+    if (currentEngine === "gemini_tts") {
+      setIsLoadingAudio(true);
+    } else {
+      setIsPlaying(true);
+    }
 
     playSpeech(
       text,
@@ -88,22 +103,38 @@ export function AudioPronounceButton({
       currentSpeed,
       () => {
         setIsPlaying(false);
+        setIsLoadingAudio(false);
       },
       {
         variant,
         voiceEngine: currentEngine,
         gender: currentGender,
+        geminiVoice: currentGeminiVoice,
+        onStart: () => {
+          setIsLoadingAudio(false);
+          setIsPlaying(true);
+        },
         onError: () => {
           setIsPlaying(false);
+          setIsLoadingAudio(false);
         },
       }
     );
   };
 
-  const handleSelectEngine = (engine: VoiceEngineType, gender?: VoiceGenderPreference) => {
+  const handleSelectGeminiVoice = (voiceName: GeminiVoiceName, gender: "female" | "male") => {
     const updated = setAudioPreferences({
-      voiceEngine: engine,
-      ...(gender ? { gender } : {}),
+      voiceEngine: "gemini_tts",
+      geminiVoice: voiceName,
+      gender,
+    });
+    setPrefs(updated);
+  };
+
+  const handleSelectBrowserVoice = (gender: VoiceGenderPreference) => {
+    const updated = setAudioPreferences({
+      voiceEngine: "browser_speech",
+      gender,
     });
     setPrefs(updated);
   };
@@ -125,6 +156,11 @@ export function AudioPronounceButton({
     md: "h-4 w-4",
   }[size];
 
+  const activeVoiceLabel =
+    prefs.voiceEngine === "gemini_tts"
+      ? `Giọng AI Gemini (${prefs.geminiVoice})`
+      : `Giọng thiết bị (${prefs.gender === "male" ? "nam" : "nữ"})`;
+
   return (
     <div className={`relative inline-flex items-center gap-1 ${className}`} ref={menuRef}>
       {/* Main Pronounce Button */}
@@ -132,18 +168,24 @@ export function AudioPronounceButton({
         type="button"
         onClick={(e) => handlePlay(e)}
         className={`inline-flex items-center gap-1.5 rounded-full font-semibold transition-all ${sizeClasses} ${
-          isPlaying
-            ? "bg-primary text-white shadow-sm ring-2 ring-primary/40 animate-pulse"
+          isPlaying || isLoadingAudio
+            ? "bg-primary text-white shadow-sm ring-2 ring-primary/40"
             : "bg-slate-100 hover:bg-slate-200 text-slate-700 hover:text-slate-900 border border-slate-200/80 active:scale-95"
         }`}
         title={
-          isPlaying
+          isPlaying || isLoadingAudio
             ? "Dừng phát âm"
-            : `Nghe phát âm bằng giọng tổng hợp${prefs.gender === "female" ? " nữ" : prefs.gender === "male" ? " nam" : ""} trên thiết bị (${rate ?? prefs.speed}x)`
+            : `Nghe phát âm bằng ${activeVoiceLabel} (${rate ?? prefs.speed}x)`
         }
         aria-label={`Nghe phát âm ${text}`}
       >
-        <Volume2 className={`${iconSizes} ${isPlaying ? "animate-bounce text-amber-300" : "text-purple-600"}`} />
+        {isLoadingAudio ? (
+          <Loader2 className={`${iconSizes} animate-spin text-white`} />
+        ) : (
+          <Volume2
+            className={`${iconSizes} ${isPlaying ? "animate-bounce text-amber-300" : "text-purple-600"}`}
+          />
+        )}
         {label && <span>{label}</span>}
       </button>
 
@@ -178,7 +220,7 @@ export function AudioPronounceButton({
           className={`p-1 rounded-full text-slate-400 hover:text-purple-600 hover:bg-slate-100 transition-colors ${
             showMenu ? "bg-purple-50 text-purple-600" : ""
           }`}
-          title="Tùy chỉnh giọng tổng hợp và tốc độ"
+          title="Chọn giọng đọc AI Gemini & tốc độ phát âm"
           aria-label="Cài đặt giọng đọc"
         >
           <SlidersHorizontal className="h-3 w-3" />
@@ -187,73 +229,87 @@ export function AudioPronounceButton({
 
       {/* Voice Customization Popover Menu */}
       {showMenu && (
-        <div className="absolute top-full left-0 mt-1.5 z-50 w-64 p-3 bg-white rounded-2xl shadow-xl border border-slate-200 text-xs text-slate-700 animate-in fade-in zoom-in-95">
+        <div
+          className="absolute top-full left-0 mt-1.5 z-50 w-72 p-3 bg-white rounded-2xl shadow-xl border border-slate-200 text-xs text-slate-700 animate-in fade-in zoom-in-95"
+          data-testid="voice-settings-popover"
+        >
           <div className="flex items-center justify-between pb-2 mb-2 border-b border-slate-100">
             <span className="font-bold text-[11px] text-slate-900 flex items-center gap-1.5">
-              <Sparkles className="h-3.5 w-3.5 text-purple-600" />
-              Tùy chọn giọng tổng hợp
+              <Sparkles className="h-3.5 w-3.5 text-primary" />
+              Giọng đọc AI Gemini Tự nhiên
             </span>
-            <span className="text-[10px] text-slate-400 font-mono">ChMany Audio</span>
+            <span className="text-[10px] text-emerald-700 font-semibold bg-emerald-50 px-1.5 py-0.5 rounded">
+              HD 24kHz
+            </span>
           </div>
 
-          {/* Voice Models */}
-          <div className="space-y-1.5 mb-3">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1">
-              Chọn chất giọng:
+          {/* Gemini Natural Voices */}
+          <div className="space-y-1 mb-3">
+            {GEMINI_VOICE_OPTIONS.map((v) => {
+              const isSelected =
+                prefs.voiceEngine === "gemini_tts" && prefs.geminiVoice === v.name;
+              return (
+                <button
+                  key={v.name}
+                  type="button"
+                  onClick={(e) => {
+                    handleSelectGeminiVoice(v.name, v.gender);
+                    handlePlay(e, undefined, "gemini_tts", v.gender, v.name);
+                  }}
+                  className={`w-full flex items-center justify-between p-2 rounded-xl text-left transition-all ${
+                    isSelected
+                      ? "bg-indigo-50 border border-indigo-200 text-indigo-950 font-bold shadow-sm"
+                      : "hover:bg-slate-50 text-slate-700 border border-transparent"
+                  }`}
+                >
+                  <div className="pr-2">
+                    <div className="flex items-center gap-1.5 text-[11px]">
+                      <span>{v.gender === "female" ? "👩" : "👨"}</span>
+                      <span>{v.labelVi}</span>
+                    </div>
+                    <div className="text-[10px] text-slate-500 font-normal mt-0.5 leading-snug">
+                      {v.shortDescVi}
+                    </div>
+                  </div>
+                  {isSelected && <Check className="h-3.5 w-3.5 text-primary shrink-0" />}
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Browser Offline Fallback */}
+          <div className="pt-2 mb-3 border-t border-slate-100">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5">
+              Dự phòng ngoại tuyến (Thiết bị):
             </span>
-
-            {/* Available voices are synthesized by the learner's browser/device. */}
-            <button
-              type="button"
-              onClick={(e) => {
-                handleSelectEngine("browser_speech", "female");
-                handlePlay(e, undefined, "browser_speech", "female");
-              }}
-              className={`w-full flex items-center justify-between p-2 rounded-xl text-left transition-all ${
-                prefs.gender === "female"
-                  ? "bg-indigo-50 border border-indigo-200 text-indigo-900 font-bold shadow-sm"
-                  : "hover:bg-slate-50 text-slate-700 border border-transparent"
-              }`}
-            >
-              <div>
-                <div className="flex items-center gap-1.5">
-                  <span>👩</span>
-                  <span>Giọng tổng hợp nữ</span>
-                </div>
-                <div className="text-[10px] text-slate-500 font-normal mt-0.5">
-                  Giọng sẵn có tùy trình duyệt và thiết bị.
-                </div>
-              </div>
-              {prefs.gender === "female" && (
-                <Check className="h-3.5 w-3.5 text-indigo-600" />
-              )}
-            </button>
-
-            <button
-              type="button"
-              onClick={(e) => {
-                handleSelectEngine("browser_speech", "male");
-                handlePlay(e, undefined, "browser_speech", "male");
-              }}
-              className={`w-full flex items-center justify-between p-2 rounded-xl text-left transition-all ${
-                prefs.gender === "male"
-                  ? "bg-blue-50 border border-blue-200 text-blue-900 font-bold shadow-sm"
-                  : "hover:bg-slate-50 text-slate-700 border border-transparent"
-              }`}
-            >
-              <div>
-                <div className="flex items-center gap-1.5">
-                  <span>👨</span>
-                  <span>Giọng tổng hợp nam</span>
-                </div>
-                <div className="text-[10px] text-slate-500 font-normal mt-0.5">
-                  Giọng sẵn có tùy trình duyệt và thiết bị.
-                </div>
-              </div>
-              {prefs.gender === "male" && (
-                <Check className="h-3.5 w-3.5 text-blue-600" />
-              )}
-            </button>
+            <div className="grid grid-cols-2 gap-1.5">
+              {(
+                [
+                  { gender: "female", label: "Thiết bị · Nữ" },
+                  { gender: "male", label: "Thiết bị · Nam" },
+                ] as const
+              ).map((opt) => {
+                const isSelected =
+                  prefs.voiceEngine === "browser_speech" && prefs.gender === opt.gender;
+                return (
+                  <button
+                    key={opt.gender}
+                    type="button"
+                    onClick={(e) => {
+                      handleSelectBrowserVoice(opt.gender);
+                      handlePlay(e, undefined, "browser_speech", opt.gender);
+                    }}
+                    className={`py-1.5 px-2 rounded-lg text-[11px] font-semibold border transition-colors ${
+                      isSelected
+                        ? "bg-slate-900 text-white border-slate-900"
+                        : "bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100"
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                );
+              })}
+            </div>
           </div>
 
           {/* Speed Selector */}
@@ -277,7 +333,7 @@ export function AudioPronounceButton({
                   }}
                   className={`py-1 text-center font-bold text-[11px] rounded-lg transition-colors ${
                     (rate ?? prefs.speed) === item.val
-                      ? "bg-purple-600 text-white shadow-sm"
+                      ? "bg-primary text-white shadow-sm"
                       : "bg-slate-100 hover:bg-slate-200 text-slate-700"
                   }`}
                 >
@@ -286,7 +342,8 @@ export function AudioPronounceButton({
               ))}
             </div>
             <p className="text-[9px] text-slate-400 mt-1.5 text-center">
-              Khuyên dùng <strong>0.85x</strong> để nghe rõ từng âm tiết tiếng Đức & thanh điệu tiếng Trung.
+              Khuyên dùng <strong>0.85x</strong> khi mới học để nghe rõ âm cuối tiếng Đức &amp;
+              thanh điệu tiếng Trung.
             </p>
           </div>
         </div>
