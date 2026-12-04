@@ -27,8 +27,9 @@ describe("Wave 1 learner repository integration", () => {
 
   it("makes lesson questions available to framework-filtered practice without publishing them", async () => {
     const questions = await repository.getQuestions({ language: "zh", frameworkId: "hsk_3_0", level: "1" });
-    expect(questions).toHaveLength(7);
-    expect(questions.every((question) => question.lessonId && question.frameworkId === "hsk_3_0" && !question.isPublished)).toBe(true);
+    const lessonQuestions = questions.filter((question) => Boolean(question.lessonId));
+    expect(lessonQuestions).toHaveLength(7);
+    expect(lessonQuestions.every((question) => question.lessonId && question.frameworkId === "hsk_3_0" && !question.isPublished)).toBe(true);
   });
 
   it("limits the SRS queue to the selected framework and level", async () => {

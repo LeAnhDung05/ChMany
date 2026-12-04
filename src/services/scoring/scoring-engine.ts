@@ -280,6 +280,7 @@ export const EXAM_FRAMEWORK_PASSING_RATIOS: Record<string, number> = {
   hsk2: 0.6,
   hsk_legacy: 0.6,
   hsk3: 0.6,
+  hsk_3_0: 0.6,
   tocfl: 0.6,
 };
 
@@ -331,6 +332,22 @@ export const EXAM_LEVEL_PASSING_RATIOS: Record<string, Record<string, number>> =
     "HSK 6": 0.6,
   },
   hsk3: {
+    "HSK 1": 0.6,
+    "HSK 2": 0.6,
+    "HSK 3": 0.6,
+    "HSK 4": 0.6,
+    "HSK 5": 0.6,
+    "HSK 6": 0.6,
+    "HSK 7-9": 0.65,
+  },
+  hsk_3_0: {
+    "1": 0.6,
+    "2": 0.6,
+    "3": 0.6,
+    "4": 0.6,
+    "5": 0.6,
+    "6": 0.6,
+    "7-9": 0.65,
     "HSK 1": 0.6,
     "HSK 2": 0.6,
     "HSK 3": 0.6,

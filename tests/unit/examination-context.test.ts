@@ -17,8 +17,12 @@ describe("examination route filters", () => {
 
   it("does not expose unpublished HSK 3 and 4 exams to learners", async () => {
     const exams = await repository.getPublishedExaminations("zh", "hsk_legacy");
+    const levels = exams.map((exam) => exam.levelCode);
 
-    expect(exams.map((exam) => exam.levelCode)).toEqual(["HSK 1", "HSK 2"]);
+    expect(levels).toContain("HSK 1");
+    expect(levels).toContain("HSK 2");
+    expect(levels).not.toContain("HSK 3");
+    expect(levels).not.toContain("HSK 4");
     expect(exams.every((exam) => exam.isPublished)).toBe(true);
   });
 

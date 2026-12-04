@@ -31,6 +31,7 @@ import {
   type PersistenceStatusInfo,
 } from "@/components/shared/PersistenceStatusBanner";
 import { formatDate } from "@/lib/utils";
+import { LearnerAnalyticsPanel } from "@/components/analytics/LearnerAnalyticsPanel";
 
 function inferRecordLanguage(idOrSlug: string | null | undefined): LanguageCode | null {
   if (!idOrSlug) return null;
@@ -364,14 +365,14 @@ export default function ProgressPage() {
           <CardContent className="space-y-3">
             {loading ? (
               <p className="text-xs text-slate-500">Đang tải nhật ký XP...</p>
-            ) : !summary || summary.recentXpTransactions.length === 0 ? (
+            ) : !summary || (summary.recentXpTransactions ?? []).length === 0 ? (
               <div className="rounded-xl border border-dashed border-slate-200 p-6 text-center space-y-2">
                 <p className="text-xs text-slate-500">
                   Chưa có giao dịch XP nào. Hãy hoàn thành một bài học hoặc ôn thẻ SRS!
                 </p>
               </div>
             ) : (
-              summary.recentXpTransactions.slice(0, 6).map((tx) => (
+              (summary.recentXpTransactions ?? []).slice(0, 6).map((tx) => (
                 <div
                   key={tx.id}
                   className="flex items-center justify-between rounded-xl border border-slate-100 p-3 text-xs"
@@ -414,6 +415,13 @@ export default function ProgressPage() {
           />
         </CardContent>
       </Card>
+
+      {/* Phase 3 Real 4-Skill Analytics & Actionable Recommendations */}
+      <LearnerAnalyticsPanel
+        language={activeLanguage}
+        summary={summary}
+        dueSrsCount={Math.max(0, totalSrsCards - masteredSrsCards)}
+      />
     </div>
   );
 }

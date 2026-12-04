@@ -614,8 +614,20 @@ export function validateSentenceOrderAnswer(params: {
 }): SentenceOrderValidationResult {
   const { studentAnswer, correctAnswer, acceptedAnswers = [], languageCode } = params;
 
+  const rawArray = Array.isArray(correctAnswer)
+    ? correctAnswer.map((s) => String(s).trim()).filter(Boolean)
+    : [];
+  const looksLikeTokenSequence =
+    rawArray.length >= 2 &&
+    rawArray.every((item) => !/[.!?。！？]$/.test(item) && item.split(/\s+/).length <= 3);
+  const joinedFromTokens = looksLikeTokenSequence
+    ? rawArray.join(languageCode === "zh" ? "" : " ")
+    : null;
+
   const canonicalList = Array.isArray(correctAnswer)
-    ? correctAnswer.map((s) => String(s))
+    ? joinedFromTokens
+      ? [joinedFromTokens, ...rawArray]
+      : rawArray
     : [String(correctAnswer ?? "")];
   const canonicalAnswer = canonicalList[0] ?? "";
   const normStudent = normalizeSentenceForOrder(studentAnswer, languageCode);

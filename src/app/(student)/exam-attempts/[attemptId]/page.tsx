@@ -20,6 +20,7 @@ import {
   RotateCcw,
   LayoutDashboard,
 } from "lucide-react";
+import { AI_EVALUATION_DISCLAIMER_VI } from "@/lib/exams/exam-blueprints";
 
 export default function ExamResultPage() {
   const params = useParams();
@@ -149,9 +150,14 @@ export default function ExamResultPage() {
           </div>
 
           {needsReview ? (
-            <p className="text-xs font-medium text-amber-800">
-              Chờ chấm – Chưa xác định kết quả. Điểm tạm tính trên phần trắc nghiệm ({result.totalScore}/{result.maxScore}); còn {pendingReviewCount} câu viết hoặc nói đang chờ chấm nên chưa kết luận Đạt hay Chưa đạt.
-            </p>
+            <div className="space-y-2 max-w-2xl mx-auto">
+              <p className="text-xs font-medium text-amber-800">
+                Chờ chấm – Chưa xác định kết quả. Điểm tạm tính trên phần trắc nghiệm ({result.totalScore}/{result.maxScore}); còn {pendingReviewCount} câu viết hoặc nói đang chờ chấm nên chưa kết luận Đạt hay Chưa đạt.
+              </p>
+              <p className="rounded-lg border border-amber-200 bg-amber-50/80 px-3 py-2 text-[11px] text-amber-950 leading-relaxed">
+                {AI_EVALUATION_DISCLAIMER_VI}
+              </p>
+            </div>
           ) : null}
 
           <p className="text-xs text-slate-600 max-w-md mx-auto">

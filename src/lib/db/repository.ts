@@ -108,6 +108,10 @@ import {
   PHASE2_EXPANSION_LESSONS,
   PHASE2_EXPANSION_UNITS,
 } from "./phase2-curriculum-data";
+import {
+  PHASE3_EXPANSION_EXAMINATIONS,
+  PHASE3_EXPANSION_QUESTIONS,
+} from "./phase3-exams-data";
 
 export function shouldUseInMemoryRepository(): boolean {
   if (process.env.NODE_ENV === "test") return true;
@@ -171,11 +175,15 @@ class ChManyRepository {
     ...item,
     frameworkId: item.frameworkId || inferSeedFramework(item.languageCode, item.levelCode),
   }));
-  private questions: QuestionBankItem[] = [...SEED_QUESTIONS, ...WAVE1_CATALOG.questions].map((item) => ({
+  private questions: QuestionBankItem[] = [
+    ...SEED_QUESTIONS,
+    ...WAVE1_CATALOG.questions,
+    ...PHASE3_EXPANSION_QUESTIONS,
+  ].map((item) => ({
     ...item,
     frameworkId: item.frameworkId || inferSeedFramework(item.languageCode, item.levelCode),
   }));
-  private examinations: Examination[] = [...SEED_EXAMINATIONS];
+  private examinations: Examination[] = [...SEED_EXAMINATIONS, ...PHASE3_EXPANSION_EXAMINATIONS];
   private attempts: Map<string, ExamAttempt> = new Map();
   private results: Map<string, ExamResult> = new Map();
   private srsReviews: Map<string, VocabularyReview> = new Map(); // key: `${userId}_${vocabId}`

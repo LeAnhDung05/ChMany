@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { playSpeech, stopSpeech } from "@/lib/speech";
+import { SkillBankPracticeWidget } from "@/components/skills/SkillBankPracticeWidget";
 import {
   Play,
   Pause,
@@ -965,6 +966,17 @@ export default function ListeningPage() {
           </div>
         </div>
       </div>
+
+      {/* Expanded 10-Question Listening Bank with Speed/Transcript Practice Mode */}
+      <SkillBankPracticeWidget
+        language={activeLanguage}
+        skill="listening"
+        titleVi={
+          activeLanguage === "de"
+            ? "Ngân hàng Luyện Nghe hiểu mở rộng (Hören A1–C2)"
+            : "Ngân hàng Luyện Nghe hiểu mở rộng (听力 HSK 1–9 & TOCFL)"
+        }
+      />
     </div>
   );
 }
