@@ -14,7 +14,7 @@ const TtsRequestSchema = z.object({
   text: z.string().trim().min(1).max(1200),
   language: z.enum(["de", "zh"]).default("de"),
   variant: z.enum(["standard", "taiwan"]).default("standard"),
-  voiceName: z.enum(["Kore", "Aoede", "Puck", "Charon"]).optional(),
+  voiceName: z.enum(["Kore", "Aoede"]).optional(),
   gender: z.enum(["female", "male", "auto"]).optional(),
 });
 
