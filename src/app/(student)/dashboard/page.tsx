@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useAuthStore } from "@/stores/auth-store";
 import { useRouteLanguage } from "@/hooks/use-route-language";
 import { useTodayLearningPlan } from "@/hooks/use-today-learning-plan";
+import { LearnerAnalyticsPanel } from "@/components/analytics/LearnerAnalyticsPanel";
 import { siteConfig } from "@/config/site";
 import { repository } from "@/lib/db/repository";
 import {
@@ -1024,6 +1025,14 @@ export default function StudentDashboardPage() {
           </div>
         </div>
       </div>
+
+      {/* Phase 3 Real 4-Skill Readiness & Recommendations */}
+      <LearnerAnalyticsPanel
+        language={activeLanguage}
+        summary={summary}
+        dueSrsCount={srsQueue.length}
+        compact
+      />
     </div>
   );
 }

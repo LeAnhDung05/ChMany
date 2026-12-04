@@ -389,6 +389,15 @@ export interface QuestionBankItem {
   contentVersion?: string;
   materialOrigin?: "official_specification" | "original_practice";
   disclaimerVi?: string;
+  rubricCriteria?: { criterionVi: string; maxPoints: number; descriptionVi: string }[];
+  maxListenCount?: number;
+}
+
+export interface ExamRubricCriterion {
+  id: string;
+  titleVi: string;
+  descriptionVi: string;
+  weightPercentage: number;
 }
 
 export interface Examination {
@@ -396,6 +405,17 @@ export interface Examination {
   languageCode: LanguageCode;
   examFramework: string;
   levelCode: string;
+  examCode?: string;
+  blueprintVersion?: string;
+  structureVersion?: string;
+  isModular?: boolean;
+  supportsModular?: boolean;
+  passingRulesVi?: string;
+  rubricConfig?: {
+    writing?: ExamRubricCriterion[];
+    speaking?: ExamRubricCriterion[];
+    aiReferenceDisclaimerVi?: string;
+  };
   title: string;
   descriptionVi: string;
   durationMinutes: number;

@@ -1,0 +1,924 @@
+{
+  "examinations": [
+    {
+      "id": "exam_hsk20_5_mock",
+      "languageCode": "zh",
+      "examFramework": "hsk_legacy",
+      "levelCode": "HSK 5",
+      "examCode": "ZH-HSK20-L5-V1",
+      "blueprintVersion": "hsk20-l5-2026.1",
+      "structureVersion": "hsk20-l5-2026.1",
+      "isModular": false,
+      "supportsModular": false,
+      "passingRulesVi": "HSK 2.0 Cấp 5 (thang 300 điểm): đạt từ 180/300 điểm (60%) trở lên trên 3 kỹ năng Nghe, Đọc, Viết.",
+      "title": "Đề Thi Thử HSK 2.0 Cấp 5 (Nghe 1 Lần · Đọc Báo · Viết Đoạn 80 Chữ)",
+      "descriptionVi": "Mô phỏng kỳ thi HSK 2.0 Cấp 5 truyền thống (2.500 từ): Nghe 1 lần duy nhất, Đọc hiểu điền từ & bài báo phân tích, Viết sắp xếp câu và viết đoạn văn theo từ khóa cho sẵn.",
+      "durationMinutes": 100,
+      "passingScore": 180,
+      "totalScore": 300,
+      "isPublished": true,
+      "isPro": false,
+      "materialOrigin": "original_practice",
+      "disclaimerVi": "Đề luyện tập gốc do ChMany biên soạn theo cấu trúc HSK 2.0 Cấp 5 (tách biệt hoàn toàn HSK 3.0).",
+      "sections": [
+        {
+          "id": "sec_hsk20_5_listening",
+          "examinationId": "exam_hsk20_5_mock",
+          "titleVi": "Phần 1: 听力 (Nghe hiểu HSK 2.0 Cấp 5 — Nghe 1 lần)",
+          "skill": "listening",
+          "durationMinutes": 30,
+          "sectionOrder": 1,
+          "weightPercentage": 33.33,
+          "questions": [
+            {
+              "id": "q_hsk20_5_l1",
+              "languageCode": "zh",
+              "levelCode": "HSK 5",
+              "frameworkId": "hsk_legacy",
+              "skill": "listening",
+              "questionType": "audio_choice",
+              "difficulty": "medium",
+              "promptVi": "听力 Phần 1: Nghe đoạn hội thoại ngắn giữa hai đồng nghiệp. Người nữ đề nghị làm gì?",
+              "passageText": "男：这个季度的销售报告数据太多了，我一个人今晚肯定整理不完。\n女：别着急，把华东区的数据发给我，咱们分工合作，争取六点前一起交上去。\n问：女的是什么意思？",
+              "options": [
+                "Cùng phân công xử lý dữ liệu khu vực Hoa Đông để kịp nộp trước 6 giờ",
+                "Khuyên người nam hủy bỏ báo cáo quý này",
+                "Đề nghị tăng ca một mình đến nửa đêm",
+                "Yêu cầu chuyển toàn bộ báo cáo sang tháng sau"
+              ],
+              "correctAnswer": "Cùng phân công xử lý dữ liệu khu vực Hoa Đông để kịp nộp trước 6 giờ",
+              "explanationVi": "Người nữ nói '把华东区的数据发给我，咱们分工合作，争取六点前一起交上去' (gửi dữ liệu Hoa Đông cho tôi, ta chia nhau làm để nộp trước 6 giờ).",
+              "defaultPoints": 50,
+              "points": 50,
+              "orderIndex": 1,
+              "isPublished": true,
+              "maxListenCount": 1
+            },
+            {
+              "id": "q_hsk20_5_l2",
+              "languageCode": "zh",
+              "levelCode": "HSK 5",
+              "frameworkId": "hsk_legacy",
+              "skill": "listening",
+              "questionType": "audio_choice",
+              "difficulty": "hard",
+              "promptVi": "听力 Phần 2: Nghe đoạn độc thoại về thói quen đọc sách giấy và sách điện tử. Quan điểm của người nói là gì?",
+              "passageText": "虽然电子书携带方便、价格便宜，但调查显示，很多人在深度阅读专业书籍时依然偏爱纸质书。因为翻阅纸张和在页边做笔记的触感，能帮助大脑更牢固地记住关键信息。",
+              "options": [
+                "Khi đọc chuyên sâu, nhiều người vẫn chuộng sách giấy vì thao tác lật trang và ghi chú giúp nhớ sâu hơn",
+                "Sách giấy đã hoàn toàn bị thay thế bởi sách điện tử",
+                "Sách điện tử đắt hơn và khó mang theo hơn sách giấy",
+                "Ghi chú bên lề trang giấy làm giảm trí nhớ"
+              ],
+              "correctAnswer": "Khi đọc chuyên sâu, nhiều người vẫn chuộng sách giấy vì thao tác lật trang và ghi chú giúp nhớ sâu hơn",
+              "explanationVi": "Đoạn nghe nêu rõ '深度阅读专业书籍时依然偏爱纸质书' vì '翻阅纸张和在页边做笔记...能帮助大脑更牢固地记住关键信息'.",
+              "defaultPoints": 50,
+              "points": 50,
+              "orderIndex": 2,
+              "isPublished": true,
+              "maxListenCount": 1
+            }
+          ]
+        },
+        {
+          "id": "sec_hsk20_5_reading",
+          "examinationId": "exam_hsk20_5_mock",
+          "titleVi": "Phần 2: 阅读 (Đọc hiểu HSK 2.0 Cấp 5 — Điền từ & Bài báo)",
+          "skill": "reading",
+          "durationMinutes": 40,
+          "sectionOrder": 2,
+          "weightPercentage": 33.33,
+          "questions": [
+            {
+              "id": "q_hsk20_5_r1",
+              "languageCode": "zh",
+              "levelCode": "HSK 5",
+              "frameworkId": "hsk_legacy",
+              "skill": "reading",
+              "questionType": "single_choice",
+              "difficulty": "medium",
+              "promptVi": "阅读 Phần 1 (Chọn từ chuẩn ngữ cảnh HSK 5): '面对突如其来的市场变化，管理层必须迅速做出合理的 ___ 。'",
+              "options": ["调整 (tiáozhěng)", "纪念 (jìniàn)", "欣赏 (xīnshǎng)", "招待 (zhāodài)"],
+              "correctAnswer": "调整 (tiáozhěng)",
+              "explanationVi": "Cụm từ cố định kinh tế HSK 5 là '做出合理的调整' (đưa ra sự điều chỉnh hợp lý).",
+              "defaultPoints": 30,
+              "points": 30,
+              "orderIndex": 1,
+              "isPublished": true
+            },
+            {
+              "id": "q_hsk20_5_r2",
+              "languageCode": "zh",
+              "levelCode": "HSK 5",
+              "frameworkId": "hsk_legacy",
+              "skill": "reading",
+              "questionType": "single_choice",
+              "difficulty": "hard",
+              "promptVi": "阅读 Phần 3 (Đọc hiểu đoạn văn dài): Theo bài viết dưới đây, lý do chính khiến nhiều thành phố cổ thu hút du khách trẻ hiện nay là gì?",
+              "passageText": "过去，提到古镇旅游，人们往往只想到拍照留念和购买千篇一律的纪念品。如今，越来越多古镇开始推出沉浸式文化体验：游客可以跟着非遗传承人亲手学习扎染、制茶或烧制陶瓷。这种注重参与感与原创性的慢旅行方式，正迅速赢得年轻群体的青睐。",
+              "options": [
+                "Trải nghiệm văn hóa nhập vai (tự tay nhuộm vải, sao trà, làm gốm cùng nghệ nhân) mang lại cảm giác tham gia chân thực",
+                "Bán thật nhiều đồ lưu niệm giống hệt nhau với giá cực rẻ",
+                "Cấm du khách chụp ảnh và tham gia hoạt động thủ công",
+                "Chuyển toàn bộ cổ trấn thành khu công nghiệp hiện đại"
+              ],
+              "correctAnswer": "Trải nghiệm văn hóa nhập vai (tự tay nhuộm vải, sao trà, làm gốm cùng nghệ nhân) mang lại cảm giác tham gia chân thực",
+              "explanationVi": "Bài viết nêu rõ '沉浸式文化体验' (trải nghiệm văn hóa nhập vai) và '注重参与感与原创性的慢旅行方式' đang chinh phục giới trẻ.",
+              "defaultPoints": 35,
+              "points": 35,
+              "orderIndex": 2,
+              "isPublished": true
+            },
+            {
+              "id": "q_hsk20_5_r3",
+              "languageCode": "zh",
+              "levelCode": "HSK 5",
+              "frameworkId": "hsk_legacy",
+              "skill": "reading",
+              "questionType": "single_choice",
+              "difficulty": "hard",
+              "promptVi": "阅读 Phần 2 (Chọn câu phù hợp ý chính): Đọc đoạn văn sau và chọn nhận định ĐÚNG nhất:",
+              "passageText": "很多人以为睡眠时间越长精力就越充沛，其实睡眠规律比单纯拉长睡眠时间更重要。周末睡到中午虽然暂时补了觉，却会打乱生物钟，导致周一早晨更加疲惫。",
+              "options": [
+                "Duy trì giờ ngủ đều đặn quan trọng hơn việc ngủ bù quá lâu vào cuối tuần",
+                "Cuối tuần nên ngủ đến trưa để thứ Hai tỉnh táo nhất",
+                "Ngủ càng ít giờ thì đồng hồ sinh học càng khỏe",
+                "Đồng hồ sinh học không bị ảnh hưởng bởi thói quen cuối tuần"
+              ],
+              "correctAnswer": "Duy trì giờ ngủ đều đặn quan trọng hơn việc ngủ bù quá lâu vào cuối tuần",
+              "explanationVi": "Câu chủ đề khẳng định '睡眠规律比单纯拉长睡眠时间更重要' (giờ ngủ đều đặn quan trọng hơn chỉ kéo dài thời gian ngủ).",
+              "defaultPoints": 35,
+              "points": 35,
+              "orderIndex": 3,
+              "isPublished": true
+            }
+          ]
+        },
+        {
+          "id": "sec_hsk20_5_writing",
+          "examinationId": "exam_hsk20_5_mock",
+          "titleVi": "Phần 3: 书写 (Viết HSK 2.0 Cấp 5 — Sắp xếp câu & Viết đoạn 80 chữ)",
+          "skill": "writing",
+          "durationMinutes": 30,
+          "sectionOrder": 3,
+          "weightPercentage": 33.34,
+          "questions": [
+            {
+              "id": "q_hsk20_5_w1",
+              "languageCode": "zh",
+              "levelCode": "HSK 5",
+              "frameworkId": "hsk_legacy",
+              "skill": "writing",
+              "questionType": "sentence_order",
+              "difficulty": "medium",
+              "promptVi": "书写 Phần 1 (Hoàn thành câu HSK 5): Sắp xếp các cụm từ sau thành câu tiếng Trung hoàn chỉnh:",
+              "options": ["这部纪录片", "生动地", "展现了", "丝绸之路的", "历史文化"],
+              "correctAnswer": "这部纪录片生动地展现了丝绸之路的历史文化",
+              "explanationVi": "Cấu trúc chuẩn: Chủ ngữ (这部纪录片) + Trạng ngữ (生动地) + Động từ (展现了) + Định ngữ (丝绸之路的) + Tân ngữ (历史文化).",
+              "defaultPoints": 40,
+              "points": 40,
+              "orderIndex": 1,
+              "isPublished": true
+            },
+            {
+              "id": "q_hsk20_5_w2",
+              "languageCode": "zh",
+              "levelCode": "HSK 5",
+              "frameworkId": "hsk_legacy",
+              "skill": "writing",
+              "questionType": "essay",
+              "difficulty": "hard",
+              "promptVi": "书写 Phần 2 (Viết đoạn ~80 chữ Hán): Hãy sử dụng ĐỦ 5 từ sau để viết một đoạn văn mạch lạc có chủ đề rõ ràng: 坚持 (kiên trì), 挑战 (thử thách), 收获 (thu hoạch), 鼓励 (khích lệ), 自信 (tự tin).",
+              "correctAnswer": "刚到国外留学时，语言和生活习惯给我带来了不小的挑战。好在老师和朋友一直耐心地鼓励我，让我没有轻言放弃。我每天坚持朗读课文、和本地同学交流。半年后，我不仅听懂了专业课，还收获了珍贵的友谊，整个人变得越来越自信。",
+              "explanationVi": "Chấm theo Rubric HSK 5: dùng đủ và đúng từ loại cả 5 từ khóa, bố cục mở–thân–kết tự nhiên, dài khoảng 80–100 chữ Hán.",
+              "defaultPoints": 60,
+              "points": 60,
+              "orderIndex": 2,
+              "isPublished": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "exam_hsk20_6_mock",
+      "languageCode": "zh",
+      "examFramework": "hsk_legacy",
+      "levelCode": "HSK 6",
+      "examCode": "ZH-HSK20-L6-V1",
+      "blueprintVersion": "hsk20-l6-2026.1",
+      "structureVersion": "hsk20-l6-2026.1",
+      "isModular": false,
+      "supportsModular": false,
+      "passingRulesVi": "HSK 2.0 Cấp 6 (thang 300 điểm): đạt từ 180/300 điểm (60%) trở lên; gồm đặc sản tìm câu sai ngữ pháp (病句) và viết tóm tắt (缩写).",
+      "title": "Đề Thi Thử HSK 2.0 Cấp 6 (Tìm Câu Sai 病句 · Đọc Dài · Viết Tóm Tắt 缩写)",
+      "descriptionVi": "Mô phỏng cấu trúc kỳ thi HSK 2.0 Cấp 6 (5.000 từ): Nghe phóng sự 1 lần, Đọc nhận diện câu sai ngữ pháp (语病) và đọc bài báo học thuật, Viết tóm tắt văn bản (缩写).",
+      "durationMinutes": 115,
+      "passingScore": 180,
+      "totalScore": 300,
+      "isPublished": true,
+      "isPro": true,
+      "materialOrigin": "original_practice",
+      "disclaimerVi": "Đề luyện tập gốc do ChMany biên soạn theo cấu trúc HSK 2.0 Cấp 6 truyền thống.",
+      "sections": [
+        {
+          "id": "sec_hsk20_6_listening",
+          "examinationId": "exam_hsk20_6_mock",
+          "titleVi": "Phần 1: 听力 (Nghe phóng sự & phỏng vấn HSK 2.0 Cấp 6 — 1 lần)",
+          "skill": "listening",
+          "durationMinutes": 35,
+          "sectionOrder": 1,
+          "weightPercentage": 33.33,
+          "questions": [
+            {
+              "id": "q_hsk20_6_l1",
+              "languageCode": "zh",
+              "levelCode": "HSK 6",
+              "frameworkId": "hsk_legacy",
+              "skill": "listening",
+              "questionType": "audio_choice",
+              "difficulty": "hard",
+              "promptVi": "听力 Cấp 6: Nghe đoạn bình luận về bảo tồn chữ viết tay. Tác giả nhấn mạnh giá trị nào của việc luyện viết tay bằng bút?",
+              "passageText": "在键盘和语音输入高度普及的今天，提笔忘字的现象屡见不鲜。神经科学研究表明，手写汉字时手指精细动作与视觉记忆的协同作用，能够激活大脑中与深度理解和创造力相关的区域，这是单纯敲击键盘难以完全替代的。",
+              "options": [
+                "Sự phối hợp vận động tinh ở tay và trí nhớ thị giác khi viết tay kích hoạt vùng não liên quan hiểu sâu và sáng tạo",
+                "Gõ bàn phím hoàn toàn thay thế được mọi tác dụng nhận thức của viết tay",
+                "Hiện tượng cầm bút quên chữ ngày càng hiếm gặp",
+                "Nghiên cứu thần kinh khuyên học sinh không nên học viết chữ Hán"
+              ],
+              "correctAnswer": "Sự phối hợp vận động tinh ở tay và trí nhớ thị giác khi viết tay kích hoạt vùng não liên quan hiểu sâu và sáng tạo",
+              "explanationVi": "Đoạn nghe giải thích rõ vai trò phối hợp ('手指精细动作与视觉记忆的协同作用') kích hoạt vùng não hiểu sâu và sáng tạo ('深度理解和创造力').",
+              "defaultPoints": 50,
+              "points": 50,
+              "orderIndex": 1,
+              "isPublished": true,
+              "maxListenCount": 1
+            },
+            {
+              "id": "q_hsk20_6_l2",
+              "languageCode": "zh",
+              "levelCode": "HSK 6",
+              "frameworkId": "hsk_legacy",
+              "skill": "listening",
+              "questionType": "audio_choice",
+              "difficulty": "hard",
+              "promptVi": "听力 Cấp 6: Trong cuộc phỏng vấn chuyên gia năng lượng xanh, trở ngại lớn nhất của điện mặt trời & điện gió hiện nay là gì?",
+              "passageText": "主持人：近年来风电和光伏发电成本大幅下降，为何还不能立刻取代传统能源？\n专家：核心瓶颈在于发电的间歇性——没风或阴雨天时发电量会骤降。因此，大规模储能技术的突破与智能电网的建设，才是能源转型的关键一环。",
+              "options": [
+                "Tính gián đoạn phụ thuộc thời tiết, nên cần đột phá công nghệ lưu trữ năng lượng và lưới điện thông minh",
+                "Chi phí sản xuất pin mặt trời ngày càng tăng gấp đôi",
+                "Không có nơi nào trên thế giới có ánh nắng mặt trời",
+                "Điện gió gây ô nhiễm không khí nặng hơn than đá"
+              ],
+              "correctAnswer": "Tính gián đoạn phụ thuộc thời tiết, nên cần đột phá công nghệ lưu trữ năng lượng và lưới điện thông minh",
+              "explanationVi": "Chuyên gia nêu rõ nút thắt cốt lõi là '发电的间歇性' (tính gián đoạn khi không có gió/trời âm u) và giải pháp là '大规模储能技术' + '智能电网'.",
+              "defaultPoints": 50,
+              "points": 50,
+              "orderIndex": 2,
+              "isPublished": true,
+              "maxListenCount": 1
+            }
+          ]
+        },
+        {
+          "id": "sec_hsk20_6_reading",
+          "examinationId": "exam_hsk20_6_mock",
+          "titleVi": "Phần 2: 阅读 (Tìm câu sai ngữ pháp 病句 & Đọc hiểu HSK 6)",
+          "skill": "reading",
+          "durationMinutes": 45,
+          "sectionOrder": 2,
+          "weightPercentage": 33.33,
+          "questions": [
+            {
+              "id": "q_hsk20_6_r1",
+              "languageCode": "zh",
+              "levelCode": "HSK 6",
+              "frameworkId": "hsk_legacy",
+              "skill": "reading",
+              "questionType": "single_choice",
+              "difficulty": "hard",
+              "promptVi": "阅读 Phần 1 (Tìm câu có lỗi ngữ pháp — 病句): Hãy chọn câu MẮC LỖI NGỮ PHÁP trong 4 câu sau:",
+              "options": [
+                "通过这次实地考察，使我们深刻认识到保护湿地生态系统的重要性。",
+                "这次实地考察使我们深刻认识到保护湿地生态系统的重要性。",
+                "随着环保意识的增强，越来越多市民主动参与垃圾分类。",
+                "这座博物馆收藏着两千余件珍贵的古代青铜器与陶瓷文物。"
+              ],
+              "correctAnswer": "通过这次实地考察，使我们深刻认识到保护湿地生态系统的重要性。",
+              "explanationVi": "Lỗi kinh điển HSK 6 (缺主语 — thiếu chủ ngữ): Dùng đồng thời '通过……' và '使……' khiến cả câu bị mất chủ ngữ! Phải bỏ '通过' hoặc bỏ '使'.",
+              "defaultPoints": 50,
+              "points": 50,
+              "orderIndex": 1,
+              "isPublished": true
+            },
+            {
+              "id": "q_hsk20_6_r2",
+              "languageCode": "zh",
+              "levelCode": "HSK 6",
+              "frameworkId": "hsk_legacy",
+              "skill": "reading",
+              "questionType": "single_choice",
+              "difficulty": "hard",
+              "promptVi": "阅读 Phần 2 (Điền cụm từ chuẩn xác văn viết HSK 6): '面对突发的公共危机，权威部门唯有及时、透明地公布真相，才能有效 ___ 谣言的蔓延，___ 公众的恐慌情绪。'",
+              "options": [
+                "遏制 …… 缓解",
+                "鼓励 …… 增加",
+                "忽略 …… 扩大",
+                "模仿 …… 庆祝"
+              ],
+              "correctAnswer": "遏制 …… 缓解",
+              "explanationVi": "Cặp kết hợp chuẩn báo chí Cấp 6: '遏制谣言的蔓延' (ngăn chặn tin đồn lan rộng) và '缓解恐慌情绪' (xoa dịu tâm lý hoang mang).",
+              "defaultPoints": 50,
+              "points": 50,
+              "orderIndex": 2,
+              "isPublished": true
+            }
+          ]
+        },
+        {
+          "id": "sec_hsk20_6_writing",
+          "examinationId": "exam_hsk20_6_mock",
+          "titleVi": "Phần 3: 书写 (Viết tóm tắt văn bản — 缩写 HSK 6)",
+          "skill": "writing",
+          "durationMinutes": 35,
+          "sectionOrder": 3,
+          "weightPercentage": 33.34,
+          "questions": [
+            {
+              "id": "q_hsk20_6_w1",
+              "languageCode": "zh",
+              "levelCode": "HSK 6",
+              "frameworkId": "hsk_legacy",
+              "skill": "writing",
+              "questionType": "essay",
+              "difficulty": "hard",
+              "promptVi": "书写 (缩写 — Viết tóm tắt HSK 6): Đọc câu chuyện dưới đây, sau đó tự đặt tiêu đề và tóm tắt lại nội dung cốt lõi trong khoảng 120–160 chữ Hán bằng ngôn từ mạch lạc (không thêm ý kiến bình luận cá nhân ngoài truyện).",
+              "passageText": "年轻的木匠林远在江南一座古镇开了一家修复旧家具的小作坊。起初，许多顾客觉得老木头修起来费时又费钱，不如直接买工厂批量生产的新家具，作坊的生意十分冷清。老木匠师傅劝他改做快销品，但林远仔细观察后发现，人们并非不爱老物件，而是担心传统木器造型笨重，难以融入现代小户型公寓。于是他潜心钻研传统的榫卯结构，在不破坏原有工艺的前提下，为老家具重新设计了轻巧实用的功能，还通过短视频记录修复前后的对比故事。渐渐地，越来越多年轻人带着家中祖辈留下的旧柜子找上门来，希望留住家族记忆。三年后，林远的小作坊不仅生意红火，还收了五名年轻徒弟，让古老的榫卯手艺重新焕发出生命力。",
+              "correctAnswer": "旧木新生\n年轻木匠林远在古镇开设旧家具修复作坊，初期因人们嫌修复费时费钱而生意冷清。他发现问题在于传统木器较笨重，不适合现代小户型，于是结合传统榫卯工艺进行轻巧实用的改良，并用短视频记录修复故事。最终，越来越多年轻人请他修复承载家族记忆的旧家具，作坊不仅红火起来，还培养了年轻徒弟，传承了古老手艺。",
+              "explanationVi": "Chấm theo Rubric 缩写 HSK 6: có tiêu đề ngắn gọn, giữ trọn mạch nhân vật–mâu thuẫn–giải pháp–kết quả, không thêm bình luận chủ quan và diễn đạt cô đọng.",
+              "defaultPoints": 100,
+              "points": 100,
+              "orderIndex": 1,
+              "isPublished": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "exam_hsk30_1_mock",
+      "languageCode": "zh",
+      "examFramework": "hsk_3_0",
+      "levelCode": "1",
+      "examCode": "ZH-HSK30-L1-V1",
+      "blueprintVersion": "hsk30-l1-2026.1",
+      "structureVersion": "hsk30-l1-2026.1",
+      "isModular": false,
+      "supportsModular": false,
+      "passingRulesVi": "HSK 3.0 Cấp 1 (Hệ 9 cấp mới — 500 từ): bao gồm cả Nghe, Đọc và Viết chữ/câu cơ bản; đạt từ 60% trở lên.",
+      "title": "Đề Thi Thử HSK 3.0 Cấp 1 (Hệ 9 Cấp Mới — Nghe · Đọc · Viết Chữ Hán)",
+      "descriptionVi": "Thiết kế riêng theo chuẩn HSK 3.0 Cấp 1 (tách biệt hoàn toàn HSK 2.0): phạm vi 500 từ vựng chuẩn mới và kiểm tra kỹ năng nhận diện/viết chữ Hán ngay từ cấp độ 1.",
+      "durationMinutes": 50,
+      "passingScore": 180,
+      "totalScore": 300,
+      "isPublished": true,
+      "isPro": false,
+      "materialOrigin": "original_practice",
+      "disclaimerVi": "Đề luyện tập gốc do ChMany biên soạn theo tiêu chuẩn HSK 3.0 Cấp 1 (khác cấu trúc HSK 2.0).",
+      "sections": [
+        {
+          "id": "sec_hsk30_1_listening",
+          "examinationId": "exam_hsk30_1_mock",
+          "titleVi": "Phần 1: 听力 (Nghe hiểu HSK 3.0 Cấp 1 — 2 lượt nghe)",
+          "skill": "listening",
+          "durationMinutes": 20,
+          "sectionOrder": 1,
+          "weightPercentage": 33.33,
+          "questions": [
+            {
+              "id": "q_hsk30_1_l1",
+              "languageCode": "zh",
+              "levelCode": "1",
+              "frameworkId": "hsk_3_0",
+              "skill": "listening",
+              "questionType": "audio_choice",
+              "difficulty": "easy",
+              "promptVi": "听力 HSK 3.0 Cấp 1: Nghe hội thoại ngắn. Hai người sẽ đi ăn tối lúc mấy giờ?",
+              "passageText": "男：今天晚上我们一起去吃晚饭吧？六点半怎么样？\n女：六点半我还没下班，七点在学校门口见吧。\n男：好，七点见！",
+              "options": ["7 giờ tối (七点)", "6 giờ 30 tối (六点半)", "8 giờ tối (八点)", "12 giờ trưa (十二点)"],
+              "correctAnswer": "7 giờ tối (七点)",
+              "explanationVi": "Người nữ bận lúc 6:30 và hẹn gặp lúc 7 giờ ('七点在学校门口见吧'), người nam đồng ý ('七点见').",
+              "defaultPoints": 50,
+              "points": 50,
+              "orderIndex": 1,
+              "isPublished": true,
+              "maxListenCount": 2
+            },
+            {
+              "id": "q_hsk30_1_l2",
+              "languageCode": "zh",
+              "levelCode": "1",
+              "frameworkId": "hsk_3_0",
+              "skill": "listening",
+              "questionType": "audio_choice",
+              "difficulty": "easy",
+              "promptVi": "听力 HSK 3.0 Cấp 1: Nghe câu giới thiệu. Người nói đi đến công ty bằng phương tiện gì?",
+              "passageText": "我家离公司不太远，每天早上我都坐地铁去上班，只需要二十分钟。",
+              "options": ["Tàu điện ngầm (地铁)", "Máy bay (飞机)", "Xe đạp (自行车)", "Đi bộ (走路)"],
+              "correctAnswer": "Tàu điện ngầm (地铁)",
+              "explanationVi": "Câu nghe nói rõ '每天早上我都坐地铁去上班' (mỗi sáng tôi đều đi tàu điện ngầm tới chỗ làm).",
+              "defaultPoints": 50,
+              "points": 50,
+              "orderIndex": 2,
+              "isPublished": true,
+              "maxListenCount": 2
+            }
+          ]
+        },
+        {
+          "id": "sec_hsk30_1_reading",
+          "examinationId": "exam_hsk30_1_mock",
+          "titleVi": "Phần 2: 阅读 (Đọc hiểu & Nhận diện chữ Hán HSK 3.0 Cấp 1)",
+          "skill": "reading",
+          "durationMinutes": 20,
+          "sectionOrder": 2,
+          "weightPercentage": 33.33,
+          "questions": [
+            {
+              "id": "q_hsk30_1_r1",
+              "languageCode": "zh",
+              "levelCode": "1",
+              "frameworkId": "hsk_3_0",
+              "skill": "reading",
+              "questionType": "single_choice",
+              "difficulty": "easy",
+              "promptVi": "阅读 HSK 3.0 Cấp 1: Chọn chữ Hán & nghĩa đúng của từ trong câu: '请问，最近的 ___ (yīyuàn) 在哪儿？'",
+              "options": ["医院 (bệnh viện)", "电影院 (rạp chiếu phim)", "图书馆 (thư viện)", "火车站 (ga tàu hỏa)"],
+              "correctAnswer": "医院 (bệnh viện)",
+              "explanationVi": "yīyuàn là '医院' (bệnh viện), từ vựng cốt lõi HSK 3.0 Cấp 1.",
+              "defaultPoints": 50,
+              "points": 50,
+              "orderIndex": 1,
+              "isPublished": true
+            },
+            {
+              "id": "q_hsk30_1_r2",
+              "languageCode": "zh",
+              "levelCode": "1",
+              "frameworkId": "hsk_3_0",
+              "skill": "reading",
+              "questionType": "true_false",
+              "difficulty": "easy",
+              "promptVi": "阅读 HSK 3.0 Cấp 1: Đọc tin nhắn sau. Nhận định 'Hôm nay trời mưa nên Vương Minh mang theo ô' là Đúng hay Sai?",
+              "passageText": "王明：今天天气预报说下午会下雨，我出门的时候带了一把雨伞。",
+              "options": ["Đúng (对)", "Sai (错)"],
+              "correctAnswer": "Đúng (对)",
+              "explanationVi": "Tin nhắn ghi rõ '下午会下雨，我出门的时候带了一把雨伞' (chiều có mưa nên tôi đã mang theo một chiếc ô).",
+              "defaultPoints": 50,
+              "points": 50,
+              "orderIndex": 2,
+              "isPublished": true
+            }
+          ]
+        },
+        {
+          "id": "sec_hsk30_1_writing",
+          "examinationId": "exam_hsk30_1_mock",
+          "titleVi": "Phần 3: 书写 (Viết chữ Hán & Sắp xếp câu HSK 3.0 Cấp 1)",
+          "skill": "writing",
+          "durationMinutes": 10,
+          "sectionOrder": 3,
+          "weightPercentage": 33.34,
+          "questions": [
+            {
+              "id": "q_hsk30_1_w1",
+              "languageCode": "zh",
+              "levelCode": "1",
+              "frameworkId": "hsk_3_0",
+              "skill": "writing",
+              "questionType": "sentence_order",
+              "difficulty": "easy",
+              "promptVi": "书写 HSK 3.0 Cấp 1: Sắp xếp các thẻ chữ Hán sau thành câu giới thiệu chuẩn:",
+              "options": ["我", "在", "大学", "学习", "汉语"],
+              "correctAnswer": "我在大学学习汉语",
+              "explanationVi": "Trật tự địa điểm trong tiếng Trung: Chủ ngữ (我) + 在 + Địa điểm (大学) + Động từ (学习) + Tân ngữ (汉语).",
+              "defaultPoints": 50,
+              "points": 50,
+              "orderIndex": 1,
+              "isPublished": true
+            },
+            {
+              "id": "q_hsk30_1_w2",
+              "languageCode": "zh",
+              "levelCode": "1",
+              "frameworkId": "hsk_3_0",
+              "skill": "writing",
+              "questionType": "text_input",
+              "difficulty": "easy",
+              "promptVi": "书写 HSK 3.0 Cấp 1 (Điền chữ Hán): Gõ chữ Hán thích hợp thay cho phiên âm 'xǐhuan' trong câu '我非常 ___ 喝中国茶。'",
+              "correctAnswer": "喜欢",
+              "explanationVi": "xǐhuan viết bằng chữ Hán giản thể là '喜欢' (thích).",
+              "defaultPoints": 50,
+              "points": 50,
+              "orderIndex": 2,
+              "isPublished": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "exam_hsk30_3_mock",
+      "languageCode": "zh",
+      "examFramework": "hsk_3_0",
+      "levelCode": "3",
+      "examCode": "ZH-HSK30-L3-V1",
+      "blueprintVersion": "hsk30-l3-2026.1",
+      "structureVersion": "hsk30-l3-2026.1",
+      "isModular": true,
+      "supportsModular": true,
+      "passingRulesVi": "HSK 3.0 Cấp 3 (2.245 từ): đánh giá đủ 4 kỹ năng Nghe–Đọc–Viết–Nói; đạt từ 60% trở lên.",
+      "title": "Đề Thi Thử HSK 3.0 Cấp 3 (Chuẩn Mới 4 Kỹ Năng — Tích Hợp Nói 口语)",
+      "descriptionVi": "Mô phỏng HSK 3.0 Cấp 3 (cấp cuối bậc Sơ cấp hệ 9 cấp mới): tách biệt hoàn toàn HSK 2.0 Cấp 3, bao gồm đủ 4 kỹ năng Nghe, Đọc, Viết và Nói tích hợp.",
+      "durationMinutes": 95,
+      "passingScore": 240,
+      "totalScore": 400,
+      "isPublished": true,
+      "isPro": false,
+      "materialOrigin": "original_practice",
+      "disclaimerVi": "Đề luyện tập gốc do ChMany biên soạn bám sát khung năng lực HSK 3.0 Cấp 3 (4 kỹ năng).",
+      "sections": [
+        {
+          "id": "sec_hsk30_3_listening",
+          "examinationId": "exam_hsk30_3_mock",
+          "titleVi": "Phần 1: 听力 (Nghe hiểu HSK 3.0 Cấp 3 — Nghe 1 lần)",
+          "skill": "listening",
+          "durationMinutes": 25,
+          "sectionOrder": 1,
+          "weightPercentage": 25,
+          "questions": [
+            {
+              "id": "q_hsk30_3_l1",
+              "languageCode": "zh",
+              "levelCode": "3",
+              "frameworkId": "hsk_3_0",
+              "skill": "listening",
+              "questionType": "audio_choice",
+              "difficulty": "medium",
+              "promptVi": "听力 HSK 3.0 Cấp 3: Nghe thông báo tại nhà ga. Hành khách đi chuyến G108 cần chú ý thay đổi gì?",
+              "passageText": "各位旅客请注意，原定于上午九点二十分从五号检票口出发的G108次列车，现在改为从七号检票口检票，开车时间不变，请乘坐该次列车的旅客尽快前往七号检票口。",
+              "options": [
+                "Đổi sang cửa soát vé số 7, giờ tàu khởi hành 09:20 không đổi",
+                "Tàu bị hoãn sang 11:20 tại cửa số 5",
+                "Chuyến G108 bị hủy hoàn toàn",
+                "Đổi sang ga tàu khác trong thành phố"
+              ],
+              "correctAnswer": "Đổi sang cửa soát vé số 7, giờ tàu khởi hành 09:20 không đổi",
+              "explanationVi": "Thông báo nói '改为从七号检票口检票，开车时间不变' (đổi sang cửa soát vé số 7, giờ chạy giữ nguyên).",
+              "defaultPoints": 50,
+              "points": 50,
+              "orderIndex": 1,
+              "isPublished": true,
+              "maxListenCount": 1
+            },
+            {
+              "id": "q_hsk30_3_l2",
+              "languageCode": "zh",
+              "levelCode": "3",
+              "frameworkId": "hsk_3_0",
+              "skill": "listening",
+              "questionType": "audio_choice",
+              "difficulty": "medium",
+              "promptVi": "听力 HSK 3.0 Cấp 3: Nghe hội thoại. Tại sao Tiểu Lý không mua chiếc máy ảnh ở cửa hàng đầu tiên?",
+              "passageText": "女：小李，那家店的相机样子挺好看的，你怎么没买？\n男：虽然外型不错，但价格比网上贵了将近五百块，而且不送内存卡，我打算再比较一下。",
+              "options": [
+                "Vì giá đắt hơn trên mạng gần 500 tệ và không tặng kèm thẻ nhớ",
+                "Vì kiểu dáng máy ảnh quá xấu",
+                "Vì cửa hàng đó đã hết hàng",
+                "Vì anh ấy quên mang theo điện thoại để thanh toán"
+              ],
+              "correctAnswer": "Vì giá đắt hơn trên mạng gần 500 tệ và không tặng kèm thẻ nhớ",
+              "explanationVi": "Tiểu Lý nói '价格比网上贵了将近五百块，而且不送内存卡'.",
+              "defaultPoints": 50,
+              "points": 50,
+              "orderIndex": 2,
+              "isPublished": true,
+              "maxListenCount": 1
+            }
+          ]
+        },
+        {
+          "id": "sec_hsk30_3_reading",
+          "examinationId": "exam_hsk30_3_mock",
+          "titleVi": "Phần 2: 阅读 (Đọc hiểu ngữ cảnh HSK 3.0 Cấp 3)",
+          "skill": "reading",
+          "durationMinutes": 30,
+          "sectionOrder": 2,
+          "weightPercentage": 25,
+          "questions": [
+            {
+              "id": "q_hsk30_3_r1",
+              "languageCode": "zh",
+              "levelCode": "3",
+              "frameworkId": "hsk_3_0",
+              "skill": "reading",
+              "questionType": "single_choice",
+              "difficulty": "medium",
+              "promptVi": "阅读 HSK 3.0 Cấp 3: Chọn câu dùng ĐÚNG cấu trúc chữ 把:",
+              "options": [
+                "请你把桌上的重要文件放进抽屉里。",
+                "请你把桌上的重要文件放。",
+                "请你放把桌上的重要文件抽屉里。",
+                "请你把喜欢那本书。"
+              ],
+              "correctAnswer": "请你把桌上的重要文件放进抽屉里。",
+              "explanationVi": "Câu chữ 把 phải có thành phần kết quả/phương hướng sau động từ ('放进抽屉里') và không dùng với động từ tâm lý như '喜欢'.",
+              "defaultPoints": 50,
+              "points": 50,
+              "orderIndex": 1,
+              "isPublished": true
+            },
+            {
+              "id": "q_hsk30_3_r2",
+              "languageCode": "zh",
+              "levelCode": "3",
+              "frameworkId": "hsk_3_0",
+              "skill": "reading",
+              "questionType": "single_choice",
+              "difficulty": "medium",
+              "promptVi": "阅读 HSK 3.0 Cấp 3: Đọc đoạn thông báo câu lạc bộ chạy bộ và chọn thông tin chính xác:",
+              "passageText": "校园晨跑俱乐部每周二、周四早上六点半在体育场北门集合。活动免费参加，但请大家自备运动鞋和饮用水。如果遇到大雨天气，晨跑将自动取消并在群里通知。",
+              "options": [
+                "Tập trung 06:30 thứ Ba & thứ Năm tại cổng Bắc sân vận động, miễn phí, tự mang giày và nước",
+                "Chạy vào tất cả các buổi tối trong tuần",
+                "Phải đóng lệ phí tham gia hàng tháng",
+                "Trời mưa to vẫn bắt buộc chạy ngoài sân"
+              ],
+              "correctAnswer": "Tập trung 06:30 thứ Ba & thứ Năm tại cổng Bắc sân vận động, miễn phí, tự mang giày và nước",
+              "explanationVi": "Thông báo ghi rõ thứ Ba & thứ Năm 6:30 cổng Bắc ('北门'), miễn phí ('免费参加'), tự chuẩn bị giày & nước.",
+              "defaultPoints": 50,
+              "points": 50,
+              "orderIndex": 2,
+              "isPublished": true
+            }
+          ]
+        },
+        {
+          "id": "sec_hsk30_3_writing",
+          "examinationId": "exam_hsk30_3_mock",
+          "titleVi": "Phần 3: 书写 (Viết câu & Tin nhắn HSK 3.0 Cấp 3)",
+          "skill": "writing",
+          "durationMinutes": 25,
+          "sectionOrder": 3,
+          "weightPercentage": 25,
+          "questions": [
+            {
+              "id": "q_hsk30_3_w1",
+              "languageCode": "zh",
+              "levelCode": "3",
+              "frameworkId": "hsk_3_0",
+              "skill": "writing",
+              "questionType": "sentence_order",
+              "difficulty": "medium",
+              "promptVi": "书写 HSK 3.0 Cấp 3: Sắp xếp thành câu hoàn chỉnh sử dụng cấu trúc 是……的:",
+              "options": ["这本词典", "是", "我", "去年在上海", "买的"],
+              "correctAnswer": "这本词典是我去年在上海买的",
+              "explanationVi": "Nhấn mạnh thời gian và địa điểm của hành động đã xảy ra: '这本词典是我去年在上海买的。'",
+              "defaultPoints": 40,
+              "points": 40,
+              "orderIndex": 1,
+              "isPublished": true
+            },
+            {
+              "id": "q_hsk30_3_w2",
+              "languageCode": "zh",
+              "levelCode": "3",
+              "frameworkId": "hsk_3_0",
+              "skill": "writing",
+              "questionType": "essay",
+              "difficulty": "medium",
+              "promptVi": "书写 HSK 3.0 Cấp 3 (~60 chữ Hán): Viết một tin nhắn ngắn cho bạn học Trung Quốc giới thiệu một món ăn Việt Nam bạn thích nhất và hẹn cuối tuần đi ăn cùng nhau.",
+              "correctAnswer": "小王，周末你有空吗？我想带你去尝尝我最喜欢的越南河粉。它的汤很鲜美，配上牛肉和新鲜蔬菜特别好吃。如果你星期六中午方便的话，我们十二点在地铁站出口见吧！",
+              "explanationVi": "Đủ yêu cầu nội dung, diễn đạt tự nhiên cấp HSK 3.0 Cấp 3 và đúng chữ Hán.",
+              "defaultPoints": 60,
+              "points": 60,
+              "orderIndex": 2,
+              "isPublished": true
+            }
+          ]
+        },
+        {
+          "id": "sec_hsk30_3_speaking",
+          "examinationId": "exam_hsk30_3_mock",
+          "titleVi": "Phần 4: 口语 (Nói tích hợp HSK 3.0 Cấp 3)",
+          "skill": "speaking",
+          "durationMinutes": 15,
+          "sectionOrder": 4,
+          "weightPercentage": 25,
+          "questions": [
+            {
+              "id": "q_hsk30_3_s1",
+              "languageCode": "zh",
+              "levelCode": "3",
+              "frameworkId": "hsk_3_0",
+              "skill": "speaking",
+              "questionType": "short_response",
+              "difficulty": "medium",
+              "promptVi": "口语 HSK 3.0 Cấp 3 (Trả lời tình huống): Hãy trả lời câu hỏi sau bằng 4–5 câu tiếng Trung: '你平时用什么方法学习汉语？觉得哪一部分最有意思？'",
+              "correctAnswer": "我平时每天都会用手机复习二十分钟生词，还会跟着音频练习发音。周末的时候，我喜欢看带中文字幕的短视频和纪录片。我觉得口语交流最有意思，因为每次听懂别人说话都特别有成就感。",
+              "explanationVi": "Đánh giá theo Rubric Nói HSK 3.0: trả lời đủ 2 vế câu hỏi, phát âm chuẩn thanh điệu và liên kết câu trôi chảy.",
+              "defaultPoints": 100,
+              "points": 100,
+              "orderIndex": 1,
+              "isPublished": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "exam_hsk30_79_mock",
+      "languageCode": "zh",
+      "examFramework": "hsk_3_0",
+      "levelCode": "7-9",
+      "examCode": "ZH-HSK30-L79-V1",
+      "blueprintVersion": "hsk30-l79-2026.1",
+      "structureVersion": "hsk30-l79-2026.1",
+      "isModular": true,
+      "supportsModular": true,
+      "passingRulesVi": "HSK 3.0 Cấp 7–9 (Cao cấp — 5 năng lực Nghe, Đọc, Viết, Dịch 翻译 và Nói): ngưỡng chuẩn từ 60–65% để phân bậc Cấp 7 / 8 / 9.",
+      "title": "Đề Thi Thử HSK 3.0 Cấp 7–9 (Cao Cấp — Đủ 5 Năng Lực Gồm Dịch 翻译 & Nói)",
+      "descriptionVi": "Mô phỏng kỳ thi HSK 3.0 Cao cấp (Cấp 7–9): Nghe bài giảng học thuật, Đọc xã luận kinh tế-văn hóa, Dịch thuật chuyên sâu (翻译), Viết nghị luận và Nói phản biện.",
+      "durationMinutes": 150,
+      "passingScore": 300,
+      "totalScore": 500,
+      "isPublished": true,
+      "isPro": true,
+      "materialOrigin": "original_practice",
+      "disclaimerVi": "Đề luyện tập gốc do ChMany biên soạn bám sát cấu trúc 5 năng lực của kỳ thi HSK 3.0 Cấp 7–9.",
+      "sections": [
+        {
+          "id": "sec_hsk30_79_listening",
+          "examinationId": "exam_hsk30_79_mock",
+          "titleVi": "Phần 1: 听力 (Nghe bài giảng & thời sự HSK 3.0 Cấp 7–9)",
+          "skill": "listening",
+          "durationMinutes": 35,
+          "sectionOrder": 1,
+          "weightPercentage": 20,
+          "questions": [
+            {
+              "id": "q_hsk30_79_l1",
+              "languageCode": "zh",
+              "levelCode": "7-9",
+              "frameworkId": "hsk_3_0",
+              "skill": "listening",
+              "questionType": "audio_choice",
+              "difficulty": "hard",
+              "promptVi": "听力 Cấp 7–9: Nghe trích đoạn bài giảng kinh tế học hành vi. Hiện tượng '沉没成本效应' (Hiệu ứng chi phí chìm) dẫn đến quyết định sai lầm nào?",
+              "passageText": "在行为经济学中，沉没成本效应指的是人们在决定是否继续一项已经投入大量时间、金钱或精力的项目时，往往因不甘心放弃前期投入而继续追加资源，即便理性评估表明及时止损才是最优选择。",
+              "options": [
+                "Tiếp tục đổ thêm nguồn lực vào dự án không hiệu quả chỉ vì tiếc công sức/tiền bạc đã bỏ ra, thay vì dừng lỗ kịp thời",
+                "Luôn cắt lỗ ngay lập tức khi có dấu hiệu rủi ro nhỏ nhất",
+                "Chỉ đầu tư vào các dự án chưa từng tốn chi phí nào",
+                "Luôn đưa ra quyết định hoàn toàn lý trí bỏ qua quá khứ"
+              ],
+              "correctAnswer": "Tiếp tục đổ thêm nguồn lực vào dự án không hiệu quả chỉ vì tiếc công sức/tiền bạc đã bỏ ra, thay vì dừng lỗ kịp thời",
+              "explanationVi": "Bài giảng định nghĩa rõ '因不甘心放弃前期投入而继续追加资源，即便理性评估表明及时止损才是最优选择'.",
+              "defaultPoints": 100,
+              "points": 100,
+              "orderIndex": 1,
+              "isPublished": true,
+              "maxListenCount": 1
+            }
+          ]
+        },
+        {
+          "id": "sec_hsk30_79_reading",
+          "examinationId": "exam_hsk30_79_mock",
+          "titleVi": "Phần 2: 阅读 (Đọc học thuật & Sắc thái thành ngữ HSK 3.0 Cấp 7–9)",
+          "skill": "reading",
+          "durationMinutes": 40,
+          "sectionOrder": 2,
+          "weightPercentage": 20,
+          "questions": [
+            {
+              "id": "q_hsk30_79_r1",
+              "languageCode": "zh",
+              "levelCode": "7-9",
+              "frameworkId": "hsk_3_0",
+              "skill": "reading",
+              "questionType": "single_choice",
+              "difficulty": "hard",
+              "promptVi": "阅读 Cấp 7–9 (Đọc hiểu học thuật): Luận điểm trọng tâm của đoạn xã luận về đô thị hóa dưới đây là gì?",
+              "passageText": "衡量一座现代化大都市的文明程度，绝不仅在于摩天大楼的高度或轨道交通的里程，更在于其公共空间是否具备包容性——能否让老年人安心歇脚、让残障人士无障碍通行、让外来建设者同样感受到归属感。唯有将技术效率与人文关怀融为一体，城市才真正拥有持久的吸引力。",
+              "options": [
+                "Đô thị hiện đại cần kết hợp hiệu suất kỹ thuật với tính bao dung nhân văn cho mọi nhóm cư dân, không chỉ chạy theo nhà cao tầng",
+                "Thước đo duy nhất của văn minh đô thị là chiều cao tòa nhà và số tuyến tàu điện",
+                "Nên hạn chế xây dựng không gian công cộng để tiết kiệm đất",
+                "Hiệu suất kỹ thuật và quan tâm nhân văn hoàn toàn mâu thuẫn nhau"
+              ],
+              "correctAnswer": "Đô thị hiện đại cần kết hợp hiệu suất kỹ thuật với tính bao dung nhân văn cho mọi nhóm cư dân, không chỉ chạy theo nhà cao tầng",
+              "explanationVi": "Câu kết chốt rõ: '唯有将技术效率与人文关怀融为一体，城市才真正拥有持久的吸引力'.",
+              "defaultPoints": 50,
+              "points": 50,
+              "orderIndex": 1,
+              "isPublished": true
+            },
+            {
+              "id": "q_hsk30_79_r2",
+              "languageCode": "zh",
+              "levelCode": "7-9",
+              "frameworkId": "hsk_3_0",
+              "skill": "reading",
+              "questionType": "single_choice",
+              "difficulty": "hard",
+              "promptVi": "阅读 Cấp 7–9 (Thành ngữ học thuật): Chọn thành ngữ chuẩn xác nhất điền vào chỗ trống: '两家科研机构在芯片材料与算法设计上各有专长，此次合作堪称 ___ 。'",
+              "options": [
+                "优势互补 (bổ trợ thế mạnh cho nhau)",
+                "画蛇添足 (vẽ rắn thêm chân)",
+                "半途而废 (bỏ dở giữa chừng)",
+                "刻舟求剑 (khắc thuyền tìm kiếm)"
+              ],
+              "correctAnswer": "优势互补 (bổ trợ thế mạnh cho nhau)",
+              "explanationVi": "Hai đơn vị mỗi bên có sở trường riêng ('各有专长'), hợp tác với nhau tạo nên '优势互补' (phát huy và bổ trợ thế mạnh lẫn nhau).",
+              "defaultPoints": 50,
+              "points": 50,
+              "orderIndex": 2,
+              "isPublished": true
+            }
+          ]
+        },
+        {
+          "id": "sec_hsk30_79_writing_translation",
+          "examinationId": "exam_hsk30_79_mock",
+          "titleVi": "Phần 3: 写作 & 翻译 (Viết nghị luận & Dịch thuật HSK 3.0 Cấp 7–9)",
+          "skill": "writing",
+          "durationMinutes": 55,
+          "sectionOrder": 3,
+          "weightPercentage": 40,
+          "questions": [
+            {
+              "id": "q_hsk30_79_tr1",
+              "languageCode": "zh",
+              "levelCode": "7-9",
+              "frameworkId": "hsk_3_0",
+              "skill": "writing",
+              "questionType": "essay",
+              "difficulty": "hard",
+              "promptVi": "翻译 (Dịch thuật HSK 3.0 Cấp 7–9 — Việt sang Trung): Hãy dịch đoạn sau sang tiếng Trung văn viết trang trọng, chính xác thuật ngữ: 'Trong bối cảnh kinh tế toàn cầu chuyển dịch theo hướng xanh và số hóa, hợp tác đào tạo nhân lực chất lượng cao giữa các trường đại học và doanh nghiệp ngày càng trở thành động lực then chốt thúc đẩy đổi mới sáng tạo.'",
+              "correctAnswer": "在全球经济向绿色化与数字化转型的背景下，高校与企业之间围绕高素质人才培养开展的深度合作，正日益成为推动科技与产业创新的核心动力。",
+              "explanationVi": "Đánh giá theo tiêu chí Dịch HSK 3.0 Cấp 7–9: trung thành ngữ nghĩa (信), diễn đạt tự nhiên chuẩn văn phong học thuật Hoa ngữ (达) và dùng thuật ngữ chuẩn ('转型', '高素质人才培养', '核心动力').",
+              "defaultPoints": 100,
+              "points": 100,
+              "orderIndex": 1,
+              "isPublished": true
+            },
+            {
+              "id": "q_hsk30_79_w1",
+              "languageCode": "zh",
+              "levelCode": "7-9",
+              "frameworkId": "hsk_3_0",
+              "skill": "writing",
+              "questionType": "essay",
+              "difficulty": "hard",
+              "promptVi": "写作 (Viết nghị luận Cấp 7–9 ~250 chữ Hán): Trình bày quan điểm về chủ đề '人工智能翻译高度发达的今天，深入学习外语是否依然不可替代？' (Nêu rõ lập trường, tối thiểu 2 luận cứ sâu sắc và kết luận súc tích).",
+              "correctAnswer": "尽管人工智能翻译在日常信息检索与基础沟通中展现出惊人效率，但深入学习外语依然具有不可替代的价值。首先，语言并非单纯的符号转换工具，而是特定文化思维方式与历史语境的载体；依赖机器译文往往会流失微妙的情感色彩与言外之意。其次，在跨国商务谈判、外交斡旋与学术合作中，直接用对方母语交流所建立的信任感，是任何翻译软件难以赋予的。因此，AI应当成为提升学习效率的助手，而非放弃掌握外语的理由。",
+              "explanationVi": "Chấm theo Rubric nghị luận HSK 3.0 Cấp 7–9: tư duy phản biện sắc bén, văn phong viết chuẩn mực và kết cấu chặt chẽ.",
+              "defaultPoints": 100,
+              "points": 100,
+              "orderIndex": 2,
+              "isPublished": true
+            }
+          ]
+        },
+        {
+          "id": "sec_hsk30_79_speaking",
+          "examinationId": "exam_hsk30_79_mock",
+          "titleVi": "Phần 4: 口语 (Nói học thuật & Phản biện HSK 3.0 Cấp 7–9)",
+          "skill": "speaking",
+          "durationMinutes": 20,
+          "sectionOrder": 4,
+          "weightPercentage": 20,
+          "questions": [
+            {
+              "id": "q_hsk30_79_s1",
+              "languageCode": "zh",
+              "levelCode": "7-9",
+              "frameworkId": "hsk_3_0",
+              "skill": "speaking",
+              "questionType": "short_response",
+              "difficulty": "hard",
+              "promptVi": "口语 Cấp 7–9 (Trình bày quan điểm học thuật): Hãy soạn phần phát biểu 2 phút (khoảng 120–150 chữ Hán) bàn về cách giới trẻ cân bằng giữa áp lực cạnh tranh sự nghiệp và sức khỏe tinh thần trong xã hội hiện đại.",
+              "correctAnswer": "在节奏不断加快的现代社会中，如何在职业进取与心理健康之间找到平衡，是许多年轻人面临的共同课题。我认为，过度追求短期结果容易引发焦虑与职业倦怠，反而不利于长远发展。更可持续的做法是确立清晰的个人节奏：工作时高度专注，休息时彻底抽离，并通过运动、阅读和真诚的社交建立心理支持系统。唯有身心稳健，才谈得上持久的创造力。",
+              "explanationVi": "Chấm theo Rubric Nói HSK 3.0 Cấp 7–9: lập luận tầng bậc rõ ràng, vốn từ học thuật ('职业倦怠', '心理支持系统') và cấu trúc mạch lạc.",
+              "defaultPoints": 100,
+              "points": 100,
+              "orderIndex": 1,
+              "isPublished": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

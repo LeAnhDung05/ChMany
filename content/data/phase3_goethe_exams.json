@@ -1,0 +1,866 @@
+{
+  "examinations": [
+    {
+      "id": "exam_goethe_a2_mock_v2",
+      "languageCode": "de",
+      "examFramework": "goethe",
+      "levelCode": "A2",
+      "examCode": "DE-GA2-2026-01",
+      "blueprintVersion": "goethe-a2-2016",
+      "isModular": false,
+      "passingRulesVi": "Đạt >= 60/100 điểm tổng toàn bài (phần Trắc nghiệm Đọc/Nghe chấm tự động, phần Viết/Nói kèm rubric chấm tham khảo).",
+      "title": "Đề Thi Thử Goethe-Zertifikat A2 (Bộ Đề 01 – 4 Kỹ Năng)",
+      "descriptionVi": "Mô phỏng đầy đủ 4 kỹ năng Lesen, Hören, Schreiben và Sprechen chuẩn Goethe-Institut A2 với các tình huống đời sống, email, lịch hẹn và thông báo tại Đức.",
+      "durationMinutes": 90,
+      "passingScore": 60,
+      "totalScore": 100,
+      "isPublished": true,
+      "isPro": false,
+      "materialOrigin": "original_practice",
+      "disclaimerVi": "Đề thi mô phỏng gốc biên soạn bởi ChMany theo đặc tả công khai Goethe-Zertifikat A2. Không phải đề thi chính thức của Goethe-Institut.",
+      "sections": [
+        {
+          "id": "sec_ga2_lesen",
+          "examinationId": "exam_goethe_a2_mock_v2",
+          "titleVi": "Phần 1: Lesen (Đọc hiểu – 30 phút)",
+          "skill": "reading",
+          "durationMinutes": 30,
+          "sectionOrder": 1,
+          "weightPercentage": 30,
+          "questions": [
+            {
+              "id": "q_ga2_r1",
+              "languageCode": "de",
+              "levelCode": "A2",
+              "frameworkId": "goethe",
+              "skill": "reading",
+              "questionType": "reading_comprehension",
+              "difficulty": "easy",
+              "promptVi": "Đọc thông báo của thư viện thành phố và chọn đáp án đúng: Vào thứ Bảy, thư viện mở cửa đến mấy giờ?",
+              "passageText": "Stadtbibliothek München – Neue Öffnungszeiten ab Mai:\nMontag bis Freitag: 09:00 – 19:00 Uhr\nSamstag: 10:00 – 15:00 Uhr\nSonntag und Feiertage: geschlossen.\nHinweis: Bücher können rund um die Uhr am Rückgabeautomaten vor dem Haupteingang abgegeben werden.",
+              "options": ["15:00 Uhr", "19:00 Uhr", "10:00 Uhr", "Đóng cửa cả ngày"],
+              "correctAnswer": "15:00 Uhr",
+              "explanationVi": "Thông báo ghi rõ: 'Samstag: 10:00 – 15:00 Uhr'.",
+              "defaultPoints": 10,
+              "tags": ["goethe_a2", "lesen", "notice"],
+              "isPublished": true
+            },
+            {
+              "id": "q_ga2_r2",
+              "languageCode": "de",
+              "levelCode": "A2",
+              "frameworkId": "goethe",
+              "skill": "reading",
+              "questionType": "true_false",
+              "difficulty": "easy",
+              "promptVi": "Dựa vào thông báo thư viện ở trên, nhận định sau Đúng (Richtig) hay Sai (Falsch): 'Man kann Bücher auch am Sonntag am Automaten zurückgeben.'",
+              "passageText": "Hinweis: Bücher können rund um die Uhr am Rückgabeautomaten vor dem Haupteingang abgegeben werden.",
+              "options": ["Richtig", "Falsch"],
+              "correctAnswer": "Richtig",
+              "explanationVi": "'rund um die Uhr' nghĩa là 24/7 suốt ngày đêm, nên Chủ nhật vẫn trả sách qua máy tự động trước cổng chính được.",
+              "defaultPoints": 10,
+              "tags": ["goethe_a2", "lesen", "true_false"],
+              "isPublished": true
+            },
+            {
+              "id": "q_ga2_r3",
+              "languageCode": "de",
+              "levelCode": "A2",
+              "frameworkId": "goethe",
+              "skill": "reading",
+              "questionType": "reading_comprehension",
+              "difficulty": "medium",
+              "promptVi": "Đọc email của Lukas gửi Hoa. Tại sao Lukas muốn dời buổi gặp sang Chủ nhật?",
+              "passageText": "Liebe Hoa,\nes tut mir sehr leid, aber am Samstag muss ich meinem Bruder beim Umzug helfen. Er zieht in eine neue Wohnung in Potsdam. Hast du vielleicht am Sonntag ab 14 Uhr Zeit? Dann können wir zusammen im Park spazieren gehen und danach Kuchen essen.\nViele Grüße,\nLukas",
+              "options": [
+                "Vì thứ Bảy Lukas phải giúp anh trai chuyển nhà",
+                "Vì thứ Bảy Lukas bị ốm phải nằm ở nhà",
+                "Vì Lukas không thích ăn bánh vào thứ Bảy",
+                "Vì Hoa bận đi làm vào thứ Bảy"
+              ],
+              "correctAnswer": "Vì thứ Bảy Lukas phải giúp anh trai chuyển nhà",
+              "explanationVi": "Trong email viết: 'am Samstag muss ich meinem Bruder beim Umzug helfen' (thứ Bảy tôi phải giúp anh trai chuyển nhà).",
+              "defaultPoints": 10,
+              "tags": ["goethe_a2", "lesen", "email"],
+              "isPublished": true
+            }
+          ]
+        },
+        {
+          "id": "sec_ga2_hoeren",
+          "examinationId": "exam_goethe_a2_mock_v2",
+          "titleVi": "Phần 2: Hören (Nghe hiểu – 30 phút)",
+          "skill": "listening",
+          "durationMinutes": 30,
+          "sectionOrder": 2,
+          "weightPercentage": 30,
+          "questions": [
+            {
+              "id": "q_ga2_l1",
+              "languageCode": "de",
+              "levelCode": "A2",
+              "frameworkId": "goethe",
+              "skill": "listening",
+              "questionType": "audio_choice",
+              "difficulty": "easy",
+              "maxListenCount": 2,
+              "promptVi": "Nghe tin nhắn thoại từ tiệm sửa xe đạp (Fahrradwerkstatt). Khách hàng phải trả bao nhiêu tiền sửa xe?",
+              "passageText": "Guten Tag, Herr Tran, hier ist die Fahrradwerkstatt Bergmann. Ihr Fahrrad ist jetzt fertig. Wir haben das Licht repariert und einen neuen Reifen montiert. Das kostet zusammen 45 Euro. Sie können das Rad heute bis 18 Uhr abholen.",
+              "options": ["45 Euro", "18 Euro", "54 Euro", "35 Euro"],
+              "correctAnswer": "45 Euro",
+              "explanationVi": "Nhân viên thông báo: 'Das kostet zusammen 45 Euro.'",
+              "defaultPoints": 15,
+              "tags": ["goethe_a2", "hoeren", "voicemail"],
+              "isPublished": true
+            },
+            {
+              "id": "q_ga2_l2",
+              "languageCode": "de",
+              "levelCode": "A2",
+              "frameworkId": "goethe",
+              "skill": "listening",
+              "questionType": "audio_choice",
+              "difficulty": "medium",
+              "maxListenCount": 2,
+              "promptVi": "Nghe thông báo tại siêu thị. Mặt hàng nào đang được giảm giá hôm nay?",
+              "passageText": "Liebe Kundinnen und Kunden, beachten Sie unser Tagesangebot in der Obst- und Gemüseabteilung: Frische Äpfel aus der Region kosten heute nur 1,99 Euro pro Kilo statt 2,99 Euro. Wir wünschen Ihnen einen angenehmen Einkauf!",
+              "options": ["Táo tươi địa phương (Frische Äpfel)", "Bánh mì mới nướng", "Sữa tươi hữu cơ", "Cà phê hạt rang xay"],
+              "correctAnswer": "Táo tươi địa phương (Frische Äpfel)",
+              "explanationVi": "Loa thông báo: 'Frische Äpfel aus der Region kosten heute nur 1,99 Euro pro Kilo.'",
+              "defaultPoints": 15,
+              "tags": ["goethe_a2", "hoeren", "announcement"],
+              "isPublished": true
+            }
+          ]
+        },
+        {
+          "id": "sec_ga2_schreiben",
+          "examinationId": "exam_goethe_a2_mock_v2",
+          "titleVi": "Phần 3: Schreiben (Viết ứng dụng – 20 phút)",
+          "skill": "writing",
+          "durationMinutes": 20,
+          "sectionOrder": 3,
+          "weightPercentage": 20,
+          "questions": [
+            {
+              "id": "q_ga2_w1",
+              "languageCode": "de",
+              "levelCode": "A2",
+              "frameworkId": "goethe",
+              "skill": "writing",
+              "questionType": "essay",
+              "difficulty": "medium",
+              "promptVi": "Viết một tin nhắn/email (35–50 từ) cho người bạn Đức (Tim) về việc bạn bị trễ buổi hẹn cà phê chiều nay. Yêu cầu đủ 3 ý: (1) Xin lỗi vì đến muộn, (2) Giải thích lý do (tàu/xe trễ), (3) Đề xuất thời gian gặp mới.",
+              "correctAnswer": "Hallo Tim, es tut mir sehr leid, aber ich komme heute leider 20 Minuten später ins Café, weil meine Straßenbahn Verspätung hat. Können wir uns statt um 16:00 Uhr um 16:20 Uhr treffen? Bis gleich! Liebe Grüße, Minh",
+              "explanationVi": "Bài viết A2 chuẩn cần đủ lời chào thân mật, 3 ý bắt buộc (xin lỗi – lý do có liên từ 'weil' – đề xuất giờ mới) và lời kết tự nhiên.",
+              "defaultPoints": 20,
+              "tags": ["goethe_a2", "schreiben", "email"],
+              "isPublished": true
+            }
+          ]
+        },
+        {
+          "id": "sec_ga2_sprechen",
+          "examinationId": "exam_goethe_a2_mock_v2",
+          "titleVi": "Phần 4: Sprechen (Nói tình huống – 10 phút)",
+          "skill": "speaking",
+          "durationMinutes": 10,
+          "sectionOrder": 4,
+          "weightPercentage": 20,
+          "questions": [
+            {
+              "id": "q_ga2_s1",
+              "languageCode": "de",
+              "levelCode": "A2",
+              "frameworkId": "goethe",
+              "skill": "speaking",
+              "questionType": "audio_recording",
+              "difficulty": "medium",
+              "promptVi": "Sprechen Teil 2 (Goethe A2): Hãy nói khoảng 1 phút về chủ đề 'Was machen Sie in Ihrer Freizeit?' (Thời gian rảnh bạn làm gì, cùng ai, ở đâu và vào khi nào?).",
+              "correctAnswer": "In meiner Freizeit mache ich gern Sport und lerne Deutsch. Am Wochenende gehe ich oft mit meinen Freunden im Park joggen. Abends koche ich gern vietnamesisches Essen zu Hause oder höre deutsche Podcasts.",
+              "explanationVi": "Trả lời trọn vẹn 4 khía cạnh gợi ý (làm gì, với ai, ở đâu, khi nào), dùng đúng trật tự động từ ở vị trí số 2.",
+              "defaultPoints": 20,
+              "tags": ["goethe_a2", "sprechen", "monologue"],
+              "isPublished": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "exam_goethe_b1_mock_v2",
+      "languageCode": "de",
+      "examFramework": "goethe",
+      "levelCode": "B1",
+      "examCode": "DE-GB1-2026-02",
+      "blueprintVersion": "goethe-b1-modular",
+      "isModular": true,
+      "passingRulesVi": "Hỗ trợ thi toàn bộ hoặc từng mô-đun độc lập (Lesen / Hören / Schreiben / Sprechen); mỗi mô-đun đạt từ 60%.",
+      "title": "Đề Thi Thử Goethe-Zertifikat B1 (Bộ Đề 02 – Hỗ trợ Thi Từng Mô-đun)",
+      "descriptionVi": "Bộ đề thứ hai độc lập chuẩn Goethe B1 gồm 4 mô-đun: Đọc blog du học nghề, Nghe phỏng vấn, Viết bài diễn đàn và Thuyết trình ngắn.",
+      "durationMinutes": 110,
+      "passingScore": 60,
+      "totalScore": 100,
+      "isPublished": true,
+      "isPro": false,
+      "materialOrigin": "original_practice",
+      "disclaimerVi": "Đề luyện gốc của ChMany mô phỏng cấu trúc mô-đun Goethe-Zertifikat B1.",
+      "sections": [
+        {
+          "id": "sec_gb1v2_lesen",
+          "examinationId": "exam_goethe_b1_mock_v2",
+          "titleVi": "Mô-đun 1: Lesen (Đọc hiểu B1 – 35 phút)",
+          "skill": "reading",
+          "durationMinutes": 35,
+          "sectionOrder": 1,
+          "weightPercentage": 30,
+          "questions": [
+            {
+              "id": "q_gb1v2_r1",
+              "languageCode": "de",
+              "levelCode": "B1",
+              "frameworkId": "goethe",
+              "skill": "reading",
+              "questionType": "reading_comprehension",
+              "difficulty": "medium",
+              "promptVi": "Đọc đoạn blog của Markus về việc đi làm bằng xe đạp. Lý do chính khiến Markus chuyển từ ô tô sang xe đạp là gì?",
+              "passageText": "Seit einem halben Jahr fahre ich jeden Morgen acht Kilometer mit dem Fahrrad zur Arbeit. Früher stand ich mit dem Auto fast jeden Tag im Stau und kam oft gestresst im Büro an. Obwohl es im Herbst manchmal regnet, fühle ich mich seitdem viel fitter und spare außerdem über 120 Euro Benzinkosten pro Monat.",
+              "options": [
+                "Tránh cảnh kẹt xe căng thẳng mỗi sáng, khỏe hơn và tiết kiệm hơn 120 Euro tiền xăng/tháng",
+                "Vì xe ô tô của anh ấy bị hỏng hoàn toàn không sửa được",
+                "Vì công ty cấm nhân viên đi ô tô",
+                "Vì nhà anh ấy chỉ cách văn phòng 500 mét"
+              ],
+              "correctAnswer": "Tránh cảnh kẹt xe căng thẳng mỗi sáng, khỏe hơn và tiết kiệm hơn 120 Euro tiền xăng/tháng",
+              "explanationVi": "Đoạn văn nêu rõ trước đây tắc đường gây stress ('im Stau... gestresst'), nay khỏe hơn ('viel fitter') và tiết kiệm hơn 120 Euro tiền xăng.",
+              "defaultPoints": 15,
+              "tags": ["goethe_b1", "lesen", "blog"],
+              "isPublished": true
+            },
+            {
+              "id": "q_gb1v2_r2",
+              "languageCode": "de",
+              "levelCode": "B1",
+              "frameworkId": "goethe",
+              "skill": "reading",
+              "questionType": "sentence_order",
+              "difficulty": "medium",
+              "promptVi": "Sắp xếp các từ sau thành câu B1 hoàn chỉnh với liên từ 'obwohl':",
+              "options": ["Obwohl", "es", "stark", "regnet,", "fahre", "ich", "mit", "dem", "Fahrrad."],
+              "correctAnswer": "Obwohl es stark regnet, fahre ich mit dem Fahrrad.",
+              "explanationVi": "Vế 'Obwohl' động từ 'regnet' đứng cuối mệnh đề phụ; mệnh đề chính ngay sau dấu phẩy đảo động từ 'fahre' lên trước chủ ngữ 'ich'.",
+              "defaultPoints": 15,
+              "tags": ["goethe_b1", "word_order", "nebensatz"],
+              "isPublished": true
+            }
+          ]
+        },
+        {
+          "id": "sec_gb1v2_hoeren",
+          "examinationId": "exam_goethe_b1_mock_v2",
+          "titleVi": "Mô-đun 2: Hören (Nghe hiểu B1 – 25 phút)",
+          "skill": "listening",
+          "durationMinutes": 25,
+          "sectionOrder": 2,
+          "weightPercentage": 30,
+          "questions": [
+            {
+              "id": "q_gb1v2_l1",
+              "languageCode": "de",
+              "levelCode": "B1",
+              "frameworkId": "goethe",
+              "skill": "listening",
+              "questionType": "audio_choice",
+              "difficulty": "medium",
+              "maxListenCount": 2,
+              "promptVi": "Nghe đoạn hướng dẫn tham quan bảo tàng công nghệ. Du khách KHÔNG được phép làm gì trong phòng triển lãm mới?",
+              "passageText": "Herzlich willkommen im Technikmuseum! Bevor unsere Führung beginnt, noch zwei wichtige Hinweise: Im neuen Ausstellungsraum dürfen Sie gern Fotos für private Zwecke machen, aber bitte schalten Sie unbedingt den Blitz aus. Große Rucksäcke müssen kostenlos an der Garderobe abgegeben werden.",
+              "options": [
+                "Chụp ảnh bật đèn flash (Blitz) và mang ba lô lớn vào phòng",
+                "Chụp ảnh cá nhân không bật đèn flash",
+                "Gửi ba lô miễn phí ở quầy gửi đồ",
+                "Tham gia đoàn hướng dẫn tham quan"
+              ],
+              "correctAnswer": "Chụp ảnh bật đèn flash (Blitz) và mang ba lô lớn vào phòng",
+              "explanationVi": "Hướng dẫn viên nhắc: 'schalten Sie unbedingt den Blitz aus' (tắt đèn flash) và 'Große Rucksäcke müssen... an der Garderobe abgegeben werden'.",
+              "defaultPoints": 15,
+              "tags": ["goethe_b1", "hoeren", "museum"],
+              "isPublished": true
+            },
+            {
+              "id": "q_gb1v2_l2",
+              "languageCode": "de",
+              "levelCode": "B1",
+              "frameworkId": "goethe",
+              "skill": "listening",
+              "questionType": "true_false",
+              "difficulty": "medium",
+              "maxListenCount": 2,
+              "promptVi": "Dựa vào bài nghe bảo tàng ở trên, nhận định sau Đúng (Richtig) hay Sai (Falsch): 'Für die Garderobe muss man zwei Euro bezahlen.'",
+              "passageText": "Große Rucksäcke müssen kostenlos an der Garderobe abgegeben werden.",
+              "options": ["Richtig", "Falsch"],
+              "correctAnswer": "Falsch",
+              "explanationVi": "Quầy gửi đồ hoàn toàn miễn phí ('kostenlos'), không thu 2 Euro.",
+              "defaultPoints": 15,
+              "tags": ["goethe_b1", "hoeren", "true_false"],
+              "isPublished": true
+            }
+          ]
+        },
+        {
+          "id": "sec_gb1v2_schreiben",
+          "examinationId": "exam_goethe_b1_mock_v2",
+          "titleVi": "Mô-đun 3: Schreiben (Viết bài diễn đàn B1 – 35 phút)",
+          "skill": "writing",
+          "durationMinutes": 35,
+          "sectionOrder": 3,
+          "weightPercentage": 20,
+          "questions": [
+            {
+              "id": "q_gb1v2_w1",
+              "languageCode": "de",
+              "levelCode": "B1",
+              "frameworkId": "goethe",
+              "skill": "writing",
+              "questionType": "essay",
+              "difficulty": "medium",
+              "promptVi": "Schreiben Teil 2 (Goethe B1 – ~80 từ): Viết ý kiến đóng góp trên diễn đàn mạng về chủ đề 'Online-Einkaufen oder im Geschäft kaufen?' (Nêu trải nghiệm của bản thân, 1 ưu điểm và 1 nhược điểm của mua hàng trực tuyến).",
+              "correctAnswer": "Ich finde das Thema sehr interessant, weil heute fast jeder online einkauft. Einerseits ist Online-Shopping sehr praktisch, da man rund um die Uhr Preise vergleichen und Zeit sparen kann. Andererseits kann man Kleidung nicht vorher anprobieren, und viele Pakete verursachen viel Müll. Deshalb kaufe ich Bücher online, aber Schuhe lieber im Geschäft.",
+              "explanationVi": "Đủ độ dài ~80 từ, có câu dẫn chủ đề, cặp đối chiếu 'Einerseits ... Andererseits ...' và kết luận cá nhân.",
+              "defaultPoints": 20,
+              "tags": ["goethe_b1", "schreiben", "forum"],
+              "isPublished": true
+            }
+          ]
+        },
+        {
+          "id": "sec_gb1v2_sprechen",
+          "examinationId": "exam_goethe_b1_mock_v2",
+          "titleVi": "Mô-đun 4: Sprechen (Thuyết trình ngắn B1 – 15 phút)",
+          "skill": "speaking",
+          "durationMinutes": 15,
+          "sectionOrder": 4,
+          "weightPercentage": 20,
+          "questions": [
+            {
+              "id": "q_gb1v2_s1",
+              "languageCode": "de",
+              "levelCode": "B1",
+              "frameworkId": "goethe",
+              "skill": "speaking",
+              "questionType": "audio_recording",
+              "difficulty": "medium",
+              "promptVi": "Sprechen Teil 2 (Goethe B1): Thuyết trình khoảng 2–3 phút về chủ đề 'Sollten Kinder schon in der Grundschule ein Smartphone haben?' (Mở đầu – Trải nghiệm cá nhân – Thực trạng tại Việt Nam – Ưu/nhược điểm – Kết luận).",
+              "correctAnswer": "Ich möchte heute über das Thema Smartphones für Grundschulkinder sprechen. Zuerst erzähle ich kurz von meinen Erfahrungen... Ein großer Vorteil ist, dass Eltern ihre Kinder schnell erreichen können. Ein Nachteil ist jedoch, dass Kinder zu viel Zeit vor dem Bildschirm verbringen. Zusammenfassend finde ich, dass ein einfaches Handy für Notfälle ausreicht.",
+              "explanationVi": "Cấu trúc chuẩn 5 phần của Goethe B1 Sprechen Teil 2 kèm liên từ nối mạch lạc.",
+              "defaultPoints": 20,
+              "tags": ["goethe_b1", "sprechen", "presentation"],
+              "isPublished": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "exam_goethe_b2_mock_v2",
+      "languageCode": "de",
+      "examFramework": "goethe",
+      "levelCode": "B2",
+      "examCode": "DE-GB2-2026-01",
+      "blueprintVersion": "goethe-b2-2019-modular",
+      "isModular": true,
+      "passingRulesVi": "Hỗ trợ thi trọn bộ 4 kỹ năng hoặc thi từng mô-đun độc lập; mỗi mô-đun đạt >= 60%.",
+      "title": "Đề Thi Thử Goethe-Zertifikat B2 (Chuẩn Mô-đun 2019 – 4 Kỹ Năng)",
+      "descriptionVi": "Mô phỏng cấu trúc mới Goethe-Zertifikat B2 gồm đọc văn bản lập luận, nghe phỏng vấn chuyên gia, viết bình luận diễn đàn (~150 từ) và tranh luận tìm thỏa hiệp.",
+      "durationMinutes": 135,
+      "passingScore": 60,
+      "totalScore": 100,
+      "isPublished": true,
+      "isPro": false,
+      "materialOrigin": "original_practice",
+      "disclaimerVi": "Đề thi mô phỏng độc lập biên soạn bởi ChMany theo đặc tả Goethe-Zertifikat B2 (2019).",
+      "sections": [
+        {
+          "id": "sec_gb2_lesen",
+          "examinationId": "exam_goethe_b2_mock_v2",
+          "titleVi": "Mô-đun 1: Lesen (Đọc hiểu phân tích B2 – 45 phút)",
+          "skill": "reading",
+          "durationMinutes": 45,
+          "sectionOrder": 1,
+          "weightPercentage": 30,
+          "questions": [
+            {
+              "id": "q_gb2_r1",
+              "languageCode": "de",
+              "levelCode": "B2",
+              "frameworkId": "goethe",
+              "skill": "reading",
+              "questionType": "reading_comprehension",
+              "difficulty": "hard",
+              "promptVi": "Đọc trích đoạn bình luận về Homeoffice (làm việc từ xa). Tác giả có quan điểm như thế nào?",
+              "passageText": "Die Einführung flexibler Homeoffice-Modelle hat zweifellos zu einer besseren Vereinbarkeit von Beruf und Familie geführt. Dennoch zeigen aktuelle arbeitspsychologische Studien, dass vollständige Fernarbeit das Zugehörigkeitsgefühl zum Team schwächen kann. Viele Unternehmen setzen daher zunehmend auf hybride Lösungen, bei denen feste Präsenztage den kreativen Austausch sichern, während ruhige Konzentrationsphasen zu Hause stattfinden.",
+              "options": [
+                "Mô hình kết hợp (hybrid) cân bằng tốt nhất giữa sự linh hoạt ở nhà và tương tác trực tiếp tại văn phòng",
+                "Cần cấm hoàn toàn làm việc từ xa để giữ tinh thần đồng đội",
+                "Làm việc 100% ở nhà không có bất kỳ nhược điểm nào",
+                "Các nghiên cứu tâm lý lao động khuyên nên tăng giờ làm cuối tuần"
+              ],
+              "correctAnswer": "Mô hình kết hợp (hybrid) cân bằng tốt nhất giữa sự linh hoạt ở nhà và tương tác trực tiếp tại văn phòng",
+              "explanationVi": "Tác giả cân đối ưu/nhược và nêu xu hướng 'hybride Lösungen' kết hợp ngày lên văn phòng trao đổi sáng tạo và ngày làm tập trung ở nhà.",
+              "defaultPoints": 15,
+              "tags": ["goethe_b2", "lesen", "argumentation"],
+              "isPublished": true
+            },
+            {
+              "id": "q_gb2_r2",
+              "languageCode": "de",
+              "levelCode": "B2",
+              "frameworkId": "goethe",
+              "skill": "reading",
+              "questionType": "single_choice",
+              "difficulty": "hard",
+              "promptVi": "Chọn liên từ kép B2 phù hợp điền vào câu học thuật: 'Eine nachhaltige Stadtplanung erfordert ___ hohe Investitionen, ___ ein langfristiges Umdenken der Bevölkerung.'",
+              "options": [
+                "nicht nur ... sondern auch",
+                "weder ... oder",
+                "zwar ... sondern",
+                "entweder ... noch"
+              ],
+              "correctAnswer": "nicht nur ... sondern auch",
+              "explanationVi": "Câu nêu hai yếu tố cùng cần thiết nên dùng cặp liên từ bổ sung 'nicht nur ..., sondern auch ...'.",
+              "defaultPoints": 15,
+              "tags": ["goethe_b2", "lesen", "konnektoren"],
+              "isPublished": true
+            }
+          ]
+        },
+        {
+          "id": "sec_gb2_hoeren",
+          "examinationId": "exam_goethe_b2_mock_v2",
+          "titleVi": "Mô-đun 2: Hören (Nghe phỏng vấn & tọa đàm B2 – 30 phút)",
+          "skill": "listening",
+          "durationMinutes": 30,
+          "sectionOrder": 2,
+          "weightPercentage": 30,
+          "questions": [
+            {
+              "id": "q_gb2_l1",
+              "languageCode": "de",
+              "levelCode": "B2",
+              "frameworkId": "goethe",
+              "skill": "listening",
+              "questionType": "audio_choice",
+              "difficulty": "hard",
+              "maxListenCount": 2,
+              "promptVi": "Nghe phỏng vấn chuyên gia năng lượng Dr. Keller. Theo ông, thách thức lớn nhất hiện nay của năng lượng tái tạo tại Đức là gì?",
+              "passageText": "Moderatorin: Herr Dr. Keller, der Anteil von Wind- und Sonnenenergie steigt stetig. Wo liegt aktuell die größte Herausforderung?\nDr. Keller: Das Hauptproblem ist nicht mehr die Stromerzeugung selbst, sondern der Ausbau der Stromnetze und leistungsfähiger Speicher. Wenn im Norden viel Wind weht, muss diese Energie zuverlässig in die Industriezentren im Süden transportiert werden.",
+              "options": [
+                "Mở rộng lưới truyền tải điện từ miền Bắc xuống miền Nam và hệ thống lưu trữ năng lượng",
+                "Thiếu hoàn toàn gió và nắng tại châu Âu",
+                "Người dân không muốn sử dụng điện sạch",
+                "Chi phí lắp đặt tấm pin mặt trời tăng gấp mười lần"
+              ],
+              "correctAnswer": "Mở rộng lưới truyền tải điện từ miền Bắc xuống miền Nam và hệ thống lưu trữ năng lượng",
+              "explanationVi": "Dr. Keller nhấn mạnh: 'das Hauptproblem ist... der Ausbau der Stromnetze und leistungsfähiger Speicher'.",
+              "defaultPoints": 15,
+              "tags": ["goethe_b2", "hoeren", "interview"],
+              "isPublished": true
+            },
+            {
+              "id": "q_gb2_l2",
+              "languageCode": "de",
+              "levelCode": "B2",
+              "frameworkId": "goethe",
+              "skill": "listening",
+              "questionType": "true_false",
+              "difficulty": "medium",
+              "maxListenCount": 2,
+              "promptVi": "Nhận định sau về đoạn phỏng vấn Dr. Keller Đúng hay Sai: 'Laut Dr. Keller ist die Stromerzeugung aus Windkraft heute kaum noch möglich.'",
+              "passageText": "Das Hauptproblem ist nicht mehr die Stromerzeugung selbst, sondern der Ausbau der Stromnetze und leistungsfähiger Speicher.",
+              "options": ["Richtig", "Falsch"],
+              "correctAnswer": "Falsch",
+              "explanationVi": "Ông nói rõ vấn đề KHÔNG CÒN nằm ở khâu sản xuất điện ('nicht mehr die Stromerzeugung selbst').",
+              "defaultPoints": 15,
+              "tags": ["goethe_b2", "hoeren", "true_false"],
+              "isPublished": true
+            }
+          ]
+        },
+        {
+          "id": "sec_gb2_schreiben",
+          "examinationId": "exam_goethe_b2_mock_v2",
+          "titleVi": "Mô-đun 3: Schreiben (Bài luận diễn đàn B2 – 45 phút)",
+          "skill": "writing",
+          "durationMinutes": 45,
+          "sectionOrder": 3,
+          "weightPercentage": 20,
+          "questions": [
+            {
+              "id": "q_gb2_w1",
+              "languageCode": "de",
+              "levelCode": "B2",
+              "frameworkId": "goethe",
+              "skill": "writing",
+              "questionType": "essay",
+              "difficulty": "hard",
+              "promptVi": "Schreiben Teil 1 (Goethe B2 – ~150 từ): Viết bài bình luận diễn đàn về chủ đề 'Autofreie Innenstädte' (Trung tâm thành phố không ô tô). Trình bày đủ 4 điểm: (1) Nêu quan điểm cá nhân, (2) Lý do ủng hộ/phản đối, (3) Đề xuất phương tiện thay thế, (4) Nêu ưu điểm của giải pháp thay thế.",
+              "correctAnswer": "Meiner Ansicht nach sind autofreie Innenstädte ein wichtiger Schritt für eine höhere Lebensqualität. Einerseits sinken dadurch sowohl die Luftverschmutzung als auch der Verkehrslärm erheblich, sodass Fußgänger und Familien sich sicherer bewegen können. Andererseits benötigen Berufspendler und Menschen mit eingeschränkter Mobilität verlässliche Alternativen. Deshalb sollten Städte den öffentlichen Nahverkehr taktgenau ausbauen und sichere Fahrradwege anlegen. Der Vorteil liegt auf der Hand: Ein gut ausgebauter ÖPNV spart langfristig Kosten und reduziert Staus nachhaltig.",
+              "explanationVi": "Bài viết B2 chuẩn cần đủ 4 điểm đề bài, dùng liên từ kép ('sowohl ... als auch', 'Einerseits ... Andererseits'), danh từ hóa và lập luận cân bằng.",
+              "defaultPoints": 20,
+              "tags": ["goethe_b2", "schreiben", "forum_essay"],
+              "isPublished": true
+            }
+          ]
+        },
+        {
+          "id": "sec_gb2_sprechen",
+          "examinationId": "exam_goethe_b2_mock_v2",
+          "titleVi": "Mô-đun 4: Sprechen (Thuyết trình & Tranh luận B2 – 15 phút)",
+          "skill": "speaking",
+          "durationMinutes": 15,
+          "sectionOrder": 4,
+          "weightPercentage": 20,
+          "questions": [
+            {
+              "id": "q_gb2_s1",
+              "languageCode": "de",
+              "levelCode": "B2",
+              "frameworkId": "goethe",
+              "skill": "speaking",
+              "questionType": "audio_recording",
+              "difficulty": "hard",
+              "promptVi": "Sprechen Teil 1 (Goethe B2): Thuyết trình khoảng 3–4 phút về chủ đề 'Lebenslanges Lernen im Beruf' (So sánh ít nhất 2 hình thức học suốt đời như khóa học trực tuyến vs hội thảo trực tiếp, nêu ưu nhược điểm và đánh giá cá nhân).",
+              "correctAnswer": "In meinem Vortrag möchte ich verschiedene Möglichkeiten des lebenslangen Lernens vorstellen. Erstens bieten Online-Kurse maximale zeitliche Flexibilität, erfordern jedoch viel Selbstdisziplin. Zweitens ermöglichen Präsenzseminare direkten Erfahrungsaustausch mit Fachkollegen, sind aber oft kostspieliger. Abschließend bin ich davon überzeugt, dass eine Kombination aus beiden Formen am effektivsten ist.",
+              "explanationVi": "Đánh giá theo 6 tiêu chí rubric Sprechen B2: cấu trúc bài thuyết trình, liên kết ý, ngữ pháp B2 và phát âm rõ ràng.",
+              "defaultPoints": 20,
+              "tags": ["goethe_b2", "sprechen", "vortrag"],
+              "isPublished": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "exam_goethe_c1_mock_v1",
+      "languageCode": "de",
+      "examFramework": "goethe",
+      "levelCode": "C1",
+      "examCode": "DE-GC1-2026-01",
+      "blueprintVersion": "goethe-c1-2024-modular",
+      "isModular": true,
+      "passingRulesVi": "Chuẩn mô-đun Goethe C1 (2024): có thể thi trọn bộ hoặc tách từng kỹ năng; đạt >= 60% mỗi mô-đun.",
+      "title": "Đề Thi Thử Goethe-Zertifikat C1 (Chuẩn Học Thuật 2024 – 4 Mô-đun)",
+      "descriptionVi": "Mô phỏng kỳ thi cao cấp Goethe-Zertifikat C1 phục vụ nhập học đại học Đức: đọc văn bản khoa học phổ thông, nghe tọa đàm học thuật, viết luận lập luận (~230 từ) và phản biện chuyên sâu.",
+      "durationMinutes": 150,
+      "passingScore": 60,
+      "totalScore": 100,
+      "isPublished": true,
+      "isPro": true,
+      "materialOrigin": "original_practice",
+      "disclaimerVi": "Đề luyện gốc học thuật C1 biên soạn bởi ChMany theo đặc tả công khai Goethe-Zertifikat C1 (2024).",
+      "sections": [
+        {
+          "id": "sec_gc1_lesen",
+          "examinationId": "exam_goethe_c1_mock_v1",
+          "titleVi": "Mô-đun 1: Lesen (Đọc văn bản khoa học & bình luận C1 – 50 phút)",
+          "skill": "reading",
+          "durationMinutes": 50,
+          "sectionOrder": 1,
+          "weightPercentage": 30,
+          "questions": [
+            {
+              "id": "q_gc1_r1",
+              "languageCode": "de",
+              "levelCode": "C1",
+              "frameworkId": "goethe",
+              "skill": "reading",
+              "questionType": "reading_comprehension",
+              "difficulty": "hard",
+              "promptVi": "Đọc đoạn trích khoa học thần kinh về 'Đa ngôn ngữ' (Mehrsprachigkeit). Nghiên cứu rút ra nhận định chính xác nào?",
+              "passageText": "Lange Zeit herrschte die Befürchtung vor, dass das frühe Aufwachsen mit mehreren Sprachen die kognitive Entwicklung von Kindern verzögern könnte. Neuere bildgebende Verfahren widerlegen diese Annahme jedoch eindeutig: Zwar verfügen mehrsprachige Kinder in jeder einzelnen Sprache anfangs mitunter über einen etwas kleineren Wortschatz, doch ihr gesamtes begriffliches Netzwerk ist vergleichbar groß. Darüber hinaus trainiert das ständige Umschalten zwischen zwei Sprachsystemen exekutive Funktionen wie selektive Aufmerksamkeit und mentale Flexibilität.",
+              "options": [
+                "Dù vốn từ riêng lẻ ban đầu có thể nhỏ hơn chút ít, trẻ đa ngôn ngữ phát triển mạng lưới khái niệm tương đương và rèn luyện vượt trội khả năng tập trung, linh hoạt nhận thức",
+                "Học nhiều ngôn ngữ từ nhỏ chắc chắn làm chậm sự phát triển nhận thức",
+                "Trẻ đa ngôn ngữ không bao giờ chuyển đổi giữa hai hệ thống ngôn ngữ",
+                "Các thiết bị chụp ảnh não bộ chưa từng bác bỏ giả thuyết cũ"
+              ],
+              "correctAnswer": "Dù vốn từ riêng lẻ ban đầu có thể nhỏ hơn chút ít, trẻ đa ngôn ngữ phát triển mạng lưới khái niệm tương đương và rèn luyện vượt trội khả năng tập trung, linh hoạt nhận thức",
+              "explanationVi": "Đoạn văn dùng cấu trúc nhượng bộ C1 'Zwar ..., doch ...' và 'Darüber hinaus' để khẳng định lợi ích về chức năng điều hành (exekutive Funktionen).",
+              "defaultPoints": 15,
+              "tags": ["goethe_c1", "lesen", "science"],
+              "isPublished": true
+            },
+            {
+              "id": "q_gc1_r2",
+              "languageCode": "de",
+              "levelCode": "C1",
+              "frameworkId": "goethe",
+              "skill": "reading",
+              "questionType": "single_choice",
+              "difficulty": "hard",
+              "promptVi": "Chọn cấu trúc Partizipialattribut (thuộc ngữ phân từ C1) tương đương chuẩn xác nhất với: 'Die Studie, die im vergangenen Jahr veröffentlicht wurde, ...'",
+              "options": [
+                "Die im vergangenen Jahr veröffentlichte Studie ...",
+                "Die im vergangenen Jahr veröffentlichende Studie ...",
+                "Die im vergangenen Jahr zu veröffentlichende Studie ...",
+                "Die veröffentlicht im vergangenen Jahr Studie ..."
+              ],
+              "correctAnswer": "Die im vergangenen Jahr veröffentlichte Studie ...",
+              "explanationVi": "Mệnh đề quan hệ bị động đã hoàn thành ('veröffentlicht wurde') chuyển sang thuộc ngữ phân từ II đứng trước danh từ: 'die im vergangenen Jahr veröffentlichte Studie'.",
+              "defaultPoints": 15,
+              "tags": ["goethe_c1", "lesen", "partizipialattribut"],
+              "isPublished": true
+            }
+          ]
+        },
+        {
+          "id": "sec_gc1_hoeren",
+          "examinationId": "exam_goethe_c1_mock_v1",
+          "titleVi": "Mô-đun 2: Hören (Nghe tọa đàm học thuật C1 – 35 phút)",
+          "skill": "listening",
+          "durationMinutes": 35,
+          "sectionOrder": 2,
+          "weightPercentage": 30,
+          "questions": [
+            {
+              "id": "q_gc1_l1",
+              "languageCode": "de",
+              "levelCode": "C1",
+              "frameworkId": "goethe",
+              "skill": "listening",
+              "questionType": "audio_choice",
+              "difficulty": "hard",
+              "maxListenCount": 2,
+              "promptVi": "Nghe trích đoạn bài giảng đại học về Trí tuệ nhân tạo trong giáo dục. Giảng viên cảnh báo rủi ro nào nếu sinh viên lạm dụng công cụ tạo văn bản?",
+              "passageText": "Wenn Studierende Textgeneratoren unreflektiert als Ersatz für eigenes Denken einsetzen, verkümmert genau jene Fähigkeit, die im Studium zentral ist: komplexe Argumentationsketten selbstständig aufzubauen und Quellen kritisch auf ihre Verlässlichkeit hin zu überprüfen.",
+              "options": [
+                "Suy giảm năng lực tự xây dựng chuỗi lập luận phức tạp và kiểm chứng phản biện nguồn tài liệu",
+                "Sinh viên sẽ đọc sách in nhanh hơn bình thường",
+                "Trường đại học sẽ giảm học phí cho mọi ngành học",
+                "Công cụ AI luôn trích dẫn đúng 100% tài liệu gốc"
+              ],
+              "correctAnswer": "Suy giảm năng lực tự xây dựng chuỗi lập luận phức tạp và kiểm chứng phản biện nguồn tài liệu",
+              "explanationVi": "Giảng viên nhấn mạnh động từ 'verkümmert' (bị thui chột) đối với khả năng tự xây dựng lập luận và kiểm chứng nguồn tin.",
+              "defaultPoints": 30,
+              "tags": ["goethe_c1", "hoeren", "lecture"],
+              "isPublished": true
+            }
+          ]
+        },
+        {
+          "id": "sec_gc1_schreiben",
+          "examinationId": "exam_goethe_c1_mock_v1",
+          "titleVi": "Mô-đun 3: Schreiben (Luận văn lập luận C1 – 45 phút)",
+          "skill": "writing",
+          "durationMinutes": 45,
+          "sectionOrder": 3,
+          "weightPercentage": 20,
+          "questions": [
+            {
+              "id": "q_gc1_w1",
+              "languageCode": "de",
+              "levelCode": "C1",
+              "frameworkId": "goethe",
+              "skill": "writing",
+              "questionType": "essay",
+              "difficulty": "hard",
+              "promptVi": "Schreiben Teil 1 (Goethe C1 – ~220 từ): Viết bài bình luận học thuật thảo luận về câu hỏi 'Sollten Hochschulen verpflichtende Auslandssemester einführen?' (Phân tích ít nhất 2 góc nhìn trái chiều, sử dụng Nominalstil và đưa ra khuyến nghị cân bằng).",
+              "correctAnswer": "Die Frage, inwieweit ein verpflichtendes Auslandssemester die akademische Ausbildung bereichert, wird an Hochschulen kontrovers diskutiert. Befürworter heben hervor, dass die Auseinandersetzung mit einer fremden Wissenschaftskultur sowohl die interkulturelle Kompetenz als auch die sprachliche Souveränität nachhaltig fördert. Dem steht jedoch der Einwand gegenüber, dass eine generelle Pflicht Studierende mit geringeren finanziellen Mitteln oder familiären Verpflichtungen unverhältnismäßig benachteiligen könnte. Sinnvoller erscheint daher ein gut gefördertes Wahlpflichtmodell mit Stipendienprogrammen.",
+              "explanationVi": "Văn phong học thuật C1: dùng danh từ hóa ('die Auseinandersetzung mit'), cụm động từ trang trọng ('kontrovers diskutieren', 'hervorheben') và lập luận đa chiều.",
+              "defaultPoints": 20,
+              "tags": ["goethe_c1", "schreiben", "academic_essay"],
+              "isPublished": true
+            }
+          ]
+        },
+        {
+          "id": "sec_gc1_sprechen",
+          "examinationId": "exam_goethe_c1_mock_v1",
+          "titleVi": "Mô-đun 4: Sprechen (Thuyết trình & Phản biện C1 – 20 phút)",
+          "skill": "speaking",
+          "durationMinutes": 20,
+          "sectionOrder": 4,
+          "weightPercentage": 20,
+          "questions": [
+            {
+              "id": "q_gc1_s1",
+              "languageCode": "de",
+              "levelCode": "C1",
+              "frameworkId": "goethe",
+              "skill": "speaking",
+              "questionType": "audio_recording",
+              "difficulty": "hard",
+              "promptVi": "Sprechen Teil 1 (Goethe C1): Trình bày quan điểm khoảng 4 phút về chủ đề 'Verantwortung von Medien im Zeitalter sozialer Netzwerke' (Vai trò kiểm chứng thông tin, thuật toán tạo phòng vang dư luận và giải pháp nâng cao năng lực truyền thông Medienkompetenz).",
+              "correctAnswer": "Angesichts der rasanten Verbreitung ungeprüfter Meldungen in sozialen Netzwerken kommt dem Qualitätsjournalismus heute eine Schlüsselrolle zu. Während Algorithmen häufig polarisierende Inhalte bevorzugen, bieten unabhängige Redaktionen Einordnung und Faktenprüfung. Langfristig ist jedoch ebenso entscheidend, Medienkompetenz bereits in der Schule systematisch zu verankern.",
+              "explanationVi": "Chấm theo 6 tiêu chí rubric Sprechen C1 gồm độ chuẩn xác sắc thái từ vựng học thuật, khả năng lập luận và độ trôi chảy.",
+              "defaultPoints": 20,
+              "tags": ["goethe_c1", "sprechen", "debate"],
+              "isPublished": true
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "exam_goethe_c2_mock_v1",
+      "languageCode": "de",
+      "examFramework": "goethe",
+      "levelCode": "C2",
+      "examCode": "DE-GC2-2026-01",
+      "blueprintVersion": "goethe-c2-gds-modular",
+      "isModular": true,
+      "passingRulesVi": "Chuẩn mô-đun Goethe-Zertifikat C2 (Großes Deutsches Sprachdiplom): 4 mô-đun độc lập, đạt >= 60% mỗi mô-đun.",
+      "title": "Đề Thi Thử Goethe-Zertifikat C2: Großes Deutsches Sprachdiplom (GDS)",
+      "descriptionVi": "Trình độ tinh thông cao nhất (C2): đọc bình luận báo chí hàm ý sâu, nghe tranh luận tốc độ bản xứ, chuyển đổi phong cách văn viết & lập luận chuyên sâu.",
+      "durationMinutes": 160,
+      "passingScore": 60,
+      "totalScore": 100,
+      "isPublished": true,
+      "isPro": true,
+      "materialOrigin": "original_practice",
+      "disclaimerVi": "Đề luyện gốc cấp độ C2 (GDS) biên soạn bởi ChMany theo đặc tả công khai Goethe-Institut.",
+      "sections": [
+        {
+          "id": "sec_gc2_lesen",
+          "examinationId": "exam_goethe_c2_mock_v1",
+          "titleVi": "Mô-đun 1: Lesen (Đọc phân tích sắc thái & hàm ý C2 – 55 phút)",
+          "skill": "reading",
+          "durationMinutes": 55,
+          "sectionOrder": 1,
+          "weightPercentage": 30,
+          "questions": [
+            {
+              "id": "q_gc2_r1",
+              "languageCode": "de",
+              "levelCode": "C2",
+              "frameworkId": "goethe",
+              "skill": "reading",
+              "questionType": "reading_comprehension",
+              "difficulty": "hard",
+              "promptVi": "Đọc đoạn tiểu luận văn hóa về 'Sự chậm lại' (Entschleunigung). Hàm ý phê phán tinh tế nhất của tác giả là gì?",
+              "passageText": "Paradoxerweise ist selbst die viel beschworene Entschleunigung längst zu einem neuen Leistungsprojekt avanciert: Wer heute meditiert, digital fastet oder achtsam spazieren geht, tut dies selten zweckfrei, sondern häufig mit dem unterschwelligen Ziel, anschließend noch effizienter zu funktionieren. Wahre Muße hingegen entzieht sich jeder Verwertungslogik.",
+              "options": [
+                "Ngay cả phong trào 'sống chậm' cũng đang bị thương mại hóa thành công cụ tối ưu hóa hiệu suất, đánh mất bản chất thảnh thơi vô vụ lợi",
+                "Thiền định và đi bộ hoàn toàn vô ích đối với sức khỏe con người",
+                "Con người hiện đại không còn quan tâm đến hiệu suất công việc",
+                "Sự thảnh thơi đích thực luôn phải đo lường bằng chỉ số năng suất"
+              ],
+              "correctAnswer": "Ngay cả phong trào 'sống chậm' cũng đang bị thương mại hóa thành công cụ tối ưu hóa hiệu suất, đánh mất bản chất thảnh thơi vô vụ lợi",
+              "explanationVi": "Tác giả chỉ ra nghịch lý ('Paradoxerweise'): sống chậm biến thành 'Leistungsprojekt' để làm việc hiệu quả hơn, trong khi 'wahre Muße' (sự nhàn nhã đích thực) nằm ngoài logic khai thác lợi ích ('Verwertungslogik').",
+              "defaultPoints": 15,
+              "tags": ["goethe_c2", "lesen", "feuilleton"],
+              "isPublished": true
+            },
+            {
+              "id": "q_gc2_r2",
+              "languageCode": "de",
+              "levelCode": "C2",
+              "frameworkId": "goethe",
+              "skill": "reading",
+              "questionType": "single_choice",
+              "difficulty": "hard",
+              "promptVi": "Chọn câu diễn đạt gián tiếp chuẩn Konjunktiv I (báo chí học thuật C2) cho phát ngôn: 'Die Ministerin erklärte: Die Reform wird bis Herbst umgesetzt.'",
+              "options": [
+                "Die Ministerin erklärte, die Reform werde bis Herbst umgesetzt.",
+                "Die Ministerin erklärte, die Reform wird bis Herbst umgesetzt sein.",
+                "Die Ministerin erklärte, die Reform wurde bis Herbst umgesetzt.",
+                "Die Ministerin erklärte, die Reform würde bis Herbst umsetzen."
+              ],
+              "correctAnswer": "Die Ministerin erklärte, die Reform werde bis Herbst umgesetzt.",
+              "explanationVi": "Văn phong tường thuật báo chí chuẩn C2 dùng Konjunktiv I của 'werden' ngôi thứ 3 số ít là 'werde' để biểu thị tính trung lập khách quan.",
+              "defaultPoints": 15,
+              "tags": ["goethe_c2", "lesen", "konjunktiv1"],
+              "isPublished": true
+            }
+          ]
+        },
+        {
+          "id": "sec_gc2_hoeren",
+          "examinationId": "exam_goethe_c2_mock_v1",
+          "titleVi": "Mô-đun 2: Hören (Nghe tranh luận chuyên sâu C2 – 35 phút)",
+          "skill": "listening",
+          "durationMinutes": 35,
+          "sectionOrder": 2,
+          "weightPercentage": 30,
+          "questions": [
+            {
+              "id": "q_gc2_l1",
+              "languageCode": "de",
+              "levelCode": "C2",
+              "frameworkId": "goethe",
+              "skill": "listening",
+              "questionType": "audio_choice",
+              "difficulty": "hard",
+              "maxListenCount": 2,
+              "promptVi": "Nghe trích đoạn tranh luận về quy hoạch đô thị. Chuyên gia kiến trúc bảo vệ lập trường nào?",
+              "passageText": "Wer bezahlbaren Wohnraum ausschließlich durch Neubauten am Stadtrand schaffen will, verkennt die Folgekosten für Infrastruktur und Pendlerverkehr. Eine kluge Nachverdichtung bestehender Viertel bei gleichzeitiger Sicherung von Grünflächen ist zwar politisch anspruchsvoller, aber ökologisch unverzichtbar.",
+              "options": [
+                "Tối ưu mật độ khu đô thị hiện hữu đi kèm bảo tồn mảng xanh tốt hơn là mở rộng xây mới tràn lan vùng ven",
+                "Chỉ cần xây thật nhiều khu dân cư ở ngoại ô để giảm chi phí hạ tầng",
+                "Nên thu hẹp công viên để xây thêm bãi đỗ xe",
+                "Tăng mật độ đô thị là giải pháp dễ dàng nhất về mặt chính trị"
+              ],
+              "correctAnswer": "Tối ưu mật độ khu đô thị hiện hữu đi kèm bảo tồn mảng xanh tốt hơn là mở rộng xây mới tràn lan vùng ven",
+              "explanationVi": "Chuyên gia đề cao 'kluge Nachverdichtung bestehender Viertel bei gleichzeitiger Sicherung von Grünflächen'.",
+              "defaultPoints": 30,
+              "tags": ["goethe_c2", "hoeren", "urbanism"],
+              "isPublished": true
+            }
+          ]
+        },
+        {
+          "id": "sec_gc2_schreiben",
+          "examinationId": "exam_goethe_c2_mock_v1",
+          "titleVi": "Mô-đun 3: Schreiben (Biến đổi phong cách & Luận văn C2 – 55 phút)",
+          "skill": "writing",
+          "durationMinutes": 55,
+          "sectionOrder": 3,
+          "weightPercentage": 20,
+          "questions": [
+            {
+              "id": "q_gc2_w1",
+              "languageCode": "de",
+              "levelCode": "C2",
+              "frameworkId": "goethe",
+              "skill": "writing",
+              "questionType": "essay",
+              "difficulty": "hard",
+              "promptVi": "Schreiben (Goethe C2 – ~300 từ): Viết bài luận phân tích chủ đề 'Grenzen der Messbarkeit: Macht datengetriebene Bewertung Bildung besser oder ärmer?' (Đánh giá sắc bén vai trò của dữ liệu định lượng trong giáo dục, hàm ý nhân văn và đề xuất mô hình đánh giá toàn diện).",
+              "correctAnswer": "Standardisierte Kennzahlen versprechen Vergleichbarkeit und Transparenz, bergen jedoch die Gefahr, Bildung auf das kurzfristig Messbare zu verengen. Kompetenzen wie Urteilskraft, Empathie und geistige Neugier entziehen sich simplen Punkteskalen. Eine zukunftsfähige Bildungspolitik nutzt empirische Daten daher als diagnostisches Hilfsmittel, ohne pädagogische Freiräume und qualitative Rückmeldungen zu verdrängen.",
+              "explanationVi": "Chuẩn C2 đòi hỏi độ chính xác sắc thái từ vựng trừu tượng, cú pháp đa tầng linh hoạt và lập luận sâu sắc có chiều sâu phản biện.",
+              "defaultPoints": 20,
+              "tags": ["goethe_c2", "schreiben", "gds_essay"],
+              "isPublished": true
+            }
+          ]
+        },
+        {
+          "id": "sec_gc2_sprechen",
+          "examinationId": "exam_goethe_c2_mock_v1",
+          "titleVi": "Mô-đun 4: Sprechen (Biện luận chuyên sâu C2 – 15 phút)",
+          "skill": "speaking",
+          "durationMinutes": 15,
+          "sectionOrder": 4,
+          "weightPercentage": 20,
+          "questions": [
+            {
+              "id": "q_gc2_s1",
+              "languageCode": "de",
+              "levelCode": "C2",
+              "frameworkId": "goethe",
+              "skill": "speaking",
+              "questionType": "audio_recording",
+              "difficulty": "hard",
+              "promptVi": "Sprechen (Goethe C2): Phát biểu lập trường khoảng 4–5 phút về chủ đề 'Sprachwandel durch digitale Kommunikation – Bereicherung oder Verfall?' (Phân tích sắc thái ngôn ngữ học lịch sử và bảo vệ quan điểm cá nhân trước các lập luận phản bác).",
+              "correctAnswer": "Die Klage über einen vermeintlichen Sprachverfall begleitet fast jede mediale Umbruchphase seit der Erfindung des Buchdrucks. Empirisch betrachtet zeugt digitale Kommunikation eher von bemerkenswerter stilistischer Flexibilität: Sprecher passen ihr Register präzise an Kontext und Adressaten an. Entscheidend bleibt lediglich die Fähigkeit zum bewussten Registerwechsel zwischen informellem Chat und normsprachlicher Schriftlichkeit.",
+              "explanationVi": "Đánh giá theo chuẩn C2: diễn đạt sắc bén, tự nhiên như người bản xứ, làm chủ sắc thái ngữ vực (Registerwechsel).",
+              "defaultPoints": 20,
+              "tags": ["goethe_c2", "sprechen", "gds_debate"],
+              "isPublished": true
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

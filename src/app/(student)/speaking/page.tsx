@@ -6,6 +6,7 @@ import { useRouteLanguage } from "@/hooks/use-route-language";
 import { browserLearningClient } from "@/lib/db/browser-learning-client";
 import { studentDataReadiness } from "@/config/student-data-readiness";
 import confetti from "canvas-confetti";
+import { SkillBankPracticeWidget } from "@/components/skills/SkillBankPracticeWidget";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -790,6 +791,17 @@ export default function SpeakingPage() {
           </div>
         )}
       </Card>
+
+      {/* Expanded 10-Task Speaking Bank with Audio Prompt & Rubric */}
+      <SkillBankPracticeWidget
+        language={activeLanguage}
+        skill="speaking"
+        titleVi={
+          activeLanguage === "de"
+            ? "Ngân hàng Nhiệm vụ Nói mở rộng (Sprechen A1–C2)"
+            : "Ngân hàng Nhiệm vụ Nói mở rộng (口语 HSKK & HSK 3.0)"
+        }
+      />
     </div>
   );
 }

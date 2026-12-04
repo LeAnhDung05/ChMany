@@ -2,7 +2,7 @@
 
 import { useEffect, useState, useRef, useCallback } from "react";
 import Link from "next/link";
-import { useParams, useRouter } from "next/navigation";
+import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { useAuthStore } from "@/stores/auth-store";
 import { browserCatalogClient } from "@/lib/db/browser-catalog-client";
 import { browserLearningClient } from "@/lib/db/browser-learning-client";
@@ -28,6 +28,10 @@ import {
   Save,
   Play,
   Pause,
+  ShieldCheck,
+  Mic,
+  Square,
+  Lock,
 } from "lucide-react";
 import { playSpeech, stopSpeech } from "@/lib/speech";
 import { SentenceReorderWidget } from "@/components/shared/SentenceReorderWidget";
@@ -35,11 +39,18 @@ import {
   extractWordOrderTokens,
   prepareScrambledWordBank,
 } from "@/lib/grammar/german-word-order";
+import {
+  AI_EVALUATION_DISCLAIMER_VI,
+  SPEAKING_RUBRIC_CRITERIA,
+  WRITING_RUBRIC_CRITERIA,
+} from "@/lib/exams/exam-blueprints";
 
 export default function ExamTakingPage() {
   const params = useParams();
   const router = useRouter();
+  const searchParams = useSearchParams();
   const examId = params.examId as string;
+  const skillFilterParam = (searchParams.get("skill") || "").trim().toLowerCase();
   const { user } = useAuthStore();
 
   const [exam, setExam] = useState<Examination | null>(null);
@@ -57,8 +68,10 @@ export default function ExamTakingPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [confirmSubmitOpen, setConfirmSubmitOpen] = useState(false);
   const [isPlayingAudio, setIsPlayingAudio] = useState(false);
-  const [audioSpeed, setAudioSpeed] = useState(1.0);
   const [listenCount, setListenCount] = useState<Record<string, number>>({});
+  const [showBriefing, setShowBriefing] = useState(false);
+  const [isRecordingSpeaking, setIsRecordingSpeaking] = useState(false);
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
 
   const [isLoadingExam, setIsLoadingExam] = useState(true);
   const [notFoundExam, setNotFoundExam] = useState(false);
@@ -98,7 +111,12 @@ export default function ExamTakingPage() {
         setExam(fullExam);
 
         const flattened: (QuestionBankItem & { points: number; sectionTitle: string })[] = [];
-        fullExam.sections?.forEach((sec) => {
+        const sectionsSource = fullExam.sections ?? [];
+        const matchingSections = skillFilterParam
+          ? sectionsSource.filter((sec) => sec.skill.toLowerCase() === skillFilterParam)
+          : sectionsSource;
+        const effectiveSections = matchingSections.length > 0 ? matchingSections : sectionsSource;
+        effectiveSections.forEach((sec) => {
           sec.questions?.forEach((q) => {
             flattened.push({ ...q, sectionTitle: sec.titleVi });
           });
@@ -132,6 +150,7 @@ export default function ExamTakingPage() {
         setAnswers(mergedAnswers);
 
         if (isResumed) {
+          setShowBriefing(false);
           setAutosaveStatus(`Đã khôi phục phiên thi (${remainingSeconds}s còn lại)`);
           setPersistenceStatus({
             state: "saved",
@@ -139,6 +158,7 @@ export default function ExamTakingPage() {
             updatedAt: new Date().toISOString(),
           });
         } else {
+          setShowBriefing(Object.keys(mergedAnswers).length === 0);
           setAutosaveStatus("Sẵn sàng lưu tự động");
         }
       } catch (err) {
@@ -152,7 +172,7 @@ export default function ExamTakingPage() {
     return () => {
       active = false;
     };
-  }, [examId, user, reloadNonce, getScopedDraftKey]);
+  }, [examId, user, reloadNonce, getScopedDraftKey, skillFilterParam]);
 
   const flushAutosave = useCallback(
     async (answersSnapshot: Record<string, { studentAnswer: any; isFlagged: boolean }>) => {
@@ -358,6 +378,96 @@ export default function ExamTakingPage() {
     (a) => a.studentAnswer !== null && a.studentAnswer !== "" && a.studentAnswer !== undefined
   ).length;
 
+  if (showBriefing) {
+    return (
+      <div className="mx-auto max-w-3xl py-8 px-4 space-y-6" data-testid="exam-briefing-screen">
+        <Card className="border-slate-200 shadow-md bg-white overflow-hidden">
+          <div className="bg-slate-900 text-white p-6 space-y-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge className="bg-primary text-white text-[11px]">
+                {exam.examFramework === "hsk_legacy"
+                  ? "HSK 2.0"
+                  : exam.examFramework === "hsk_3_0"
+                    ? "HSK 3.0"
+                    : exam.examFramework.toUpperCase()}{" "}
+                • {exam.levelCode}
+              </Badge>
+              {exam.examCode && (
+                <Badge variant="outline" className="text-[11px] font-mono border-slate-600 text-slate-200">
+                  Mã đề: {exam.examCode}
+                </Badge>
+              )}
+              {skillFilterParam && (
+                <Badge className="bg-emerald-600 text-white text-[11px]">
+                  Chế độ Mô-đun: {skillFilterParam.toUpperCase()}
+                </Badge>
+              )}
+            </div>
+            <h1 className="text-xl sm:text-2xl font-extrabold leading-snug">{exam.title}</h1>
+            <p className="text-xs text-slate-300 leading-relaxed">{exam.descriptionVi}</p>
+          </div>
+
+          <div className="p-6 space-y-5 text-xs text-slate-700">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
+                <span className="text-[11px] text-slate-500 block">Thời gian còn lại</span>
+                <span className="font-extrabold text-slate-900 text-sm">{Math.ceil(timeLeftSeconds / 60)} phút</span>
+              </div>
+              <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
+                <span className="text-[11px] text-slate-500 block">Tổng câu hỏi</span>
+                <span className="font-extrabold text-slate-900 text-sm">{allQuestions.length} câu</span>
+              </div>
+              <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
+                <span className="text-[11px] text-slate-500 block">Thang điểm</span>
+                <span className="font-extrabold text-slate-900 text-sm">{exam.totalScore} điểm</span>
+              </div>
+              <div className="rounded-xl border border-slate-200 bg-slate-50 p-3">
+                <span className="text-[11px] text-slate-500 block">Ngưỡng đạt</span>
+                <span className="font-extrabold text-emerald-700 text-sm">
+                  {exam.passingScore} điểm ({Math.round((exam.passingScore / exam.totalScore) * 100)}%)
+                </span>
+              </div>
+            </div>
+
+            <div className="rounded-xl border border-indigo-200 bg-indigo-50/50 p-4 space-y-2">
+              <div className="flex items-center gap-2 font-bold text-indigo-950">
+                <ShieldCheck className="h-4 w-4 text-primary" />
+                <span>Quy định phòng thi chuẩn quốc tế</span>
+              </div>
+              <ul className="list-disc pl-5 space-y-1 text-indigo-950/90 leading-relaxed">
+                <li>Không hiển thị đáp án hay transcript trong suốt thời gian làm bài thi chính thức.</li>
+                <li>Phần Nghe khóa tốc độ chuẩn <strong>1.0x</strong> và giới hạn đúng số lượt nghe theo định dạng kỳ thi.</li>
+                <li>Bài làm tự động lưu định kỳ lên máy chủ; hết giờ hệ thống tự động thu bài và chấm điểm.</li>
+                {exam.passingRulesVi && <li><strong>Quy tắc xét đạt:</strong> {exam.passingRulesVi}</li>}
+              </ul>
+            </div>
+
+            <div className="rounded-xl border border-amber-200 bg-amber-50/60 p-3.5 text-[11px] text-amber-950 leading-relaxed">
+              {AI_EVALUATION_DISCLAIMER_VI}
+            </div>
+
+            <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
+              <Link href="/exams">
+                <Button variant="outline" size="sm" className="text-xs">
+                  Quay lại danh mục đề thi
+                </Button>
+              </Link>
+              <Button
+                size="sm"
+                data-testid="exam-start-from-briefing-btn"
+                onClick={() => setShowBriefing(false)}
+                className="gap-2 text-xs font-bold px-6"
+              >
+                <span>Bắt đầu làm bài ngay</span>
+                <ArrowRight className="h-4 w-4" />
+              </Button>
+            </div>
+          </div>
+        </Card>
+      </div>
+    );
+  }
+
   return (
     <div className="flex flex-col min-h-[calc(100vh-4rem)] bg-slate-100/70 -m-4 sm:-m-6 lg:-m-8">
       {/* 1. TOP AUTHORITATIVE TIMER & HEADER BAR */}
@@ -426,87 +536,79 @@ export default function ExamTakingPage() {
                 <span className="text-slate-400">Điểm: {currentQ.points} điểm</span>
               </div>
 
-              {/* LISTENING QUESTION AUDIO PLAYER */}
-              {currentQ.skill === "listening" && (
-                <div className="mt-4 rounded-2xl bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200/80 p-4 sm:p-5 shadow-sm">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div className="flex items-center gap-3">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          if (isPlayingAudio) {
-                            stopSpeech();
-                            setIsPlayingAudio(false);
-                          } else {
-                            setIsPlayingAudio(true);
-                            setListenCount((prev) => ({
-                              ...prev,
-                              [currentQ.id]: (prev[currentQ.id] || 0) + 1,
-                            }));
-                            const textToPlay = currentQ.passageText || currentQ.promptVi;
-                            playSpeech(textToPlay, exam?.languageCode || "de", audioSpeed, () => {
-                              setIsPlayingAudio(false);
-                            }, { variant: exam?.examFramework === "tocfl" ? "taiwan" : "standard" });
-                          }
-                        }}
-                        className={`h-12 w-12 rounded-full flex items-center justify-center transition-all shadow-md ${isPlayingAudio
-                            ? "bg-red-600 text-white animate-pulse"
-                            : "bg-primary text-white hover:bg-primary/90"
-                          }`}
-                        title={isPlayingAudio ? "Tạm dừng audio" : "Phát file nghe"}
-                      >
-                        {isPlayingAudio ? <Pause className="h-5 w-5" /> : <Play className="h-5 w-5 ml-0.5" />}
-                      </button>
+              {/* LISTENING QUESTION AUDIO PLAYER (Exam-locked 1.0x speed & max replay count) */}
+              {currentQ.skill === "listening" && (() => {
+                const maxListens = currentQ.maxListenCount ?? 2;
+                const usedListens = listenCount[currentQ.id] || 0;
+                const exhausted = !isPlayingAudio && usedListens >= maxListens;
 
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <span className="text-xs font-bold text-slate-800">
-                            {isPlayingAudio ? "Đang phát giọng đọc tổng hợp..." : "Phát giọng đọc tổng hợp"}
-                          </span>
-                          <span className="text-[10px] rounded-full bg-blue-100 text-blue-800 px-2 py-0.5 font-semibold">
-                            Đã nghe: {listenCount[currentQ.id] || 0} lần
-                          </span>
-                        </div>
-                        <p className="text-[11px] text-slate-500 mt-0.5">
-                          {exam?.languageCode === "de"
-                            ? "Hören • Âm thanh tổng hợp tiếng Đức"
-                            : exam?.examFramework === "tocfl"
-                              ? "聽力 • Âm thanh tổng hợp tiếng Hoa Đài Loan"
-                              : "听力 • Âm thanh tổng hợp tiếng Phổ thông"}
-                        </p>
-                      </div>
-                    </div>
-
-                    {/* Speed Controls */}
-                    <div className="flex items-center gap-1.5 self-end sm:self-auto">
-                      <span className="text-[11px] text-slate-500 font-medium mr-1">Tốc độ:</span>
-                      {[0.8, 1.0, 1.2].map((spd) => (
+                return (
+                  <div className="mt-4 rounded-2xl bg-gradient-to-r from-blue-50 to-indigo-50 border border-blue-200/80 p-4 sm:p-5 shadow-sm">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div className="flex items-center gap-3">
                         <button
-                          key={spd}
                           type="button"
+                          disabled={exhausted}
                           onClick={() => {
-                            setAudioSpeed(spd);
                             if (isPlayingAudio) {
                               stopSpeech();
+                              setIsPlayingAudio(false);
+                            } else if (usedListens < maxListens) {
                               setIsPlayingAudio(true);
+                              setListenCount((prev) => ({
+                                ...prev,
+                                [currentQ.id]: (prev[currentQ.id] || 0) + 1,
+                              }));
                               const textToPlay = currentQ.passageText || currentQ.promptVi;
-                              playSpeech(textToPlay, exam?.languageCode || "de", spd, () => {
+                              playSpeech(textToPlay, exam?.languageCode || "de", 1.0, () => {
                                 setIsPlayingAudio(false);
                               }, { variant: exam?.examFramework === "tocfl" ? "taiwan" : "standard" });
                             }
                           }}
-                          className={`px-2 py-0.5 rounded text-[10px] font-bold transition-colors ${audioSpeed === spd
-                              ? "bg-primary text-white"
-                              : "bg-white text-slate-600 border border-slate-200 hover:bg-slate-100"
-                            }`}
+                          className={`h-12 w-12 rounded-full flex items-center justify-center transition-all shadow-md ${
+                            exhausted
+                              ? "bg-slate-300 text-slate-500 cursor-not-allowed"
+                              : isPlayingAudio
+                                ? "bg-red-600 text-white animate-pulse"
+                                : "bg-primary text-white hover:bg-primary/90"
+                          }`}
+                          title={exhausted ? "Đã hết số lượt nghe quy định" : isPlayingAudio ? "Dừng phát" : "Phát file nghe"}
                         >
-                          {spd}x
+                          {isPlayingAudio ? <Pause className="h-5 w-5" /> : <Play className="h-5 w-5 ml-0.5" />}
                         </button>
-                      ))}
+
+                        <div>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="text-xs font-bold text-slate-800">
+                              {exhausted
+                                ? "Đã hết lượt nghe cho câu này"
+                                : isPlayingAudio
+                                  ? "Đang phát audio chuẩn phòng thi..."
+                                  : "Phát audio đề thi"}
+                            </span>
+                            <span className="text-[10px] rounded-full bg-blue-100 text-blue-800 px-2 py-0.5 font-semibold">
+                              Lượt nghe: {usedListens} / {maxListens}
+                            </span>
+                          </div>
+                          <p className="text-[11px] text-slate-500 mt-0.5">
+                            {exam?.languageCode === "de"
+                              ? "Hören • Âm thanh chuẩn phòng thi tiếng Đức"
+                              : exam?.examFramework === "tocfl"
+                                ? "聽力 • Âm thanh chuẩn phòng thi tiếng Hoa Đài Loan"
+                                : "听力 • Âm thanh chuẩn phòng thi tiếng Phổ thông"}
+                          </p>
+                        </div>
+                      </div>
+
+                      {/* Exam-mode locked speed indicator */}
+                      <div className="flex items-center gap-1.5 self-end sm:self-auto rounded-lg border border-slate-200 bg-white/90 px-2.5 py-1 text-[10px] font-bold text-slate-600">
+                        <Lock className="h-3 w-3 text-slate-500" />
+                        <span>Chế độ thi: Khóa 1.0x · Ẩn transcript</span>
+                      </div>
                     </div>
                   </div>
-                </div>
-              )}
+                );
+              })()}
 
               {/* Passage text if present (for reading comprehension) */}
               {currentQ.passageText && currentQ.skill !== "listening" && (
@@ -523,10 +625,11 @@ export default function ExamTakingPage() {
 
               {/* Dynamic Answer Inputs by Question Type */}
               <div className="mt-6">
-                {/* 1. SINGLE CHOICE / TRUE FALSE */}
+                {/* 1. SINGLE CHOICE / TRUE FALSE / READING COMPREHENSION */}
                 {(currentQ.questionType === "single_choice" ||
                   currentQ.questionType === "true_false" ||
-                  currentQ.questionType === "audio_choice") && (
+                  currentQ.questionType === "audio_choice" ||
+                  currentQ.questionType === "reading_comprehension") && (
                     <div className="space-y-2">
                       {currentQ.options?.map((opt: string) => {
                         const isSelected = answers[currentQ.id]?.studentAnswer === opt;
@@ -643,7 +746,112 @@ export default function ExamTakingPage() {
                     />
                     <div className="flex justify-between text-[11px] text-slate-400">
                       <span>Đếm từ: {(answers[currentQ.id]?.studentAnswer || "").trim().split(/\s+/).filter(Boolean).length} từ</span>
-                      <span>Được chấm theo thang điểm Rubric</span>
+                      <span>Đánh giá theo thang Rubric chuẩn</span>
+                    </div>
+
+                    {/* Official Writing Rubric Checklist */}
+                    <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-3.5 space-y-2 mt-2">
+                      <p className="text-[11px] font-bold text-slate-800 uppercase tracking-wider">
+                        Tiêu chí Rubric đánh giá phần Viết (100 điểm):
+                      </p>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                        {WRITING_RUBRIC_CRITERIA.map((r) => (
+                          <div key={r.key} className="text-[11px] text-slate-600">
+                            <span className="font-semibold text-slate-800">• {r.criterionVi}</span> ({r.maxPoints}đ)
+                          </div>
+                        ))}
+                      </div>
+                      <p className="text-[10px] text-amber-800 pt-1 border-t border-slate-200">
+                        {AI_EVALUATION_DISCLAIMER_VI}
+                      </p>
+                    </div>
+                  </div>
+                )}
+
+                {/* 4B. AUDIO RECORDING / SPEAKING RESPONSE */}
+                {currentQ.questionType === "audio_recording" && (
+                  <div className="space-y-3" data-testid="speaking-exam-widget">
+                    <div className="rounded-xl border border-indigo-200 bg-indigo-50/50 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                      <div className="space-y-0.5">
+                        <p className="text-xs font-bold text-indigo-950">
+                          Ghi âm câu trả lời nói (Sprechen / 口语)
+                        </p>
+                        <p className="text-[11px] text-indigo-900/80">
+                          Nhấn nút ghi âm hoặc nhập lại nội dung bài nói của bạn bên dưới để lưu bài thi.
+                        </p>
+                      </div>
+                      <Button
+                        type="button"
+                        size="sm"
+                        variant={isRecordingSpeaking ? "destructive" : "default"}
+                        className="gap-1.5 text-xs shrink-0"
+                        onClick={async () => {
+                          if (isRecordingSpeaking) {
+                            mediaRecorderRef.current?.stop();
+                            setIsRecordingSpeaking(false);
+                            return;
+                          }
+                          try {
+                            if (typeof navigator !== "undefined" && navigator.mediaDevices?.getUserMedia) {
+                              const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+                              const rec = new MediaRecorder(stream);
+                              mediaRecorderRef.current = rec;
+                              rec.onstop = () => {
+                                stream.getTracks().forEach((t) => t.stop());
+                                const existing = String(answers[currentQ.id]?.studentAnswer || "").trim();
+                                if (!existing) {
+                                  handleAnswerChange("[Đã ghi âm bài nói thành công]");
+                                }
+                              };
+                              rec.start();
+                              setIsRecordingSpeaking(true);
+                            } else {
+                              handleAnswerChange(
+                                String(answers[currentQ.id]?.studentAnswer || "[Ghi chú bài nói của học viên]")
+                              );
+                            }
+                          } catch {
+                            setIsRecordingSpeaking(false);
+                          }
+                        }}
+                      >
+                        {isRecordingSpeaking ? (
+                          <>
+                            <Square className="h-3.5 w-3.5" />
+                            <span>Dừng ghi âm</span>
+                          </>
+                        ) : (
+                          <>
+                            <Mic className="h-3.5 w-3.5" />
+                            <span>Bắt đầu ghi âm</span>
+                          </>
+                        )}
+                      </Button>
+                    </div>
+
+                    <textarea
+                      id={`exam-speaking-${currentQ.id}`}
+                      rows={4}
+                      placeholder="Nhập dàn ý hoặc nội dung câu trả lời nói (bắt buộc lưu nếu thiết bị không có micro)..."
+                      value={answers[currentQ.id]?.studentAnswer || ""}
+                      onChange={(e) => handleAnswerChange(e.target.value)}
+                      className="w-full rounded-xl border border-input bg-background p-3.5 text-xs sm:text-sm shadow-sm focus:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                    />
+
+                    <div className="rounded-xl border border-slate-200 bg-slate-50/80 p-3.5 space-y-2">
+                      <p className="text-[11px] font-bold text-slate-800 uppercase tracking-wider">
+                        Tiêu chí Rubric đánh giá phần Nói (100 điểm):
+                      </p>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+                        {SPEAKING_RUBRIC_CRITERIA.map((r) => (
+                          <div key={r.key} className="text-[11px] text-slate-600">
+                            <span className="font-semibold text-slate-800">• {r.criterionVi}</span> ({r.maxPoints}đ)
+                          </div>
+                        ))}
+                      </div>
+                      <p className="text-[10px] text-amber-800 pt-1 border-t border-slate-200">
+                        {AI_EVALUATION_DISCLAIMER_VI}
+                      </p>
                     </div>
                   </div>
                 )}

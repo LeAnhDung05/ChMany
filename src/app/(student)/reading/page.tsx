@@ -17,6 +17,7 @@ import {
   ListChecks,
 } from "lucide-react";
 import { playSpeech, stopSpeech } from "@/lib/speech";
+import { SkillBankPracticeWidget } from "@/components/skills/SkillBankPracticeWidget";
 
 interface SubReadingQuestion {
   id: string;
@@ -735,6 +736,17 @@ export default function ReadingPage() {
           </div>
         </div>
       </div>
+
+      {/* Expanded 10-Question Reading Bank with Persistent Progress */}
+      <SkillBankPracticeWidget
+        language={activeLanguage}
+        skill="reading"
+        titleVi={
+          activeLanguage === "de"
+            ? "Ngân hàng Luyện Đọc hiểu mở rộng (Lesen A1–C2)"
+            : "Ngân hàng Luyện Đọc hiểu mở rộng (阅读 HSK 1–9 & TOCFL)"
+        }
+      />
     </div>
   );
 }

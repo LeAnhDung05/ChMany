@@ -8,6 +8,7 @@ import { studentDataReadiness } from "@/config/student-data-readiness";
 import { WritingSubmission } from "@/types";
 import { z } from "zod";
 import confetti from "canvas-confetti";
+import { SkillBankPracticeWidget } from "@/components/skills/SkillBankPracticeWidget";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -1005,6 +1006,17 @@ export default function WritingPage() {
           </CardContent>
         </Card>
       )}
+
+      {/* Expanded 10-Task Writing Bank with Official Rubric */}
+      <SkillBankPracticeWidget
+        language={activeLanguage}
+        skill="writing"
+        titleVi={
+          activeLanguage === "de"
+            ? "Ngân hàng Nhiệm vụ Viết mở rộng (Schreiben A1–C2)"
+            : "Ngân hàng Nhiệm vụ Viết mở rộng (书写/写作 HSK 1–9)"
+        }
+      />
     </div>
   );
 }

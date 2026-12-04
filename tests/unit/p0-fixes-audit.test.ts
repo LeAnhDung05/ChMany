@@ -54,7 +54,9 @@ describe("P0 Fixes & Quality Assurance Suite", () => {
     [...deListening, ...zhListening].forEach((q) => {
       expect(q.passageText).toBeDefined();
       expect(q.promptVi.length).toBeGreaterThan(10);
-      expect(q.options?.length).toBeGreaterThanOrEqual(3);
+      expect(q.options?.length).toBeGreaterThanOrEqual(
+        q.questionType === "true_false" ? 2 : 3
+      );
       expect(q.correctAnswer).toBeDefined();
     });
   });

@@ -24,6 +24,10 @@ import {
 import { formatVnd, isUserPro, LIFETIME_PRO_PRICE_VND } from "@/lib/subscription";
 import { UpgradeModal } from "@/components/subscription/UpgradeModal";
 import { studentDataReadiness } from "@/config/student-data-readiness";
+import {
+  AI_EVALUATION_DISCLAIMER_VI,
+  findBlueprintForExam,
+} from "@/lib/exams/exam-blueprints";
 
 const SKILL_LABELS: Record<string, string> = {
   listening: "Nghe",
@@ -66,39 +70,82 @@ export default function ExamsCatalogPage() {
     setSelectedTrack(paramTrack || "all");
   }, [activeLanguage, paramLevel, paramTrack]);
 
-  // Available level filter tabs based on active language
-  const levelFilterOptions = useMemo(() => {
+  // Framework / Version selector strictly separates Goethe vs telc and HSK 2.0 vs HSK 3.0 vs TOCFL
+  const trackFilterOptions = useMemo(() => {
     if (activeLanguage === "de") {
       return [
-        { label: "Tất cả đề thi (A1 - B2)", value: "all" },
-        { label: "Goethe A1", value: "A1" },
-        { label: "telc A2", value: "A2" },
-        { label: "Goethe B1", value: "B1" },
-        { label: "telc B2", value: "B2" },
+        { label: "Tất cả hệ thống Đức", value: "all" },
+        { label: "Goethe-Zertifikat (A1–C2)", value: "goethe" },
+        { label: "telc Deutsch", value: "telc" },
       ];
     }
     return [
-      { label: "Tất cả đề thi (HSK & TOCFL)", value: "all" },
+      { label: "Tất cả hệ thống Trung", value: "all" },
+      { label: "HSK 2.0 (6 cấp truyền thống)", value: "hsk_legacy" },
+      { label: "HSK 3.0 (Chuẩn mới 9 cấp)", value: "hsk_3_0" },
+      { label: "TOCFL (Đài Loan)", value: "tocfl" },
+    ];
+  }, [activeLanguage]);
+
+  // Available level filter tabs based on active language & selected version
+  const levelFilterOptions = useMemo(() => {
+    if (activeLanguage === "de") {
+      return [
+        { label: "Tất cả cấp độ (A1–C2)", value: "all" },
+        { label: "A1", value: "A1" },
+        { label: "A2", value: "A2" },
+        { label: "B1", value: "B1" },
+        { label: "B2", value: "B2" },
+        { label: "C1", value: "C1" },
+        { label: "C2 (GDS)", value: "C2" },
+      ];
+    }
+    if (selectedTrack === "hsk_3_0") {
+      return [
+        { label: "Tất cả HSK 3.0", value: "all" },
+        { label: "HSK 3.0 Cấp 1", value: "HSK 1" },
+        { label: "HSK 3.0 Cấp 3", value: "HSK 3" },
+        { label: "HSK 3.0 Cấp 7–9", value: "HSK 7-9" },
+      ];
+    }
+    if (selectedTrack === "tocfl") {
+      return [
+        { label: "Tất cả TOCFL", value: "all" },
+        { label: "TOCFL Band A", value: "Band A (Level 1-2)" },
+        { label: "TOCFL Band B", value: "Band B (Level 3-4)" },
+      ];
+    }
+    return [
+      { label: "Tất cả cấp độ (HSK & TOCFL)", value: "all" },
       { label: "HSK 1", value: "HSK 1" },
       { label: "HSK 2", value: "HSK 2" },
       { label: "HSK 3", value: "HSK 3" },
       { label: "HSK 4", value: "HSK 4" },
+      { label: "HSK 5", value: "HSK 5" },
+      { label: "HSK 6", value: "HSK 6" },
+      { label: "HSK 7–9", value: "HSK 7-9" },
       { label: "TOCFL Band A", value: "Band A (Level 1-2)" },
       { label: "TOCFL Band B", value: "Band B (Level 3-4)" },
     ];
-  }, [activeLanguage]);
+  }, [activeLanguage, selectedTrack]);
 
   const filteredExams = useMemo(() => {
     return exams.filter((e) => {
       if (selectedTrack !== "all") {
         const trackNorm = selectedTrack.toLowerCase();
         const fwNorm = e.examFramework.toLowerCase();
-        if (!fwNorm.includes(trackNorm)) return false;
+        if (fwNorm !== trackNorm && !fwNorm.includes(trackNorm)) return false;
       }
       if (selectedLevel !== "all") {
-        const lvlNorm = selectedLevel.toLowerCase();
-        const examLvlNorm = e.levelCode.toLowerCase();
-        if (examLvlNorm !== lvlNorm && !examLvlNorm.includes(lvlNorm)) return false;
+        const lvlNorm = selectedLevel.toLowerCase().trim();
+        const examLvlNorm = e.levelCode.toLowerCase().trim();
+        const stripHsk = (s: string) => s.replace(/^hsk\s*/i, "").trim();
+        const exactMatch = examLvlNorm === lvlNorm || examLvlNorm.includes(lvlNorm);
+        const hskNumericMatch =
+          e.languageCode === "zh" &&
+          (e.examFramework.includes("hsk") || lvlNorm.startsWith("hsk")) &&
+          stripHsk(examLvlNorm) === stripHsk(lvlNorm);
+        if (!exactMatch && !hskNumericMatch) return false;
       }
       return true;
     });
@@ -281,27 +328,59 @@ export default function ExamsCatalogPage() {
         )}
       </div>
 
-      {/* LEVEL FILTER TABS */}
-      <div className="space-y-2">
-        <label className="text-xs font-bold uppercase tracking-wider text-slate-500 block">
-          Lọc Đề Thi Theo Cấp Độ / Khung Chuẩn:
-        </label>
-        <div className="flex items-center gap-2 overflow-x-auto py-1">
-          {levelFilterOptions.map((opt) => (
-            <button
-              key={opt.value}
-              type="button"
-              onClick={() => setSelectedLevel(opt.value)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
-                selectedLevel === opt.value
-                  ? "bg-primary text-white shadow-sm ring-1 ring-primary"
-                  : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300"
-              }`}
-            >
-              {opt.label}
-            </button>
-          ))}
+      {/* VERSION / FRAMEWORK SWITCHER + LEVEL FILTER TABS */}
+      <div className="space-y-3">
+        <div className="space-y-1.5">
+          <label className="text-xs font-bold uppercase tracking-wider text-slate-500 block">
+            1. Chọn Phiên Bản / Hệ Thống Khảo Thí (Tách biệt hoàn toàn):
+          </label>
+          <div className="flex items-center gap-2 overflow-x-auto py-1" data-testid="exam-track-filter">
+            {trackFilterOptions.map((opt) => (
+              <button
+                key={opt.value}
+                type="button"
+                onClick={() => {
+                  setSelectedTrack(opt.value);
+                  setSelectedLevel("all");
+                }}
+                className={`px-3.5 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
+                  selectedTrack === opt.value
+                    ? "bg-slate-900 text-white shadow-sm"
+                    : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300"
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
         </div>
+
+        <div className="space-y-1.5">
+          <label className="text-xs font-bold uppercase tracking-wider text-slate-500 block">
+            2. Lọc Đề Thi Theo Cấp Độ:
+          </label>
+          <div className="flex items-center gap-2 overflow-x-auto py-1" data-testid="exam-level-filter">
+            {levelFilterOptions.map((opt) => (
+              <button
+                key={opt.value}
+                type="button"
+                onClick={() => setSelectedLevel(opt.value)}
+                className={`px-3 py-1.5 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
+                  selectedLevel === opt.value
+                    ? "bg-primary text-white shadow-sm ring-1 ring-primary"
+                    : "bg-white border border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300"
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* AI Grading Transparency Notice */}
+      <div className="rounded-xl border border-slate-200 bg-slate-50 px-4 py-2.5 text-[11px] text-slate-600 leading-relaxed">
+        {AI_EVALUATION_DISCLAIMER_VI}
       </div>
 
       {/* Exam Cards Grid */}
@@ -314,10 +393,21 @@ export default function ExamsCatalogPage() {
 
         {filteredExams.map((exam) => {
           const isLocked = exam.isPro && !hasPro;
+          const blueprint = findBlueprintForExam(exam.examFramework, exam.levelCode);
+          const frameworkBadgeLabel =
+            exam.examFramework === "hsk_legacy"
+              ? "HSK 2.0"
+              : exam.examFramework === "hsk_3_0"
+                ? "HSK 3.0"
+                : exam.examFramework.toUpperCase();
+          const uniqueSkills = Array.from(
+            new Set((exam.sections ?? []).map((s) => s.skill))
+          );
 
           return (
             <Card
               key={exam.id}
+              data-testid={`exam-card-${exam.id}`}
               className={`border-slate-200 shadow-sm hover:shadow-md transition-all flex flex-col justify-between ${
                 isLocked ? "bg-slate-50/60" : "bg-white"
               }`}
@@ -326,8 +416,18 @@ export default function ExamsCatalogPage() {
                 <div className="flex items-start justify-between gap-2 mb-2">
                   <div className="flex items-center gap-1.5 flex-wrap">
                     <Badge variant={exam.languageCode === "de" ? "german" : "chinese"}>
-                      {exam.examFramework === "hsk_legacy" ? "HSK 2.0" : exam.examFramework.toUpperCase()} • {exam.levelCode}
+                      {frameworkBadgeLabel} • {exam.levelCode}
                     </Badge>
+                    {exam.examCode && (
+                      <Badge variant="outline" className="text-[10px] font-mono bg-slate-50 text-slate-700">
+                        Mã đề: {exam.examCode}
+                      </Badge>
+                    )}
+                    {exam.isModular && (
+                      <Badge variant="outline" className="text-[10px] bg-emerald-50 text-emerald-700 border-emerald-200 font-semibold">
+                        Hỗ trợ thi Mô-đun
+                      </Badge>
+                    )}
                     {exam.isPro && (
                       <Badge className="bg-gradient-to-r from-amber-500 to-amber-600 text-white font-extrabold text-[10px] px-2 py-0.5 gap-1 shadow-sm border-amber-300">
                         <Crown className="h-3 w-3 fill-white" />
@@ -374,7 +474,31 @@ export default function ExamsCatalogPage() {
                       {exam.sections?.length || 2} phần ({exam.sections?.map((s) => SKILL_LABELS[s.skill] || s.skill).join(", ")})
                     </span>
                   </div>
+                  {blueprint && (
+                    <div className="flex justify-between pt-1 border-t border-slate-200/70 text-[11px]">
+                      <span className="text-slate-500">Chuẩn cấu trúc:</span>
+                      <span className="font-semibold text-indigo-800">{blueprint.versionLabel}</span>
+                    </div>
+                  )}
                 </div>
+
+                {/* Modular per-skill quick launch when supported */}
+                {!isLocked && exam.isModular && uniqueSkills.length > 1 && (
+                  <div className="mb-3 space-y-1.5">
+                    <p className="text-[11px] font-semibold text-slate-600">
+                      Hoặc thi tách riêng 1 kỹ năng (Chế độ Mô-đun):
+                    </p>
+                    <div className="flex flex-wrap gap-1.5">
+                      {uniqueSkills.map((sk) => (
+                        <Link key={sk} href={`/exams/${exam.id}?skill=${sk}`}>
+                          <span className="inline-flex items-center rounded-lg border border-indigo-200 bg-indigo-50/70 px-2.5 py-1 text-[11px] font-semibold text-indigo-800 hover:bg-indigo-100 transition-colors">
+                            Chỉ thi {SKILL_LABELS[sk] || sk}
+                          </span>
+                        </Link>
+                      ))}
+                    </div>
+                  </div>
+                )}
 
                 {exam.disclaimerVi && (
                   <div className="text-[11px] text-slate-500 italic bg-amber-50/40 p-2.5 rounded-lg border border-amber-200/50 leading-relaxed mb-4">
