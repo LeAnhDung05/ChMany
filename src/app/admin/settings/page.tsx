@@ -51,6 +51,8 @@ interface SettingsPayload {
     accountNo: string;
     accountName: string;
     manualTransferEnabled: boolean;
+    paymentsLocked?: boolean;
+    paymentLockReason?: string;
     hasPayosChecksumKey: boolean;
     maskedPayosChecksumKey: string;
     lifetimePriceVnd: number;
@@ -93,6 +95,10 @@ export default function AdminSettingsPage() {
   const [accountName, setAccountName] = useState("");
   const [lifetimePriceVnd, setLifetimePriceVnd] = useState(259000);
   const [manualTransferEnabled, setManualTransferEnabled] = useState(true);
+  const [paymentsLocked, setPaymentsLocked] = useState(false);
+  const [paymentLockReason, setPaymentLockReason] = useState(
+    "Cổng thanh toán trực tuyến đang tạm khóa trong thời gian hoàn tất thủ tục thông báo với Bộ Công Thương."
+  );
   const [payosChecksumKey, setPayosChecksumKey] = useState("");
   const [savingPayment, setSavingPayment] = useState(false);
 
@@ -131,6 +137,10 @@ export default function AdminSettingsPage() {
       setManualTransferEnabled(
         payload.payment.source === "unconfigured" ? true : payload.payment.manualTransferEnabled
       );
+      setPaymentsLocked(Boolean(payload.payment.paymentsLocked));
+      if (payload.payment.paymentLockReason) {
+        setPaymentLockReason(payload.payment.paymentLockReason);
+      }
 
       setAiProvider(payload.ai.provider || "gemini");
       setGeminiModel(payload.ai.geminiModel || "gemini-4-hydrogen");
@@ -189,6 +199,8 @@ export default function AdminSettingsPage() {
             accountNo: accountNo.trim().replace(/\s+/g, ""),
             accountName: accountName.trim().toUpperCase(),
             manualTransferEnabled,
+            paymentsLocked,
+            paymentLockReason: paymentLockReason.trim(),
             lifetimePriceVnd: Number(lifetimePriceVnd) || 259000,
             ...(payosChecksumKey.trim() ? { payosChecksumKey: payosChecksumKey.trim() } : {}),
             ...(clearPayosKey ? { clearPayosChecksumKey: true } : {}),
@@ -201,7 +213,11 @@ export default function AdminSettingsPage() {
       }
       setData((prev) => (prev ? { ...prev, payment: json.payment, ai: json.ai } : json));
       setPayosChecksumKey("");
-      setSuccessMessage("Đã lưu thông tin ngân hàng & mở khóa VietQR ngay trên hệ thống!");
+      setSuccessMessage(
+        paymentsLocked
+          ? "Đã khóa tạm thời cổng thanh toán trực tuyến trên toàn hệ thống!"
+          : "Đã lưu thông tin ngân hàng & mở khóa VietQR ngay trên hệ thống!"
+      );
     } catch (err: unknown) {
       setErrorMessage(err instanceof Error ? err.message : "Lỗi khi lưu cấu hình thanh toán.");
     } finally {
@@ -544,6 +560,40 @@ export default function AdminSettingsPage() {
                   className="text-xs font-mono"
                 />
               </div>
+            </div>
+
+            {/* Temporary Compliance / Maintenance Payment Lock */}
+            <div className="rounded-xl border border-amber-200 bg-amber-50/70 p-4 space-y-3">
+              <label className="flex items-start gap-3 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={paymentsLocked}
+                  onChange={(e) => setPaymentsLocked(e.target.checked)}
+                  className="mt-1 h-4 w-4 rounded border-amber-400 text-amber-600 focus:ring-amber-500"
+                />
+                <div className="space-y-0.5">
+                  <div className="text-xs font-bold text-amber-950">
+                    Tạm khóa cổng thanh toán trực tuyến (Chờ khai báo Bộ Công Thương / Bảo trì)
+                  </div>
+                  <p className="text-[11px] text-amber-900 leading-relaxed">
+                    Khi bật, toàn bộ API tạo đơn hàng và nút thanh toán trên trang Bảng giá sẽ bị khóa
+                    nhưng vẫn giữ nguyên thông tin ngân hàng để mở lại ngay trong 1 chạm.
+                  </p>
+                </div>
+              </label>
+              {paymentsLocked && (
+                <div className="space-y-1">
+                  <label className="text-[11px] font-semibold text-amber-950" htmlFor="payment-lock-reason">
+                    Thông báo hiển thị cho người dùng
+                  </label>
+                  <Input
+                    id="payment-lock-reason"
+                    value={paymentLockReason}
+                    onChange={(e) => setPaymentLockReason(e.target.value)}
+                    className="text-xs bg-white"
+                  />
+                </div>
+              )}
             </div>
 
             {/* Activation mode toggle */}

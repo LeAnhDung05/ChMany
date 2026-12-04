@@ -4,11 +4,18 @@ import { authorizeRoute } from "@/lib/auth/server-auth";
 import { repository } from "@/lib/db/repository";
 import { hasAdminSecretConfigured } from "@/lib/supabase/admin";
 import {
+  persistCmsEntityToSupabase,
+  recordCmsRevision,
+  validateCmsEntity,
+  type CmsEntityType,
+} from "@/lib/cms/cms-governance-service";
+import {
   ContentEditorialStatus,
   Course,
   CourseUnit,
   Examination,
   GrammarTopic,
+  LanguageCode,
   Lesson,
   QuestionBankItem,
   UserRole,
@@ -98,7 +105,7 @@ const PatchActionSchema = z.discriminatedUnion("action", [
   }),
   z.object({
     action: z.literal("update_editorial_status"),
-    entityType: z.enum(["course", "lesson", "vocabulary", "grammar", "question"]),
+    entityType: z.enum(["course", "lesson", "vocabulary", "grammar", "question", "exam"]),
     id: z.string().trim().min(1),
     status: EditorialStatusSchema,
   }),
@@ -200,6 +207,36 @@ export async function GET(request: NextRequest) {
   }
 }
 
+async function persistAndVersionCmsMutation(params: {
+  entityType: CmsEntityType;
+  entity: Record<string, unknown>;
+  changeSummaryVi: string;
+  actorId: string;
+  actorEmail: string;
+}) {
+  const catalog = repository.getCmsCatalogSnapshot();
+  const id = String(params.entity.id ?? "");
+  const validationReport = validateCmsEntity(params.entityType, params.entity, catalog, id);
+  const dbPersist = await persistCmsEntityToSupabase(params.entityType, params.entity);
+  const lang: LanguageCode = params.entity.languageCode === "zh" ? "zh" : "de";
+  const status = (params.entity.editorialStatus as ContentEditorialStatus | undefined) ??
+    (params.entity.isPublished === false ? "draft" : "published");
+  const revision = await recordCmsRevision({
+    entityType: params.entityType,
+    entityId: id,
+    languageCode: lang,
+    levelCode: typeof params.entity.levelCode === "string" ? params.entity.levelCode : null,
+    editorialStatus: status,
+    changeSummaryVi: params.changeSummaryVi,
+    sourceOrigin: String(params.entity.sourceOrigin ?? "chmany_cms"),
+    snapshot: params.entity,
+    validationReport,
+    actorId: params.actorId,
+    actorEmail: params.actorEmail,
+  });
+  return { persistedToDb: dbPersist.persistedToDb, revision, validationReport };
+}
+
 export async function POST(request: NextRequest) {
   const auth = await authorizeRoute(request, EDITORIAL_WRITE_ROLES);
   if (auth.response) return auth.response;
@@ -214,33 +251,65 @@ export async function POST(request: NextRequest) {
     switch (body.action) {
       case "create_course": {
         const created = await repository.createCourse(body.course as unknown as Course);
-        return NextResponse.json({ course: created }, { status: 201 });
+        const meta = await persistAndVersionCmsMutation({
+          entityType: "course",
+          entity: created as unknown as Record<string, unknown>,
+          changeSummaryVi: `Tạo mới khóa học: ${created.titleVi}`,
+          actorId: auth.user.id,
+          actorEmail: auth.user.email,
+        });
+        return NextResponse.json({ course: created, ...meta }, { status: 201 });
       }
       case "create_unit": {
         const created = await repository.createUnit(body.unit as unknown as CourseUnit);
-        return NextResponse.json({ unit: created }, { status: 201 });
+        const meta = await persistAndVersionCmsMutation({
+          entityType: "unit",
+          entity: created as unknown as Record<string, unknown>,
+          changeSummaryVi: `Tạo mới chương/chủ đề: ${created.titleVi}`,
+          actorId: auth.user.id,
+          actorEmail: auth.user.email,
+        });
+        return NextResponse.json({ unit: created, ...meta }, { status: 201 });
       }
       case "create_lesson": {
         const created = await repository.createLesson(body.lesson as unknown as Lesson);
-        return NextResponse.json({ lesson: created }, { status: 201 });
+        const meta = await persistAndVersionCmsMutation({
+          entityType: "lesson",
+          entity: created as unknown as Record<string, unknown>,
+          changeSummaryVi: `Tạo mới bài học: ${created.titleVi}`,
+          actorId: auth.user.id,
+          actorEmail: auth.user.email,
+        });
+        return NextResponse.json({ lesson: created, ...meta }, { status: 201 });
       }
       case "create_vocabulary": {
         const created = await repository.addVocabularyItem(body.item as unknown as VocabularyItem);
-        return NextResponse.json({ item: created }, { status: 201 });
+        const meta = await persistAndVersionCmsMutation({
+          entityType: "vocabulary",
+          entity: created as unknown as Record<string, unknown>,
+          changeSummaryVi: `Thêm từ vựng: ${created.word}`,
+          actorId: auth.user.id,
+          actorEmail: auth.user.email,
+        });
+        return NextResponse.json({ item: created, ...meta }, { status: 201 });
       }
       case "import_vocabulary_batch": {
         let appliedCount = 0;
         for (const rec of body.records) {
           if (rec.mode === "new") {
-            await repository.addVocabularyItem(rec.item as unknown as VocabularyItem);
+            const added = await repository.addVocabularyItem(rec.item as unknown as VocabularyItem);
+            await persistCmsEntityToSupabase("vocabulary", added as unknown as Record<string, unknown>);
             appliedCount++;
           } else {
             const itemId = String(rec.item.id ?? "");
             if (itemId) {
-              await repository.updateVocabularyItem(
+              const updated = await repository.updateVocabularyItem(
                 itemId,
                 rec.item as unknown as Partial<VocabularyItem>
               );
+              if (updated) {
+                await persistCmsEntityToSupabase("vocabulary", updated as unknown as Record<string, unknown>);
+              }
               appliedCount++;
             }
           }
@@ -249,15 +318,36 @@ export async function POST(request: NextRequest) {
       }
       case "create_grammar": {
         const created = await repository.addGrammarTopic(body.topic as unknown as GrammarTopic);
-        return NextResponse.json({ topic: created }, { status: 201 });
+        const meta = await persistAndVersionCmsMutation({
+          entityType: "grammar",
+          entity: created as unknown as Record<string, unknown>,
+          changeSummaryVi: `Tạo chuyên đề ngữ pháp: ${created.titleVi}`,
+          actorId: auth.user.id,
+          actorEmail: auth.user.email,
+        });
+        return NextResponse.json({ topic: created, ...meta }, { status: 201 });
       }
       case "create_question": {
         const created = await repository.addQuestion(body.question as unknown as QuestionBankItem);
-        return NextResponse.json({ question: created }, { status: 201 });
+        const meta = await persistAndVersionCmsMutation({
+          entityType: "question",
+          entity: created as unknown as Record<string, unknown>,
+          changeSummaryVi: `Thêm câu hỏi mới (${created.skill}/${created.levelCode})`,
+          actorId: auth.user.id,
+          actorEmail: auth.user.email,
+        });
+        return NextResponse.json({ question: created, ...meta }, { status: 201 });
       }
       case "create_exam": {
         const created = await repository.createExamination(body.exam as unknown as Examination);
-        return NextResponse.json({ exam: created }, { status: 201 });
+        const meta = await persistAndVersionCmsMutation({
+          entityType: "exam",
+          entity: created as unknown as Record<string, unknown>,
+          changeSummaryVi: `Tạo đề thi mới: ${created.title}`,
+          actorId: auth.user.id,
+          actorEmail: auth.user.email,
+        });
+        return NextResponse.json({ exam: created, ...meta }, { status: 201 });
       }
     }
   } catch (error: unknown) {
@@ -283,7 +373,16 @@ export async function PATCH(request: NextRequest) {
           body.id,
           body.updates as unknown as Partial<Course>
         );
-        return NextResponse.json({ course: updated });
+        const meta = updated
+          ? await persistAndVersionCmsMutation({
+              entityType: "course",
+              entity: updated as unknown as Record<string, unknown>,
+              changeSummaryVi: `Cập nhật khóa học: ${updated.titleVi}`,
+              actorId: auth.user.id,
+              actorEmail: auth.user.email,
+            })
+          : {};
+        return NextResponse.json({ course: updated, ...meta });
       }
       case "reorder_units": {
         await repository.reorderUnits(body.courseId, body.unitIds);
@@ -298,7 +397,16 @@ export async function PATCH(request: NextRequest) {
           body.id,
           body.updates as unknown as Partial<Lesson>
         );
-        return NextResponse.json({ lesson: updated });
+        const meta = updated
+          ? await persistAndVersionCmsMutation({
+              entityType: "lesson",
+              entity: updated as unknown as Record<string, unknown>,
+              changeSummaryVi: `Cập nhật bài học: ${updated.titleVi}`,
+              actorId: auth.user.id,
+              actorEmail: auth.user.email,
+            })
+          : {};
+        return NextResponse.json({ lesson: updated, ...meta });
       }
       case "update_editorial_status": {
         const actorRole = resolveEditorialActorRole(auth.user.roles);
@@ -315,28 +423,64 @@ export async function PATCH(request: NextRequest) {
           body.id,
           body.updates as unknown as Partial<VocabularyItem>
         );
-        return NextResponse.json({ item: updated });
+        const meta = updated
+          ? await persistAndVersionCmsMutation({
+              entityType: "vocabulary",
+              entity: updated as unknown as Record<string, unknown>,
+              changeSummaryVi: `Cập nhật từ vựng: ${updated.word}`,
+              actorId: auth.user.id,
+              actorEmail: auth.user.email,
+            })
+          : {};
+        return NextResponse.json({ item: updated, ...meta });
       }
       case "update_grammar": {
         const updated = await repository.updateGrammarTopic(
           body.id,
           body.updates as unknown as Partial<GrammarTopic>
         );
-        return NextResponse.json({ topic: updated });
+        const meta = updated
+          ? await persistAndVersionCmsMutation({
+              entityType: "grammar",
+              entity: updated as unknown as Record<string, unknown>,
+              changeSummaryVi: `Cập nhật ngữ pháp: ${updated.titleVi}`,
+              actorId: auth.user.id,
+              actorEmail: auth.user.email,
+            })
+          : {};
+        return NextResponse.json({ topic: updated, ...meta });
       }
       case "update_question": {
         const updated = await repository.updateQuestion(
           body.id,
           body.updates as unknown as Partial<QuestionBankItem>
         );
-        return NextResponse.json({ question: updated });
+        const meta = updated
+          ? await persistAndVersionCmsMutation({
+              entityType: "question",
+              entity: updated as unknown as Record<string, unknown>,
+              changeSummaryVi: `Cập nhật câu hỏi & đáp án (${updated.id})`,
+              actorId: auth.user.id,
+              actorEmail: auth.user.email,
+            })
+          : {};
+        return NextResponse.json({ question: updated, ...meta });
       }
       case "update_exam": {
         const updated = await repository.updateExamination(
           body.id,
           body.updates as unknown as Partial<Examination>
         );
-        return NextResponse.json({ exam: updated });
+        const meta = updated
+          ? await persistAndVersionCmsMutation({
+              entityType: "exam",
+              entity: updated as unknown as Record<string, unknown>,
+              changeSummaryVi: `Cập nhật đề thi/rubric: ${updated.title}`,
+              actorId: auth.user.id,
+              actorEmail: auth.user.email,
+            })
+          : {};
+        return NextResponse.json({ exam: updated, ...meta });
       }
     }
   } catch (error: unknown) {

@@ -11,7 +11,12 @@ export interface StoredPaymentSettings {
   manualTransferEnabled?: boolean;
   payosChecksumKey?: string;
   lifetimePriceVnd?: number;
+  paymentsLocked?: boolean;
+  paymentLockReason?: string;
 }
+
+export const DEFAULT_PAYMENT_LOCK_REASON =
+  "Cổng thanh toán trực tuyến đang tạm khóa trong thời gian hoàn tất thủ tục thông báo với Bộ Công Thương. Trong thời gian này, bạn vẫn có thể học và luyện tập miễn phí các nội dung nền tảng.";
 
 export interface StoredAISettings {
   provider?: "auto" | "gemini" | "openai";
@@ -29,6 +34,8 @@ export interface EffectivePaymentConfig {
   manualTransferEnabled: boolean;
   payosChecksumKey: string;
   lifetimePriceVnd: number;
+  paymentsLocked: boolean;
+  paymentLockReason: string;
   activationMode: PaymentActivationMode;
   status: PaymentAvailability;
   message: string;
@@ -224,9 +231,14 @@ export async function getEffectivePaymentConfig(): Promise<EffectivePaymentConfi
       ? Math.round(stored.lifetimePriceVnd)
       : LIFETIME_PRO_PRICE_VND;
 
+  const paymentsLocked =
+    stored.paymentsLocked === true || process.env.PAYMENT_LOCKED === "true";
+  const paymentLockReason =
+    stored.paymentLockReason?.trim() || DEFAULT_PAYMENT_LOCK_REASON;
+
   const hasBank = Boolean(bankId && accountNo && accountName);
   let activationMode: PaymentActivationMode = "unconfigured";
-  if (hasBank) {
+  if (!paymentsLocked && hasBank) {
     if (payosChecksumKey) {
       activationMode = "payos_webhook";
     } else if (manualTransferEnabled) {
@@ -235,11 +247,13 @@ export async function getEffectivePaymentConfig(): Promise<EffectivePaymentConfi
   }
 
   const status: PaymentAvailability =
-    activationMode === "unconfigured" ? "not_available" : "available";
+    paymentsLocked || activationMode === "unconfigured" ? "not_available" : "available";
 
   let message =
     "Thanh toán trực tuyến hiện chưa khả dụng. Vui lòng cấu hình tài khoản ngân hàng trong Trang Quản trị (/admin/settings).";
-  if (activationMode === "payos_webhook") {
+  if (paymentsLocked) {
+    message = paymentLockReason;
+  } else if (activationMode === "payos_webhook") {
     message = `Thanh toán VietQR tự động kích hoạt gói Nâng cấp vĩnh viễn (${lifetimePriceVnd.toLocaleString("vi-VN")}đ) đã sẵn sàng.`;
   } else if (activationMode === "manual_vietqr") {
     message = `Thanh toán chuyển khoản VietQR (${lifetimePriceVnd.toLocaleString("vi-VN")}đ) đang hoạt động. Tài khoản sẽ được kích hoạt ngay sau khi đối soát giao dịch.`;
@@ -259,6 +273,8 @@ export async function getEffectivePaymentConfig(): Promise<EffectivePaymentConfi
     manualTransferEnabled,
     payosChecksumKey,
     lifetimePriceVnd,
+    paymentsLocked,
+    paymentLockReason,
     activationMode,
     status,
     message,
@@ -277,6 +293,8 @@ export async function savePaymentSettings(
     payosChecksumKey?: string;
     clearPayosChecksumKey?: boolean;
     lifetimePriceVnd?: number;
+    paymentsLocked?: boolean;
+    paymentLockReason?: string;
   },
   adminUserId?: string
 ): Promise<EffectivePaymentConfig> {
@@ -300,6 +318,14 @@ export async function savePaymentSettings(
       typeof input.lifetimePriceVnd === "number" && input.lifetimePriceVnd >= 1000
         ? Math.round(input.lifetimePriceVnd)
         : existing.lifetimePriceVnd ?? LIFETIME_PRO_PRICE_VND,
+    paymentsLocked:
+      typeof input.paymentsLocked === "boolean"
+        ? input.paymentsLocked
+        : existing.paymentsLocked ?? false,
+    paymentLockReason:
+      typeof input.paymentLockReason === "string" && input.paymentLockReason.trim()
+        ? input.paymentLockReason.trim()
+        : existing.paymentLockReason ?? DEFAULT_PAYMENT_LOCK_REASON,
   };
 
   await writeStoredSettingRow(PAYMENT_KEY, nextValue as Record<string, unknown>, adminUserId);

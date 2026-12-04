@@ -10,6 +10,7 @@ export async function GET() {
     {
       status: config.status,
       mode: config.activationMode,
+      paymentsLocked: config.paymentsLocked,
       priceVnd: config.lifetimePriceVnd,
       billingCycle: "lifetime",
       message: config.message,
