@@ -27,6 +27,8 @@ const UpdatePaymentSchema = z
     payosChecksumKey: z.string().trim().max(256).optional(),
     clearPayosChecksumKey: z.boolean().optional(),
     lifetimePriceVnd: z.number().int().min(1000).max(50_000_000).optional(),
+    paymentsLocked: z.boolean().optional(),
+    paymentLockReason: z.string().trim().max(400).optional(),
   })
   .strict();
 
@@ -101,6 +103,8 @@ function buildSettingsResponse(
       accountNo: payment.accountNo,
       accountName: payment.accountName,
       manualTransferEnabled: payment.manualTransferEnabled,
+      paymentsLocked: payment.paymentsLocked,
+      paymentLockReason: payment.paymentLockReason,
       hasPayosChecksumKey: Boolean(payment.payosChecksumKey),
       maskedPayosChecksumKey: maskSecret(payment.payosChecksumKey),
       lifetimePriceVnd: payment.lifetimePriceVnd || LIFETIME_PRO_PRICE_VND,

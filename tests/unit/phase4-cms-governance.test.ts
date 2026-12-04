@@ -1,6 +1,11 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import { repository } from "@/lib/db/repository";
 import {
+  getEffectivePaymentConfig,
+  resetInMemoryPlatformSettings,
+  savePaymentSettings,
+} from "@/lib/settings/platform-settings";
+import {
   getCmsRevisionById,
   listCmsRevisions,
   recordCmsRevision,
@@ -242,5 +247,40 @@ describe("Phase 4 — CMS Governance, Pre-Publish Validation, Anti-Duplication &
       "admin"
     );
     expect(resPub.success).toBe(true);
+  });
+
+  it("supports reversible temporary payment lock while preserving bank settings", async () => {
+    resetInMemoryPlatformSettings();
+    const locked = await savePaymentSettings({
+      bankId: "MB",
+      bankName: "MB BANK",
+      accountNo: "0332174590",
+      accountName: "LE ANH DUNG",
+      manualTransferEnabled: true,
+      paymentsLocked: true,
+      paymentLockReason: "Tạm khóa chờ khai báo Bộ Công Thương.",
+    });
+
+    expect(locked.paymentsLocked).toBe(true);
+    expect(locked.status).toBe("not_available");
+    expect(locked.activationMode).toBe("unconfigured");
+    expect(locked.message).toContain("Bộ Công Thương");
+    expect(locked.accountNo).toBe("0332174590");
+
+    const unlocked = await savePaymentSettings({
+      bankId: "MB",
+      bankName: "MB BANK",
+      accountNo: "0332174590",
+      accountName: "LE ANH DUNG",
+      manualTransferEnabled: true,
+      paymentsLocked: false,
+    });
+    expect(unlocked.paymentsLocked).toBe(false);
+    expect(unlocked.status).toBe("available");
+    expect(unlocked.activationMode).toBe("manual_vietqr");
+
+    const effective = await getEffectivePaymentConfig();
+    expect(effective.status).toBe("available");
+    resetInMemoryPlatformSettings();
   });
 });

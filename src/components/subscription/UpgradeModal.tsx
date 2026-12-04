@@ -44,6 +44,7 @@ interface UpgradeModalProps {
 interface PaymentStatusInfo {
   status: "available" | "not_available";
   mode: "payos_webhook" | "manual_vietqr" | "unconfigured";
+  paymentsLocked?: boolean;
   priceVnd: number;
   message: string;
 }
@@ -448,9 +449,15 @@ export function UpgradeModal({
               <div className="flex gap-2.5 rounded-xl border border-amber-200 bg-amber-50 p-3.5 text-xs text-amber-950">
                 <Clock3 aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-amber-700" />
                 <div className="space-y-1">
-                  <p className="font-bold">Cổng thanh toán VietQR chưa được gắn tài khoản nhận tiền</p>
+                  <p className="font-bold">
+                    {paymentStatus.paymentsLocked
+                      ? "Cổng thanh toán trực tuyến đang tạm khóa"
+                      : "Cổng thanh toán VietQR chưa được gắn tài khoản nhận tiền"}
+                  </p>
                   <p className="leading-relaxed">
-                    Gói <strong>Nâng cấp vĩnh viễn {formatVnd(LIFETIME_PRO_PRICE_VND)}</strong> đã sẵn sàng trên hệ thống. Quản trị viên cần cấu hình biến môi trường ngân hàng / PayOS trước khi người dùng chuyển khoản tự động. Không chuyển khoản ngoài hệ thống khi chưa có mã đơn hàng hợp lệ.
+                    {paymentStatus.paymentsLocked
+                      ? paymentStatus.message
+                      : `Gói Nâng cấp vĩnh viễn ${formatVnd(LIFETIME_PRO_PRICE_VND)} đã sẵn sàng trên hệ thống. Không chuyển khoản ngoài hệ thống khi cổng thanh toán đang đóng.`}
                   </p>
                 </div>
               </div>
@@ -498,7 +505,9 @@ export function UpgradeModal({
                   <span>
                     {creatingOrder
                       ? "Đang tạo mã VietQR..."
-                      : `Tạo mã VietQR thanh toán ${formatVnd(LIFETIME_PRO_PRICE_VND)}`}
+                      : paymentStatus?.paymentsLocked
+                        ? "Tạm khóa thanh toán trực tuyến"
+                        : `Tạo mã VietQR thanh toán ${formatVnd(LIFETIME_PRO_PRICE_VND)}`}
                   </span>
                 </Button>
                 <div className="flex items-center justify-center gap-1.5 text-[11px] text-slate-500">

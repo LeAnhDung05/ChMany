@@ -20,7 +20,8 @@ export async function POST(request: NextRequest) {
     return NextResponse.json(
       {
         success: false,
-        code: "PAYMENT_UNCONFIGURED",
+        code: paymentConfig.paymentsLocked ? "PAYMENT_TEMPORARILY_LOCKED" : "PAYMENT_UNCONFIGURED",
+        paymentsLocked: paymentConfig.paymentsLocked,
         mode: paymentConfig.activationMode,
         error: paymentConfig.message,
       },

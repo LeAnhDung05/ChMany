@@ -29,6 +29,7 @@ import { siteConfig } from "@/config/site";
 interface PaymentStatusInfo {
   status: "available" | "not_available";
   mode: "payos_webhook" | "manual_vietqr" | "unconfigured";
+  paymentsLocked?: boolean;
   message: string;
 }
 
@@ -91,16 +92,23 @@ export function PricingClient() {
         </p>
       </header>
 
-      {/* Live Payment Readiness Notice */}
+      {/* Live Payment Readiness / Lock Notice */}
       {paymentStatus?.status === "not_available" && (
-        <div className="mx-auto max-w-3xl flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50/90 p-4 text-xs text-amber-950">
+        <div
+          className="mx-auto max-w-3xl flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50/90 p-4 text-xs text-amber-950"
+          data-testid="payment-locked-banner"
+        >
           <Clock3 aria-hidden="true" className="h-4 w-4 text-amber-700 shrink-0 mt-0.5" />
           <div className="space-y-1">
-            <p className="font-bold">Cổng thanh toán VietQR tự động đang chờ cấu hình ngân hàng</p>
+            <p className="font-bold">
+              {paymentStatus.paymentsLocked
+                ? "Cổng thanh toán trực tuyến đang tạm khóa"
+                : "Cổng thanh toán VietQR tự động đang chờ cấu hình ngân hàng"}
+            </p>
             <p className="leading-relaxed">
-              Gói <strong>Nâng cấp vĩnh viễn {formatVnd(LIFETIME_PRO_PRICE_VND)}</strong> đã được
-              tích hợp sẵn. Cổng thanh toán trực tuyến sẽ tự động mở ngay khi quản trị viên cấu hình
-              tài khoản VietQR/PayOS.
+              {paymentStatus.paymentsLocked
+                ? paymentStatus.message
+                : `Gói Nâng cấp vĩnh viễn ${formatVnd(LIFETIME_PRO_PRICE_VND)} đã được tích hợp sẵn. Cổng thanh toán trực tuyến sẽ tự động mở ngay khi quản trị viên hoàn tất cấu hình.`}
             </p>
           </div>
         </div>
@@ -196,6 +204,21 @@ export function PricingClient() {
                       : "Tài khoản hiện đang có quyền Pro"}
                   </span>
                 </div>
+              ) : paymentStatus?.status === "not_available" ? (
+                <Button
+                  type="button"
+                  disabled
+                  variant="secondary"
+                  className="w-full h-11 font-extrabold text-sm gap-2 opacity-80 cursor-not-allowed"
+                  data-testid="pricing-payment-locked-btn"
+                >
+                  <Clock3 className="h-4 w-4" />
+                  <span>
+                    {paymentStatus.paymentsLocked
+                      ? "Tạm khóa thanh toán trực tuyến"
+                      : "Thanh toán chưa mở"}
+                  </span>
+                </Button>
               ) : (
                 <Button
                   type="button"
