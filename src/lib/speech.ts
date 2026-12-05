@@ -34,6 +34,7 @@ export interface AudioPreferences {
   voiceEngine: VoiceEngineType;
   gender: VoiceGenderPreference;
   geminiVoice: GeminiVoiceName;
+  geminiVoiceMode?: "auto" | GeminiVoiceName;
   speed: number; // 0.75 | 0.85 | 1.0 | 1.25
   preferredVoiceName?: string;
 }
@@ -60,14 +61,34 @@ export interface CategorizedVoice {
   labelVi: string;
 }
 
-const PREFERENCES_STORAGE_KEY = "chmany_audio_preferences";
+// Versioned storage key ensures existing users seamlessly upgrade from legacy browser_speech to Kore & Aoede
+const PREFERENCES_STORAGE_KEY = "chmany_audio_preferences_v2";
 
 export const DEFAULT_AUDIO_PREFERENCES: AudioPreferences = {
   voiceEngine: "gemini_tts",
   gender: "female",
   geminiVoice: "Kore",
+  geminiVoiceMode: "auto",
   speed: 1.0,
 };
+
+export function getDefaultGeminiVoiceForLanguage(language: "de" | "zh"): GeminiVoiceName {
+  return language === "zh" ? "Aoede" : "Kore";
+}
+
+export function resolvePreferredGeminiVoice(
+  language: "de" | "zh",
+  prefs: AudioPreferences = getAudioPreferences(),
+  overrideVoice?: GeminiVoiceName
+): GeminiVoiceName {
+  if (overrideVoice && isValidGeminiVoice(overrideVoice)) {
+    return overrideVoice;
+  }
+  if (prefs.geminiVoiceMode === "Kore" || prefs.geminiVoiceMode === "Aoede") {
+    return prefs.geminiVoiceMode;
+  }
+  return getDefaultGeminiVoiceForLanguage(language);
+}
 
 // Client-side session cache so replaying any word/sentence is instant (0 network calls)
 const clientAudioCache = new Map<string, string>();
@@ -420,7 +441,11 @@ function playGeminiNeuralSpeech(
   const prefs = getAudioPreferences();
   const variant = options?.variant ?? "standard";
   const gender = options?.gender ?? prefs.gender;
-  const voiceName: GeminiVoiceName = options?.geminiVoice ?? prefs.geminiVoice;
+  const voiceName: GeminiVoiceName = resolvePreferredGeminiVoice(
+    language,
+    prefs,
+    options?.geminiVoice
+  );
 
   const cacheKey = `${language}|${variant}|${voiceName}|${cleanedText}`;
   const fallbackToBrowser = () => {

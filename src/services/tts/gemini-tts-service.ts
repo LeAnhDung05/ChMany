@@ -36,12 +36,16 @@ const STORAGE_BUCKET = "chmany-assets";
 const CACHE_PREFIX = "tts-cache/v1";
 
 export function resolveGeminiVoiceName(
-  voiceName?: string
+  voiceName?: string,
+  language: "de" | "zh" = "de"
 ): GeminiVoiceName {
+  if (voiceName === "Kore") {
+    return "Kore";
+  }
   if (voiceName === "Aoede") {
     return "Aoede";
   }
-  return "Kore";
+  return language === "zh" ? "Aoede" : "Kore";
 }
 
 export function buildTtsCachePath(params: {
@@ -173,7 +177,7 @@ export async function synthesizeWithGeminiTts(params: {
   gender?: "female" | "male" | "auto";
 }): Promise<SynthesizeGeminiTtsResult> {
   const variant = params.variant ?? "standard";
-  const voiceName = resolveGeminiVoiceName(params.voiceName);
+  const voiceName = resolveGeminiVoiceName(params.voiceName, params.language);
   const cleanText = params.text.trim();
 
   if (!cleanText) {

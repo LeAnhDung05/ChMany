@@ -12,6 +12,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { AudioPronounceButton } from "@/components/ui/audio-pronounce-button";
+import { playSpeech, stopSpeech } from "@/lib/speech";
 import confetti from "canvas-confetti";
 import { AIPersonalTutorDrawer } from "@/components/ai/AIPersonalTutorDrawer";
 import { studentDataReadiness } from "@/config/student-data-readiness";
@@ -332,9 +333,7 @@ export default function LessonDetailPage() {
   // Stop speech synthesis on unmount
   useEffect(() => {
     return () => {
-      if (typeof window !== "undefined" && "speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
-      }
+      stopSpeech();
     };
   }, []);
 
@@ -385,36 +384,47 @@ export default function LessonDetailPage() {
   };
 
   const handlePlayFullDialogue = (blockId: string, lines: DialogueLineItem[]) => {
-    if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+    if (typeof window === "undefined") return;
 
     if (activeSpeakingLineKey) {
-      window.speechSynthesis.cancel();
+      stopSpeech();
       setActiveSpeakingLineKey(null);
       return;
     }
 
+    const speakerVoiceMap = new Map<string, "Kore" | "Aoede">();
     const speakLineAt = (index: number) => {
       if (index >= lines.length) {
         setActiveSpeakingLineKey(null);
         return;
       }
       const line = lines[index];
-      const cleanedText = line.text.replace(/\s*\([^)]*\)/g, "").trim();
-      const utterance = new SpeechSynthesisUtterance(cleanedText || line.text);
-      utterance.lang = lessonLanguage === "de" ? "de-DE" : "zh-CN";
-      utterance.rate = 0.92;
-      setActiveSpeakingLineKey(`${blockId}_${index}`);
+      const speakerKey = (line.speaker || `speaker_${index % 2}`).trim().toLowerCase();
+      if (!speakerVoiceMap.has(speakerKey)) {
+        const firstVoice = lessonLanguage === "zh" ? "Aoede" : "Kore";
+        const secondVoice = firstVoice === "Kore" ? "Aoede" : "Kore";
+        speakerVoiceMap.set(speakerKey, speakerVoiceMap.size % 2 === 0 ? firstVoice : secondVoice);
+      }
+      const lineVoice = speakerVoiceMap.get(speakerKey) ?? (lessonLanguage === "zh" ? "Aoede" : "Kore");
 
-      utterance.onend = () => {
-        speakLineAt(index + 1);
-      };
-      utterance.onerror = () => {
-        setActiveSpeakingLineKey(null);
-      };
-      window.speechSynthesis.speak(utterance);
+      setActiveSpeakingLineKey(`${blockId}_${index}`);
+      playSpeech(
+        line.text,
+        lessonLanguage,
+        0.95,
+        () => {
+          speakLineAt(index + 1);
+        },
+        {
+          geminiVoice: lineVoice,
+          onError: () => {
+            setActiveSpeakingLineKey(null);
+          },
+        }
+      );
     };
 
-    window.speechSynthesis.cancel();
+    stopSpeech();
     speakLineAt(0);
   };
 
