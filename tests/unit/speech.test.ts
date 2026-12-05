@@ -5,6 +5,7 @@ import {
   categorizeVoice,
   getAudioPreferences,
   setAudioPreferences,
+  resolvePreferredGeminiVoice,
   DEFAULT_AUDIO_PREFERENCES,
   GEMINI_VOICE_OPTIONS,
 } from "@/lib/speech";
@@ -74,11 +75,15 @@ describe("Speech Synthesis & Gemini Neural TTS Audio Engine", () => {
     expect(zhCnPath).not.toBe(zhTwPath);
   });
 
-  it("resolves Gemini voice names safely to Kore or Aoede", () => {
-    expect(resolveGeminiVoiceName("Aoede")).toBe("Aoede");
-    expect(resolveGeminiVoiceName("Kore")).toBe("Kore");
-    expect(resolveGeminiVoiceName("Puck")).toBe("Kore");
-    expect(resolveGeminiVoiceName(undefined)).toBe("Kore");
+  it("resolves default Gemini voices to Kore (German) and Aoede (Chinese)", () => {
+    expect(DEFAULT_AUDIO_PREFERENCES.geminiVoiceMode).toBe("auto");
+    expect(resolvePreferredGeminiVoice("de", DEFAULT_AUDIO_PREFERENCES)).toBe("Kore");
+    expect(resolvePreferredGeminiVoice("zh", DEFAULT_AUDIO_PREFERENCES)).toBe("Aoede");
+    expect(resolveGeminiVoiceName(undefined, "de")).toBe("Kore");
+    expect(resolveGeminiVoiceName(undefined, "zh")).toBe("Aoede");
+    expect(resolveGeminiVoiceName("Aoede", "de")).toBe("Aoede");
+    expect(resolveGeminiVoiceName("Kore", "zh")).toBe("Kore");
+    expect(resolveGeminiVoiceName("Puck", "zh")).toBe("Aoede");
   });
 
   it("sanitizes German text by removing Vietnamese translations and IPA notations", () => {

@@ -31,6 +31,7 @@ import {
 } from "@/types/gamezone";
 import { SentenceReorderWidget } from "@/components/shared/SentenceReorderWidget";
 import { extractWordOrderTokens } from "@/lib/grammar/german-word-order";
+import { playSpeech, stopSpeech } from "@/lib/speech";
 
 export default function GameSessionPage() {
   const params = useParams();
@@ -113,23 +114,20 @@ export default function GameSessionPage() {
     }
   };
 
-  // Audio Playback simulation / speech synthesis
+  // Audio Playback using ChMany Gemini Neural TTS (Kore for DE, Aoede for ZH) with automatic fallback
   const handlePlayAudio = () => {
     if (!currentQ) return;
     setIsPlayingAudio(true);
     setAudioReplayCount((prev) => prev + 1);
 
-    if ("speechSynthesis" in window) {
-      window.speechSynthesis.cancel();
-      const textToSpeak = currentQ.transcriptOriginal || currentQ.prompt;
-      const utterance = new SpeechSynthesisUtterance(textToSpeak);
-      utterance.lang = currentQ.language === "de" ? "de-DE" : "zh-CN";
-      utterance.rate = playbackSpeed;
-      utterance.onend = () => setIsPlayingAudio(false);
-      utterance.onerror = () => setIsPlayingAudio(false);
-      window.speechSynthesis.speak(utterance);
-    } else {
-      setTimeout(() => setIsPlayingAudio(false), 3000);
+    stopSpeech();
+    const textToSpeak = currentQ.transcriptOriginal || currentQ.prompt;
+    const lang = currentQ.language === "zh" ? "zh" : "de";
+    const started = playSpeech(textToSpeak, lang, playbackSpeed, () => {
+      setIsPlayingAudio(false);
+    });
+    if (!started) {
+      setIsPlayingAudio(false);
     }
   };
 

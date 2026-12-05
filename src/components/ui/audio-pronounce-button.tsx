@@ -6,6 +6,7 @@ import {
   stopSpeech,
   getAudioPreferences,
   setAudioPreferences,
+  resolvePreferredGeminiVoice,
   GEMINI_VOICE_OPTIONS,
   type AudioPreferences,
   type GeminiVoiceName,
@@ -89,7 +90,8 @@ export function AudioPronounceButton({
     const currentSpeed = overrideSpeed ?? rate ?? prefs.speed;
     const currentEngine = overrideEngine ?? prefs.voiceEngine;
     const currentGender = overrideGender ?? prefs.gender;
-    const currentGeminiVoice = overrideGeminiVoice ?? prefs.geminiVoice;
+    const currentGeminiVoice =
+      overrideGeminiVoice ?? resolvePreferredGeminiVoice(language, prefs);
 
     if (currentEngine === "gemini_tts") {
       setIsLoadingAudio(true);
@@ -126,7 +128,18 @@ export function AudioPronounceButton({
     const updated = setAudioPreferences({
       voiceEngine: "gemini_tts",
       geminiVoice: voiceName,
+      geminiVoiceMode: voiceName,
       gender,
+    });
+    setPrefs(updated);
+  };
+
+  const handleSelectAutoGeminiVoices = () => {
+    const updated = setAudioPreferences({
+      voiceEngine: "gemini_tts",
+      geminiVoice: language === "zh" ? "Aoede" : "Kore",
+      geminiVoiceMode: "auto",
+      gender: "female",
     });
     setPrefs(updated);
   };
@@ -156,9 +169,10 @@ export function AudioPronounceButton({
     md: "h-4 w-4",
   }[size];
 
+  const resolvedVoice = resolvePreferredGeminiVoice(language, prefs);
   const activeVoiceLabel =
     prefs.voiceEngine === "gemini_tts"
-      ? `Giọng AI Gemini (${prefs.geminiVoice})`
+      ? `Giọng AI Gemini (${resolvedVoice})`
       : `Giọng thiết bị (${prefs.gender === "male" ? "nam" : "nữ"})`;
 
   return (
@@ -245,9 +259,43 @@ export function AudioPronounceButton({
 
           {/* Gemini Natural Voices */}
           <div className="space-y-1 mb-3">
+            <button
+              type="button"
+              onClick={(e) => {
+                handleSelectAutoGeminiVoices();
+                handlePlay(
+                  e,
+                  undefined,
+                  "gemini_tts",
+                  "female",
+                  language === "zh" ? "Aoede" : "Kore"
+                );
+              }}
+              className={`w-full flex items-center justify-between p-2 rounded-xl text-left transition-all ${
+                prefs.voiceEngine === "gemini_tts" &&
+                (prefs.geminiVoiceMode === "auto" || !prefs.geminiVoiceMode)
+                  ? "bg-indigo-50 border border-indigo-200 text-indigo-950 font-bold shadow-sm"
+                  : "hover:bg-slate-50 text-slate-700 border border-transparent"
+              }`}
+            >
+              <div className="pr-2">
+                <div className="flex items-center gap-1.5 text-[11px]">
+                  <span>✨</span>
+                  <span>Mặc định · Đức (Kore) / Trung (Aoede)</span>
+                </div>
+                <div className="text-[10px] text-slate-500 font-normal mt-0.5 leading-snug">
+                  Tự chọn Kore cho Tiếng Đức và Aoede cho Tiếng Trung.
+                </div>
+              </div>
+              {prefs.voiceEngine === "gemini_tts" &&
+                (prefs.geminiVoiceMode === "auto" || !prefs.geminiVoiceMode) && (
+                  <Check className="h-3.5 w-3.5 text-primary shrink-0" />
+                )}
+            </button>
+
             {GEMINI_VOICE_OPTIONS.map((v) => {
               const isSelected =
-                prefs.voiceEngine === "gemini_tts" && prefs.geminiVoice === v.name;
+                prefs.voiceEngine === "gemini_tts" && prefs.geminiVoiceMode === v.name;
               return (
                 <button
                   key={v.name}
@@ -264,7 +312,7 @@ export function AudioPronounceButton({
                 >
                   <div className="pr-2">
                     <div className="flex items-center gap-1.5 text-[11px]">
-                      <span>{v.gender === "female" ? "👩" : "👨"}</span>
+                      <span>👩</span>
                       <span>{v.labelVi}</span>
                     </div>
                     <div className="text-[10px] text-slate-500 font-normal mt-0.5 leading-snug">
