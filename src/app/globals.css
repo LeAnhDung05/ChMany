@@ -4,65 +4,79 @@
 
 @layer base {
   :root {
-    --background: 228 33% 97%; /* #F7F8FC */
-    --foreground: 222 37% 15%; /* #172033 */
+    /* Warm Minimalist Editorial / Calm Paper & Deep Sage Palette */
+    --background: 42 29% 94%; /* #F4F1EA warm paper canvas */
+    --foreground: 36 10% 11%; /* #1F1D1A warm charcoal ink */
 
-    --card: 0 0% 100%;
-    --card-foreground: 222 37% 15%;
+    --card: 45 38% 99%; /* #FCFBF8 warm cream surface */
+    --card-foreground: 36 10% 11%;
 
-    --popover: 0 0% 100%;
-    --popover-foreground: 222 37% 15%;
+    --popover: 45 38% 99%;
+    --popover-foreground: 36 10% 11%;
 
-    --primary: 232 59% 49%; /* #3446C8 */
-    --primary-foreground: 0 0% 100%;
+    --primary: 170 37% 29%; /* #2F665D deep sage / pine teal */
+    --primary-foreground: 45 33% 98%; /* #FCFBF8 */
 
-    --secondary: 235 75% 63%; /* #5965E8 */
-    --secondary-foreground: 0 0% 100%;
+    --secondary: 253 33% 52%; /* #6D5CAE muted editorial lavender */
+    --secondary-foreground: 45 33% 98%;
 
-    --muted: 220 14% 96%;
-    --muted-foreground: 223 11% 53%; /* #788197 */
+    --muted: 41 26% 93%; /* #F3EFE7 soft oat surface */
+    --muted-foreground: 38 8% 41%; /* #6F6A61 warm stone */
 
-    --accent: 232 59% 96%;
-    --accent-foreground: 232 59% 49%;
+    --accent: 165 28% 93%; /* #E8F2EF soft sage wash */
+    --accent-foreground: 170 37% 25%; /* #28574F */
 
-    --destructive: 0 72% 62%; /* #E15A5A */
-    --destructive-foreground: 0 0% 100%;
+    --destructive: 4 58% 52%; /* #CC4B43 warm editorial crimson */
+    --destructive-foreground: 45 33% 98%;
 
-    --border: 220 13% 91%;
-    --input: 220 13% 91%;
-    --ring: 232 59% 49%;
+    --border: 37 22% 87%; /* #E6E0D6 warm sand hairline */
+    --input: 37 22% 86%; /* #E3DDD2 */
+    --ring: 170 37% 29%;
 
-    --radius: 0.625rem;
+    --surface-subtle: 42 30% 96%; /* #F8F6F0 */
+    --surface-pill: 40 24% 92%; /* #EFECE4 */
+    --warm-terracotta: 18 54% 47%; /* #B85D38 */
+    --warm-ochre: 31 58% 42%; /* #A96E2D */
+    --warm-lavender: 253 33% 52%; /* #6D5CAE */
+
+    --radius: 1rem;
   }
 
   .dark {
-    --background: 224 71% 4%;
-    --foreground: 213 31% 91%;
+    /* Warm Espresso Night Mode (Calm Paper at Night) */
+    --background: 34 10% 8%; /* #161412 */
+    --foreground: 40 24% 92%; /* #EFECE4 */
 
-    --card: 224 71% 7%;
-    --card-foreground: 213 31% 91%;
+    --card: 34 10% 11%; /* #1F1C19 */
+    --card-foreground: 40 24% 92%;
 
-    --popover: 224 71% 7%;
-    --popover-foreground: 213 31% 91%;
+    --popover: 34 10% 11%;
+    --popover-foreground: 40 24% 92%;
 
-    --primary: 235 75% 63%;
-    --primary-foreground: 0 0% 100%;
+    --primary: 168 35% 47%; /* #4E9F91 luminous sage */
+    --primary-foreground: 34 12% 8%;
 
-    --secondary: 232 59% 49%;
-    --secondary-foreground: 0 0% 100%;
+    --secondary: 253 45% 68%; /* #9789D4 */
+    --secondary-foreground: 34 12% 8%;
 
-    --muted: 223 47% 11%;
-    --muted-foreground: 215 20% 65%;
+    --muted: 34 9% 16%; /* #2B2824 */
+    --muted-foreground: 38 12% 65%; /* #B1A99C */
 
-    --accent: 216 34% 17%;
-    --accent-foreground: 210 40% 98%;
+    --accent: 168 24% 18%; /* #233834 */
+    --accent-foreground: 166 42% 82%;
 
-    --destructive: 0 63% 31%;
-    --destructive-foreground: 210 40% 98%;
+    --destructive: 4 62% 58%;
+    --destructive-foreground: 45 33% 98%;
 
-    --border: 216 34% 17%;
-    --input: 216 34% 17%;
-    --ring: 235 75% 63%;
+    --border: 34 10% 20%; /* #37332E */
+    --input: 34 10% 22%;
+    --ring: 168 35% 47%;
+
+    --surface-subtle: 34 9% 14%; /* #26231F */
+    --surface-pill: 34 9% 18%; /* #312D28 */
+    --warm-terracotta: 19 64% 62%;
+    --warm-ochre: 33 68% 60%;
+    --warm-lavender: 253 45% 68%;
   }
 }
 
@@ -76,7 +90,7 @@
     text-rendering: optimizeLegibility;
   }
   body {
-    @apply bg-background text-foreground;
+    @apply bg-background text-foreground transition-colors duration-200;
     font-family: var(--font-be-vietnam-pro), var(--font-inter), "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", "Source Han Sans SC", "Noto Sans SC", "PingFang TC", "Microsoft JhengHei", "Helvetica Neue", Arial, sans-serif;
   }
   select {
@@ -92,14 +106,276 @@
   font-family: var(--font-noto-sans-sc), "Noto Sans SC", "Noto Sans TC", "PingFang SC", "PingFang TC", "Hiragino Sans GB", "Microsoft YaHei", "Microsoft JhengHei", "WenQuanYi Micro Hei", sans-serif !important;
 }
 
+/* Warm Editorial Bento Utilities */
+.bento-card {
+  background-color: hsl(var(--card));
+  border: 1px solid hsl(var(--border));
+  border-radius: 1.5rem;
+  box-shadow: 0 1px 2px rgba(31, 29, 26, 0.035);
+}
+
+.bento-pill {
+  background-color: hsl(var(--surface-subtle));
+  border: 1px solid hsl(var(--border));
+  border-radius: 9999px;
+}
+
+.warm-progress-gradient {
+  background: linear-gradient(90deg, #2f665d 0%, #4b867b 55%, #7c6db8 100%);
+}
+
+.dark .warm-progress-gradient {
+  background: linear-gradient(90deg, #4e9f91 0%, #6cb5a8 55%, #9789d4 100%);
+}
+
+/*
+ * Unified Warm Paper Harmony Scope for the Student Workspace:
+ * Harmonizes all 30+ student pages (including Courses, Lessons, Practice, SRS,
+ * Exams, Analytics, 4-Skill Studios, Tools, Profile) into the Warm Paper & Deep Sage
+ * palette in both Day and Night modes without altering semantic red/amber/emerald badges.
+ */
+.chmany-warm-workspace .bg-white {
+  background-color: hsl(var(--card));
+}
+
+.chmany-warm-workspace .bg-white\/95,
+.chmany-warm-workspace .bg-white\/90,
+.chmany-warm-workspace .bg-white\/85,
+.chmany-warm-workspace .bg-white\/80 {
+  background-color: hsl(var(--card) / 0.92);
+}
+
+.chmany-warm-workspace .bg-white\/75,
+.chmany-warm-workspace .bg-white\/70,
+.chmany-warm-workspace .bg-white\/60,
+.chmany-warm-workspace .bg-white\/50 {
+  background-color: hsl(var(--card) / 0.78);
+}
+
+.chmany-warm-workspace .bg-slate-50,
+.chmany-warm-workspace .bg-slate-50\/80,
+.chmany-warm-workspace .bg-slate-50\/70,
+.chmany-warm-workspace .bg-slate-50\/90,
+.chmany-warm-workspace .bg-slate-50\/60,
+.chmany-warm-workspace .bg-slate-50\/50,
+.chmany-warm-workspace .bg-slate-50\/40 {
+  background-color: hsl(var(--surface-subtle));
+}
+
+.chmany-warm-workspace .bg-slate-100,
+.chmany-warm-workspace .bg-slate-100\/70,
+.chmany-warm-workspace .bg-slate-100\/80 {
+  background-color: hsl(var(--surface-pill));
+}
+
+.chmany-warm-workspace .bg-slate-200,
+.chmany-warm-workspace .bg-slate-200\/80,
+.chmany-warm-workspace .bg-slate-200\/90 {
+  background-color: hsl(var(--muted));
+}
+
+.chmany-warm-workspace .border-slate-200,
+.chmany-warm-workspace .border-slate-200\/90,
+.chmany-warm-workspace .border-slate-200\/80,
+.chmany-warm-workspace .border-slate-200\/70,
+.chmany-warm-workspace .border-slate-300 {
+  border-color: hsl(var(--border));
+}
+
+.chmany-warm-workspace .border-slate-100 {
+  border-color: hsl(var(--border) / 0.72);
+}
+
+.chmany-warm-workspace .text-slate-900,
+.chmany-warm-workspace .text-slate-950 {
+  color: hsl(var(--foreground));
+}
+
+.chmany-warm-workspace .text-slate-800,
+.chmany-warm-workspace .text-slate-700 {
+  color: hsl(var(--foreground) / 0.86);
+}
+
+.chmany-warm-workspace .text-slate-600,
+.chmany-warm-workspace .text-slate-500 {
+  color: hsl(var(--muted-foreground));
+}
+
+.chmany-warm-workspace .bg-indigo-50,
+.chmany-warm-workspace .bg-indigo-50\/70,
+.chmany-warm-workspace .bg-indigo-50\/60,
+.chmany-warm-workspace .bg-indigo-50\/50,
+.chmany-warm-workspace .bg-indigo-50\/40,
+.chmany-warm-workspace .bg-indigo-100 {
+  background-color: hsl(var(--accent));
+}
+
+.chmany-warm-workspace .border-indigo-100,
+.chmany-warm-workspace .border-indigo-200,
+.chmany-warm-workspace .border-indigo-200\/80 {
+  border-color: hsl(var(--primary) / 0.24);
+}
+
+.chmany-warm-workspace .text-indigo-950,
+.chmany-warm-workspace .text-indigo-900,
+.chmany-warm-workspace .text-indigo-800,
+.chmany-warm-workspace .text-indigo-700 {
+  color: hsl(var(--accent-foreground));
+}
+
+/* Warm Dark Mode adjustments for soft semantic callouts inside student workspace */
+.dark .chmany-warm-workspace .bg-amber-50,
+.dark .chmany-warm-workspace .bg-amber-50\/70,
+.dark .chmany-warm-workspace .bg-amber-50\/50,
+.dark .chmany-warm-workspace .bg-amber-50\/40,
+.dark .chmany-warm-workspace .bg-amber-50\/30,
+.dark .chmany-warm-workspace .bg-amber-100\/50 {
+  background-color: rgba(184, 93, 56, 0.14);
+}
+
+.dark .chmany-warm-workspace .border-amber-200,
+.dark .chmany-warm-workspace .border-amber-200\/90,
+.dark .chmany-warm-workspace .border-amber-200\/80,
+.dark .chmany-warm-workspace .border-amber-300 {
+  border-color: rgba(217, 138, 92, 0.32);
+}
+
+.dark .chmany-warm-workspace .text-amber-950,
+.dark .chmany-warm-workspace .text-amber-900,
+.dark .chmany-warm-workspace .text-amber-800 {
+  color: #f3c49d;
+}
+
+.dark .chmany-warm-workspace .bg-emerald-50,
+.dark .chmany-warm-workspace .bg-emerald-50\/70,
+.dark .chmany-warm-workspace .bg-emerald-50\/50,
+.dark .chmany-warm-workspace .bg-emerald-50\/40 {
+  background-color: rgba(78, 159, 145, 0.14);
+}
+
+.dark .chmany-warm-workspace .border-emerald-200,
+.dark .chmany-warm-workspace .border-emerald-200\/80,
+.dark .chmany-warm-workspace .border-emerald-300 {
+  border-color: rgba(78, 159, 145, 0.34);
+}
+
+.dark .chmany-warm-workspace .text-emerald-950,
+.dark .chmany-warm-workspace .text-emerald-900,
+.dark .chmany-warm-workspace .text-emerald-800,
+.dark .chmany-warm-workspace .text-emerald-700 {
+  color: #96dcd0;
+}
+
+.dark .chmany-warm-workspace .bg-rose-50,
+.dark .chmany-warm-workspace .bg-rose-50\/70,
+.dark .chmany-warm-workspace .bg-rose-50\/50,
+.dark .chmany-warm-workspace .bg-rose-100,
+.dark .chmany-warm-workspace .bg-red-50,
+.dark .chmany-warm-workspace .bg-red-100,
+.dark .chmany-warm-workspace .bg-pink-50,
+.dark .chmany-warm-workspace .bg-pink-100 {
+  background-color: rgba(204, 75, 67, 0.16);
+}
+
+.dark .chmany-warm-workspace .border-rose-200,
+.dark .chmany-warm-workspace .border-red-200 {
+  border-color: rgba(226, 114, 107, 0.34);
+}
+
+.dark .chmany-warm-workspace .text-rose-950,
+.dark .chmany-warm-workspace .text-rose-900,
+.dark .chmany-warm-workspace .text-rose-800,
+.dark .chmany-warm-workspace .text-rose-700,
+.dark .chmany-warm-workspace .text-rose-600,
+.dark .chmany-warm-workspace .text-red-800,
+.dark .chmany-warm-workspace .text-red-700 {
+  color: #f4aca8;
+}
+
+.dark .chmany-warm-workspace .bg-primary-50,
+.dark .chmany-warm-workspace .bg-primary-50\/70,
+.dark .chmany-warm-workspace .bg-primary-100,
+.dark .chmany-warm-workspace .bg-teal-50,
+.dark .chmany-warm-workspace .bg-teal-100,
+.dark .chmany-warm-workspace .bg-cyan-50,
+.dark .chmany-warm-workspace .bg-cyan-100,
+.dark .chmany-warm-workspace .bg-emerald-100 {
+  background-color: rgba(78, 159, 145, 0.16);
+}
+
+.dark .chmany-warm-workspace .text-primary-900,
+.dark .chmany-warm-workspace .text-primary-800,
+.dark .chmany-warm-workspace .text-teal-800,
+.dark .chmany-warm-workspace .text-teal-700,
+.dark .chmany-warm-workspace .text-emerald-600 {
+  color: #96dcd0;
+}
+
+.dark .chmany-warm-workspace .bg-blue-50,
+.dark .chmany-warm-workspace .bg-blue-100,
+.dark .chmany-warm-workspace .bg-sky-50,
+.dark .chmany-warm-workspace .bg-sky-100 {
+  background-color: rgba(96, 152, 226, 0.16);
+}
+
+.dark .chmany-warm-workspace .text-blue-900,
+.dark .chmany-warm-workspace .text-blue-800,
+.dark .chmany-warm-workspace .text-blue-700,
+.dark .chmany-warm-workspace .text-blue-600 {
+  color: #9ec5f8;
+}
+
+.dark .chmany-warm-workspace .bg-purple-50,
+.dark .chmany-warm-workspace .bg-purple-100,
+.dark .chmany-warm-workspace .bg-violet-50,
+.dark .chmany-warm-workspace .bg-violet-100 {
+  background-color: rgba(151, 137, 212, 0.16);
+}
+
+.dark .chmany-warm-workspace .text-purple-900,
+.dark .chmany-warm-workspace .text-purple-800,
+.dark .chmany-warm-workspace .text-purple-700,
+.dark .chmany-warm-workspace .text-purple-600,
+.dark .chmany-warm-workspace .text-violet-700,
+.dark .chmany-warm-workspace .text-indigo-600 {
+  color: #c7bdf2;
+}
+
+.dark .chmany-warm-workspace .bg-orange-50,
+.dark .chmany-warm-workspace .bg-orange-100,
+.dark .chmany-warm-workspace .bg-yellow-50,
+.dark .chmany-warm-workspace .bg-yellow-100,
+.dark .chmany-warm-workspace .bg-amber-100 {
+  background-color: rgba(217, 138, 92, 0.16);
+}
+
+.dark .chmany-warm-workspace .text-orange-700,
+.dark .chmany-warm-workspace .text-orange-600,
+.dark .chmany-warm-workspace .text-amber-700,
+.dark .chmany-warm-workspace .text-amber-600 {
+  color: #f3c49d;
+}
+
+.dark .chmany-warm-workspace select,
+.dark .chmany-warm-workspace input,
+.dark .chmany-warm-workspace textarea {
+  background-color: hsl(var(--surface-subtle));
+  color: hsl(var(--foreground));
+  border-color: hsl(var(--border));
+}
+
 /* Custom educational UI utilities */
 .glassmorphism {
-  background: rgba(255, 255, 255, 0.85);
+  background: rgba(252, 251, 248, 0.88);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 }
 
-/* Custom scrollbars */
+.dark .glassmorphism {
+  background: rgba(31, 28, 25, 0.88);
+}
+
+/* Custom warm scrollbars */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -108,10 +384,9 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: rgba(120, 129, 151, 0.3);
+  background: rgba(111, 106, 97, 0.28);
   border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: rgba(120, 129, 151, 0.5);
+  background: rgba(111, 106, 97, 0.48);
 }
-

@@ -62,7 +62,7 @@ export function MobileBottomNav() {
   return (
     <nav
       aria-label="Thanh điều hướng nhanh trên di động"
-      className="lg:hidden fixed bottom-0 inset-x-0 z-40 border-t border-slate-200 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/90 px-2 py-1.5 shadow-lg"
+      className="lg:hidden fixed bottom-0 inset-x-0 z-40 border-t border-border bg-card/95 backdrop-blur-md supports-[backdrop-filter]:bg-card/90 px-2 py-1.5 shadow-[0_-2px_12px_rgba(31,29,26,0.06)]"
     >
       <div className="mx-auto grid max-w-md grid-cols-5 gap-1">
         {MOBILE_NAV_ITEMS.map((item) => {
@@ -74,13 +74,13 @@ export function MobileBottomNav() {
             <Link
               key={item.href}
               href={item.href}
-              className={`flex flex-col items-center justify-center rounded-xl py-1.5 px-1 text-[10px] font-semibold transition-colors ${
+              className={`flex flex-col items-center justify-center rounded-2xl py-1.5 px-1 text-[10px] font-semibold transition-colors ${
                 isActive
-                  ? "bg-indigo-50 text-primary font-bold"
-                  : "text-slate-500 hover:bg-slate-50 hover:text-slate-900"
+                  ? "bg-accent text-primary font-bold"
+                  : "text-muted-foreground hover:bg-muted hover:text-foreground"
               }`}
             >
-              <Icon className={`h-4 w-4 mb-0.5 ${isActive ? "text-primary" : "text-slate-400"}`} />
+              <Icon className={`h-4 w-4 mb-0.5 ${isActive ? "text-primary" : "text-muted-foreground"}`} />
               <span className="truncate">{item.label}</span>
             </Link>
           );

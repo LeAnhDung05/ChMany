@@ -21,25 +21,25 @@ export function buttonVariants({
   className,
 }: Pick<ButtonProps, "variant" | "size" | "className"> = {}): string {
   return cn(
-    "inline-flex items-center justify-center whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 select-none",
+    "inline-flex items-center justify-center whitespace-nowrap rounded-xl text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:pointer-events-none disabled:opacity-50 select-none",
     {
-      "bg-primary text-primary-foreground shadow hover:bg-primary/90":
+      "bg-primary text-primary-foreground shadow-[0_1px_2px_rgba(31,29,26,0.08)] hover:bg-primary/90":
         variant === "default",
-      "bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90":
+      "bg-destructive text-destructive-foreground shadow-2xs hover:bg-destructive/90":
         variant === "destructive",
-      "border border-input bg-background shadow-sm hover:bg-accent hover:text-accent-foreground":
+      "border border-border bg-card text-foreground shadow-[0_1px_1px_rgba(31,29,26,0.02)] hover:bg-muted hover:text-foreground":
         variant === "outline",
-      "bg-secondary text-secondary-foreground shadow-sm hover:bg-secondary/80":
+      "bg-secondary text-secondary-foreground shadow-2xs hover:bg-secondary/85":
         variant === "secondary",
-      "hover:bg-accent hover:text-accent-foreground": variant === "ghost",
+      "hover:bg-muted hover:text-foreground": variant === "ghost",
       "text-primary underline-offset-4 hover:underline": variant === "link",
-      "bg-emerald-600 text-white shadow-sm hover:bg-emerald-700":
+      "bg-primary text-primary-foreground shadow-2xs hover:bg-primary/90":
         variant === "success",
-      "bg-amber-500 text-white shadow-sm hover:bg-amber-600":
+      "bg-[#B85D38] text-white shadow-2xs hover:bg-[#A14F2E]":
         variant === "warning",
       "h-9 px-4 py-2": size === "default",
-      "h-8 rounded-md px-3 text-xs": size === "sm",
-      "h-11 rounded-md px-8 text-base font-semibold": size === "lg",
+      "h-8 rounded-xl px-3 text-xs": size === "sm",
+      "h-11 rounded-xl px-7 text-sm font-bold": size === "lg",
       "h-9 w-9 p-0": size === "icon",
     },
     className

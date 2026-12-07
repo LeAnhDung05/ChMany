@@ -40,13 +40,14 @@ This document establishes persistent development rules, architectural principles
 2. **UI & Design System**:
    - Brand name and metadata must come from `src/config/site.ts`. Never hardcode `"LinguaLab"` or `"Hanbeego"` into components.
    - Primary language of the interface is **Vietnamese** (`vi-VN`), prepared for internationalization.
-   - Consistent color tokens defined in Tailwind config:
-     - Primary: `#3446C8` (Deep Royal Indigo)
-     - Secondary: `#5965E8`
-     - Background: `#F7F8FC`
-     - Surface: `#FFFFFF`
-     - Text: `#172033`
-     - Success: `#16A37A`, Warning: `#E9A23B`, Danger: `#E15A5A`
+   - Consistent **Warm Minimalist Bento (Calm Paper & Deep Sage)** color tokens defined in `src/app/globals.css` and `tailwind.config.ts`:
+     - Primary: `#2F665D` (Deep Sage / Pine Teal)
+     - Secondary: `#6D5CAE` (Muted Editorial Lavender)
+     - Background (Canvas): `#F4F1EA` (Warm Paper) / Night `#161412`
+     - Surface (Card): `#FCFBF8` (Warm Ivory) / Night `#1F1C19`
+     - Border: `#E6E0D6` (Warm Sand) / Night `#37332E`
+     - Text: `#1F1D1A` (Warm Charcoal Ink) / Muted `#6F6A61`
+     - Success: `#2F665D`, Warning/Terracotta: `#B85D38`, Danger: `#CC4B43`
    - German special characters (`ä, ö, ü, ß`) and Chinese script variants (Simplified, Traditional, Pinyin, Zhuyin, tone marks) must be supported across search, display, and input widgets.
 
 3. **State Management**:

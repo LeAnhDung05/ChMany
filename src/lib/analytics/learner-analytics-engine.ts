@@ -144,8 +144,9 @@ export function buildLearnerAnalyticsReport(params: {
         ? sortedByScore[0]
         : null;
 
-  // Exam progression trend (chronological oldest -> newest)
+  // Exam progression trend (chronological oldest -> newest; exclude ungraded pending_review results)
   const examTrend: ExamTrendPoint[] = [...langExamResults]
+    .filter((r) => r.gradingStatus !== "pending_review")
     .sort((a, b) => new Date(a.gradedAt).getTime() - new Date(b.gradedAt).getTime())
     .map((r) => ({
       attemptId: r.attemptId,
