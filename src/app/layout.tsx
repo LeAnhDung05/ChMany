@@ -20,7 +20,7 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="vi" className={`scroll-smooth ${beVietnamPro.variable} ${inter.variable} ${notoSansSc.variable}`}>
-      <body className="min-h-screen bg-background font-sans text-foreground antialiased">
+      <body className="flex min-h-screen flex-col bg-background font-sans text-foreground antialiased">
         <Suspense fallback={<div className="h-16 border-b border-border bg-white" aria-hidden="true" />}>
           <SiteChrome>{children}</SiteChrome>
         </Suspense>
