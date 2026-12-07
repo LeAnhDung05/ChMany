@@ -76,150 +76,153 @@ export default function StudentDashboardPage() {
   const isGerman = activeLanguage === "de";
 
   return (
-    <div className="space-y-6 pb-8">
+    <div className="space-y-5 pb-6">
       {persistenceStatus.state !== "idle" && persistenceStatus.state !== "syncing" && (
         <PersistenceStatusBanner status={persistenceStatus} onRetry={() => void reloadAll()} />
       )}
 
-      {/* A. WELCOME HEADER */}
-      <DashboardHeader
-        user={user}
-        activeLanguage={activeLanguage}
-        studyPlan={studyPlan}
-        streakDays={stats.streakDays}
-        dueWords={stats.dueWords}
-        isLoadingLearning={isLoadingLearning}
-      />
+      {/* MAIN EDITORIAL WARM BENTO CANVAS */}
+      <div className="rounded-[28px] border border-border bg-card p-5 sm:p-6 lg:p-7 shadow-[0_1px_3px_rgba(31,29,26,0.04)] space-y-6">
+        {/* A. EDITORIAL WELCOME HERO */}
+        <DashboardHeader
+          user={user}
+          activeLanguage={activeLanguage}
+          studyPlan={studyPlan}
+          streakDays={stats.streakDays}
+          dueWords={stats.dueWords}
+          isLoadingLearning={isLoadingLearning}
+        />
 
-      {/* MAIN RESPONSIVE 2-COLUMN LEARNING WORKSPACE (~70–74% Main / ~26–30% Right Rail on Desktop) */}
-      <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_344px] 2xl:grid-cols-[minmax(0,1fr)_376px] gap-6 items-start">
-        {/* MAIN CONTENT COLUMN */}
-        <div className="space-y-6 min-w-0">
-          {/* B. TODAY'S LEARNING MISSION (GUIDED 5-STEP LEARNING LOOP) */}
-          <TodaysLearningMission
-            plan={todayPlan}
-            explicitLanguage={explicitTodayLanguage}
-            loading={loadingTodayPlan}
-            persistenceStatus={todayPlanStatus}
-            fallbackLanguage={activeLanguage}
-            fallbackTitle={fallbackMissionTitle}
-            fallbackFreeHref={fallbackMissionFreeHref}
-            fallbackMinutes={studyPlan.dailyMinutes}
-            fallbackSrsDue={stats.dueWords}
-            onSelectLanguage={(lang) => {
-              void selectTodayLanguage(lang);
-              setActiveLanguage(lang);
-            }}
-            onRetry={() => void reloadTodayPlan()}
-          />
+        {/* D. 4 LARGE-NUMERAL BENTO KPI STRIP (Immediate Momentum Scan) */}
+        <LearningOverview
+          activeLanguage={activeLanguage}
+          stats={stats}
+          isLoading={isLoadingLearning}
+        />
 
-          {/* C. CONTINUE LEARNING (SELF-PACED COURSE PROGRESSION) */}
-          <ContinueLearningCard
-            activeLanguage={activeLanguage}
-            target={continueTarget}
-            coursesCount={courses.length}
-            completedLessons={stats.completedLessons}
-            isLoading={isLoadingCatalog || isLoadingLearning}
-            errorMessage={catalogError}
-            metricsAvailable={metricsAvailable}
-            onRetry={() => void reloadAll()}
-          />
+        {/* MAIN RESPONSIVE 2-COLUMN BENTO WORKSPACE */}
+        <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_344px] 2xl:grid-cols-[minmax(0,1fr)_372px] gap-6 items-start">
+          {/* MAIN CONTENT COLUMN */}
+          <div className="space-y-6 min-w-0">
+            {/* C. CONTINUE LEARNING (Hero Self-Paced Course Card matching reference rhythm) */}
+            <ContinueLearningCard
+              activeLanguage={activeLanguage}
+              target={continueTarget}
+              coursesCount={courses.length}
+              completedLessons={stats.completedLessons}
+              isLoading={isLoadingCatalog || isLoadingLearning}
+              errorMessage={catalogError}
+              metricsAvailable={metricsAvailable}
+              onRetry={() => void reloadAll()}
+            />
 
-          {/* D. LEARNING OVERVIEW (REAL METRICS ONLY) */}
-          <LearningOverview
-            activeLanguage={activeLanguage}
-            stats={stats}
-            isLoading={isLoadingLearning}
-          />
+            {/* B. TODAY'S LEARNING MISSION (GUIDED 5-STEP LEARNING LOOP) */}
+            <TodaysLearningMission
+              plan={todayPlan}
+              explicitLanguage={explicitTodayLanguage}
+              loading={loadingTodayPlan}
+              persistenceStatus={todayPlanStatus}
+              fallbackLanguage={activeLanguage}
+              fallbackTitle={fallbackMissionTitle}
+              fallbackFreeHref={fallbackMissionFreeHref}
+              fallbackMinutes={studyPlan.dailyMinutes}
+              fallbackSrsDue={stats.dueWords}
+              onSelectLanguage={(lang) => {
+                void selectTodayLanguage(lang);
+                setActiveLanguage(lang);
+              }}
+              onRetry={() => void reloadTodayPlan()}
+            />
 
-          {/* F. SKILL TRAINING (4 CORE SKILLS WITH REAL READINESS) */}
-          <SkillTrainingGrid
-            activeLanguage={activeLanguage}
-            currentLevel={studyPlan.currentLevel}
-            skillMetrics={analyticsReport.skillMetrics}
-            weakestSkill={analyticsReport.weakestSkill}
-            isLoading={isLoadingLearning || isLoadingSkills}
-          />
+            {/* F. SKILL TRAINING (4 CORE SKILLS WITH REAL READINESS) */}
+            <SkillTrainingGrid
+              activeLanguage={activeLanguage}
+              currentLevel={studyPlan.currentLevel}
+              skillMetrics={analyticsReport.skillMetrics}
+              weakestSkill={analyticsReport.weakestSkill}
+              isLoading={isLoadingLearning || isLoadingSkills}
+            />
 
-          {/* G. WEEKLY ACTIVITY (7-DAY PERSISTED LEARNING LOG) */}
-          <WeeklyActivityChart
-            activeLanguage={activeLanguage}
-            weeklyActivity={weeklyActivity}
-            isLoading={isLoadingLearning}
-          />
+            {/* G. WEEKLY ACTIVITY (7-DAY PERSISTED LEARNING LOG) */}
+            <WeeklyActivityChart
+              activeLanguage={activeLanguage}
+              weeklyActivity={weeklyActivity}
+              isLoading={isLoadingLearning}
+            />
 
-          {/* DAILY VOCABULARY SPOTLIGHT (TTS + BOOKMARKS PRESERVED) */}
-          <DailyVocabularyCard
-            activeLanguage={activeLanguage}
-            items={dailyVocab}
-            bookmarkedIds={bookmarkedIds}
-            isLoading={isLoadingCatalog}
-            onToggleBookmark={(vocabId) => void handleToggleBookmark(vocabId)}
-          />
+            {/* DAILY VOCABULARY SPOTLIGHT (TTS + BOOKMARKS PRESERVED) */}
+            <DailyVocabularyCard
+              activeLanguage={activeLanguage}
+              items={dailyVocab}
+              bookmarkedIds={bookmarkedIds}
+              isLoading={isLoadingCatalog}
+              onToggleBookmark={(vocabId) => void handleToggleBookmark(vocabId)}
+            />
 
-          {/* COLLAPSIBLE 4-SKILL ANALYTICS & RECOMMENDATIONS */}
-          <details className="rounded-2xl border border-slate-200/90 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)] group">
-            <summary className="cursor-pointer list-none px-5 py-4 flex items-center justify-between gap-3 text-xs font-bold text-slate-800 hover:bg-slate-50/70 rounded-2xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40">
-              <div className="flex items-center gap-2 min-w-0">
-                <Award className="h-4 w-4 text-primary shrink-0" aria-hidden="true" />
-                <span className="truncate">
-                  Phân tích năng lực 4 kỹ năng &amp; gợi ý luyện tập (
-                  {isGerman ? "Tiếng Đức" : "Tiếng Trung"})
+            {/* COLLAPSIBLE 4-SKILL ANALYTICS & RECOMMENDATIONS */}
+            <details className="rounded-3xl border border-border bg-card shadow-[0_1px_2px_rgba(31,29,26,0.03)] group">
+              <summary className="cursor-pointer list-none px-5 py-4 flex items-center justify-between gap-3 text-xs font-bold text-foreground hover:bg-muted/60 rounded-3xl transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40">
+                <div className="flex items-center gap-2 min-w-0">
+                  <Award className="h-4 w-4 text-primary shrink-0" aria-hidden="true" />
+                  <span className="truncate">
+                    Phân tích năng lực 4 kỹ năng &amp; gợi ý luyện tập (
+                    {isGerman ? "Tiếng Đức" : "Tiếng Trung"})
+                  </span>
+                </div>
+                <span className="text-xs font-semibold text-primary shrink-0 group-open:hidden">
+                  Mở rộng ↓
                 </span>
+                <span className="text-xs font-semibold text-muted-foreground shrink-0 hidden group-open:inline">
+                  Thu gọn ↑
+                </span>
+              </summary>
+              <div className="px-5 pb-5 pt-2 border-t border-border/70">
+                <LearnerAnalyticsPanel
+                  language={activeLanguage}
+                  summary={summary}
+                  dueSrsCount={srsQueue.length}
+                  preloadedSkillLogs={skillLogs}
+                  compact
+                />
               </div>
-              <span className="text-xs font-semibold text-primary shrink-0 group-open:hidden">
-                Mở rộng ↓
-              </span>
-              <span className="text-xs font-semibold text-slate-500 shrink-0 hidden group-open:inline">
-                Thu gọn ↑
-              </span>
-            </summary>
-            <div className="px-5 pb-5 pt-2 border-t border-slate-100">
-              <LearnerAnalyticsPanel
-                language={activeLanguage}
-                summary={summary}
-                dueSrsCount={srsQueue.length}
-                preloadedSkillLogs={skillLogs}
-                compact
-              />
-            </div>
-          </details>
+            </details>
+          </div>
+
+          {/* RIGHT COMPANION RAIL (SRS Pulse, Daily Challenges, Goal & Quick Nav) */}
+          <aside
+            aria-label="Ôn tập, thử thách và truy cập nhanh"
+            className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-1 gap-5 min-w-0"
+          >
+            {/* E. REVIEW CENTER / SRS */}
+            <ReviewCenterCard
+              activeLanguage={activeLanguage}
+              stats={stats}
+              isLoading={isLoadingLearning}
+            />
+
+            {/* H. DAILY CHALLENGES */}
+            <DailyChallenges
+              activeLanguage={activeLanguage}
+              challenges={challenges}
+              claimingId={claimingId}
+              canClaim={Boolean(user)}
+              isLoading={isLoadingChallenges}
+              errorMessage={challengesError}
+              onClaim={(ch) => void handleClaimChallenge(ch)}
+              onRetry={() => void retryChallenges()}
+            />
+
+            {/* STUDY GOAL */}
+            <StudyGoalCard
+              studyPlan={studyPlan}
+              savingGoal={savingGoal}
+              onChangeDailyGoal={(mins) => void handleChangeDailyGoal(mins)}
+            />
+
+            {/* I. QUICK NAVIGATION */}
+            <QuickNavigation activeLanguage={activeLanguage} />
+          </aside>
         </div>
-
-        {/* RIGHT RAIL (2-col grid on Tablet md–lg, single stacked rail on Desktop xl+) */}
-        <aside
-          aria-label="Ôn tập, thử thách và truy cập nhanh"
-          className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-1 gap-5 min-w-0"
-        >
-          {/* E. REVIEW CENTER / SRS */}
-          <ReviewCenterCard
-            activeLanguage={activeLanguage}
-            stats={stats}
-            isLoading={isLoadingLearning}
-          />
-
-          {/* H. DAILY CHALLENGES */}
-          <DailyChallenges
-            activeLanguage={activeLanguage}
-            challenges={challenges}
-            claimingId={claimingId}
-            canClaim={Boolean(user)}
-            isLoading={isLoadingChallenges}
-            errorMessage={challengesError}
-            onClaim={(ch) => void handleClaimChallenge(ch)}
-            onRetry={() => void retryChallenges()}
-          />
-
-          {/* STUDY GOAL */}
-          <StudyGoalCard
-            studyPlan={studyPlan}
-            savingGoal={savingGoal}
-            onChangeDailyGoal={(mins) => void handleChangeDailyGoal(mins)}
-          />
-
-          {/* I. QUICK NAVIGATION */}
-          <QuickNavigation activeLanguage={activeLanguage} />
-        </aside>
       </div>
     </div>
   );

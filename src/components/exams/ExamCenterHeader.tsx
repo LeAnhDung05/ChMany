@@ -29,7 +29,7 @@ export function ExamCenterHeader({
   return (
     <section
       aria-label="Tổng quan Kho đề thi thử"
-      className="rounded-2xl border border-slate-200/90 bg-white p-5 sm:p-6 shadow-2xs space-y-4"
+      className="rounded-3xl border border-border bg-card p-5 sm:p-6 shadow-[0_1px_2px_rgba(31,29,26,0.035)] space-y-4"
     >
       <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
         <div className="space-y-1.5 min-w-0">

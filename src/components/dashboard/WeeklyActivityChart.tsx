@@ -118,15 +118,15 @@ export function WeeklyActivityChart({
                       title={dayAria}
                       className={`rounded-xl border px-1.5 py-2.5 sm:px-2.5 flex flex-col items-center justify-between gap-2 transition-colors ${
                         day.isToday
-                          ? "border-primary/40 bg-indigo-50/50"
+                          ? "border-primary/45 bg-accent/80"
                           : hasActivity
-                            ? "border-emerald-200/80 bg-emerald-50/35"
-                            : "border-slate-200/70 bg-slate-50/40"
+                            ? "border-primary/20 bg-accent/35"
+                            : "border-border/70 bg-muted/45"
                       }`}
                     >
                       <span
                         className={`text-[10px] font-bold uppercase whitespace-nowrap ${
-                          day.isToday ? "text-primary" : "text-slate-500"
+                          day.isToday ? "text-primary" : "text-muted-foreground"
                         }`}
                       >
                         <span className="sm:hidden">{day.compactLabel}</span>
@@ -139,8 +139,8 @@ export function WeeklyActivityChart({
                             day.isToday && hasActivity
                               ? "bg-primary"
                               : hasActivity
-                                ? "bg-emerald-500"
-                                : "bg-slate-200/90"
+                                ? "bg-primary/65"
+                                : "bg-border/80"
                           }`}
                           style={{ height: `${heightPercent}%` }}
                         />
@@ -151,7 +151,7 @@ export function WeeklyActivityChart({
                           {hasActivity && (
                             <CheckCircle2
                               className={`h-3 w-3 shrink-0 ${
-                                day.isToday ? "text-primary" : "text-emerald-600"
+                                day.isToday ? "text-primary" : "text-primary/80"
                               }`}
                               aria-hidden="true"
                             />
