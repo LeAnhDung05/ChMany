@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { siteConfig } from "@/config/site";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import {
@@ -18,10 +18,10 @@ export default function HomePage() {
   return (
     <div className="flex flex-col min-h-screen bg-white">
       {/* 1. EDITORIAL HERO SECTION */}
-      <section className="relative overflow-hidden border-b border-slate-200/80 bg-slate-50/60 py-16 lg:py-24">
+      <section className="relative overflow-hidden border-b border-slate-200/80 bg-slate-50/60 py-10 lg:py-16">
         <div className="container px-4 sm:px-8">
           <div className="mx-auto max-w-4xl text-center">
-            <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 shadow-sm mb-6">
+            <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-semibold text-slate-700 shadow-sm mb-5">
               <GraduationCap className="h-3.5 w-3.5 text-primary" />
               <span>Nền tảng học thuật Tiếng Đức (CEFR) & Tiếng Trung (HSK / TOCFL)</span>
             </div>
@@ -36,32 +36,35 @@ export default function HomePage() {
             </p>
 
             {/* Primary Actions + Instant 1-Click Free Lesson Preview */}
-            <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
-              <Link href="/register">
-                <Button size="lg" className="gap-2 shadow-sm font-bold text-sm px-6">
-                  <span>Tạo Tài Khoản Học Viên Miễn Phí</span>
-                  <ArrowRight className="h-4 w-4" />
-                </Button>
+            <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+              <Link
+                href="/register"
+                className={buttonVariants({ size: "lg", className: "gap-2 shadow-sm font-bold text-sm px-6" })}
+              >
+                <span>Tạo Tài Khoản Học Viên Miễn Phí</span>
+                <ArrowRight className="h-4 w-4" />
               </Link>
-              <Link href="/lessons/lesson_de_hello">
-                <Button
-                  variant="outline"
-                  size="lg"
-                  className="font-semibold text-sm gap-2 bg-white border-slate-300 text-slate-800 hover:bg-slate-100"
-                >
-                  <PlayCircle className="h-4 w-4 text-amber-600" />
-                  <span>Học thử Tiếng Đức A1</span>
-                </Button>
+              <Link
+                href="/lessons/lesson_de_hello"
+                className={buttonVariants({
+                  variant: "outline",
+                  size: "lg",
+                  className: "font-semibold text-sm gap-2 bg-white border-slate-300 text-slate-800 hover:bg-slate-100 px-5",
+                })}
+              >
+                <PlayCircle className="h-4 w-4 text-amber-600" />
+                <span>Học thử Tiếng Đức A1</span>
               </Link>
-              <Link href="/lessons/lesson_zh_pinyin">
-                <Button
-                  variant="outline"
-                  size="lg"
-                  className="font-semibold text-sm gap-2 bg-white border-slate-300 text-slate-800 hover:bg-slate-100"
-                >
-                  <PlayCircle className="h-4 w-4 text-red-600" />
-                  <span>Học thử Tiếng Trung HSK 1</span>
-                </Button>
+              <Link
+                href="/lessons/lesson_zh_pinyin"
+                className={buttonVariants({
+                  variant: "outline",
+                  size: "lg",
+                  className: "font-semibold text-sm gap-2 bg-white border-slate-300 text-slate-800 hover:bg-slate-100 px-5",
+                })}
+              >
+                <PlayCircle className="h-4 w-4 text-red-600" />
+                <span>Học thử Tiếng Trung HSK 1</span>
               </Link>
             </div>
 
@@ -91,19 +94,19 @@ export default function HomePage() {
             {/* GERMAN CARD */}
             <div className="group relative rounded-2xl border border-slate-200 bg-white p-7 shadow-sm transition-all hover:border-amber-400 hover:shadow-md flex flex-col justify-between">
               <div>
-                <div className="flex items-center justify-between mb-4">
-                  <div className="flex items-center gap-2.5">
-                    <span className="text-3xl">🇩🇪</span>
-                    <div>
+                <div className="flex flex-wrap items-start justify-between gap-2 mb-4">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span className="text-3xl shrink-0">🇩🇪</span>
+                    <div className="min-w-0">
                       <span className="text-[11px] font-bold uppercase tracking-wider text-amber-700 block">
                         Khung Tham Chiếu Châu Âu
                       </span>
-                      <h2 className="text-xl font-bold text-slate-900">
-                        Phân Khu Tiếng Đức (CEFR A1 – B2)
+                      <h2 className="text-lg sm:text-xl font-bold text-slate-900 leading-snug">
+                        Phân Khu Tiếng Đức (CEFR A1–B2)
                       </h2>
                     </div>
                   </div>
-                  <Badge variant="german" className="font-semibold px-2.5 py-0.5 text-xs">
+                  <Badge variant="german" className="font-semibold px-2.5 py-0.5 text-xs shrink-0 whitespace-nowrap">
                     8 Khóa học
                   </Badge>
                 </div>
@@ -132,11 +135,16 @@ export default function HomePage() {
                 <Link href="/courses?lang=de" className="text-xs font-bold text-amber-800 hover:underline">
                   Danh mục khóa học tiếng Đức →
                 </Link>
-                <Link href="/learn/german">
-                  <Button variant="outline" size="sm" className="border-amber-300 text-amber-950 hover:bg-amber-50 gap-1 text-xs font-semibold">
-                    <span>Lộ trình tiếng Đức</span>
-                    <ArrowRight className="h-3.5 w-3.5" />
-                  </Button>
+                <Link
+                  href="/learn/german"
+                  className={buttonVariants({
+                    variant: "outline",
+                    size: "sm",
+                    className: "border-amber-300 text-amber-950 hover:bg-amber-50 gap-1 text-xs font-semibold",
+                  })}
+                >
+                  <span>Lộ trình tiếng Đức</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
               </div>
             </div>
@@ -144,19 +152,19 @@ export default function HomePage() {
             {/* CHINESE CARD */}
             <div className="group relative rounded-2xl border border-slate-200 bg-white p-7 shadow-sm transition-all hover:border-red-400 hover:shadow-md flex flex-col justify-between">
               <div>
-                <div className="flex items-center justify-between mb-4">
-                  <div className="flex items-center gap-2.5">
-                    <span className="text-3xl">🇨🇳</span>
-                    <div>
+                <div className="flex flex-wrap items-start justify-between gap-2 mb-4">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <span className="text-3xl shrink-0">🇨🇳</span>
+                    <div className="min-w-0">
                       <span className="text-[11px] font-bold uppercase tracking-wider text-red-700 block">
-                        Chuẩn Đại Lục & Đài Loan
+                        Chuẩn Đại Lục &amp; Đài Loan
                       </span>
-                      <h2 className="text-xl font-bold text-slate-900">
-                        Phân Khu Tiếng Trung (HSK & TOCFL)
+                      <h2 className="text-lg sm:text-xl font-bold text-slate-900 leading-snug">
+                        Phân Khu Tiếng Trung (HSK &amp; TOCFL)
                       </h2>
                     </div>
                   </div>
-                  <Badge variant="chinese" className="font-semibold px-2.5 py-0.5 text-xs">
+                  <Badge variant="chinese" className="font-semibold px-2.5 py-0.5 text-xs shrink-0 whitespace-nowrap">
                     10 Khóa học
                   </Badge>
                 </div>
@@ -185,11 +193,16 @@ export default function HomePage() {
                 <Link href="/courses?lang=zh" className="text-xs font-bold text-red-800 hover:underline">
                   Danh mục khóa học tiếng Trung →
                 </Link>
-                <Link href="/learn/chinese">
-                  <Button variant="outline" size="sm" className="border-red-300 text-red-950 hover:bg-red-50 gap-1 text-xs font-semibold">
-                    <span>Lộ trình tiếng Trung</span>
-                    <ArrowRight className="h-3.5 w-3.5" />
-                  </Button>
+                <Link
+                  href="/learn/chinese"
+                  className={buttonVariants({
+                    variant: "outline",
+                    size: "sm",
+                    className: "border-red-300 text-red-950 hover:bg-red-50 gap-1 text-xs font-semibold",
+                  })}
+                >
+                  <span>Lộ trình tiếng Trung</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
               </div>
             </div>
@@ -296,11 +309,16 @@ export default function HomePage() {
                 Lộ Trình Tiếng Đức Từ A1 Đến B2
               </h2>
             </div>
-            <Link href="/learn/german" className="mt-3 md:mt-0">
-              <Button variant="outline" size="sm" className="gap-1.5 text-xs font-semibold bg-white">
-                <span>Xem chi tiết lộ trình tiếng Đức</span>
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Button>
+            <Link
+              href="/learn/german"
+              className={buttonVariants({
+                variant: "outline",
+                size: "sm",
+                className: "mt-3 md:mt-0 gap-1.5 text-xs font-semibold bg-white",
+              })}
+            >
+              <span>Xem chi tiết lộ trình tiếng Đức</span>
+              <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
 
@@ -370,11 +388,16 @@ export default function HomePage() {
                 Lộ Trình Tiếng Trung Giản Thể & Phồn Thể
               </h2>
             </div>
-            <Link href="/learn/chinese" className="mt-3 md:mt-0">
-              <Button variant="outline" size="sm" className="gap-1.5 text-xs font-semibold">
-                <span>Xem chi tiết lộ trình tiếng Trung</span>
-                <ArrowRight className="h-3.5 w-3.5" />
-              </Button>
+            <Link
+              href="/learn/chinese"
+              className={buttonVariants({
+                variant: "outline",
+                size: "sm",
+                className: "mt-3 md:mt-0 gap-1.5 text-xs font-semibold",
+              })}
+            >
+              <span>Xem chi tiết lộ trình tiếng Trung</span>
+              <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
 
@@ -460,21 +483,35 @@ export default function HomePage() {
           <p className="mt-3 text-slate-300 text-sm leading-relaxed">
             Làm bài kiểm tra xếp lớp nhanh (3 câu · ~60 giây) hoặc chọn ngay khóa học Tiếng Đức / Tiếng Trung phù hợp với mục tiêu của bạn.
           </p>
-          <div className="mt-6 flex flex-wrap justify-center gap-3">
-            <Link href="/onboarding">
-              <Button size="lg" className="bg-primary hover:bg-primary/90 text-white font-bold px-6">
-                Kiểm tra xếp lớp 60 giây
-              </Button>
+          <div className="mt-6 flex flex-wrap md:flex-nowrap items-center justify-center gap-3">
+            <Link
+              href="/onboarding"
+              className={buttonVariants({
+                size: "lg",
+                className: "bg-primary hover:bg-primary/90 text-white font-bold px-5 text-sm",
+              })}
+            >
+              Kiểm tra xếp lớp 60 giây
             </Link>
-            <Link href="/register">
-              <Button size="lg" variant="outline" className="border-slate-700 bg-slate-800 text-white hover:bg-slate-700 font-semibold px-6">
-                Đăng ký tài khoản Học viên
-              </Button>
+            <Link
+              href="/register"
+              className={buttonVariants({
+                size: "lg",
+                variant: "outline",
+                className: "border-slate-700 bg-slate-800 text-white hover:bg-slate-700 font-semibold px-5 text-sm",
+              })}
+            >
+              Đăng ký miễn phí
             </Link>
-            <Link href="/courses">
-              <Button size="lg" variant="outline" className="border-slate-700 bg-slate-800 text-white hover:bg-slate-700 font-semibold px-6">
-                Khám phá danh mục khóa học
-              </Button>
+            <Link
+              href="/courses"
+              className={buttonVariants({
+                size: "lg",
+                variant: "outline",
+                className: "border-slate-700 bg-slate-800 text-white hover:bg-slate-700 font-semibold px-5 text-sm",
+              })}
+            >
+              Khám phá khóa học
             </Link>
           </div>
         </div>

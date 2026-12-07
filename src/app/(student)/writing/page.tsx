@@ -289,7 +289,7 @@ export default function WritingPage() {
   const [sharedWithAi, setSharedWithAi] = useState(false);
   const [errorMessage, setErrorMessage] = useState("");
   const [showSample, setShowSample] = useState(false);
-  const [showScaffolding, setShowScaffolding] = useState(true);
+  const [showScaffolding, setShowScaffolding] = useState(false);
   const [xpAwardedMsg, setXpAwardedMsg] = useState<string | null>(null);
   const textareaRef = useRef<HTMLTextAreaElement | null>(null);
 
@@ -603,7 +603,7 @@ export default function WritingPage() {
                   </Badge>
                   <span className="text-[10px] text-slate-400">{p.targetLength}</span>
                 </div>
-                <h4 className="text-xs font-bold text-slate-900 line-clamp-1">{p.title}</h4>
+                <h4 className="text-xs font-bold text-slate-900 line-clamp-2 leading-snug">{p.title}</h4>
               </button>
             );
           })}

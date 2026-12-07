@@ -6,7 +6,7 @@ import { GUIDED_STEP_ORDER } from "@/lib/learning-loop/types";
 import { DailyLanguagePicker } from "./DailyLanguagePicker";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import {
   PlayCircle,
   CheckCircle2,
@@ -178,12 +178,15 @@ export function TodayLearningPanel({
           </div>
 
           <div className="flex flex-col sm:flex-row lg:flex-col gap-2 shrink-0">
-            <Link href={guidedSessionHref}>
-              <Button className="w-full sm:w-auto lg:w-full h-11 px-5 text-xs sm:text-sm font-bold gap-2 shadow-sm">
-                <PlayCircle className="h-4 w-4" />
-                <span>{ctaLabel}</span>
-                <ArrowRight className="h-4 w-4" />
-              </Button>
+            <Link
+              href={guidedSessionHref}
+              className={buttonVariants({
+                className: "w-full sm:w-auto lg:w-full h-11 px-5 text-xs sm:text-sm font-bold gap-2 shadow-sm",
+              })}
+            >
+              <PlayCircle className="h-4 w-4" />
+              <span>{ctaLabel}</span>
+              <ArrowRight className="h-4 w-4" />
             </Link>
 
             <div className="flex items-center justify-center gap-3 text-[11px] font-semibold text-slate-600 pt-0.5">

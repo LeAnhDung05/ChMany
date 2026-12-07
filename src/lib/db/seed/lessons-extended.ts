@@ -1532,7 +1532,7 @@ export const SEED_LESSONS_EXTENDED: Lesson[] = [
   {
     id: "lesson_de_b2_verhandlungen",
     unitId: "unit_de_b2_2",
-    titleVi: "Bài 2: Đàm phán thương mại & Liên từ kép hai vế (Zweiteilige Konnektoren)",
+    titleVi: "Bài 1: Đàm phán thương mại & Liên từ kép hai vế (Zweiteilige Konnektoren)",
     estimatedMinutes: 35,
     orderIndex: 1,
     isPublished: true,
@@ -1755,7 +1755,7 @@ export const SEED_LESSONS_EXTENDED: Lesson[] = [
   {
     id: "lesson_zh_hsk3_travel_guo",
     unitId: "unit_zh_hsk3_2",
-    titleVi: "Bài 2: Kinh nghiệm du lịch, Đặt phòng khách sạn & Trợ từ động thái 过 / 着",
+    titleVi: "Bài 1: Kinh nghiệm du lịch, Đặt phòng khách sạn & Trợ từ động thái 过 / 着",
     estimatedMinutes: 30,
     orderIndex: 1,
     isPublished: true,

@@ -45,7 +45,7 @@ export default function GermanLearnPathPage() {
           <span>🇩🇪 Tiếng Đức • Khung Chuẩn CEFR</span>
         </div>
         <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
-          Lộ Trình Tiếng Đức Toàn Diện (A1 – C2)
+          Lộ Trình Tiếng Đức Chuẩn CEFR (A1 – B2)
         </h1>
         <p className="mt-2 text-xs text-amber-100 max-w-2xl leading-relaxed">
           Được thiết kế theo tiêu chuẩn Hội đồng Châu Âu và các viện khảo thí Goethe-Institut, telc
@@ -84,33 +84,33 @@ export default function GermanLearnPathPage() {
                     : "border-slate-200 bg-white/80"
                 }`}
               >
-                <CardHeader className="p-6 pb-3">
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                    <div className="flex items-center gap-3">
-                      <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-amber-100 text-amber-900 font-extrabold text-xl shadow-sm">
+                <CardHeader className="p-5 sm:p-6 pb-3">
+                  <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                    <div className="flex items-start gap-3 min-w-0 flex-1">
+                      <span className="flex h-11 w-11 sm:h-12 sm:w-12 shrink-0 items-center justify-center rounded-xl bg-amber-100 text-amber-900 font-extrabold text-lg sm:text-xl shadow-sm">
                         {lvl.levelCode}
                       </span>
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <CardTitle className="text-lg font-bold text-slate-900">
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <CardTitle className="text-base sm:text-lg font-bold text-slate-900 leading-snug">
                             {lvl.titleVi}
                           </CardTitle>
                           <Badge
                             variant={availability === "LIMITED" ? "warning" : "outline"}
-                            className="text-[10px]"
+                            className="text-[10px] shrink-0 whitespace-nowrap"
                             title={availability}
                           >
                             {availabilityLabel}
                           </Badge>
                         </div>
-                        <CardDescription className="text-xs mt-0.5">
+                        <CardDescription className="text-xs mt-1 leading-relaxed">
                           {lvl.descriptionVi}
                         </CardDescription>
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-4 text-xs text-slate-500 self-end sm:self-auto">
-                      <div className="flex items-center gap-1 font-medium">
+                    <div className="flex items-center gap-4 text-xs text-slate-500 shrink-0 sm:pt-1">
+                      <div className="flex items-center gap-1 font-medium whitespace-nowrap">
                         <Clock className="h-3.5 w-3.5 text-slate-400" />
                         <span>Ước tính: {lvl.estimatedStudyHours} giờ</span>
                       </div>

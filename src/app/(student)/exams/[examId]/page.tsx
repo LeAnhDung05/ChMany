@@ -8,7 +8,7 @@ import { browserCatalogClient } from "@/lib/db/browser-catalog-client";
 import { browserLearningClient } from "@/lib/db/browser-learning-client";
 import { ConflictError } from "@/lib/db/persistence-errors";
 import { ExamAttempt, Examination, QuestionBankItem } from "@/types";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -44,6 +44,25 @@ import {
   SPEAKING_RUBRIC_CRITERIA,
   WRITING_RUBRIC_CRITERIA,
 } from "@/lib/exams/exam-blueprints";
+
+const formatExamFrameworkLabel = (framework: string): string => {
+  switch (framework.toLowerCase()) {
+    case "hsk_legacy":
+      return "HSK 2.0";
+    case "hsk_3_0":
+      return "HSK 3.0";
+    case "tocfl":
+      return "TOCFL";
+    case "goethe":
+      return "Goethe";
+    case "telc":
+      return "telc";
+    case "osd":
+      return "ÖSD";
+    default:
+      return framework.toUpperCase();
+  }
+};
 
 export default function ExamTakingPage() {
   const params = useParams();
@@ -385,12 +404,7 @@ export default function ExamTakingPage() {
           <div className="bg-slate-900 text-white p-6 space-y-2">
             <div className="flex flex-wrap items-center gap-2">
               <Badge className="bg-primary text-white text-[11px]">
-                {exam.examFramework === "hsk_legacy"
-                  ? "HSK 2.0"
-                  : exam.examFramework === "hsk_3_0"
-                    ? "HSK 3.0"
-                    : exam.examFramework.toUpperCase()}{" "}
-                • {exam.levelCode}
+                {formatExamFrameworkLabel(exam.examFramework)} • {exam.levelCode}
               </Badge>
               {exam.examCode && (
                 <Badge variant="outline" className="text-[11px] font-mono border-slate-600 text-slate-200">
@@ -447,10 +461,12 @@ export default function ExamTakingPage() {
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
-              <Link href="/exams">
-                <Button variant="outline" size="sm" className="text-xs">
-                  Quay lại danh mục đề thi
-                </Button>
+              <Link
+                href="/exams"
+                className={buttonVariants({ variant: "outline", size: "sm", className: "text-xs gap-1.5" })}
+              >
+                <ArrowLeft className="h-3.5 w-3.5" />
+                <span>Quay lại danh mục đề thi</span>
               </Link>
               <Button
                 size="sm"
@@ -471,12 +487,24 @@ export default function ExamTakingPage() {
   return (
     <div className="flex flex-col min-h-[calc(100vh-4rem)] bg-slate-100/70 -m-4 sm:-m-6 lg:-m-8">
       {/* 1. TOP AUTHORITATIVE TIMER & HEADER BAR */}
-      <header className="sticky top-0 z-40 bg-slate-900 text-white px-4 sm:px-8 py-3 flex items-center justify-between shadow-md">
-        <div className="flex items-center gap-3">
-          <Badge className="bg-primary hover:bg-primary text-white text-[10px]">
-            {exam.examFramework.toUpperCase()} • {exam.levelCode}
+      <header className="sticky top-0 z-40 bg-slate-900 text-white px-4 sm:px-8 py-3 flex items-center justify-between gap-3 shadow-md">
+        <div className="flex items-center gap-2.5 min-w-0">
+          <button
+            type="button"
+            onClick={async () => {
+              await flushAutosave(answersRef.current).catch(() => {});
+              router.push("/exams");
+            }}
+            className="inline-flex items-center gap-1 rounded-lg border border-slate-700 bg-slate-800/80 px-2.5 py-1.5 text-xs font-semibold text-slate-200 hover:bg-slate-700 hover:text-white transition-colors shrink-0"
+            title="Lưu nháp và quay lại danh sách đề thi"
+          >
+            <ArrowLeft className="h-3.5 w-3.5" />
+            <span className="hidden sm:inline">Thoát</span>
+          </button>
+          <Badge className="bg-primary hover:bg-primary text-white text-[10px] shrink-0">
+            {formatExamFrameworkLabel(exam.examFramework)} • {exam.levelCode}
           </Badge>
-          <span className="font-bold text-sm tracking-tight hidden sm:inline-block">
+          <span className="font-bold text-sm tracking-tight hidden md:inline-block truncate">
             {exam.title}
           </span>
         </div>

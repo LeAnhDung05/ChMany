@@ -9,6 +9,7 @@ interface AuthState {
   activeLanguage: "de" | "zh";
   isLoading: boolean;
   isLoggingOut: boolean;
+  authChecked: boolean;
   setUser: (user: Profile | null) => void;
   setEnrollments: (enrollments: UserLanguageEnrollment[]) => void;
   setActiveLanguage: (lang: "de" | "zh") => void;
@@ -23,8 +24,10 @@ interface AuthState {
     language?: "de" | "zh";
   }) => Promise<Profile | null>;
   logout: () => Promise<void>;
-  checkAuth: () => Promise<void>;
+  checkAuth: (options?: { force?: boolean }) => Promise<void>;
 }
+
+let inFlightAuthCheck: Promise<void> | null = null;
 
 export const useAuthStore = create<AuthState>()(
   persist(
@@ -34,6 +37,7 @@ export const useAuthStore = create<AuthState>()(
       activeLanguage: "de",
       isLoading: false,
       isLoggingOut: false,
+      authChecked: false,
 
       setUser: (user) => set({ user }),
       setEnrollments: (enrollments) => set({ enrollments }),
@@ -70,6 +74,7 @@ export const useAuthStore = create<AuthState>()(
             user: data.user,
             enrollments: data.enrollments || [],
             isLoading: false,
+            authChecked: true,
           });
 
           return data.user;
@@ -102,6 +107,7 @@ export const useAuthStore = create<AuthState>()(
             enrollments: data.enrollments || [],
             activeLanguage: targetLang,
             isLoading: false,
+            authChecked: true,
           });
 
           return data.user;
@@ -137,23 +143,38 @@ export const useAuthStore = create<AuthState>()(
           }
         } catch {}
 
-        set({ user: null, enrollments: [], isLoggingOut: false });
+        set({ user: null, enrollments: [], isLoggingOut: false, authChecked: true });
       },
 
-      checkAuth: async () => {
-        try {
-          const res = await fetch("/api/auth/me");
-          if (res.ok) {
-            const data = await res.json();
-            if (data.authenticated && data.user) {
-              set({ user: data.user, enrollments: data.enrollments || [] });
-            } else {
-              set({ user: null, enrollments: [] });
-            }
-          }
-        } catch {
-          set({ user: null, enrollments: [] });
+      checkAuth: async (options) => {
+        if (!options?.force && get().authChecked) {
+          return;
         }
+        if (inFlightAuthCheck) {
+          return inFlightAuthCheck;
+        }
+        inFlightAuthCheck = (async () => {
+          try {
+            const res = await fetch("/api/auth/me", { cache: "no-store" });
+            if (res.ok) {
+              const data = await res.json();
+              if (data.authenticated && data.user) {
+                set({
+                  user: data.user,
+                  enrollments: data.enrollments || [],
+                  authChecked: true,
+                });
+                return;
+              }
+            }
+            set({ user: null, enrollments: [], authChecked: true });
+          } catch {
+            set({ user: null, enrollments: [], authChecked: true });
+          } finally {
+            inFlightAuthCheck = null;
+          }
+        })();
+        return inFlightAuthCheck;
       },
     }),
     {

@@ -5,17 +5,21 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { useAuthStore } from "@/stores/auth-store";
 import { isPublicGuestLearningPath } from "@/lib/auth/public-learning-routes";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { Lock, LogIn, Sparkles, UserPlus } from "lucide-react";
 
 export function StudentAuthGate({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
   const router = useRouter();
-  const { user, isLoggingOut, checkAuth } = useAuthStore();
-  const [checked, setChecked] = useState(false);
+  const { user, isLoggingOut, authChecked, checkAuth } = useAuthStore();
+  const [checked, setChecked] = useState(authChecked);
 
   useEffect(() => {
+    if (authChecked) {
+      setChecked(true);
+      return;
+    }
     let active = true;
     checkAuth()
       .catch(() => {})
@@ -25,7 +29,7 @@ export function StudentAuthGate({ children }: { children: React.ReactNode }) {
     return () => {
       active = false;
     };
-  }, [checkAuth]);
+  }, [authChecked, checkAuth]);
 
   const queryString = searchParams.toString();
   const nextPath = queryString ? `${pathname}?${queryString}` : pathname;
@@ -63,34 +67,36 @@ export function StudentAuthGate({ children }: { children: React.ReactNode }) {
     );
   }
 
-  if (!user && isGuestAllowed) {
+  if (isGuestAllowed) {
     return (
       <>
-        <div className="border-b border-indigo-100 bg-indigo-50/80 px-4 py-2 text-xs text-indigo-950">
-          <div className="mx-auto max-w-6xl flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <Sparkles className="h-3.5 w-3.5 text-primary shrink-0" />
-              <span>
-                Bạn đang xem chế độ <strong>Học thử &amp; Khám phá</strong> — đăng ký miễn phí để lưu tiến độ, ôn tập từ vựng SRS và làm đề thi thử.
-              </span>
-            </div>
-            <div className="flex items-center gap-2">
-              <Link
-                href={`/login?next=${encodeURIComponent(nextPath || "/")}`}
-                className="font-bold text-primary hover:underline"
-              >
-                Đăng nhập
-              </Link>
-              <span className="text-indigo-300">·</span>
-              <Link
-                href="/register"
-                className="rounded-md bg-primary px-2.5 py-1 text-[11px] font-bold text-white hover:bg-primary/90"
-              >
-                Đăng ký miễn phí
-              </Link>
+        {checked && !user && (
+          <div className="border-b border-indigo-100 bg-indigo-50/80 px-4 py-2 text-xs text-indigo-950">
+            <div className="mx-auto max-w-6xl flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Sparkles className="h-3.5 w-3.5 text-primary shrink-0" />
+                <span>
+                  Bạn đang xem chế độ <strong>Học thử &amp; Khám phá</strong> — đăng ký miễn phí để lưu tiến độ, ôn tập từ vựng SRS và làm đề thi thử.
+                </span>
+              </div>
+              <div className="flex items-center gap-2">
+                <Link
+                  href={`/login?next=${encodeURIComponent(nextPath || "/")}`}
+                  className="font-bold text-primary hover:underline"
+                >
+                  Đăng nhập
+                </Link>
+                <span className="text-indigo-300">·</span>
+                <Link
+                  href="/register"
+                  className="rounded-md bg-primary px-2.5 py-1 text-[11px] font-bold text-white hover:bg-primary/90"
+                >
+                  Đăng ký miễn phí
+                </Link>
+              </div>
             </div>
           </div>
-        </div>
+        )}
         {children}
       </>
     );
@@ -113,18 +119,17 @@ export function StudentAuthGate({ children }: { children: React.ReactNode }) {
           <div className="flex flex-col sm:flex-row gap-2.5 pt-1">
             <Link
               href={`/login?reason=auth_required&next=${encodeURIComponent(nextPath || "/dashboard")}`}
-              className="flex-1"
+              className={buttonVariants({ className: "flex-1 w-full text-xs font-bold gap-1.5" })}
             >
-              <Button className="w-full text-xs font-bold gap-1.5">
-                <LogIn className="h-3.5 w-3.5" />
-                <span>Đăng nhập</span>
-              </Button>
+              <LogIn className="h-3.5 w-3.5" />
+              <span>Đăng nhập</span>
             </Link>
-            <Link href="/register" className="flex-1">
-              <Button variant="outline" className="w-full text-xs font-bold gap-1.5">
-                <UserPlus className="h-3.5 w-3.5" />
-                <span>Đăng ký miễn phí</span>
-              </Button>
+            <Link
+              href="/register"
+              className={buttonVariants({ variant: "outline", className: "flex-1 w-full text-xs font-bold gap-1.5" })}
+            >
+              <UserPlus className="h-3.5 w-3.5" />
+              <span>Đăng ký miễn phí</span>
             </Link>
           </div>
         </div>

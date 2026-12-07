@@ -81,7 +81,7 @@ export const SEED_LESSONS_CORE: Lesson[] = [
   {
     id: "lesson_de_articles",
     unitId: "unit_de_2",
-    titleVi: "Bài 2: Der, Die, Das - Bí quyết làm chủ giống danh từ",
+    titleVi: "Bài 1: Der, Die, Das - Bí quyết làm chủ giống danh từ",
     estimatedMinutes: 25,
     orderIndex: 1,
     isPublished: true,
@@ -178,7 +178,7 @@ export const SEED_LESSONS_CORE: Lesson[] = [
   {
     id: "lesson_de_essen",
     unitId: "unit_de_3",
-    titleVi: "Bài 3: Im Supermarkt & Restaurant (Đi siêu thị & Gọi món)",
+    titleVi: "Bài 1: Im Supermarkt & Restaurant (Đi siêu thị & Gọi món)",
     estimatedMinutes: 25,
     orderIndex: 1,
     isPublished: true,
@@ -259,7 +259,7 @@ export const SEED_LESSONS_CORE: Lesson[] = [
   {
     id: "lesson_de_uhrzeit",
     unitId: "unit_de_4",
-    titleVi: "Bài 4: Wie viel Uhr ist es? (Hỏi giờ & Lên lịch hẹn)",
+    titleVi: "Bài 1: Wie viel Uhr ist es? (Hỏi giờ & Lên lịch hẹn)",
     estimatedMinutes: 25,
     orderIndex: 1,
     isPublished: true,
@@ -339,7 +339,7 @@ export const SEED_LESSONS_CORE: Lesson[] = [
   {
     id: "lesson_de_wohnen",
     unitId: "unit_de_5",
-    titleVi: "Bài 5: Mein Zuhause & Giới từ 2 cách (Wechselpräpositionen)",
+    titleVi: "Bài 1: Mein Zuhause & Giới từ 2 cách (Wechselpräpositionen)",
     estimatedMinutes: 30,
     orderIndex: 1,
     isPublished: true,
@@ -413,7 +413,7 @@ export const SEED_LESSONS_CORE: Lesson[] = [
   {
     id: "lesson_de_gesundheit",
     unitId: "unit_de_6",
-    titleVi: "Bài 6: Beim Arzt (Đi khám bệnh & Lời khuyên sức khỏe)",
+    titleVi: "Bài 1: Beim Arzt (Đi khám bệnh & Lời khuyên sức khỏe)",
     estimatedMinutes: 25,
     orderIndex: 1,
     isPublished: true,
@@ -483,7 +483,7 @@ export const SEED_LESSONS_CORE: Lesson[] = [
   {
     id: "lesson_de_perfekt",
     unitId: "unit_de_7",
-    titleVi: "Bài 7: Was hast du gemacht? (Thì quá khứ hoàn thành Perfekt)",
+    titleVi: "Bài 1: Was hast du gemacht? (Thì quá khứ hoàn thành Perfekt)",
     estimatedMinutes: 30,
     orderIndex: 1,
     isPublished: true,
@@ -558,7 +558,7 @@ export const SEED_LESSONS_CORE: Lesson[] = [
   {
     id: "lesson_de_weil",
     unitId: "unit_de_8",
-    titleVi: "Bài 8: Im Büro & Mệnh đề chỉ nguyên nhân với weil",
+    titleVi: "Bài 1: Im Büro & Mệnh đề chỉ nguyên nhân với weil",
     estimatedMinutes: 25,
     orderIndex: 1,
     isPublished: true,
@@ -699,7 +699,7 @@ export const SEED_LESSONS_CORE: Lesson[] = [
   {
     id: "lesson_zh_family",
     unitId: "unit_zh_2",
-    titleVi: "Bài 2: Wǒ de jiā (Gia đình tôi & Trợ từ sở hữu 的)",
+    titleVi: "Bài 1: Wǒ de jiā (Gia đình tôi & Trợ từ sở hữu 的)",
     estimatedMinutes: 25,
     orderIndex: 1,
     isPublished: true,
@@ -770,7 +770,7 @@ export const SEED_LESSONS_CORE: Lesson[] = [
   {
     id: "lesson_zh_restaurant",
     unitId: "unit_zh_3",
-    titleVi: "Bài 3: Zài fànguǎn (Tại nhà hàng & Đặt món với 想/要)",
+    titleVi: "Bài 1: Zài fànguǎn (Tại nhà hàng & Đặt món với 想/要)",
     estimatedMinutes: 25,
     orderIndex: 1,
     isPublished: true,
@@ -830,7 +830,7 @@ export const SEED_LESSONS_CORE: Lesson[] = [
   {
     id: "lesson_zh_comparison",
     unitId: "unit_zh_4",
-    titleVi: "Bài 4: Bǐyù jù (Cấu trúc câu so sánh chữ 比 & Sức khỏe)",
+    titleVi: "Bài 1: Bǐyù jù (Cấu trúc câu so sánh chữ 比 & Sức khỏe)",
     estimatedMinutes: 25,
     orderIndex: 1,
     isPublished: true,
@@ -972,7 +972,7 @@ export const SEED_LESSONS_CORE: Lesson[] = [
   {
     id: "lesson_zh_tocfl_market",
     unitId: "unit_zh_6",
-    titleVi: "Bài 2: Zài yèshì (Tại chợ đêm & Thưởng thức Trà sữa trân châu)",
+    titleVi: "Bài 1: Zài yèshì (Tại chợ đêm & Thưởng thức Trà sữa trân châu)",
     estimatedMinutes: 25,
     orderIndex: 1,
     isPublished: true,

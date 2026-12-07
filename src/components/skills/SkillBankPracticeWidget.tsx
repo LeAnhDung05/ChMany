@@ -48,6 +48,11 @@ export function SkillBankPracticeWidget({
   const [totalBankCount, setTotalBankCount] = useState<number>(0);
   const [loadingTasks, setLoadingTasks] = useState<boolean>(true);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [retryNonce, setRetryNonce] = useState<number>(0);
+
+  useEffect(() => {
+    setSelectedLevel("all");
+  }, [language]);
 
   const [currentIdx, setCurrentIdx] = useState(0);
   const [responses, setResponses] = useState<Record<string, string>>({});
@@ -104,7 +109,7 @@ export function SkillBankPracticeWidget({
       });
 
     return () => controller.abort();
-  }, [language, skill, selectedLevel]);
+  }, [language, skill, selectedLevel, retryNonce]);
 
   const levelOptions = useMemo(() => {
     if (language === "de") {
@@ -118,9 +123,16 @@ export function SkillBankPracticeWidget({
       <Card
         className="border-indigo-200/80 shadow-sm bg-white"
         data-testid={`skill-bank-widget-${skill}`}
+        aria-busy="true"
       >
-        <CardContent className="p-6 text-xs text-slate-500">
-          Đang tải ngân hàng nhiệm vụ chuyên sâu...
+        <CardContent className="p-5 space-y-3">
+          <div className="flex items-center justify-between">
+            <div className="h-4 w-48 rounded bg-slate-100 animate-pulse" />
+            <div className="h-7 w-28 rounded-lg bg-slate-100 animate-pulse" />
+          </div>
+          <div className="h-2 w-full rounded-full bg-slate-100 animate-pulse" />
+          <div className="h-20 w-full rounded-xl bg-slate-50 animate-pulse" />
+          <p className="text-[11px] text-slate-400">Đang tải ngân hàng nhiệm vụ chuyên sâu...</p>
         </CardContent>
       </Card>
     );
@@ -132,13 +144,46 @@ export function SkillBankPracticeWidget({
         className="border-amber-200 shadow-sm bg-amber-50/60"
         data-testid={`skill-bank-widget-${skill}`}
       >
-        <CardContent className="p-5 text-xs text-amber-900">{loadError}</CardContent>
+        <CardContent className="p-5 flex flex-wrap items-center justify-between gap-3 text-xs text-amber-900">
+          <span>{loadError}</span>
+          <Button
+            type="button"
+            size="sm"
+            variant="outline"
+            className="h-7 text-xs bg-white"
+            onClick={() => setRetryNonce((n) => n + 1)}
+          >
+            Thử tải lại
+          </Button>
+        </CardContent>
       </Card>
     );
   }
 
   const currentTask = tasks[currentIdx] ?? tasks[0];
-  if (!currentTask) return null;
+  if (!currentTask) {
+    return (
+      <Card
+        className="border-slate-200 shadow-sm bg-white"
+        data-testid={`skill-bank-widget-${skill}`}
+      >
+        <CardContent className="p-5 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-600">
+          <span>Chưa có nhiệm vụ chuyên sâu cho bộ lọc cấp độ &ldquo;{selectedLevel}&rdquo;.</span>
+          {selectedLevel !== "all" && (
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              className="h-7 text-xs"
+              onClick={() => setSelectedLevel("all")}
+            >
+              Xem tất cả cấp độ
+            </Button>
+          )}
+        </CardContent>
+      </Card>
+    );
+  }
 
   const completedCount = Object.keys(checkedResults).length;
   const correctCount = tasks.filter((t) => checkedResults[t.id]?.isCorrect).length;
@@ -432,7 +477,57 @@ export function SkillBankPracticeWidget({
             })}
           </div>
         ) : (
-          <div className="space-y-2">
+          <div className="space-y-2.5">
+            {Array.isArray(currentTask.options) && currentTask.options.length > 0 && (
+              <div className="rounded-xl border border-indigo-100 bg-indigo-50/50 p-3 space-y-2">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[11px] font-bold text-indigo-900">
+                    Các từ / cụm từ cần sắp xếp (bấm để ghép vào câu):
+                  </span>
+                  {currentResponse.length > 0 && !isCurrentSubmitted && (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setResponses((prev) => ({ ...prev, [currentTask.id]: "" }))
+                      }
+                      className="text-[11px] font-semibold text-indigo-700 hover:underline"
+                    >
+                      Xóa nháp
+                    </button>
+                  )}
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {currentTask.options.map((chunk, chunkIdx) => {
+                    const isUsed = currentResponse.includes(chunk);
+                    return (
+                      <button
+                        key={`${chunk}_${chunkIdx}`}
+                        type="button"
+                        disabled={isCurrentSubmitted}
+                        onClick={() =>
+                          setResponses((prev) => {
+                            const existing = prev[currentTask.id] || "";
+                            const joiner =
+                              existing.length === 0 || language === "zh" ? "" : " ";
+                            return {
+                              ...prev,
+                              [currentTask.id]: `${existing}${joiner}${chunk}`,
+                            };
+                          })
+                        }
+                        className={`rounded-lg border px-2.5 py-1.5 text-xs font-semibold transition-all ${
+                          isUsed
+                            ? "border-indigo-300 bg-indigo-100 text-indigo-900"
+                            : "border-slate-200 bg-white text-slate-800 hover:border-primary hover:text-primary shadow-xs"
+                        }`}
+                      >
+                        {chunk}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
             <textarea
               rows={4}
               placeholder={
@@ -446,21 +541,23 @@ export function SkillBankPracticeWidget({
               }
               className="w-full rounded-xl border border-slate-200 bg-white p-3 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-primary"
             />
-            <div className="rounded-xl border border-slate-200 bg-slate-50 p-3 space-y-1.5">
-              <p className="text-[11px] font-bold text-slate-700">
-                Rubric tự đánh giá ({skill === "writing" ? "Viết" : "Nói"}):
-              </p>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-1 text-[11px] text-slate-600">
-                {(skill === "writing" ? WRITING_RUBRIC_CRITERIA : SPEAKING_RUBRIC_CRITERIA).map(
-                  (r) => (
-                    <span key={r.key}>• {r.criterionVi} ({r.maxPoints}đ)</span>
-                  )
-                )}
+            <details className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2">
+              <summary className="cursor-pointer text-[11px] font-bold text-slate-700 select-none">
+                Xem tiêu chí tự đánh giá ({skill === "writing" ? "Viết" : "Nói"})
+              </summary>
+              <div className="mt-2 space-y-1.5">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-1 text-[11px] text-slate-600">
+                  {(skill === "writing" ? WRITING_RUBRIC_CRITERIA : SPEAKING_RUBRIC_CRITERIA).map(
+                    (r) => (
+                      <span key={r.key}>• {r.criterionVi} ({r.maxPoints}đ)</span>
+                    )
+                  )}
+                </div>
+                <p className="text-[10px] text-amber-800 pt-1 border-t border-slate-200">
+                  {AI_EVALUATION_DISCLAIMER_VI}
+                </p>
               </div>
-              <p className="text-[10px] text-amber-800 pt-1 border-t border-slate-200">
-                {AI_EVALUATION_DISCLAIMER_VI}
-              </p>
-            </div>
+            </details>
           </div>
         )}
 

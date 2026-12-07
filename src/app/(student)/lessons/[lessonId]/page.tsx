@@ -88,7 +88,7 @@ export default function LessonDetailPage() {
   const params = useParams();
   const router = useRouter();
   const lessonId = params.lessonId as string;
-  const { user, activeLanguage } = useAuthStore();
+  const { user, activeLanguage, setActiveLanguage } = useAuthStore();
 
   const [lesson, setLesson] = useState<Lesson | null>(null);
   const [prevLessonId, setPrevLessonId] = useState<string | null>(null);
@@ -250,6 +250,9 @@ export default function LessonDetailPage() {
     if (data && fetched) {
       if (fetched.course) {
         setParentCourseId(fetched.course.id);
+        if (fetched.course.languageCode === "de" || fetched.course.languageCode === "zh") {
+          setActiveLanguage(fetched.course.languageCode);
+        }
       }
       const allCourseLessons = fetched.siblingLessons ?? [];
       const currentIndex = allCourseLessons.findIndex((l) => l.id === lessonId);
@@ -264,6 +267,9 @@ export default function LessonDetailPage() {
         setNextLessonId(null);
       }
     }
+
+    // Render lesson immediately once catalog content resolves; sync learner progress asynchronously
+    setLoading(false);
 
     if (user && studentDataReadiness.durablePersistence) {
       setPersistenceStatus({
@@ -297,9 +303,7 @@ export default function LessonDetailPage() {
         if (savedNotes) setNotes(savedNotes);
       } catch {}
     }
-
-    setLoading(false);
-  }, [lessonId, user]);
+  }, [lessonId, user, setActiveLanguage]);
 
   useEffect(() => {
     void loadLessonAndProgress();
@@ -509,7 +513,9 @@ export default function LessonDetailPage() {
     );
   }
 
-  const completedBlocksCount = visibleBlocks.filter((b) => completedBlockIds[b.id]).length;
+  const completedBlocksCount = isCompleted
+    ? visibleBlocks.length
+    : visibleBlocks.filter((b) => completedBlockIds[b.id]).length;
   const blockProgressPercent = isCompleted
     ? 100
     : visibleBlocks.length > 0

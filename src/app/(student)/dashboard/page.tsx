@@ -23,7 +23,7 @@ import {
 import { TodayLearningPanel } from "@/components/learning-loop/TodayLearningPanel";
 import { UserAvatar } from "@/components/shared/UserAvatar";
 import { AudioPronounceButton } from "@/components/ui/audio-pronounce-button";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
@@ -527,37 +527,30 @@ export default function StudentDashboardPage() {
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5 self-start lg:self-auto">
-            <div className="flex lg:hidden items-center rounded-xl border border-slate-200 bg-slate-50 p-1">
-              <button
-                type="button"
-                onClick={() => setActiveLanguage("de")}
-                className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-all ${
-                  isGerman ? "bg-amber-600 text-white shadow-2xs" : "text-slate-600 hover:text-slate-900"
-                }`}
-              >
-                <span>🇩🇪</span>
-                <span>Tiếng Đức</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setActiveLanguage("zh")}
-                className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-all ${
-                  !isGerman ? "bg-red-600 text-white shadow-2xs" : "text-slate-600 hover:text-slate-900"
-                }`}
-              >
-                <span>🇨🇳</span>
-                <span>Tiếng Trung</span>
-              </button>
+            <div className="flex flex-wrap items-center gap-2.5 self-start lg:self-auto">
+              <div className="flex lg:hidden items-center rounded-xl border border-slate-200 bg-slate-50 p-1">
+                <button
+                  type="button"
+                  onClick={() => setActiveLanguage("de")}
+                  className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-all ${
+                    isGerman ? "bg-amber-600 text-white shadow-2xs" : "text-slate-600 hover:text-slate-900"
+                  }`}
+                >
+                  <span>🇩🇪</span>
+                  <span>Tiếng Đức</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setActiveLanguage("zh")}
+                  className={`flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold whitespace-nowrap transition-all ${
+                    !isGerman ? "bg-red-600 text-white shadow-2xs" : "text-slate-600 hover:text-slate-900"
+                  }`}
+                >
+                  <span>🇨🇳</span>
+                  <span>Tiếng Trung</span>
+                </button>
+              </div>
             </div>
-
-            <Link href={nextLessonInfo.href}>
-              <Button size="sm" className="gap-1.5 text-xs font-bold h-9 px-4">
-                <PlayCircle className="h-4 w-4" />
-                <span>Tiếp tục học</span>
-              </Button>
-            </Link>
-          </div>
         </div>
 
         {/* F. REAL STATISTICS STRIP */}
@@ -643,11 +636,12 @@ export default function StudentDashboardPage() {
               </p>
             </div>
           </div>
-          <Link href={`/beginner?lang=${activeLanguage}`} className="shrink-0">
-            <Button size="sm" className="gap-1.5 text-xs font-bold">
-              <span>Mở Lộ Trình Từ Số 0</span>
-              <ArrowRight className="h-3.5 w-3.5" />
-            </Button>
+          <Link
+            href={`/beginner?lang=${activeLanguage}`}
+            className={buttonVariants({ size: "sm", className: "shrink-0 gap-1.5 text-xs font-bold" })}
+          >
+            <span>Mở Lộ Trình Từ Số 0</span>
+            <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </div>
       )}
@@ -689,12 +683,13 @@ export default function StudentDashboardPage() {
                     </span>
                   </div>
                 </div>
-                <Link href={nextLessonInfo.href} className="shrink-0">
-                  <Button className="gap-2 text-xs font-bold px-5">
-                    <PlayCircle className="h-4 w-4" />
-                    <span>Vào bài học ngay</span>
-                    <ArrowRight className="h-3.5 w-3.5" />
-                  </Button>
+                <Link
+                  href={nextLessonInfo.href}
+                  className={buttonVariants({ className: "shrink-0 gap-2 text-xs font-bold px-5" })}
+                >
+                  <PlayCircle className="h-4 w-4" />
+                  <span>Vào bài học ngay</span>
+                  <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
               </div>
 
@@ -712,7 +707,9 @@ export default function StudentDashboardPage() {
 
               <div className="flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
                 <Link href={`/courses?lang=${activeLanguage}`} className="text-slate-600 hover:text-primary font-semibold">
-                  Xem toàn bộ {courses.length} khóa học {isGerman ? "Tiếng Đức" : "Tiếng Trung"} →
+                  {courses.length > 0
+                    ? `Xem toàn bộ ${courses.length} khóa học ${isGerman ? "Tiếng Đức" : "Tiếng Trung"} →`
+                    : `Xem danh mục khóa học ${isGerman ? "Tiếng Đức" : "Tiếng Trung"} →`}
                 </Link>
                 <Link href={`/practice?lang=${activeLanguage}`} className="text-primary hover:underline font-bold">
                   Mở Trung tâm Luyện tập (10 dạng bài) →
@@ -732,10 +729,11 @@ export default function StudentDashboardPage() {
                   Nghe phát âm, lưu vào sổ từ cá nhân hoặc luyện ngay bằng thẻ SRS SM-2.
                 </CardDescription>
               </div>
-              <Link href={`/vocabulary?lang=${activeLanguage}`}>
-                <Button variant="outline" size="sm" className="text-xs h-8 font-semibold">
-                  Luyện tập SRS →
-                </Button>
+              <Link
+                href={`/vocabulary?lang=${activeLanguage}`}
+                className={buttonVariants({ variant: "outline", size: "sm", className: "text-xs h-8 font-semibold" })}
+              >
+                Luyện tập SRS →
               </Link>
             </CardHeader>
             <CardContent className="p-5 grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -1030,13 +1028,29 @@ export default function StudentDashboardPage() {
         </div>
       </div>
 
-      {/* Phase 3 Real 4-Skill Readiness & Recommendations */}
-      <LearnerAnalyticsPanel
-        language={activeLanguage}
-        summary={summary}
-        dueSrsCount={srsQueue.length}
-        compact
-      />
+      {/* Phase 3 Real 4-Skill Readiness & Recommendations (Collapsible to reduce Dashboard vertical clutter) */}
+      <details className="rounded-2xl border border-slate-200 bg-white shadow-2xs group">
+        <summary className="cursor-pointer list-none px-5 py-4 flex items-center justify-between gap-3 text-xs font-bold text-slate-800 hover:bg-slate-50/70 rounded-2xl transition-colors">
+          <div className="flex items-center gap-2">
+            <Award className="h-4 w-4 text-primary shrink-0" />
+            <span>Phân tích năng lực 4 kỹ năng &amp; gợi ý luyện tập ({isGerman ? "Tiếng Đức" : "Tiếng Trung"})</span>
+          </div>
+          <span className="text-[11px] font-semibold text-primary group-open:hidden">
+            Mở rộng phân tích ↓
+          </span>
+          <span className="text-[11px] font-semibold text-slate-500 hidden group-open:inline">
+            Thu gọn ↑
+          </span>
+        </summary>
+        <div className="px-5 pb-5 pt-1 border-t border-slate-100">
+          <LearnerAnalyticsPanel
+            language={activeLanguage}
+            summary={summary}
+            dueSrsCount={srsQueue.length}
+            compact
+          />
+        </div>
+      </details>
     </div>
   );
 }

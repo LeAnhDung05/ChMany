@@ -13,7 +13,7 @@ import {
   BookOpen,
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { UpgradeModal } from "@/components/subscription/UpgradeModal";
 import { useAuthStore } from "@/stores/auth-store";
@@ -147,11 +147,12 @@ export function PricingClient() {
                 </li>
               ))}
             </ul>
-            <Link href={user ? "/courses" : "/register"} className="block">
-              <Button variant="outline" className="w-full font-bold gap-2">
-                <BookOpen className="h-4 w-4" />
-                <span>{user ? "Tiếp tục học miễn phí" : "Đăng ký tài khoản miễn phí"}</span>
-              </Button>
+            <Link
+              href={user ? "/courses" : "/register"}
+              className={buttonVariants({ variant: "outline", className: "w-full font-bold gap-2" })}
+            >
+              <BookOpen className="h-4 w-4" />
+              <span>{user ? "Tiếp tục học miễn phí" : "Đăng ký tài khoản miễn phí"}</span>
             </Link>
           </CardContent>
         </Card>

@@ -6,7 +6,7 @@ import { useSearchParams } from "next/navigation";
 import { useRouteLanguage } from "@/hooks/use-route-language";
 import { browserCatalogClient } from "@/lib/db/browser-catalog-client";
 import { Course } from "@/types";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import {
@@ -265,16 +265,18 @@ export default function CoursesPage() {
           </div>
 
           {/* Program Framework Selector */}
-          <div className="flex items-center gap-1.5 flex-wrap">
+          <div className="flex items-center gap-1.5 flex-wrap w-full sm:w-auto">
             <span className="text-xs font-semibold text-slate-500 mr-1">Chương trình:</span>
             <select
               data-testid="filter-framework"
               aria-label="Chọn chương trình học"
               value={selectedFramework}
               onChange={(e) => setSelectedFramework(e.target.value)}
-              className="h-8 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-700"
+              className="h-9 max-w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 leading-tight"
             >
-              <option value="all">Tất cả chương trình ({coursesData.length})</option>
+              <option value="all">
+                {loading ? "Đang tải chương trình..." : `Tất cả chương trình (${coursesData.length})`}
+              </option>
               {selectedLanguage !== "zh" && (
                 <option value="cefr">🇩🇪 CEFR (Start Deutsch / telc A1–B2)</option>
               )}
@@ -291,41 +293,41 @@ export default function CoursesPage() {
 
         {/* Row 2: Publication Status Filter Tabs */}
         <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-1.5">
             <button
               data-testid="filter-status-all"
               onClick={() => setStatusFilter("all")}
-              className={`px-3 py-1 rounded-lg text-xs font-semibold transition-all ${
+              className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all ${
                 statusFilter === "all"
                   ? "bg-slate-900 text-white shadow-sm"
                   : "bg-slate-100 text-slate-600 hover:bg-slate-200"
               }`}
             >
-              Tất cả trạng thái ({totalCount})
+              Tất cả ({totalCount})
             </button>
             <button
               data-testid="filter-status-published"
               onClick={() => setStatusFilter("published")}
-              className={`flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold transition-all ${
+              className={`flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all ${
                 statusFilter === "published"
                   ? "bg-emerald-700 text-white shadow-sm"
                   : "bg-emerald-50 text-emerald-800 hover:bg-emerald-100 border border-emerald-200"
               }`}
             >
-              <CheckCircle2 className="h-3.5 w-3.5" />
+              <CheckCircle2 className="h-3.5 w-3.5 shrink-0" />
               <span>Đã phát hành ({publishedCount})</span>
             </button>
             <button
               data-testid="filter-status-preview"
               onClick={() => setStatusFilter("preview")}
-              className={`flex items-center gap-1.5 px-3 py-1 rounded-lg text-xs font-semibold transition-all ${
+              className={`flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold whitespace-nowrap transition-all ${
                 statusFilter === "preview"
                   ? "bg-amber-700 text-white shadow-sm"
                   : "bg-amber-50 text-amber-900 hover:bg-amber-100 border border-amber-200"
               }`}
             >
-              <Clock className="h-3.5 w-3.5" />
-              <span>Bản xem trước · Thẩm định ({previewCount})</span>
+              <Clock className="h-3.5 w-3.5 shrink-0" />
+              <span>Xem trước ({previewCount})</span>
             </button>
           </div>
 
@@ -499,13 +501,14 @@ export default function CoursesPage() {
                         </span>
                       </span>
 
-                      <Link href={`/courses/${course.id}`}>
-                        <Button size="sm" className="gap-1.5 text-xs font-semibold">
-                          <span>
-                            {course.isPublished ? "Vào học ngay" : "Mở bài học"}
-                          </span>
-                          <ArrowRight className="h-3.5 w-3.5" />
-                        </Button>
+                      <Link
+                        href={`/courses/${course.id}`}
+                        className={buttonVariants({ size: "sm", className: "gap-1.5 text-xs font-semibold" })}
+                      >
+                        <span>
+                          {course.isPublished ? "Vào học ngay" : "Mở bài học"}
+                        </span>
+                        <ArrowRight className="h-3.5 w-3.5" />
                       </Link>
                     </div>
                   </CardContent>

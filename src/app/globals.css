@@ -79,6 +79,9 @@
     @apply bg-background text-foreground;
     font-family: var(--font-be-vietnam-pro), var(--font-inter), "Be Vietnam Pro", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", "Source Han Sans SC", "Noto Sans SC", "PingFang TC", "Microsoft JhengHei", "Helvetica Neue", Arial, sans-serif;
   }
+  select {
+    line-height: 1.25;
+  }
 }
 
 /* Specific optimization for Chinese characters (HSK & TOCFL) */

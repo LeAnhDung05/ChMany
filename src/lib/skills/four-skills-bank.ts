@@ -16,6 +16,22 @@ function stableHash(input: string): number {
   return Math.abs(h);
 }
 
+function shuffleDeterministic(items: string[], seed: string): string[] {
+  const arr = [...items];
+  if (arr.length <= 1) return arr;
+  let state = stableHash(seed) || 1;
+  for (let i = arr.length - 1; i > 0; i--) {
+    state = (Math.imul(state, 1664525) + 1013904223) >>> 0;
+    const j = state % (i + 1);
+    [arr[i], arr[j]] = [arr[j], arr[i]];
+  }
+  if (arr.every((v, idx) => v === items[idx])) {
+    const first = arr.shift()!;
+    arr.push(first);
+  }
+  return arr;
+}
+
 /**
  * Builds a rich, strictly language-separated 4-Skill Question Bank (>= 10 items per skill
  * for BOTH German and Chinese) sourced directly from verified ChMany curriculum lessons,
@@ -46,6 +62,11 @@ export function getFourSkillBank(
         q.questionType === "audio_choice" ||
         q.questionType === "reading_comprehension");
 
+    const isReorder =
+      q.questionType === "sentence_order" &&
+      Array.isArray(q.options) &&
+      q.options.length >= 2;
+
     pushUnique({
       id: `bank_q_${q.id}`,
       languageCode: language,
@@ -54,9 +75,13 @@ export function getFourSkillBank(
       topicLabel: q.tags?.[0] || `${language === "de" ? "CEFR" : "HSK/TOCFL"} ${q.levelCode}`,
       taskKind: isMcq ? "mcq" : "open_response",
       promptVi: q.promptVi,
-      passageText: skill === "reading" ? q.passageText : undefined,
+      passageText: skill === "reading" || skill === "writing" ? q.passageText : undefined,
       audioTranscript: skill === "listening" ? q.passageText || q.promptVi : undefined,
-      options: isMcq ? (q.options as string[]) : undefined,
+      options: isMcq
+        ? (q.options as string[])
+        : isReorder
+          ? shuffleDeterministic(q.options as string[], q.id)
+          : undefined,
       correctAnswer: Array.isArray(q.correctAnswer)
         ? q.correctAnswer.join(language === "zh" ? "" : " ")
         : String(q.correctAnswer),

@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { siteConfig } from "@/config/site";
 import { useAuthStore } from "@/stores/auth-store";
 import { useRouteLanguage } from "@/hooks/use-route-language";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import {
   DropdownMenu,
@@ -39,7 +39,7 @@ import { isUserLifetimePro, isUserPro } from "@/lib/subscription";
 
 export function Navbar() {
   const pathname = usePathname();
-  const { user: rawUser, logout } = useAuthStore();
+  const { user: rawUser, authChecked, checkAuth, logout } = useAuthStore();
   const { activeLanguage, setActiveLanguage } = useRouteLanguage();
   const [mounted, setMounted] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -47,7 +47,8 @@ export function Navbar() {
 
   useEffect(() => {
     setMounted(true);
-  }, []);
+    void checkAuth();
+  }, [checkAuth]);
 
   const user = mounted ? rawUser : null;
 
@@ -323,15 +324,17 @@ export function Navbar() {
                   <span>{isLifetimeProUser ? "Pro Vĩnh Viễn" : "Toàn quyền"}</span>
                 </Badge>
               ) : (
-                <Link href="/pricing" className="hidden sm:inline-flex shrink-0">
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    className="h-8 border-amber-300 bg-amber-50/90 hover:bg-amber-100 text-amber-900 font-extrabold text-xs px-2.5 rounded-full gap-1 shadow-sm"
-                  >
-                    <Crown className="h-3.5 w-3.5 text-amber-600" />
-                    <span>Nâng cấp 259k</span>
-                  </Button>
+                <Link
+                  href="/pricing"
+                  className={buttonVariants({
+                    size: "sm",
+                    variant: "outline",
+                    className:
+                      "hidden sm:inline-flex h-8 border-amber-300 bg-amber-50/90 hover:bg-amber-100 text-amber-900 font-extrabold text-xs px-2.5 rounded-full gap-1 shadow-sm shrink-0",
+                  })}
+                >
+                  <Crown className="h-3.5 w-3.5 text-amber-600" />
+                  <span>Nâng cấp 259k</span>
                 </Link>
               )}
 
@@ -521,24 +524,31 @@ export function Navbar() {
                 </DropdownMenuContent>
               </DropdownMenu>
             </div>
+          ) : mounted && !authChecked ? (
+            <div className="flex items-center gap-2" aria-hidden="true">
+              <div className="h-8 w-20 rounded-lg bg-slate-100 animate-pulse" />
+              <div className="h-8 w-20 rounded-lg bg-slate-100 animate-pulse" />
+            </div>
           ) : (
             <div className="flex items-center gap-2">
-              <Link href="/login">
-                <Button
-                  variant="ghost"
-                  size="sm"
-                  className="text-xs font-semibold h-8 px-3 text-slate-700 hover:text-primary"
-                >
-                  Đăng nhập
-                </Button>
+              <Link
+                href="/login"
+                className={buttonVariants({
+                  variant: "ghost",
+                  size: "sm",
+                  className: "text-xs font-semibold h-8 px-3 text-slate-700 hover:text-primary",
+                })}
+              >
+                Đăng nhập
               </Link>
-              <Link href="/register">
-                <Button
-                  size="sm"
-                  className="text-xs font-bold h-8 px-3.5 shadow-sm bg-primary hover:bg-primary/90 text-white rounded-lg"
-                >
-                  Đăng ký
-                </Button>
+              <Link
+                href="/register"
+                className={buttonVariants({
+                  size: "sm",
+                  className: "text-xs font-bold h-8 px-3.5 shadow-sm bg-primary hover:bg-primary/90 text-white rounded-lg",
+                })}
+              >
+                Đăng ký
               </Link>
             </div>
           )}
@@ -600,7 +610,7 @@ export function Navbar() {
                 href="/learn"
                 onClick={() => setMobileMenuOpen(false)}
                 className={`py-2 px-3 rounded-lg font-semibold transition-colors ${
-                  pathname.startsWith("/learn") ? "bg-primary/10 text-primary font-bold" : "text-slate-700 hover:bg-slate-50"
+                  pathname === "/learn" || pathname.startsWith("/learn/") ? "bg-primary/10 text-primary font-bold" : "text-slate-700 hover:bg-slate-50"
                 }`}
               >
                 Lộ trình học tổng quan

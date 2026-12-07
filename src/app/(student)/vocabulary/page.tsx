@@ -37,6 +37,7 @@ import { playSpeech } from "@/lib/speech";
 import { AudioPronounceButton } from "@/components/ui/audio-pronounce-button";
 import { VocabularyDetailDialog } from "@/components/vocabulary/VocabularyDetailDialog";
 import {
+  buildMeaningHint,
   DIFFICULTY_BADGE_STYLES,
   DIFFICULTY_SHORT_VI,
   formatPartOfSpeechVi,
@@ -592,7 +593,7 @@ export default function VocabularyPage() {
                 setSelectedLevelCode(event.target.value);
                 setVisibleLimit(36);
               }}
-              className="h-8 rounded-lg border border-slate-200 bg-white px-2 text-xs"
+              className="h-9 max-w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs leading-tight"
             >
               <option value="">Tất cả cấp độ (A1–B2)</option>
               <option value="A1">A1 - Mới bắt đầu</option>
@@ -614,7 +615,7 @@ export default function VocabularyPage() {
                   setVisibleLimit(36);
                   setChineseScript(getChineseScriptForFramework(framework));
                 }}
-                className="h-8 rounded-lg border border-slate-200 bg-white px-2 text-xs"
+                className="h-9 max-w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs leading-tight"
               >
                 <option value="hsk_3_0">HSK 3.0 (Chuẩn CTI)</option>
                 <option value="hsk_legacy">HSK Legacy 2.0</option>
@@ -627,7 +628,7 @@ export default function VocabularyPage() {
                   setSelectedLevelCode(event.target.value);
                   setVisibleLimit(36);
                 }}
-                className="h-8 rounded-lg border border-slate-200 bg-white px-2 text-xs"
+                className="h-9 max-w-full rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs leading-tight"
               >
                 <option value="">Tất cả cấp độ</option>
                 {(selectedFramework === "hsk_3_0"
@@ -905,30 +906,7 @@ export default function VocabularyPage() {
                               )}
                             </div>
                             <p className="text-slate-700 leading-relaxed">
-                              {(() => {
-                                const primary = (currentReview.vocabulary?.translationVi || "").split(/[/,;]/)[0].trim();
-                                const wordCount = primary.split(/\s+/).filter(Boolean).length;
-                                const firstChar = primary.charAt(0).toUpperCase();
-
-                                if (meaningHintStage === 0) {
-                                  return `Cụm gồm ${wordCount} từ tiếng Việt · Bắt đầu bằng chữ "${firstChar}..."`;
-                                } else if (meaningHintStage === 1) {
-                                  const masked = primary
-                                    .split(/\s+/)
-                                    .filter(Boolean)
-                                    .map((w) => (w[0] ? w[0].toUpperCase() + "_".repeat(Math.max(1, w.length - 1)) : ""))
-                                    .join(" ");
-                                  return `Cấu trúc: ${masked}${currentReview.vocabulary?.exampleTranslationVi
-                                      ? ` (Ngữ cảnh: "${currentReview.vocabulary.exampleTranslationVi}")`
-                                      : ""
-                                    }`;
-                                } else {
-                                  return `Gợi ý chi tiết: Bắt đầu bằng "${primary.slice(0, 3)}..."${currentReview.vocabulary?.exampleSentence
-                                      ? ` · Câu ví dụ: "${currentReview.vocabulary.exampleSentence}"`
-                                      : ""
-                                    }`;
-                                }
-                              })()}
+                              {buildMeaningHint(currentReview.vocabulary, meaningHintStage)}
                             </p>
                           </div>
 
@@ -1279,10 +1257,12 @@ export default function VocabularyPage() {
                       </div>
                     )}
 
-                    <p className="text-xs text-slate-400 mt-4 flex items-center justify-center gap-1">
-                      <RotateCcw className="h-3 w-3" />
-                      <span>Nhấp để lật xem đáp án</span>
-                    </p>
+                    {(flashcardMode === "word_to_meaning" || flashcardMode === "audio_to_word") && (
+                      <p className="text-xs text-slate-400 mt-4 flex items-center justify-center gap-1">
+                        <RotateCcw className="h-3 w-3" />
+                        <span>Nhấp vào thẻ để lật xem đáp án</span>
+                      </p>
+                    )}
                   </div>
                 ) : (
                   // BACK OF CARD

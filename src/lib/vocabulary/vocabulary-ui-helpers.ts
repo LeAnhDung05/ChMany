@@ -132,3 +132,59 @@ export const DIFFICULTY_SHORT_VI: Record<VocabularyDifficultyTier, string> = {
   hard: "Khó",
   advanced: "Nâng cao",
 };
+
+const GENERIC_VI_PREFIXES = new Set([
+  "người",
+  "cái",
+  "con",
+  "sự",
+  "việc",
+  "một",
+  "từ",
+  "bài",
+]);
+
+/**
+ * Generates a progressive, natural Vietnamese meaning hint for SRS flashcards
+ * instead of mechanical "Bắt đầu bằng chữ 'N...'" hints on generic classifiers.
+ */
+export function buildMeaningHint(
+  item: VocabularyItem | undefined | null,
+  stage: number
+): string {
+  const rawMeaning = (item?.translationVi || "").trim();
+  const primary = rawMeaning.split(/[/,;]/)[0]?.trim() || rawMeaning;
+  const words = primary.split(/\s+/).filter(Boolean);
+  const posLabel = formatPartOfSpeechVi(item?.partOfSpeech);
+  const topicLabel = item?.topic ? `Chủ đề: ${item.topic}` : null;
+
+  if (stage <= 0) {
+    const parts: string[] = [];
+    if (posLabel) parts.push(posLabel);
+    if (topicLabel) parts.push(topicLabel);
+    if (words.length > 0) {
+      parts.push(`Nghĩa tiếng Việt gồm ${words.length} tiếng`);
+    }
+    const meaningfulWord =
+      words.length > 1 && GENERIC_VI_PREFIXES.has(words[0].toLowerCase())
+        ? words[1]
+        : words[0];
+    if (meaningfulWord && meaningfulWord.length >= 2) {
+      parts.push(`Từ khóa chính bắt đầu bằng "${meaningfulWord.charAt(0).toUpperCase()}..."`);
+    }
+    return parts.join(" · ") || "Nhớ lại ngữ cảnh sử dụng của từ này.";
+  }
+
+  if (stage === 1) {
+    const masked = words
+      .map((w) => (w[0] ? w[0].toUpperCase() + "_".repeat(Math.max(1, w.length - 1)) : ""))
+      .join(" ");
+    const context = item?.exampleTranslationVi
+      ? ` · Ngữ cảnh: "${item.exampleTranslationVi}"`
+      : "";
+    return `Khung nghĩa: ${masked}${context}`;
+  }
+
+  const reveal = primary.slice(0, Math.max(2, Math.ceil(primary.length * 0.55)));
+  return `Gợi ý sát đáp án: "${reveal}..."`;
+}

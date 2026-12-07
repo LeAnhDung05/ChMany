@@ -21,7 +21,7 @@ const MOBILE_NAV_ITEMS = [
     href: "/courses",
     label: "Học bài",
     icon: GraduationCap,
-    matchPrefix: ["/courses", "/lessons", "/learn", "/beginner"],
+    matchPrefix: ["/courses", "/lessons", "/learn", "/learning-loop", "/beginner"],
   },
   {
     href: "/vocabulary",
@@ -33,7 +33,16 @@ const MOBILE_NAV_ITEMS = [
     href: "/practice",
     label: "Luyện tập",
     icon: Zap,
-    matchPrefix: ["/practice", "/speed-quiz", "/shadowing", "/speaking", "/writing", "/gamezone"],
+    matchPrefix: [
+      "/practice",
+      "/listening",
+      "/reading",
+      "/speed-quiz",
+      "/shadowing",
+      "/speaking",
+      "/writing",
+      "/gamezone",
+    ],
   },
   {
     href: "/exams",
@@ -58,7 +67,9 @@ export function MobileBottomNav() {
       <div className="mx-auto grid max-w-md grid-cols-5 gap-1">
         {MOBILE_NAV_ITEMS.map((item) => {
           const Icon = item.icon;
-          const isActive = item.matchPrefix.some((prefix) => pathname.startsWith(prefix));
+          const isActive = item.matchPrefix.some(
+            (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
+          );
           return (
             <Link
               key={item.href}
