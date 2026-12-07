@@ -24,6 +24,8 @@ interface LearnerAnalyticsPanelProps {
   summary: LearningSummaryResponse | null;
   dueSrsCount?: number;
   compact?: boolean;
+  /** Optional preloaded skill logs from parent (e.g. Dashboard) to prevent duplicate network fetches. */
+  preloadedSkillLogs?: SkillPracticeLogRecord[];
 }
 
 export function LearnerAnalyticsPanel({
@@ -31,10 +33,12 @@ export function LearnerAnalyticsPanel({
   summary,
   dueSrsCount = 0,
   compact = false,
+  preloadedSkillLogs,
 }: LearnerAnalyticsPanelProps) {
-  const [skillLogs, setSkillLogs] = useState<SkillPracticeLogRecord[]>([]);
+  const [fetchedSkillLogs, setFetchedSkillLogs] = useState<SkillPracticeLogRecord[]>([]);
 
   useEffect(() => {
+    if (preloadedSkillLogs !== undefined) return;
     let active = true;
     async function loadLogs() {
       try {
@@ -42,7 +46,7 @@ export function LearnerAnalyticsPanel({
         if (!res.ok) return;
         const json = await res.json();
         if (active && Array.isArray(json.logs)) {
-          setSkillLogs(json.logs);
+          setFetchedSkillLogs(json.logs);
         }
       } catch {
         // Fallback gracefully to exam results only
@@ -52,7 +56,9 @@ export function LearnerAnalyticsPanel({
     return () => {
       active = false;
     };
-  }, [language]);
+  }, [language, preloadedSkillLogs]);
+
+  const skillLogs = preloadedSkillLogs ?? fetchedSkillLogs;
 
   const report = useMemo(
     () =>
