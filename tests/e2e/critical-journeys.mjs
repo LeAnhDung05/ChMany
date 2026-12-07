@@ -27,7 +27,7 @@ async function run() {
       },
     },
     {
-      name: "German and Chinese learning hubs stay separated",
+      name: "German and Chinese public learning hubs stay separated for guests",
       fn: async () => {
         await page.goto(`${BASE_URL}/learn/german`, { waitUntil: "networkidle" });
         const deH1 = await page.locator("h1").first().innerText();
@@ -39,38 +39,49 @@ async function run() {
       },
     },
     {
-      name: "Courses, Vocabulary, Grammar, and Exams pages load via server catalog APIs",
+      name: "Public courses, learning resources, and guest trial lessons load cleanly",
       fn: async () => {
         for (const [route, pattern] of [
           ["/courses", /Khóa Học/i],
-          ["/vocabulary?lang=de", /Từ Vựng/i],
-          ["/grammar?lang=de", /Ngữ Pháp/i],
-          ["/exams?lang=de", /Đề Thi/i],
+          ["/learning-resources", /Tài Liệu|Học Liệu/i],
+          ["/lessons/lesson_de_hello", /Hallo|Chào/i],
+          ["/lessons/lesson_zh_pinyin", /Pinyin|Thanh/i],
         ]) {
           await page.goto(`${BASE_URL}${route}`, { waitUntil: "networkidle" });
-          const heading = await page.locator("h1").first().innerText();
-          assert.match(heading, pattern, `Unexpected heading on ${route}: ${heading}`);
+          const bodyText = await page.locator("body").innerText();
+          assert.match(bodyText, pattern, `Unexpected content on ${route}`);
         }
       },
     },
     {
-      name: "Admin portal blocks unauthenticated users",
+      name: "Auth-gated learner & admin portals redirect unauthenticated visitors to /login",
       fn: async () => {
-        await page.goto(`${BASE_URL}/admin/dashboard`, { waitUntil: "networkidle" });
-        const url = page.url();
-        const body = await page.locator("body").innerText();
-        assert.ok(
-          url.includes("/login") || /Đăng nhập|Quản Trị/i.test(body),
-          `Expected login redirect or admin gate, got URL=${url}`
-        );
+        for (const route of ["/dashboard", "/vocabulary", "/exams", "/admin/dashboard"]) {
+          await page.goto(`${BASE_URL}${route}`, { waitUntil: "networkidle" });
+          const url = page.url();
+          assert.ok(
+            url.includes("/login"),
+            `Expected /login redirect for ${route}, got URL=${url}`
+          );
+        }
       },
     },
     {
       name: "Registration requires explicit terms agreement",
       fn: async () => {
         await page.goto(`${BASE_URL}/register`, { waitUntil: "networkidle" });
-        const checked = await page.locator('input[type="checkbox"]').first().isChecked();
-        assert.equal(checked, false, "Terms checkbox must default to unchecked");
+        const checkbox = page.locator('input[type="checkbox"]').first();
+        assert.equal(await checkbox.isChecked(), false, "Terms checkbox must default to unchecked");
+        assert.equal(await checkbox.getAttribute("required"), "", "Terms checkbox must be required");
+      },
+    },
+    {
+      name: "Unknown routes display branded Vietnamese 404 page",
+      fn: async () => {
+        const res = await page.goto(`${BASE_URL}/khong-ton-tai-e2e-check`, { waitUntil: "networkidle" });
+        assert.equal(res?.status(), 404);
+        const body = await page.locator("body").innerText();
+        assert.match(body, /404|Không tìm thấy/i);
       },
     },
   ];

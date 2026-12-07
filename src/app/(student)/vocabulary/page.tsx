@@ -4,7 +4,6 @@ import { useEffect, useState, useRef, useMemo, useCallback } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useAuthStore } from "@/stores/auth-store";
-import { siteConfig } from "@/config/site";
 import { useRouteLanguage } from "@/hooks/use-route-language";
 import { browserCatalogClient } from "@/lib/db/browser-catalog-client";
 import { browserLearningClient } from "@/lib/db/browser-learning-client";
@@ -34,14 +33,16 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
 import { playSpeech } from "@/lib/speech";
 import { AudioPronounceButton } from "@/components/ui/audio-pronounce-button";
+import { VocabularyDetailDialog } from "@/components/vocabulary/VocabularyDetailDialog";
+import {
+  DIFFICULTY_BADGE_STYLES,
+  DIFFICULTY_SHORT_VI,
+  formatPartOfSpeechVi,
+  getDisplayPronunciation,
+  maskVocabularyInSentence,
+} from "@/lib/vocabulary/vocabulary-ui-helpers";
 import { isUserPro } from "@/lib/subscription";
 import { getChineseScriptForFramework, resolveVocabularyRouteSelection } from "@/lib/vocabulary-routing";
 import {
@@ -58,117 +59,7 @@ import {
   CheckCircle2,
   XCircle,
   Bookmark,
-  FileText,
 } from "lucide-react";
-
-function escapeRegExp(str: string): string {
-  return str.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
-
-function getDisplayPronunciation(item?: VocabularyItem | null): string | undefined {
-  if (!item) return undefined;
-  if (item.languageCode === "de") {
-    return item.pronunciationIpa || item.pronunciation || undefined;
-  }
-  return item.zhPinyin || item.pronunciation || undefined;
-}
-
-function formatPartOfSpeechVi(pos?: string): string | null {
-  if (!pos) return null;
-  const raw = pos.trim();
-  const lower = raw.toLowerCase();
-  const map: Record<string, string> = {
-    noun: "Danh từ",
-    verb: "Động từ",
-    adjective: "Tính từ",
-    adverb: "Trạng từ",
-    phrase: "Cụm từ",
-    pronoun: "Đại từ",
-    preposition: "Giới từ",
-    conjunction: "Liên từ",
-    number: "Số từ",
-    "名": "Danh từ (名)",
-    "动": "Động từ (动)",
-    "形": "Tính từ (形)",
-    "副": "Phó từ (副)",
-    "助": "Trợ từ (助)",
-    "数": "Số từ (数)",
-    "量": "Lượng từ (量)",
-    "代": "Đại từ (代)",
-    "介": "Giới từ (介)",
-    "连": "Liên từ (连)",
-    "叹": "Thán từ (叹)",
-  };
-  return map[lower] || map[raw] || raw;
-}
-
-function maskVocabularyInSentence(
-  sentence: string,
-  item: VocabularyItem,
-  chineseScript: "simplified" | "traditional"
-): string {
-  if (!sentence) return "";
-  const candidates: string[] = [];
-
-  if (item.languageCode === "zh") {
-    const preferred =
-      chineseScript === "traditional"
-        ? [item.zhTraditional, item.zhSimplified, item.word]
-        : [item.zhSimplified, item.zhTraditional, item.word];
-    for (const c of preferred) {
-      if (c && c.trim()) candidates.push(c.trim());
-    }
-  } else {
-    const rawWord = item.word.trim();
-    const stripped = rawWord.replace(/^(der|die|das)\s+/i, "").trim();
-    if (rawWord) candidates.push(rawWord);
-    if (item.lemma?.trim()) candidates.push(item.lemma.trim());
-    if (stripped) candidates.push(stripped);
-    // Also handle German plural form or verb stem (e.g. "lernen" -> "lernt", "wohnen" -> "wohnt")
-    if (item.dePlural && !item.dePlural.startsWith("(")) {
-      const strippedPlural = item.dePlural
-        .replace(/\s*\(.*\)$/, "")
-        .replace(/^die\s+/i, "")
-        .trim();
-      if (strippedPlural) candidates.push(strippedPlural);
-    }
-    if (item.partOfSpeech === "verb" && stripped.length >= 4) {
-      const stem = stripped.replace(/(en|n)$/i, "");
-      if (stem.length >= 3) candidates.push(stem);
-    }
-  }
-
-  // Deduplicate & match longest candidates first
-  const unique = Array.from(new Set(candidates)).sort((a, b) => b.length - a.length);
-  for (const cand of unique) {
-    if (item.languageCode === "de" && item.partOfSpeech === "verb" && cand.length >= 3 && !cand.includes(" ")) {
-      const verbRe = new RegExp(`\\b${escapeRegExp(cand)}[a-zäöüß]*\\b`, "gi");
-      if (verbRe.test(sentence)) {
-        return sentence.replace(verbRe, "_____");
-      }
-    }
-    const exactRe = new RegExp(escapeRegExp(cand), "gi");
-    if (exactRe.test(sentence)) {
-      return sentence.replace(exactRe, "_____");
-    }
-  }
-
-  return `${sentence}  [ _____ ]`;
-}
-
-const DIFFICULTY_BADGE_STYLES: Record<VocabularyDifficultyTier, string> = {
-  easy: "bg-emerald-50 text-emerald-700 border-emerald-200",
-  medium: "bg-sky-50 text-sky-700 border-sky-200",
-  hard: "bg-amber-50 text-amber-800 border-amber-200",
-  advanced: "bg-purple-50 text-purple-800 border-purple-200",
-};
-
-const DIFFICULTY_SHORT_VI: Record<VocabularyDifficultyTier, string> = {
-  easy: "Dễ",
-  medium: "Trung bình",
-  hard: "Khó",
-  advanced: "Nâng cao",
-};
 
 export default function VocabularyPage() {
   const { user } = useAuthStore();
@@ -1943,281 +1834,16 @@ export default function VocabularyPage() {
       </Tabs>
 
       {/* RICH WORD DETAIL MODAL / DRAWER */}
-      <Dialog open={Boolean(selectedDetailItem)} onOpenChange={(open) => !open && setSelectedDetailItem(null)}>
-        <DialogContent className="max-w-lg">
-          <DialogHeader>
-            <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                {selectedDetailItem?.deArticle && (
-                  <Badge
-                    className={`text-xs px-2 py-0.5 uppercase font-extrabold ${selectedDetailItem.deArticle === "der"
-                        ? "bg-blue-100 text-blue-800 border-blue-300"
-                        : selectedDetailItem.deArticle === "die"
-                          ? "bg-rose-100 text-rose-800 border-rose-300"
-                          : "bg-emerald-100 text-emerald-800 border-emerald-300"
-                      }`}
-                  >
-                    {selectedDetailItem.deArticle} (Giống {selectedDetailItem.deArticle === "der" ? "Đực" : selectedDetailItem.deArticle === "die" ? "Cái" : "Trung"})
-                  </Badge>
-                )}
-                <DialogTitle className="text-2xl font-bold text-slate-900">
-                  {activeLanguage === "zh"
-                    ? (chineseScript === "traditional"
-                      ? selectedDetailItem?.zhTraditional || selectedDetailItem?.word
-                      : selectedDetailItem?.zhSimplified || selectedDetailItem?.word)
-                    : selectedDetailItem?.word}
-                </DialogTitle>
-                <AudioPronounceButton
-                  text={
-                    activeLanguage === "zh"
-                      ? chineseScript === "traditional"
-                        ? selectedDetailItem?.zhTraditional || selectedDetailItem?.word || ""
-                        : selectedDetailItem?.zhSimplified || selectedDetailItem?.word || ""
-                      : selectedDetailItem?.word || ""
-                  }
-                  language={activeLanguage}
-                  variant={chineseScript === "traditional" ? "taiwan" : "standard"}
-                  size="sm"
-                />
-              </div>
-              <div className="flex items-center gap-1.5">
-                {formatPartOfSpeechVi(selectedDetailItem?.partOfSpeech) && (
-                  <Badge variant="secondary" className="text-[11px]">
-                    {formatPartOfSpeechVi(selectedDetailItem?.partOfSpeech)}
-                  </Badge>
-                )}
-                <Badge variant="outline" className="text-xs">
-                  {selectedDetailItem?.levelCode}
-                </Badge>
-              </div>
-            </div>
-            {getDisplayPronunciation(selectedDetailItem) && (
-              <p className="text-sm font-mono text-slate-500">
-                {selectedDetailItem?.languageCode === "de" ? "IPA: " : "Pinyin: "}
-                {getDisplayPronunciation(selectedDetailItem)}
-              </p>
-            )}
-            {selectedDetailItem?.languageCode === "zh" &&
-              selectedDetailItem.zhSimplified &&
-              selectedDetailItem.zhTraditional &&
-              selectedDetailItem.zhSimplified !== selectedDetailItem.zhTraditional && (
-                <p className="text-xs text-slate-500">
-                  Giản thể: <span className="font-semibold text-slate-800">{selectedDetailItem.zhSimplified}</span>
-                  {" · "}
-                  Phồn thể: <span className="font-semibold text-slate-800">{selectedDetailItem.zhTraditional}</span>
-                </p>
-              )}
-          </DialogHeader>
-
-          <div className="space-y-4 py-2 text-xs">
-            <div className="p-3 bg-primary/5 rounded-xl border border-primary/20">
-              <span className="text-[10px] uppercase font-bold text-slate-400 block mb-0.5">Nghĩa tiếng Việt</span>
-              <p className="text-base font-bold text-primary">{selectedDetailItem?.translationVi}</p>
-            </div>
-
-            {selectedDetailItem?.dePlural && (
-              <div className="flex items-center justify-between p-2.5 bg-slate-50 rounded-lg">
-                <span className="text-slate-500 font-medium">Dạng số nhiều:</span>
-                <span className="font-bold text-slate-800">{selectedDetailItem.dePlural}</span>
-              </div>
-            )}
-
-            {selectedDetailItem?.deVerbForms && (
-              <div className="p-3 bg-indigo-50/50 rounded-xl border border-indigo-100 space-y-1.5">
-                <span className="text-[10px] uppercase font-bold text-indigo-800 block">
-                  Biến đổi động từ tiếng Đức (Konjugation &amp; Perfekt)
-                </span>
-                <div className="grid grid-cols-2 gap-2 text-xs">
-                  {selectedDetailItem.deVerbForms.present3rd && (
-                    <div>
-                      <span className="text-slate-500">Hiện tại (er/sie): </span>
-                      <span className="font-bold text-slate-900">{selectedDetailItem.deVerbForms.present3rd}</span>
-                    </div>
-                  )}
-                  {selectedDetailItem.deVerbForms.preterite && (
-                    <div>
-                      <span className="text-slate-500">Präteritum: </span>
-                      <span className="font-bold text-slate-900">{selectedDetailItem.deVerbForms.preterite}</span>
-                    </div>
-                  )}
-                  {selectedDetailItem.deVerbForms.partizip2 && (
-                    <div>
-                      <span className="text-slate-500">Partizip II: </span>
-                      <span className="font-bold text-primary">
-                        {selectedDetailItem.deVerbForms.auxiliary ? `${selectedDetailItem.deVerbForms.auxiliary} ` : ""}
-                        {selectedDetailItem.deVerbForms.partizip2}
-                      </span>
-                    </div>
-                  )}
-                  {selectedDetailItem.deVerbForms.prepositionCase && (
-                    <div>
-                      <span className="text-slate-500">Giới từ &amp; Cách: </span>
-                      <span className="font-bold text-slate-900">{selectedDetailItem.deVerbForms.prepositionCase}</span>
-                    </div>
-                  )}
-                </div>
-              </div>
-            )}
-
-            {selectedDetailItem?.zhClassifier && (
-              <div className="flex items-center justify-between p-2.5 bg-red-50/50 border border-red-100 rounded-lg">
-                <span className="text-slate-600 font-medium">Lượng từ đi kèm (量词):</span>
-                <span className="font-bold text-red-800">{selectedDetailItem.zhClassifier}</span>
-              </div>
-            )}
-
-            {selectedDetailItem?.deCollocation && (
-              <div className="p-2.5 bg-slate-50 rounded-lg space-y-1">
-                <span className="text-slate-500 font-medium block">Cụm từ thông dụng (Collocation):</span>
-                <span className="font-semibold text-slate-800">{selectedDetailItem.deCollocation}</span>
-              </div>
-            )}
-
-            {selectedDetailItem?.relatedWords &&
-              ((selectedDetailItem.relatedWords.synonyms?.length ?? 0) > 0 ||
-                (selectedDetailItem.relatedWords.antonyms?.length ?? 0) > 0 ||
-                (selectedDetailItem.relatedWords.collocations?.length ?? 0) > 0) && (
-                <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-1.5">
-                  <span className="text-[10px] uppercase font-bold text-slate-500 block">
-                    Mạng từ liên quan
-                  </span>
-                  {selectedDetailItem.relatedWords.synonyms && selectedDetailItem.relatedWords.synonyms.length > 0 && (
-                    <p>
-                      <span className="text-slate-500">Đồng nghĩa: </span>
-                      <span className="font-semibold text-slate-800">
-                        {selectedDetailItem.relatedWords.synonyms.join(", ")}
-                      </span>
-                    </p>
-                  )}
-                  {selectedDetailItem.relatedWords.antonyms && selectedDetailItem.relatedWords.antonyms.length > 0 && (
-                    <p>
-                      <span className="text-slate-500">Trái nghĩa: </span>
-                      <span className="font-semibold text-slate-800">
-                        {selectedDetailItem.relatedWords.antonyms.join(", ")}
-                      </span>
-                    </p>
-                  )}
-                  {selectedDetailItem.relatedWords.collocations && selectedDetailItem.relatedWords.collocations.length > 0 && (
-                    <p>
-                      <span className="text-slate-500">Cụm hay dùng: </span>
-                      <span className="font-semibold text-slate-800">
-                        {selectedDetailItem.relatedWords.collocations.join(" · ")}
-                      </span>
-                    </p>
-                  )}
-                </div>
-              )}
-
-            {selectedDetailItem?.additionalMeanings &&
-              selectedDetailItem.additionalMeanings.length > 0 && (
-                <div className="p-3 bg-amber-50 rounded-xl border border-amber-200 space-y-1.5">
-                  <span className="text-[10px] uppercase font-bold text-amber-800 block">
-                    {selectedDetailItem.languageCode === "zh"
-                      ? "Đa âm tự (多音字) & Cách đọc theo ngữ cảnh"
-                      : "Nghĩa mở rộng & Ngữ cảnh sử dụng"}
-                  </span>
-                  <ul className="space-y-1 text-xs text-amber-950 list-disc pl-4">
-                    {selectedDetailItem.additionalMeanings.map((entry, idx) => (
-                      <li key={idx}>{entry}</li>
-                    ))}
-                  </ul>
-                </div>
-              )}
-
-            {selectedDetailItem?.exampleSentence && (
-              <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-1.5">
-                <span className="text-[10px] uppercase font-bold text-slate-400 block">Ví dụ minh họa ngữ cảnh</span>
-                <div className="flex items-start justify-between gap-2">
-                  <p className="text-xs font-semibold text-slate-900">{selectedDetailItem.exampleSentence}</p>
-                  <AudioPronounceButton
-                    text={selectedDetailItem.exampleSentence}
-                    language={activeLanguage}
-                    variant={chineseScript === "traditional" ? "taiwan" : "standard"}
-                    size="xs"
-                  />
-                </div>
-                {selectedDetailItem.zhExamplePinyin && (
-                  <p className="text-[11px] font-mono text-slate-500">
-                    {selectedDetailItem.zhExamplePinyin}
-                  </p>
-                )}
-                {selectedDetailItem.exampleTranslationVi && (
-                  <p className="text-xs text-slate-600">{selectedDetailItem.exampleTranslationVi}</p>
-                )}
-              </div>
-            )}
-
-            {/* Source Document & Provenance */}
-            <div className="p-3 bg-slate-100/70 rounded-xl text-[11px] space-y-1 text-slate-600 border border-slate-200">
-              <div className="flex items-center gap-1.5 font-bold text-slate-700">
-                <FileText className="h-3.5 w-3.5 text-primary" />
-                <span>Hồ sơ xuất xứ & Nguồn học liệu</span>
-              </div>
-              <p>
-                <span className="text-slate-400">Tài liệu: </span>
-                <span className="font-medium text-slate-800">
-                  {selectedDetailItem?.sourceDocId === "src_doc_german_5555_a1_b1"
-                    ? `Kho Từ Vựng Tiếng Đức CEFR A1–B1 Chuẩn Duden (${siteConfig.name})`
-                    : selectedDetailItem?.sourceDocId === "src_doc_phase1_german_b2"
-                      ? `Kho Từ Vựng Tiếng Đức CEFR B2 Mở Rộng Phase 1 (${siteConfig.name})`
-                      : selectedDetailItem?.sourceDocId === "src_doc_chinese_ctihsk_1_9"
-                        ? `Kho Từ Vựng Tiếng Trung HSK 3.0 Cấp 1–2 (${siteConfig.name})`
-                        : selectedDetailItem?.sourceDocId === "src_doc_phase1_chinese_hsk3_4"
-                          ? `Kho Từ Vựng Tiếng Trung HSK 3.0 Cấp 3–4 Phase 1 (${siteConfig.name})`
-                          : selectedDetailItem?.sourceDocId === "src_doc_chinese_tocfl_band_a"
-                            ? `Kho Từ Vựng Tiếng Trung Phồn Thể TOCFL Band A (${siteConfig.name})`
-                            : selectedDetailItem?.sourceDocId === "src_doc_phase1_chinese_tocfl_band_b"
-                              ? `Kho Từ Vựng Tiếng Trung Phồn Thể TOCFL Band B Phase 1 (${siteConfig.name})`
-                              : `Ngân Hàng Học Liệu Chuẩn ${siteConfig.name}`}
-                </span>
-              </p>
-              {selectedDetailItem?.zhZhuyin && (
-                <p>
-                  <span className="text-slate-400">Chú âm Zhuyin (Bopomofo): </span>
-                  <span className="font-semibold text-slate-800">{selectedDetailItem.zhZhuyin}</span>
-                </p>
-              )}
-              {selectedDetailItem?.sourcePage && (
-                <p>
-                  <span className="text-slate-400">Trang tài liệu gốc: </span>
-                  <span className="font-semibold text-slate-800">Trang {selectedDetailItem.sourcePage}</span>
-                  {selectedDetailItem.zhHskOrder && (
-                    <span> · Thứ tự chuẩn HSK #{selectedDetailItem.zhHskOrder}</span>
-                  )}
-                </p>
-              )}
-              {selectedDetailItem?.topic && (
-                <p>
-                  <span className="text-slate-400">Chủ đề phân loại: </span>
-                  <span className="font-medium text-slate-800">{selectedDetailItem.topic}</span>
-                </p>
-              )}
-            </div>
-
-            <div className="flex items-center justify-between gap-2 pt-2">
-              <Button
-                variant={selectedDetailItem && bookmarkedIds.has(selectedDetailItem.id) ? "default" : "outline"}
-                size="sm"
-                onClick={() => selectedDetailItem && toggleBookmark(selectedDetailItem.id)}
-                className="gap-1.5 text-xs font-semibold flex-1"
-              >
-                <Bookmark className="h-3.5 w-3.5" />
-                <span>{selectedDetailItem && bookmarkedIds.has(selectedDetailItem.id) ? "Đã lưu sổ tay" : "Lưu vào sổ tay"}</span>
-              </Button>
-
-              <Button
-                variant={selectedDetailItem && masteredIds.has(selectedDetailItem.id) ? "default" : "outline"}
-                size="sm"
-                onClick={() => selectedDetailItem && toggleMastered(selectedDetailItem.id)}
-                className="gap-1.5 text-xs font-semibold flex-1"
-              >
-                <CheckCircle2 className="h-3.5 w-3.5 text-emerald-600" />
-                <span>{selectedDetailItem && masteredIds.has(selectedDetailItem.id) ? "Đã thuộc" : "Đánh dấu đã thuộc"}</span>
-              </Button>
-            </div>
-          </div>
-        </DialogContent>
-      </Dialog>
+      <VocabularyDetailDialog
+        item={selectedDetailItem}
+        activeLanguage={activeLanguage}
+        chineseScript={chineseScript}
+        isBookmarked={Boolean(selectedDetailItem && bookmarkedIds.has(selectedDetailItem.id))}
+        isMastered={Boolean(selectedDetailItem && masteredIds.has(selectedDetailItem.id))}
+        onClose={() => setSelectedDetailItem(null)}
+        onToggleBookmark={toggleBookmark}
+        onToggleMastered={toggleMastered}
+      />
 
     </div>
   );

@@ -24,7 +24,18 @@ yarn-debug.log*
 yarn-error.log*
 
 # local env files
-.env*.local
+.env
+.env.*
+!.env.example
+
+# test artifacts & logs
+/playwright-report/
+/test-results/
+/.audit-screenshots/
+/.pnpm-store/
+*.log
+/tmp/
+supabase/.temp/
 
 # vercel
 .vercel
