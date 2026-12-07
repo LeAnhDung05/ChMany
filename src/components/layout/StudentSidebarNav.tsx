@@ -9,7 +9,7 @@ import {
   LayoutDashboard, GraduationCap, BookOpen, Sparkles, FileText, Headphones,
   BookMarked, PenTool, Mic, Award, History, BarChart3, Flame, User, Zap,
   Volume2, Compass, ListChecks, Wrench, Target, Trophy, type LucideIcon,
-  ChevronDown
+  ChevronDown,
 } from "lucide-react";
 
 const ICON_MAP: Record<string, LucideIcon> = {
@@ -46,20 +46,20 @@ export function StudentSidebarNav({ collapsed = false }: { collapsed?: boolean }
       {STUDENT_NAV_GROUPS.map((group, groupIndex) => {
         const isOpen = collapsed || !(closedGroups[group.title] ?? false);
         return (
-          <section key={group.title} className={cn(groupIndex > 0 && "border-t border-slate-100 pt-3")}>
+          <section key={group.title} className={cn(groupIndex > 0 && "border-t border-border/70 pt-3")}>
             {!collapsed && (
               <button
                 type="button"
                 aria-expanded={isOpen}
                 onClick={() => setClosedGroups((state) => ({ ...state, [group.title]: isOpen ? true : false }))}
-                className="mb-2 flex w-full items-center justify-between rounded-lg px-3 py-1 text-[10px] font-bold tracking-[0.13em] text-slate-400 hover:text-slate-700"
+                className="mb-1.5 flex w-full items-center justify-between rounded-xl px-3 py-1 text-[10px] font-bold tracking-[0.14em] text-muted-foreground/80 hover:text-foreground"
               >
                 <span>{group.title}</span>
                 <ChevronDown className={cn("h-3.5 w-3.5 transition-transform", !isOpen && "-rotate-90")} />
               </button>
             )}
             {isOpen && (
-              <ul className="space-y-1">
+              <ul className="space-y-0.5">
                 {group.hrefs.map((href) => {
                   const item = navByHref.get(href);
                   if (!item) return null;
@@ -73,15 +73,32 @@ export function StudentSidebarNav({ collapsed = false }: { collapsed?: boolean }
                         aria-label={collapsed ? item.title : undefined}
                         aria-current={active ? "page" : undefined}
                         className={cn(
-                          "group flex min-h-10 items-center rounded-xl text-sm transition-colors",
-                          collapsed ? "justify-center px-2" : "gap-3 px-3 py-2",
+                          "group flex min-h-9 items-center rounded-2xl text-[13px] transition-colors",
+                          collapsed ? "justify-center px-2 py-2" : "gap-2.5 px-3 py-2",
                           active
-                            ? "bg-primary/10 font-semibold text-primary ring-1 ring-primary/10"
-                            : "text-slate-600 hover:bg-slate-100 hover:text-slate-950"
+                            ? "bg-accent font-semibold text-primary"
+                            : "text-muted-foreground hover:bg-muted/80 hover:text-foreground"
                         )}
                       >
-                        <Icon className={cn("h-4 w-4 shrink-0", active ? "text-primary" : "text-slate-400 group-hover:text-slate-600")} />
-                        <span className={cn("min-w-0 flex-1 truncate", collapsed && "sr-only")}>{item.title}</span>
+                        <span
+                          className={cn(
+                            "flex h-6 w-6 shrink-0 items-center justify-center rounded-lg transition-colors",
+                            active
+                              ? "bg-primary/15 text-primary"
+                              : "text-muted-foreground/80 group-hover:text-foreground"
+                          )}
+                        >
+                          <Icon className="h-3.5 w-3.5" />
+                        </span>
+                        <span className={cn("min-w-0 flex-1 truncate", collapsed && "sr-only")}>
+                          {item.title}
+                        </span>
+                        {active && !collapsed && (
+                          <span
+                            aria-hidden="true"
+                            className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary"
+                          />
+                        )}
                       </Link>
                     </li>
                   );

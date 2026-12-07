@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useLearnerShellStore } from "@/stores/learner-shell-store";
 import type { Course, LanguageCode, Profile, VocabularyItem, VocabularyReview } from "@/types";
 import type { SkillPracticeLogRecord } from "@/app/api/skills/practice-log/route";
 import { browserCatalogClient, type CourseDetail } from "@/lib/db/browser-catalog-client";
@@ -208,6 +209,19 @@ export function useDashboardData({ user, activeLanguage }: UseDashboardDataParam
       resolvedSummary = learningResult.summaryData;
       setSrsQueue(learningResult.queue);
       setSummary(learningResult.summaryData);
+      if (learningResult.summaryData && user?.id) {
+        const totalCompletedAll = (
+          learningResult.summaryData.lessonProgressDetails ?? []
+        ).filter((d) => d.isCompleted).length;
+        useLearnerShellStore.getState().hydrateStats({
+          userId: user.id,
+          totalXp: learningResult.summaryData.totalXp ?? 0,
+          currentStreak: learningResult.summaryData.streak?.currentStreak ?? 0,
+          completedLessonsCount: totalCompletedAll,
+          dueSrsCount: learningResult.queue.length,
+          loaded: true,
+        });
+      }
       setBookmarkedIds(
         new Set(
           (learningResult.summaryData?.bookmarks ?? [])

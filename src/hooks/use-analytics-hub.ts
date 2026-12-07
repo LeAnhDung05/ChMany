@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useAuthStore } from "@/stores/auth-store";
+import { useLearnerShellStore } from "@/stores/learner-shell-store";
 import { useRouteLanguage } from "@/hooks/use-route-language";
 import {
   browserLearningClient,
@@ -66,6 +67,18 @@ export function useAnalyticsHub() {
         setSummary(summaryData);
         setSkillLogs(logsData);
         setDueSrsCount(srsQueue.length);
+        if (summaryData && user?.id) {
+          useLearnerShellStore.getState().hydrateStats({
+            userId: user.id,
+            totalXp: summaryData.totalXp ?? 0,
+            currentStreak: summaryData.streak?.currentStreak ?? 0,
+            completedLessonsCount: (summaryData.lessonProgressDetails ?? []).filter(
+              (d) => d.isCompleted
+            ).length,
+            dueSrsCount: srsQueue.length,
+            loaded: true,
+          });
+        }
         setStatusInfo({ state: "idle" });
       } catch (err) {
         if (!isCurrent) return;
