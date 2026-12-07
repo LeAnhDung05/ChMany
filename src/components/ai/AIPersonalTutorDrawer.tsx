@@ -4,6 +4,7 @@ import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { useRouteLanguage } from "@/hooks/use-route-language";
+import { useAuthStore } from "@/stores/auth-store";
 import { siteConfig } from "@/config/site";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -26,6 +27,20 @@ interface AIPersonalTutorDrawerProps {
   lessonId?: string;
 }
 
+function buildWelcomeMessage(language: "de" | "zh") {
+  return {
+    role: "assistant" as const,
+    content:
+      language === "de"
+        ? `Hallo! Mình là Trợ Lý Gia Sư Tiếng Đức ${siteConfig.name}. Bạn có thắc mắc gì về ngữ pháp (Akkusativ, Dativ, Perfekt), mạo từ der/die/das hay muốn luyện tập gì hôm nay?`
+        : `你好！Mình là Trợ Lý Học Tiếng Trung ${siteConfig.name}. Bạn cần giải thích chữ Hán, Pinyin, thanh điệu hay cấu trúc ngữ pháp nào?`,
+    followUps:
+      language === "de"
+        ? ["Giải thích cách Akkusativ", "Phân biệt der, die, das", "Quy tắc vị trí động từ"]
+        : ["Quy tắc biến điệu thanh 3", "Cấu trúc câu chữ 是", "Phân biệt lượng từ 个 và 位"],
+  };
+}
+
 export function AIPersonalTutorDrawer({
   isOpen,
   onClose,
@@ -33,12 +48,19 @@ export function AIPersonalTutorDrawer({
   lessonId,
 }: AIPersonalTutorDrawerProps) {
   const { activeLanguage } = useRouteLanguage();
+  const { user, enrollments } = useAuthStore();
   const [tab, setTab] = useState<"chat" | "sentence">("chat");
   const [mounted, setMounted] = useState(false);
+
+  const activeLevel =
+    enrollments.find((e) => e.languageCode === activeLanguage)?.targetLevel ||
+    (activeLanguage === "de" ? "A1" : "HSK 1");
 
   // Chat State
   const [inputQuery, setInputQuery] = useState(initialQuery || "");
   const [loading, setLoading] = useState(false);
+  const [chatError, setChatError] = useState<{ message: string; requiresAuth?: boolean } | null>(null);
+  const [lastProvider, setLastProvider] = useState<"gemini" | "grounded_chmany_rag" | null>(null);
   const [messages, setMessages] = useState<
     {
       role: "user" | "assistant";
@@ -46,34 +68,32 @@ export function AIPersonalTutorDrawer({
       citations?: { type: string; id: string; title: string; url?: string }[];
       followUps?: string[];
     }[]
-  >([
-    {
-      role: "assistant",
-      content:
-        activeLanguage === "de"
-          ? `Hallo! Mình là Trợ Lý Gia Sư Tiếng Đức ${siteConfig.name}. Bạn có thắc mắc gì về ngữ pháp (Akkusativ, Dativ, Perfekt), mạo từ der/die/das hay muốn luyện tập gì hôm nay?`
-          : `你好！Mình là Trợ Lý Học Tiếng Trung ${siteConfig.name}. Bạn cần giải thích chữ Hán, Pinyin, thanh điệu hay cấu trúc ngữ pháp nào?`,
-      followUps:
-        activeLanguage === "de"
-          ? ["Giải thích cách Akkusativ", "Phân biệt der, die, das", "Quy tắc vị trí động từ"]
-          : ["Quy tắc biến điệu thanh 3", "Cấu trúc câu chữ 是", "Phân biệt lượng từ 个 và 位"],
-    },
-  ]);
+  >(() => [buildWelcomeMessage(activeLanguage)]);
 
   // Sentence Correction State
   const [sentenceInput, setSentenceInput] = useState("");
   const [sentenceLoading, setSentenceLoading] = useState(false);
+  const [sentenceError, setSentenceError] = useState<{ message: string; requiresAuth?: boolean } | null>(null);
   const [sentenceResult, setSentenceResult] = useState<{
     isCorrect: boolean;
     original: string;
     suggested: string;
     detailedAnalysisVi: string;
     ruleCitations: string[];
+    verificationMode?: "ai" | "rule_based";
   } | null>(null);
 
   useEffect(() => {
     setMounted(true);
   }, []);
+
+  // Reset welcome message & stale error state when active language changes
+  useEffect(() => {
+    setMessages([buildWelcomeMessage(activeLanguage)]);
+    setChatError(null);
+    setSentenceError(null);
+    setSentenceResult(null);
+  }, [activeLanguage]);
 
   // Handle ESC key to close modal & prevent background scrolling
   useEffect(() => {
@@ -100,7 +120,12 @@ export function AIPersonalTutorDrawer({
     if (!textToSend.trim() || loading) return;
 
     const userMsg = textToSend.trim();
+    const recentHistory = messages
+      .slice(-10)
+      .map((m) => ({ role: m.role, content: m.content.slice(0, 1800) }));
+
     setInputQuery("");
+    setChatError(null);
     setMessages((prev) => [...prev, { role: "user", content: userMsg }]);
     setLoading(true);
 
@@ -111,28 +136,48 @@ export function AIPersonalTutorDrawer({
         body: JSON.stringify({
           mode: "chat",
           language: activeLanguage,
-          currentLevel: "A1",
+          currentLevel: activeLevel,
           lessonId,
           userQuery: userMsg,
+          history: recentHistory,
         }),
       });
 
-      if (res.ok) {
-        const json = await res.json();
-        if (json.success && json.data) {
-          setMessages((prev) => [
-            ...prev,
-            {
-              role: "assistant",
-              content: json.data.reply,
-              citations: json.data.citations,
-              followUps: json.data.suggestedFollowUps,
-            },
-          ]);
-        }
+      const json = (await res.json().catch(() => ({}))) as {
+        success?: boolean;
+        error?: string;
+        data?: {
+          provider?: "gemini" | "grounded_chmany_rag";
+          reply: string;
+          citations?: { type: string; id: string; title: string; url?: string }[];
+          suggestedFollowUps?: string[];
+        };
+      };
+
+      if (res.ok && json.success && json.data) {
+        if (json.data.provider) setLastProvider(json.data.provider);
+        setMessages((prev) => [
+          ...prev,
+          {
+            role: "assistant",
+            content: json.data!.reply,
+            citations: json.data!.citations,
+            followUps: json.data!.suggestedFollowUps,
+          },
+        ]);
+      } else {
+        setChatError({
+          message:
+            res.status === 401
+              ? json.error || `Vui lòng đăng nhập để sử dụng Trợ lý AI ${siteConfig.name}.`
+              : json.error || "Trợ lý AI tạm thời bận. Vui lòng thử lại sau giây lát.",
+          requiresAuth: res.status === 401,
+        });
       }
-    } catch (err) {
-      console.error("Failed to query AI Tutor:", err);
+    } catch {
+      setChatError({
+        message: "Không thể kết nối tới máy chủ Trợ lý AI. Vui lòng kiểm tra kết nối mạng.",
+      });
     } finally {
       setLoading(false);
     }
@@ -142,6 +187,7 @@ export function AIPersonalTutorDrawer({
     if (!sentenceInput.trim() || sentenceLoading) return;
     setSentenceLoading(true);
     setSentenceResult(null);
+    setSentenceError(null);
 
     try {
       const res = await fetch("/api/ai/tutor", {
@@ -150,19 +196,39 @@ export function AIPersonalTutorDrawer({
         body: JSON.stringify({
           mode: "sentence_correction",
           language: activeLanguage,
-          currentLevel: "A1",
+          currentLevel: activeLevel,
           sentence: sentenceInput.trim(),
         }),
       });
 
-      if (res.ok) {
-        const json = await res.json();
-        if (json.success && json.data) {
-          setSentenceResult(json.data);
-        }
+      const json = (await res.json().catch(() => ({}))) as {
+        success?: boolean;
+        error?: string;
+        data?: {
+          isCorrect: boolean;
+          original: string;
+          suggested: string;
+          detailedAnalysisVi: string;
+          ruleCitations: string[];
+          verificationMode?: "ai" | "rule_based";
+        };
+      };
+
+      if (res.ok && json.success && json.data) {
+        setSentenceResult(json.data);
+      } else {
+        setSentenceError({
+          message:
+            res.status === 401
+              ? json.error || `Vui lòng đăng nhập để sử dụng tính năng sửa lỗi câu văn.`
+              : json.error || "Không thể phân tích câu văn lúc này. Vui lòng thử lại.",
+          requiresAuth: res.status === 401,
+        });
       }
-    } catch (err) {
-      console.error("Sentence check error:", err);
+    } catch {
+      setSentenceError({
+        message: "Không thể kết nối tới máy chủ để phân tích câu văn.",
+      });
     } finally {
       setSentenceLoading(false);
     }
@@ -185,15 +251,19 @@ export function AIPersonalTutorDrawer({
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/20 text-white shadow-inner">
               <Bot className="h-5 w-5" />
             </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h3 className="font-bold text-sm">Gia Sư AI ChMany</h3>
-                <Badge className="bg-emerald-500/30 text-emerald-100 border-none text-[10px] py-0 px-1.5">
-                  Grounded RAG
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h3 className="font-bold text-sm whitespace-nowrap">Gia Sư AI {siteConfig.name}</h3>
+                <Badge className="bg-emerald-500/30 text-emerald-100 border-none text-[10px] py-0 px-1.5 whitespace-nowrap">
+                  {lastProvider === "gemini"
+                    ? "Gemini AI"
+                    : lastProvider === "grounded_chmany_rag"
+                      ? "Tra cứu học liệu"
+                      : "Trợ lý học tập"}
                 </Badge>
               </div>
-              <p className="text-[11px] text-indigo-200">
-                {activeLanguage === "de" ? "🇩🇪 Tiếng Đức CEFR A1-C2" : "🇨🇳 Tiếng Trung HSK & TOCFL"} • Giải thích bằng tiếng Việt
+              <p className="text-[11px] text-indigo-200 truncate">
+                {activeLanguage === "de" ? `🇩🇪 Tiếng Đức (${activeLevel})` : `🇨🇳 Tiếng Trung (${activeLevel})`} • Giải thích tiếng Việt
               </p>
             </div>
           </div>
@@ -220,28 +290,59 @@ export function AIPersonalTutorDrawer({
           <button
             type="button"
             onClick={() => setTab("chat")}
-            className={`flex-1 rounded-lg py-2 flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+            className={`flex-1 rounded-lg py-2 px-2 flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
               tab === "chat" ? "bg-white text-indigo-700 shadow-sm font-bold" : "text-slate-600 hover:text-slate-900"
             }`}
           >
-            <MessageSquare className="h-3.5 w-3.5" />
-            <span>Hỏi Đáp & Giảng Giải Ngữ Pháp</span>
+            <MessageSquare className="h-3.5 w-3.5 shrink-0" />
+            <span>Hỏi Đáp Ngữ Pháp</span>
           </button>
           <button
             type="button"
             onClick={() => setTab("sentence")}
-            className={`flex-1 rounded-lg py-2 flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+            className={`flex-1 rounded-lg py-2 px-2 flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
               tab === "sentence" ? "bg-white text-indigo-700 shadow-sm font-bold" : "text-slate-600 hover:text-slate-900"
             }`}
           >
-            <Wand2 className="h-3.5 w-3.5" />
-            <span>Sửa Lỗi Câu Văn (Writing AI)</span>
+            <Wand2 className="h-3.5 w-3.5 shrink-0" />
+            <span>Sửa Lỗi Câu</span>
           </button>
         </div>
 
         {/* Tab 1: Chat Mode */}
         {tab === "chat" && (
           <div className="flex flex-1 flex-col overflow-hidden">
+            {!user && !chatError && (
+              <div className="mx-4 mt-2 rounded-xl border border-amber-200 bg-amber-50 px-3.5 py-2.5 text-xs text-amber-950 flex items-center justify-between gap-2">
+                <span>Vui lòng đăng nhập để trao đổi cùng Gia Sư AI.</span>
+                <Link
+                  href="/login"
+                  onClick={onClose}
+                  className="font-bold text-primary underline shrink-0"
+                >
+                  Đăng nhập →
+                </Link>
+              </div>
+            )}
+
+            {chatError && (
+              <div
+                role="alert"
+                className="mx-4 mt-2 rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-900 flex flex-wrap items-center justify-between gap-2"
+              >
+                <span>{chatError.message}</span>
+                {chatError.requiresAuth && (
+                  <Link
+                    href="/login"
+                    onClick={onClose}
+                    className="font-bold text-primary underline shrink-0"
+                  >
+                    Đăng nhập ngay →
+                  </Link>
+                )}
+              </div>
+            )}
+
             {/* Messages Scroll Area */}
             <div className="flex-1 overflow-y-auto p-4 space-y-4">
               {messages.map((m, idx) => (
@@ -266,7 +367,7 @@ export function AIPersonalTutorDrawer({
                     {m.citations && m.citations.length > 0 && (
                       <div className="mt-3 pt-2.5 border-t border-slate-200/60 space-y-1">
                         <span className="font-bold text-[10px] uppercase text-indigo-800 block">
-                          Tài liệu & Bài học liên quan trên ChMany:
+                          Tài liệu &amp; Bài học liên quan trên {siteConfig.name}:
                         </span>
                         <div className="flex flex-wrap gap-1.5">
                           {m.citations.map((c, cIdx) => (
@@ -394,18 +495,45 @@ export function AIPersonalTutorDrawer({
               </div>
             </div>
 
+            {sentenceError && (
+              <div
+                role="alert"
+                className="rounded-xl border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs text-rose-900 flex flex-wrap items-center justify-between gap-2"
+              >
+                <span>{sentenceError.message}</span>
+                {sentenceError.requiresAuth && (
+                  <Link
+                    href="/login"
+                    onClick={onClose}
+                    className="font-bold text-primary underline shrink-0"
+                  >
+                    Đăng nhập ngay →
+                  </Link>
+                )}
+              </div>
+            )}
+
             {sentenceResult && (
               <div className="rounded-2xl border border-slate-200 bg-slate-50/60 p-5 space-y-4 animate-in fade-in">
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 flex-wrap">
                   {sentenceResult.isCorrect ? (
                     <Badge variant="success" className="gap-1 py-1 text-xs font-bold">
                       <CheckCircle2 className="h-3.5 w-3.5" />
-                      <span>Câu văn chính xác hoàn toàn</span>
+                      <span>
+                        {sentenceResult.verificationMode === "rule_based"
+                          ? "Chưa phát hiện lỗi cơ bản (Kiểm tra quy tắc ngoại tuyến)"
+                          : "Câu văn chính xác"}
+                      </span>
                     </Badge>
                   ) : (
                     <Badge variant="warning" className="gap-1 py-1 text-xs font-bold">
                       <AlertTriangle className="h-3.5 w-3.5" />
                       <span>Phát hiện lỗi ngữ pháp cần cải thiện</span>
+                    </Badge>
+                  )}
+                  {sentenceResult.verificationMode === "rule_based" && (
+                    <Badge variant="outline" className="text-[10px] bg-white text-slate-600">
+                      Chế độ quy tắc ngoại tuyến
                     </Badge>
                   )}
                 </div>

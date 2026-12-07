@@ -4,8 +4,9 @@ import { useEffect, useState } from "react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { useAuthStore } from "@/stores/auth-store";
+import { isPublicGuestLearningPath } from "@/lib/auth/public-learning-routes";
 import { Button } from "@/components/ui/button";
-import { Lock, LogIn, UserPlus } from "lucide-react";
+import { Lock, LogIn, Sparkles, UserPlus } from "lucide-react";
 
 export function StudentAuthGate({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
@@ -28,14 +29,15 @@ export function StudentAuthGate({ children }: { children: React.ReactNode }) {
 
   const queryString = searchParams.toString();
   const nextPath = queryString ? `${pathname}?${queryString}` : pathname;
+  const isGuestAllowed = isPublicGuestLearningPath(pathname || "/");
 
   useEffect(() => {
-    if (checked && !user && !isLoggingOut) {
+    if (checked && !user && !isLoggingOut && !isGuestAllowed) {
       router.replace(
         `/login?reason=auth_required&next=${encodeURIComponent(nextPath || "/dashboard")}`
       );
     }
-  }, [checked, user, isLoggingOut, nextPath, router]);
+  }, [checked, user, isLoggingOut, isGuestAllowed, nextPath, router]);
 
   if (isLoggingOut) {
     return (
@@ -48,7 +50,7 @@ export function StudentAuthGate({ children }: { children: React.ReactNode }) {
     );
   }
 
-  if (!checked && !user) {
+  if (!checked && !user && !isGuestAllowed) {
     return (
       <div className="flex min-h-[calc(100vh-8rem)] items-center justify-center p-4 bg-slate-50">
         <div className="text-center space-y-2">
@@ -58,6 +60,39 @@ export function StudentAuthGate({ children }: { children: React.ReactNode }) {
           </p>
         </div>
       </div>
+    );
+  }
+
+  if (!user && isGuestAllowed) {
+    return (
+      <>
+        <div className="border-b border-indigo-100 bg-indigo-50/80 px-4 py-2 text-xs text-indigo-950">
+          <div className="mx-auto max-w-6xl flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2">
+              <Sparkles className="h-3.5 w-3.5 text-primary shrink-0" />
+              <span>
+                Bạn đang xem chế độ <strong>Học thử &amp; Khám phá</strong> — đăng ký miễn phí để lưu tiến độ, ôn tập từ vựng SRS và làm đề thi thử.
+              </span>
+            </div>
+            <div className="flex items-center gap-2">
+              <Link
+                href={`/login?next=${encodeURIComponent(nextPath || "/")}`}
+                className="font-bold text-primary hover:underline"
+              >
+                Đăng nhập
+              </Link>
+              <span className="text-indigo-300">·</span>
+              <Link
+                href="/register"
+                className="rounded-md bg-primary px-2.5 py-1 text-[11px] font-bold text-white hover:bg-primary/90"
+              >
+                Đăng ký miễn phí
+              </Link>
+            </div>
+          </div>
+        </div>
+        {children}
+      </>
     );
   }
 

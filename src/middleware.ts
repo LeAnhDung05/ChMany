@@ -2,6 +2,7 @@ import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { NextRequest, NextResponse } from "next/server";
 import { isSupabaseConfigured, getSupabaseUrl, getSupabaseAnonKey } from "@/lib/supabase/config";
 import { isConfiguredAdminEmail } from "@/lib/auth/server-auth";
+import { isPublicGuestLearningPath } from "@/lib/auth/public-learning-routes";
 
 const IS_DEV = process.env.NODE_ENV === "development" && !process.env.VERCEL;
 
@@ -75,6 +76,7 @@ const STUDENT_LEARNING_PATHS = [
 ];
 
 function isStudentLearningPath(path: string): boolean {
+  if (isPublicGuestLearningPath(path)) return false;
   return STUDENT_LEARNING_PATHS.some(
     (prefix) => path === prefix || path.startsWith(`${prefix}/`)
   );

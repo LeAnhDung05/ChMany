@@ -394,6 +394,11 @@ export default function ExamsCatalogPage() {
         {filteredExams.map((exam) => {
           const isLocked = exam.isPro && !hasPro;
           const blueprint = findBlueprintForExam(exam.examFramework, exam.levelCode);
+          const totalQuestionCount = (exam.sections ?? []).reduce(
+            (sum, sec) => sum + (sec.questions?.length ?? 0),
+            0
+          );
+          const isMiniMock = totalQuestionCount > 0 && totalQuestionCount < 15;
           const frameworkBadgeLabel =
             exam.examFramework === "hsk_legacy"
               ? "HSK 2.0"
@@ -434,9 +439,17 @@ export default function ExamsCatalogPage() {
                         <span>Pro Vĩnh Viễn</span>
                       </Badge>
                     )}
+                    {isMiniMock && (
+                      <Badge
+                        variant="outline"
+                        className="text-[10px] bg-amber-50 text-amber-800 border-amber-300 font-bold"
+                      >
+                        Mini-Mock chẩn đoán · {totalQuestionCount} câu
+                      </Badge>
+                    )}
                     {exam.materialOrigin === "official_specification" ? (
                       <Badge variant="outline" className="text-[10px] bg-blue-50 text-blue-700 border-blue-200 font-semibold">
-                        Chuẩn Khảo Thí Quốc Tế
+                        Theo cấu trúc chuẩn
                       </Badge>
                     ) : (
                       <Badge variant="outline" className="text-[10px] bg-amber-50 text-amber-700 border-amber-200 font-semibold">
@@ -469,9 +482,9 @@ export default function ExamsCatalogPage() {
                     <span className="font-bold text-emerald-700">{exam.passingScore} điểm ({Math.round((exam.passingScore / exam.totalScore) * 100)}%)</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-slate-500">Số phần thi:</span>
+                    <span className="text-slate-500">Số phần thi &amp; câu hỏi:</span>
                     <span className="font-bold text-slate-900">
-                      {exam.sections?.length || 2} phần ({exam.sections?.map((s) => SKILL_LABELS[s.skill] || s.skill).join(", ")})
+                      {exam.sections?.length || 2} phần · {totalQuestionCount || "—"} câu ({exam.sections?.map((s) => SKILL_LABELS[s.skill] || s.skill).join(", ")})
                     </span>
                   </div>
                   {blueprint && (

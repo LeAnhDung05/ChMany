@@ -217,6 +217,30 @@ const CHINESE_SPEAKING_TOPICS: SpeakingTopic[] = [
   },
 ];
 
+interface AiSpeakingEvaluation {
+  pronunciationScore: number;
+  fluencyScore: number;
+  grammarScore: number;
+  coherenceScore: number;
+  overallScore: number;
+  transcription: string;
+  feedbackVi: string;
+  detectedIssues: string[];
+}
+
+function blobToBase64(blob: Blob): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      const result = typeof reader.result === "string" ? reader.result : "";
+      const commaIdx = result.indexOf(",");
+      resolve(commaIdx >= 0 ? result.slice(commaIdx + 1) : result);
+    };
+    reader.onerror = () => reject(new Error("Không thể đọc dữ liệu ghi âm."));
+    reader.readAsDataURL(blob);
+  });
+}
+
 function cleanSpeechWord(raw: string): string {
   return raw.replace(/\s*\([^)]*\)/g, "").trim();
 }
@@ -239,9 +263,16 @@ export default function SpeakingPage() {
   const [xpAwardedMsg, setXpAwardedMsg] = useState<string | null>(null);
   const [validationNotice, setValidationNotice] = useState<string | null>(null);
 
+  // Opt-in AI Speaking Evaluation State (connected to /api/ai/evaluate-speaking)
+  const [aiSpeakingAvailable, setAiSpeakingAvailable] = useState<boolean>(false);
+  const [aiEvaluating, setAiEvaluating] = useState<boolean>(false);
+  const [aiEvaluation, setAiEvaluation] = useState<AiSpeakingEvaluation | null>(null);
+  const [aiEvaluationError, setAiEvaluationError] = useState<string | null>(null);
+
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
   const recognitionRef = useRef<BrowserSpeechRecognitionInstance | null>(null);
   const audioChunksRef = useRef<Blob[]>([]);
+  const recordedBlobRef = useRef<Blob | null>(null);
   const timerRef = useRef<NodeJS.Timeout | null>(null);
 
   const topics = activeLanguage === "de" ? GERMAN_SPEAKING_TOPICS : CHINESE_SPEAKING_TOPICS;
@@ -253,6 +284,14 @@ export default function SpeakingPage() {
       const hasSpeechRec = Boolean(win.SpeechRecognition || win.webkitSpeechRecognition);
       setSpeechSupported(hasSpeechRec);
     }
+    fetch("/api/ai/evaluate-speaking", { cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json: { available?: boolean } | null) => {
+        if (json && typeof json.available === "boolean") {
+          setAiSpeakingAvailable(json.available);
+        }
+      })
+      .catch(() => setAiSpeakingAvailable(false));
   }, []);
 
   const matchedVocabList = activeTopic.vocabBank.filter((v) => {
@@ -262,6 +301,7 @@ export default function SpeakingPage() {
 
   const resetTopicState = () => {
     if (recordedAudioUrl) URL.revokeObjectURL(recordedAudioUrl);
+    recordedBlobRef.current = null;
     setRecordedAudioUrl(null);
     setIsRecording(false);
     setRecordingSeconds(0);
@@ -270,15 +310,20 @@ export default function SpeakingPage() {
     setPracticeCompleted(false);
     setValidationNotice(null);
     setXpAwardedMsg(null);
+    setAiEvaluation(null);
+    setAiEvaluationError(null);
   };
 
   const startRecording = async () => {
     setPermissionError("");
     if (recordedAudioUrl) URL.revokeObjectURL(recordedAudioUrl);
+    recordedBlobRef.current = null;
     setRecordedAudioUrl(null);
     setPracticeCompleted(false);
     setValidationNotice(null);
     setXpAwardedMsg(null);
+    setAiEvaluation(null);
+    setAiEvaluationError(null);
     audioChunksRef.current = [];
 
     try {
@@ -299,6 +344,7 @@ export default function SpeakingPage() {
 
       mediaRecorder.onstop = () => {
         const audioBlob = new Blob(audioChunksRef.current, { type: "audio/webm" });
+        recordedBlobRef.current = audioBlob;
         const audioUrl = URL.createObjectURL(audioBlob);
         setRecordedAudioUrl(audioUrl);
       };
@@ -363,6 +409,73 @@ export default function SpeakingPage() {
       clearInterval(timerRef.current);
     }
     setIsRecording(false);
+  };
+
+  const handleEvaluateWithAI = async () => {
+    if (aiEvaluating) return;
+    const trimmedTranscript = transcript.trim();
+    const blob = recordedBlobRef.current;
+
+    if (!blob && trimmedTranscript.length < 3) {
+      setAiEvaluationError(
+        "Hãy ghi âm hoặc nhập văn bản bài nói trước khi gửi AI đánh giá."
+      );
+      return;
+    }
+
+    setAiEvaluating(true);
+    setAiEvaluationError(null);
+    setAiEvaluation(null);
+
+    try {
+      let audioBase64: string | undefined;
+      let audioMimeType: "audio/webm" | undefined;
+      if (blob && blob.size > 0 && blob.size <= 5_500_000) {
+        audioBase64 = await blobToBase64(blob);
+        audioMimeType = "audio/webm";
+      }
+
+      const res = await fetch("/api/ai/evaluate-speaking", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          language: activeLanguage,
+          targetLevel: activeTopic.level,
+          prompt: `${activeTopic.title}\n${activeTopic.instructions}`,
+          audioDurationSeconds: recordingSeconds,
+          ...(trimmedTranscript.length >= 3 ? { transcript: trimmedTranscript } : {}),
+          ...(audioBase64 ? { audioBase64, audioMimeType } : {}),
+        }),
+      });
+      const json = (await res.json().catch(() => ({}))) as Partial<AiSpeakingEvaluation> & {
+        error?: string;
+      };
+      if (!res.ok) {
+        setAiEvaluationError(
+          json.error || "Không thể chấm bài nói AI lúc này. Bạn vẫn có thể tự kiểm tra cục bộ."
+        );
+        return;
+      }
+      if (typeof json.overallScore === "number") {
+        setAiEvaluation({
+          pronunciationScore: Number(json.pronunciationScore ?? 0),
+          fluencyScore: Number(json.fluencyScore ?? 0),
+          grammarScore: Number(json.grammarScore ?? 0),
+          coherenceScore: Number(json.coherenceScore ?? 0),
+          overallScore: Number(json.overallScore ?? 0),
+          transcription: String(json.transcription ?? trimmedTranscript),
+          feedbackVi: String(json.feedbackVi ?? ""),
+          detectedIssues: Array.isArray(json.detectedIssues)
+            ? json.detectedIssues.map(String)
+            : [],
+        });
+      }
+    } catch {
+      setAiEvaluationError("Lỗi kết nối máy chủ khi chấm bài nói AI.");
+    } finally {
+      setAiEvaluating(false);
+    }
   };
 
   const handleCompleteSelfCheck = async () => {
@@ -665,7 +778,7 @@ export default function SpeakingPage() {
               {isRecording
                 ? "Đang ghi âm & nhận diện giọng nói... Hãy phát âm to, rõ ràng theo gợi ý trên"
                 : recordedAudioUrl
-                  ? "Đã thu âm xong! Nghe lại bản thu và bấm Chấm điểm bài nói bên dưới."
+                  ? "Đã thu âm xong! Bạn có thể nghe lại bản thu, gửi AI đánh giá (nếu bật) hoặc xác nhận hoàn thành tự luyện bên dưới."
                   : "Nhấn nút bên dưới để bắt đầu thu âm & nhận diện giọng nói"}
             </p>
           </div>
@@ -695,15 +808,38 @@ export default function SpeakingPage() {
           )}
 
           {(recordedAudioUrl || transcript.trim().length > 5) && !isRecording && (
-            <Button
-              type="button"
-              variant="success"
-              onClick={() => void handleCompleteSelfCheck()}
-              className="gap-2 font-semibold text-xs px-6 py-5 shadow-md"
-            >
-              <Sparkles className="h-4 w-4" />
-              <span>Xác nhận hoàn thành tự luyện (+20 XP)</span>
-            </Button>
+            <>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={aiEvaluating || !aiSpeakingAvailable}
+                onClick={() => void handleEvaluateWithAI()}
+                className="gap-2 font-semibold text-xs px-5 py-5 border-indigo-300 text-indigo-800 hover:bg-indigo-50"
+                title={
+                  aiSpeakingAvailable
+                    ? "Gửi bản ghi âm/văn bản tới Google Gemini để chấm theo Rubric tham khảo"
+                    : "Chưa cấu hình GEMINI_API_KEY trên máy chủ"
+                }
+              >
+                <Sparkles className="h-4 w-4 text-indigo-600" />
+                <span>
+                  {aiEvaluating
+                    ? "Đang chấm bài nói AI..."
+                    : aiSpeakingAvailable
+                      ? "Chấm bài nói AI (Gemini)"
+                      : "Chấm nói AI (Chưa cấu hình khóa)"}
+                </span>
+              </Button>
+              <Button
+                type="button"
+                variant="success"
+                onClick={() => void handleCompleteSelfCheck()}
+                className="gap-2 font-semibold text-xs px-6 py-5 shadow-md"
+              >
+                <CheckCircle2 className="h-4 w-4" />
+                <span>Xác nhận hoàn thành tự luyện (+20 XP)</span>
+              </Button>
+            </>
           )}
         </div>
 
@@ -755,6 +891,69 @@ export default function SpeakingPage() {
           </div>
         )}
 
+        {aiEvaluationError && (
+          <div
+            role="alert"
+            className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-950 max-w-xl mx-auto text-left"
+          >
+            {aiEvaluationError}
+          </div>
+        )}
+
+        {aiEvaluation && (
+          <div className="rounded-2xl border border-indigo-200 bg-indigo-50/40 p-5 max-w-xl mx-auto text-left space-y-3 animate-in fade-in">
+            <div className="flex items-center justify-between flex-wrap gap-2">
+              <div className="flex items-center gap-2 font-bold text-sm text-indigo-950">
+                <Sparkles className="h-4 w-4 text-indigo-600" />
+                <span>Đánh Giá Bài Nói Tham Khảo (Google Gemini AI)</span>
+              </div>
+              <Badge className="bg-primary text-white text-xs font-extrabold">
+                Tổng điểm: {Math.round(aiEvaluation.overallScore)}/100
+              </Badge>
+            </div>
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs">
+              <div className="rounded-xl bg-white border border-indigo-100 p-2.5">
+                <div className="text-[10px] text-slate-500">Phát âm</div>
+                <div className="font-extrabold text-slate-900">{Math.round(aiEvaluation.pronunciationScore)}</div>
+              </div>
+              <div className="rounded-xl bg-white border border-indigo-100 p-2.5">
+                <div className="text-[10px] text-slate-500">Trôi chảy</div>
+                <div className="font-extrabold text-slate-900">{Math.round(aiEvaluation.fluencyScore)}</div>
+              </div>
+              <div className="rounded-xl bg-white border border-indigo-100 p-2.5">
+                <div className="text-[10px] text-slate-500">Ngữ pháp</div>
+                <div className="font-extrabold text-slate-900">{Math.round(aiEvaluation.grammarScore)}</div>
+              </div>
+              <div className="rounded-xl bg-white border border-indigo-100 p-2.5">
+                <div className="text-[10px] text-slate-500">Mạch lạc</div>
+                <div className="font-extrabold text-slate-900">{Math.round(aiEvaluation.coherenceScore)}</div>
+              </div>
+            </div>
+            {aiEvaluation.transcription && (
+              <div className="rounded-xl bg-white border border-slate-200 p-3 text-xs text-slate-700">
+                <span className="font-bold text-slate-900 block mb-1">Nội dung AI nghe được:</span>
+                <p>{aiEvaluation.transcription}</p>
+              </div>
+            )}
+            <p className="text-xs text-slate-800 leading-relaxed whitespace-pre-line">
+              {aiEvaluation.feedbackVi}
+            </p>
+            {aiEvaluation.detectedIssues.length > 0 && (
+              <div className="space-y-1 text-xs">
+                <span className="font-bold text-amber-900 block">Điểm cần cải thiện:</span>
+                <ul className="list-disc pl-4 space-y-0.5 text-slate-700">
+                  {aiEvaluation.detectedIssues.map((issue, idx) => (
+                    <li key={idx}>{issue}</li>
+                  ))}
+                </ul>
+              </div>
+            )}
+            <p className="text-[10px] text-slate-500 border-t border-indigo-100 pt-2">
+              Kết quả do AI đánh giá mang tính tham khảo sư phạm, không phải điểm chứng chỉ chính thức; bản ghi âm không lưu vĩnh viễn trên máy chủ.
+            </p>
+          </div>
+        )}
+
         {/* Honest Speaking Self-Check Summary Card */}
         {practiceCompleted && (
           <div className="rounded-2xl border border-emerald-200 bg-emerald-50/50 p-5 max-w-xl mx-auto text-left space-y-3 animate-in fade-in">
@@ -786,7 +985,7 @@ export default function SpeakingPage() {
               </strong>
             </p>
             <p className="text-[11px] text-slate-500 border-t border-emerald-200/70 pt-2">
-              Lưu ý minh bạch: Hệ thống chưa bật bộ chấm điểm phát âm AI trên máy chủ, nên không chấm điểm số ảo; bạn hãy nghe lại bản ghi âm ở trên để tự đối chiếu với phát âm mẫu.
+              Lưu ý minh bạch: Bảng tổng kết này ghi nhận tự kiểm tra cục bộ (không sinh điểm số ảo). Bạn có thể bấm nút &ldquo;Chấm bài nói AI (Gemini)&rdquo; phía trên khi máy chủ bật API key để nhận phản hồi phát âm tham khảo.
             </p>
           </div>
         )}

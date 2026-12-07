@@ -3,20 +3,15 @@ import { siteConfig } from "@/config/site";
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
+  // Include ONLY genuinely public HTTP 200 URLs (avoid auth-gated 307 redirects for crawlers).
   const routes = [
     "",
     "/learn",
     "/learn/german",
     "/learn/chinese",
     "/courses",
-    "/vocabulary",
-    "/grammar",
-    "/exams",
-    "/listening",
-    "/writing",
-    "/speaking",
-    "/shadowing",
-    "/gamezone",
+    "/lessons/lesson_de_hello",
+    "/lessons/lesson_zh_pinyin",
     "/learning-resources",
     "/pricing",
     "/features",

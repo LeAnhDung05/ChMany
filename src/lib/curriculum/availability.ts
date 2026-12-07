@@ -26,8 +26,16 @@ export function getLevelAvailability(
     (lesson) => lesson.isPublished && publishedUnitIds.has(lesson.unitId)
   ).length;
 
+  const editoriallyApproved = publishedCourses.some(
+    (course) =>
+      course.editorialStatus === undefined ||
+      course.editorialStatus === "approved" ||
+      course.editorialStatus === "published"
+  );
+
   return getCurriculumAvailability({
     publishedCourseCount: publishedCourses.length,
     publishedLessonCount,
+    editoriallyApproved,
   });
 }

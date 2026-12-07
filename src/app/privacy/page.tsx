@@ -18,11 +18,10 @@ export default function PrivacyPage() {
         <h1 className="text-3xl font-black tracking-tight text-slate-900 sm:text-4xl">
           Thông báo về dữ liệu cá nhân
         </h1>
-        <p className="text-sm text-slate-600">Cập nhật: 09/11/2026</p>
+        <p className="text-sm text-slate-600">Cập nhật: 07/12/2026</p>
         <p className="text-sm leading-relaxed text-slate-700">
-          Tài liệu này mô tả những gì hiện có thể xác minh trong {siteConfig.name}. Đây chưa phải thông báo pháp lý
-          hoàn chỉnh: chủ thể vận hành, địa chỉ và kênh liên hệ chính thức chưa được xác nhận. Dịch vụ chưa sẵn sàng
-          cho việc thu phí hoặc xử lý dữ liệu nhạy cảm.
+          Tài liệu này mô tả trung thực cách {siteConfig.name} thu thập và bảo vệ dữ liệu học tập hiện tại.
+          Lưu ý: thông tin pháp nhân vận hành và kênh tiếp nhận yêu cầu pháp lý chính thức vẫn đang hoàn thiện trước khi mở bán rộng rãi.
         </p>
       </header>
 
@@ -32,37 +31,32 @@ export default function PrivacyPage() {
             <Eye className="h-5 w-5 text-primary" /> Dữ liệu và cách sử dụng hiện tại
           </h2>
           <p>
-            Các trang học tập có thể xử lý tên, email, lựa chọn ngôn ngữ, câu trả lời luyện tập và tiến độ trong
-            phiên sử dụng. Bản ghi đăng nhập và dữ liệu học hiện dựa trên kho lưu trữ trong bộ nhớ ứng dụng hoặc
-            trình duyệt; chưa có cơ sở để cam kết lưu trữ lâu dài, đồng bộ giữa thiết bị, thời hạn xóa hay khả năng
-            khôi phục sau khi phiên máy chủ kết thúc.
+            Khi bạn đăng ký và sử dụng {siteConfig.name}, hệ thống lưu trữ tên hiển thị, email đăng nhập, lựa chọn ngôn ngữ
+            học, tiến độ bài học, lịch sử ôn tập từ vựng SRS, kết quả bài thi thử và điểm kinh nghiệm (XP) trên cơ sở dữ liệu
+            PostgreSQL (Supabase) gắn với tài khoản của bạn.
           </p>
           <p>
-            Trang luyện nói thu âm cục bộ trong trình duyệt để người học nghe lại. Bản ghi không được gửi lên máy
-            chủ bởi tính năng này và sẽ mất khi rời trang. Chấm điểm giọng nói chưa được tích hợp. Bài viết chỉ
-            được gửi đến nhà cung cấp AI khi dịch vụ đó được cấu hình và người học chủ động bật lựa chọn đồng ý;
-            hiện trạng cấu hình phải được kiểm tra lại theo môi trường triển khai.
+            Trong phòng Luyện Nói, bản ghi âm được tạo cục bộ trên trình duyệt để bạn tự nghe lại và không lưu trữ vĩnh viễn
+            trên máy chủ. Dữ liệu âm thanh hoặc bài viết chỉ được gửi đến nhà cung cấp AI (Google Gemini / OpenAI) khi máy chủ
+            có cấu hình API key và bạn chủ động bấm nút yêu cầu chấm bài bằng AI.
           </p>
           <p>
-            Ứng dụng chưa có tích hợp thanh toán hoạt động. Không nhập dữ liệu tài chính, thông tin định danh nhạy
-            cảm hoặc nội dung cá nhân không cần thiết vào bài tập.
+            Không nhập thông tin định danh nhạy cảm (CCCD, mật khẩu ngân hàng, dữ liệu y tế) vào bài tập viết, nói hoặc khung chat AI.
           </p>
         </section>
 
         <section className="space-y-3">
           <h2 className="flex items-center gap-2 text-lg font-bold text-slate-900">
-            <Lock className="h-5 w-5 text-primary" /> Nhà cung cấp và bảo vệ dữ liệu
+            <Lock className="h-5 w-5 text-primary" /> Hạ tầng lưu trữ &amp; Bảo vệ dữ liệu
           </h2>
           <p>
-            Môi trường hiện tại chưa xác nhận kết nối cơ sở dữ liệu Supabase thật; một số cấu hình dùng giá trị dự
-            phòng và dữ liệu demo trong bộ nhớ. Vì vậy {siteConfig.name} chưa thể xác nhận các tuyên bố về RLS,
-            mã hóa lưu trữ, kiểm soát truy cập, sao lưu, thời hạn lưu giữ hoặc xóa dữ liệu trên máy chủ.
+            Hệ thống xác thực và lưu trữ vận hành trên Supabase (PostgreSQL 17, khu vực ap-southeast-1) với cơ chế bảo mật
+            theo dòng dữ liệu (Row Level Security — RLS), bảo vệ phiên bằng cookie HttpOnly, và giới hạn quyền truy cập theo vai trò.
+            Bạn có thể xem trạng thái xuất dữ liệu và yêu cầu xóa tài khoản trong trang Hồ sơ cá nhân.
           </p>
           <p>
-            Trước khi mở dịch vụ thương mại, đơn vị vận hành cần công bố danh tính pháp lý, địa chỉ, đầu mối tiếp
-            nhận yêu cầu, mục đích và căn cứ xử lý, nhà cung cấp nhận dữ liệu, thời hạn lưu giữ, cách thực hiện
-            quyền của chủ thể dữ liệu và quy trình xử lý sự cố. Không coi việc truy cập website là sự đồng ý mặc
-            định cho mọi hoạt động xử lý dữ liệu.
+            Trước khi mở dịch vụ thương mại đại trà, đơn vị vận hành cần công bố đầy đủ danh tính pháp lý, địa chỉ liên hệ,
+            đầu mối tiếp nhận yêu cầu quyền của chủ thể dữ liệu và quy trình xử lý sự cố theo quy định pháp luật hiện hành.
           </p>
         </section>
 

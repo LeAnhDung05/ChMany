@@ -347,7 +347,10 @@ function RegisterForm() {
                 </div>
               )}
               {error && (
-                <div className="mb-4 rounded-xl bg-red-50 p-3 text-xs text-red-700 border border-red-200 flex items-center gap-2 animate-in fade-in">
+                <div
+                  role="alert"
+                  className="mb-4 rounded-xl bg-red-50 p-3 text-xs text-red-700 border border-red-200 flex items-center gap-2 animate-in fade-in"
+                >
                   <span>{error}</span>
                 </div>
               )}
@@ -412,7 +415,7 @@ function RegisterForm() {
                         <span className="text-base">🇩🇪</span>
                         <div className="text-left">
                           <div>Tiếng Đức</div>
-                          <div className="text-[10px] font-normal text-slate-500">CEFR A1 – C2</div>
+                          <div className="text-[10px] font-normal text-slate-500">CEFR A1 – B2</div>
                         </div>
                       </button>
 
@@ -523,6 +526,11 @@ function RegisterForm() {
                         </div>
                       )}
                     </div>
+                    {confirmPassword.length > 0 && !passwordsMatch && (
+                      <p role="alert" className="mt-1 text-[11px] font-semibold text-rose-600">
+                        Mật khẩu xác nhận chưa trùng khớp.
+                      </p>
+                    )}
                   </div>
 
                   {/* Role Boundary Notice */}
@@ -538,6 +546,7 @@ function RegisterForm() {
                     <label className="flex items-start gap-2 text-xs text-slate-600 cursor-pointer">
                       <input
                         type="checkbox"
+                        required
                         checked={agreeTerms}
                         onChange={(e) => setAgreeTerms(e.target.checked)}
                         className="rounded border-slate-300 text-primary focus:ring-primary h-4 w-4 mt-0.5 shrink-0"

@@ -20,6 +20,7 @@ import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { useRouteLanguage } from "@/hooks/use-route-language";
+import { useAuthStore } from "@/stores/auth-store";
 import { siteConfig } from "@/config/site";
 import { DiscoveredResource, TrustTier, LicenseType } from "@/types/research";
 
@@ -37,53 +38,84 @@ const LEARNING_RESOURCES_PAUSED_MESSAGE =
 
 function StudentLearningResourcesInner() {
   const { activeLanguage, setActiveLanguage } = useRouteLanguage();
+  const { user } = useAuthStore();
   const [resources, setResources] = useState<(DiscoveredResource & { isBookmarked?: boolean })[]>([]);
   const [loading, setLoading] = useState(!LEARNING_RESOURCES_PAUSED);
   const [resourceError, setResourceError] = useState<string | null>(
     LEARNING_RESOURCES_PAUSED ? LEARNING_RESOURCES_PAUSED_MESSAGE : null
   );
+  const [bookmarkNotice, setBookmarkNotice] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedLevel, setSelectedLevel] = useState<string>("all");
   const [onlyBookmarked, setOnlyBookmarked] = useState(false);
   const [bookmarkingId, setBookmarkingId] = useState<string | null>(null);
 
-  const fetchResources = useCallback(async () => {
-    if (LEARNING_RESOURCES_PAUSED) {
-      setResources([]);
-      setResourceError(LEARNING_RESOURCES_PAUSED_MESSAGE);
-      setLoading(false);
-      return;
-    }
-    setLoading(true);
-    setResourceError(null);
-    try {
-      const params = new URLSearchParams();
-      if (activeLanguage) params.append("language", activeLanguage);
-      if (searchQuery.trim()) params.append("search", searchQuery.trim());
-      if (onlyBookmarked) params.append("bookmarked", "true");
+  useEffect(() => {
+    setSelectedLevel("all");
+    setBookmarkNotice(null);
+  }, [activeLanguage]);
 
-      const res = await fetch(`/api/learning-resources?${params.toString()}`);
-      const data = await res.json();
-      if (!res.ok || !data.success) throw new Error(data.error || "Không thể tải kho tài nguyên.");
-      setResources(data.resources || []);
-    } catch (err) {
+  const fetchResources = useCallback(
+    async (signal?: AbortSignal) => {
+      if (LEARNING_RESOURCES_PAUSED) {
+        setResources([]);
+        setResourceError(LEARNING_RESOURCES_PAUSED_MESSAGE);
+        setLoading(false);
+        return;
+      }
+      if (onlyBookmarked && !user) {
+        setResources([]);
+        setResourceError(null);
+        setLoading(false);
+        return;
+      }
+      setLoading(true);
+      setResourceError(null);
       setResources([]);
-      setResourceError(err instanceof Error ? err.message : "Không thể tải kho tài nguyên.");
-    } finally {
-      setLoading(false);
-    }
-  }, [activeLanguage, searchQuery, onlyBookmarked]);
+      try {
+        const params = new URLSearchParams();
+        if (activeLanguage) params.append("language", activeLanguage);
+        if (searchQuery.trim()) params.append("search", searchQuery.trim());
+        if (onlyBookmarked) params.append("bookmarked", "true");
+
+        const res = await fetch(`/api/learning-resources?${params.toString()}`, {
+          cache: "no-store",
+          signal,
+        });
+        const data = await res.json();
+        if (signal?.aborted) return;
+        if (!res.ok || !data.success) {
+          throw new Error(data.error || "Không thể tải kho tài nguyên.");
+        }
+        setResources(data.resources || []);
+      } catch (err) {
+        if (err instanceof DOMException && err.name === "AbortError") return;
+        setResources([]);
+        setResourceError(err instanceof Error ? err.message : "Không thể tải kho tài nguyên.");
+      } finally {
+        if (!signal?.aborted) setLoading(false);
+      }
+    },
+    [activeLanguage, searchQuery, onlyBookmarked, user]
+  );
 
   useEffect(() => {
-    void fetchResources();
+    const controller = new AbortController();
+    void fetchResources(controller.signal);
+    return () => controller.abort();
   }, [fetchResources]);
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    fetchResources();
+    void fetchResources();
   };
 
   const handleToggleBookmark = async (resourceId: string) => {
+    if (!user) {
+      setBookmarkNotice("Vui lòng đăng nhập để lưu tài nguyên học tập vào danh sách cá nhân.");
+      return;
+    }
+    setBookmarkNotice(null);
     setBookmarkingId(resourceId);
     try {
       // Optimistic update
@@ -96,15 +128,23 @@ function StudentLearningResourcesInner() {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ resourceId }),
       });
-      const data = await res.json();
-      if (!data.success) {
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success) {
         // Revert on error
         setResources((prev) =>
           prev.map((r) => (r.id === resourceId ? { ...r, isBookmarked: !r.isBookmarked } : r))
         );
+        setBookmarkNotice(
+          res.status === 401
+            ? "Vui lòng đăng nhập để lưu tài nguyên học tập vào danh sách cá nhân."
+            : data.error || "Không thể cập nhật trạng thái lưu tài nguyên."
+        );
       }
-    } catch (err) {
-      console.error("Failed to toggle bookmark:", err);
+    } catch {
+      setResources((prev) =>
+        prev.map((r) => (r.id === resourceId ? { ...r, isBookmarked: !r.isBookmarked } : r))
+      );
+      setBookmarkNotice("Không thể kết nối máy chủ để lưu tài nguyên lúc này.");
     } finally {
       setBookmarkingId(null);
     }
@@ -154,7 +194,7 @@ function StudentLearningResourcesInner() {
           </h1>
 
           <p className="text-slate-300 text-xs sm:text-sm leading-relaxed">
-            Kho tài nguyên đang tạm dừng trong khi nguồn, giấy phép và nội dung chờ xác minh. ChMany chưa xác nhận tài liệu bên ngoài nào là chính thức hoặc đã được kiểm định.
+            Danh mục liên kết tham khảo chọn lọc dẫn trực tiếp tới các cổng học liệu và tổ chức khảo thí uy tín (chỉ gắn liên kết ngoài, không sao chép nội dung bên thứ ba).
           </p>
 
           {/* Language Switcher Buttons */}
@@ -170,7 +210,7 @@ function StudentLearningResourcesInner() {
               }`}
             >
               <span>🇩🇪</span>
-              <span>Tiếng Đức (A1–A2)</span>
+              <span>Tiếng Đức (A1–B1)</span>
             </Button>
 
             <Button
@@ -184,11 +224,26 @@ function StudentLearningResourcesInner() {
               }`}
             >
               <span>🇨🇳</span>
-              <span>Tiếng Trung (HSK 1–2, TOCFL 1)</span>
+              <span>Tiếng Trung (HSK &amp; TOCFL)</span>
             </Button>
           </div>
         </div>
       </div>
+
+      {bookmarkNotice && (
+        <div
+          role="status"
+          className="rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-3 text-xs text-indigo-950 flex flex-wrap items-center justify-between gap-2"
+        >
+          <span>{bookmarkNotice}</span>
+          <Link
+            href="/login?next=/learning-resources"
+            className="font-bold text-primary underline shrink-0"
+          >
+            Đăng nhập ngay →
+          </Link>
+        </div>
+      )}
 
       {resourceError && (
         <div role="status" className="rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">
@@ -205,7 +260,7 @@ function StudentLearningResourcesInner() {
               <Search className="absolute left-3 top-2.5 h-4 w-4 text-slate-400" />
               <Input
                 disabled={Boolean(resourceError)}
-                placeholder="Tìm kiếm theo chủ đề, tiêu đề hoặc viện khảo thí..."
+                placeholder="Tìm tài liệu, chủ đề..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 className="pl-9 text-xs"
@@ -232,7 +287,7 @@ function StudentLearningResourcesInner() {
             </Button>
             {activeLanguage === "de" ? (
               <>
-                {["A1", "A2"].map((lvl) => (
+                {["A1", "A2", "B1"].map((lvl) => (
                   <Button
                     key={lvl}
                     disabled={Boolean(resourceError)}
@@ -247,7 +302,7 @@ function StudentLearningResourcesInner() {
               </>
             ) : (
               <>
-                {["HSK 1", "HSK 2", "Level 1"].map((lvl) => (
+                {["HSK 1", "HSK 2", "Band A"].map((lvl) => (
                   <Button
                     key={lvl}
                     disabled={Boolean(resourceError)}
@@ -293,7 +348,15 @@ function StudentLearningResourcesInner() {
           </div>
 
           <span className="text-[11px] text-slate-500">
-            {resourceError ? "Kho tài nguyên đang tạm dừng xác minh" : <>Hiển thị <strong>{filteredResources.length}</strong> tài liệu</>}
+            {resourceError
+              ? "Kho tài nguyên đang tạm dừng xác minh"
+              : loading
+                ? "Đang tải tài liệu..."
+                : (
+                  <>
+                    Hiển thị <strong>{filteredResources.length}</strong> tài liệu
+                  </>
+                )}
           </span>
         </div>
       </div>

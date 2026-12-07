@@ -37,7 +37,13 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const validation = validateUploadedFile(file.name, file.type, file.size);
+    const arrayBuffer = await file.arrayBuffer();
+    const validation = validateUploadedFile(
+      file.name,
+      file.type,
+      file.size,
+      new Uint8Array(arrayBuffer)
+    );
     if (!validation.isValid || !validation.sanitizedFilename) {
       return NextResponse.json(
         { error: validation.error || "Tệp tải lên không vượt qua kiểm tra bảo mật." },
@@ -50,7 +56,6 @@ export async function POST(request: NextRequest) {
     const storagePath = `${folder}/${validation.sanitizedFilename}`;
 
     const admin = createAdminClient();
-    const arrayBuffer = await file.arrayBuffer();
     const { error: uploadError } = await admin.storage
       .from(bucket)
       .upload(storagePath, Buffer.from(arrayBuffer), {

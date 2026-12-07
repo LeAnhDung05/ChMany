@@ -114,7 +114,9 @@ export function Navbar() {
           <Link
             href="/courses"
             className={`transition-colors hover:text-primary ${
-              pathname.startsWith("/courses") || pathname.startsWith("/learn")
+              pathname.startsWith("/courses") ||
+              pathname === "/learn" ||
+              pathname.startsWith("/learn/")
                 ? "text-primary font-bold"
                 : "text-slate-600"
             }`}
@@ -233,6 +235,24 @@ export function Navbar() {
                   </div>
                 </Link>
               </DropdownMenuItem>
+
+              <DropdownMenuSeparator />
+
+              <DropdownMenuItem
+                onSelect={(e) => {
+                  e.preventDefault();
+                  setShowAITutor(true);
+                }}
+                className="flex items-start gap-3 p-2 rounded-lg cursor-pointer hover:bg-indigo-50/70 transition-colors"
+              >
+                <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600 shrink-0 mt-0.5">
+                  <Bot className="h-4 w-4" />
+                </div>
+                <div className="flex-1 min-w-0">
+                  <div className="font-bold text-xs text-indigo-900">Gia Sư AI {siteConfig.name}</div>
+                  <div className="text-[11px] text-slate-500 line-clamp-1">Hỏi đáp ngữ pháp & sửa câu tức thì</div>
+                </div>
+              </DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
 
@@ -290,7 +310,7 @@ export function Navbar() {
                 variant="outline"
                 onClick={() => setShowAITutor(true)}
                 className="h-8 border-indigo-200 bg-indigo-50/70 hover:bg-indigo-100 text-indigo-700 font-bold text-xs px-2.5 rounded-full shadow-sm gap-1.5 shrink-0"
-                title="Mở Gia Sư AI ChMany"
+                title={`Mở Gia Sư AI ${siteConfig.name}`}
               >
                 <Bot className="h-3.5 w-3.5 text-indigo-600" />
                 <span className="hidden xl:inline">Gia Sư AI</span>

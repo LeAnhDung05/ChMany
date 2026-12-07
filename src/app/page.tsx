@@ -72,7 +72,7 @@ export default function HomePage() {
                 <div className="text-xs text-slate-500 mt-0.5">Khóa học đã xuất bản (+6 xem trước)</div>
               </div>
               <div>
-                <div className="text-2xl font-extrabold text-slate-900">46</div>
+                <div className="text-2xl font-extrabold text-slate-900">58</div>
                 <div className="text-xs text-slate-500 mt-0.5">Bài học chính thức (+15 xem trước)</div>
               </div>
               <div>
@@ -205,7 +205,7 @@ export default function HomePage() {
               Phương pháp học tập chủ động
             </span>
             <h2 className="mt-1 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
-              Chu Trình Học Tập Khép Kín Trong 15 Phút Mỗi Ngày
+              Chu Trình Học Tập Khép Kín Trong 20 Phút Mỗi Ngày
             </h2>
             <p className="mt-3 text-slate-600 text-sm leading-relaxed">
               Thay vì học vẹt danh sách từ rời rạc, mỗi bài học tại {siteConfig.name} kết hợp ngữ cảnh hội thoại, phân tích cấu trúc câu và phản xạ kiểm tra tức thì.

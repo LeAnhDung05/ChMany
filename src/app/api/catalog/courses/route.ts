@@ -1,20 +1,32 @@
 import { NextRequest, NextResponse } from "next/server";
 import { repository } from "@/lib/db/repository";
+import { getAuthenticatedUser } from "@/lib/auth/server-auth";
 import {
   fetchSupabaseCourseCatalogOverlay,
   mergeCatalogCollections,
 } from "@/lib/db/supabase-catalog-bridge";
-import type { LanguageCode } from "@/types";
+import type { LanguageCode, Profile } from "@/types";
 
 export const dynamic = "force-dynamic";
+
+function isStaffUser(user: Profile | null): boolean {
+  if (!user) return false;
+  return user.roles.some((r) =>
+    ["admin", "super_admin", "content_editor", "teacher"].includes(r)
+  );
+}
 
 export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
   const rawLang = searchParams.get("lang");
   const lang: LanguageCode | undefined =
     rawLang === "de" || rawLang === "zh" ? rawLang : undefined;
-  const includeUnpublished = searchParams.get("includeUnpublished") === "true";
+  const requestedUnpublished = searchParams.get("includeUnpublished") === "true";
   const withStructure = searchParams.get("withStructure") === "true";
+
+  // Only authenticated editorial/admin staff may view unpublished drafts
+  const authUser = requestedUnpublished ? await getAuthenticatedUser(request).catch(() => null) : null;
+  const includeUnpublished = requestedUnpublished && isStaffUser(authUser);
 
   const [rawLocalCourses, dbOverlay] = await Promise.all([
     repository.getCourses(lang),
@@ -49,10 +61,14 @@ export async function GET(request: NextRequest) {
   });
 
   if (withStructure) {
+    // Strip full lesson blocks from syllabus list responses so paid lesson content stays gated
+    const sanitizedLessons = includeUnpublished
+      ? lessons
+      : lessons.map((lesson) => ({ ...lesson, blocks: [] }));
     return NextResponse.json({
       courses: enrichedCourses,
       units,
-      lessons,
+      lessons: sanitizedLessons,
       catalogSource: dbOverlay ? "supabase_merged" : "local_verified",
     });
   }

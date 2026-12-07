@@ -24,15 +24,32 @@ function getRankTitle(xp: number): string {
   return "Người mới khởi đầu";
 }
 
-function maskDisplayName(name: string): string {
+function maskDisplayName(name: string, isCurrentUser = false): string {
   const trimmed = name.trim();
-  if (!trimmed) return "Học viên ChMany";
-  return trimmed;
+  if (!trimmed) return "Học viên";
+  if (isCurrentUser) return trimmed;
+  const parts = trimmed.split(/\s+/).filter(Boolean);
+  if (parts.length === 1) {
+    const word = parts[0];
+    return word.length <= 2 ? `${word[0]}*` : `${word.slice(0, 2)}***`;
+  }
+  const first = parts[0];
+  const restInitials = parts
+    .slice(1)
+    .map((p) => `${p[0]?.toUpperCase() ?? ""}.`)
+    .join(" ");
+  return `${first} ${restInitials}`;
 }
 
 export async function GET(request: NextRequest) {
   try {
     const authUser = await getAuthenticatedUser(request);
+    if (!authUser) {
+      return NextResponse.json(
+        { success: false, error: "Vui lòng đăng nhập để xem bảng xếp hạng học viên." },
+        { status: 401 }
+      );
+    }
     const { searchParams } = new URL(request.url);
     const period = searchParams.get("period") === "weekly" ? "weekly" : "all";
 
@@ -46,7 +63,7 @@ export async function GET(request: NextRequest) {
         entries.push({
           rank: 1,
           userId: authUser.id,
-          displayName: maskDisplayName(authUser.fullName),
+          displayName: maskDisplayName(authUser.fullName, true),
           totalXp,
           weeklyXp: totalXp,
           currentStreak: streak.currentStreak,
@@ -108,8 +125,8 @@ export async function GET(request: NextRequest) {
         const score = totals.get(uid) || { totalXp: 0, weeklyXp: 0 };
         if (score.totalXp === 0 && !isMe) continue;
         rawEntries.push({
-          userId: uid,
-          displayName: maskDisplayName(String(p.full_name || "Học viên")),
+          userId: isMe ? uid : `learner_${rawEntries.length + 1}`,
+          displayName: maskDisplayName(String(p.full_name || "Học viên"), isMe),
           totalXp: score.totalXp,
           weeklyXp: score.weeklyXp,
           currentStreak: streakMap.get(uid) || 0,

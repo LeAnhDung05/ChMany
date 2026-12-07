@@ -65,6 +65,17 @@ export function CurriculumHeader({
 
   return (
     <div className="space-y-4 mb-6">
+      <div
+        role="status"
+        className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs text-amber-950 flex items-start gap-2.5"
+      >
+        <AlertTriangle className="h-4 w-4 text-amber-700 shrink-0 mt-0.5" />
+        <div>
+          <strong>Phòng thử nghiệm (Bộ nhớ tạm — Chưa lưu bền vững trên Supabase):</strong>{" "}
+          Trạng thái phân tích lỗ hổng, kế hoạch biên soạn và cấu hình tại khu vực này hiện chạy trên RAM máy chủ và sẽ đặt lại sau mỗi lần Vercel cold-start.
+        </div>
+      </div>
+
       {/* Top Banner Header */}
       <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 bg-gradient-to-r from-slate-900 via-indigo-950 to-slate-900 p-6 rounded-2xl text-white shadow-md border border-indigo-900/40">
         <div className="space-y-1.5">

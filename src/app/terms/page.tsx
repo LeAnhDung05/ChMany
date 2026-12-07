@@ -15,11 +15,10 @@ export default function TermsPage() {
           <AlertTriangle className="h-4 w-4" /> Điều khoản sử dụng tạm thời
         </div>
         <h1 className="text-3xl font-black tracking-tight text-slate-900 sm:text-4xl">Điều khoản sử dụng</h1>
-        <p className="text-sm text-slate-600">Cập nhật: 09/11/2026</p>
+        <p className="text-sm text-slate-600">Cập nhật: 07/12/2026</p>
         <p className="text-sm leading-relaxed text-slate-700">
-          Các điều khoản này phản ánh phạm vi tính năng có thể xác minh của {siteConfig.name}. Danh tính đơn vị
-          vận hành và kênh liên hệ pháp lý chưa được xác nhận, nên đây chưa phải bộ điều khoản thương mại hoàn
-          chỉnh.
+          Các điều khoản này phản ánh đúng phạm vi tính năng đang vận hành của {siteConfig.name}. Danh tính pháp nhân
+          vận hành và kênh liên hệ pháp lý chính thức vẫn đang hoàn thiện trước khi mở bán thương mại rộng rãi.
         </p>
       </header>
 
@@ -29,14 +28,12 @@ export default function TermsPage() {
             <BookOpen className="h-5 w-5 text-primary" /> 1. Phạm vi dịch vụ
           </h2>
           <p>
-            Website cung cấp nội dung luyện tập tiếng Đức và tiếng Trung ở một số cấp độ. Mức độ bao phủ nội dung
-            còn hạn chế và khác nhau theo ngôn ngữ, cấp độ và kỹ năng. Thông tin khóa học không phải lời hứa rằng
-            mọi cấp độ đã có giáo trình đầy đủ.
+            Website cung cấp nội dung học và luyện tập tiếng Đức (CEFR A1–B2) và tiếng Trung (HSK 1–4, TOCFL Band A–B).
+            Mức độ bao phủ khác nhau theo từng cấp độ; các cấp nâng cao (C1–C2, HSK 5–9, TOCFL Band C) đang tiếp tục bổ sung.
           </p>
           <p>
-            Tính năng hiện có thể dùng gồm một số bài học, từ vựng, ngữ pháp, hoạt động đọc/nghe và trò chơi ở
-            phạm vi được hiển thị trong ứng dụng. Chấm điểm bài nói, lưu tiến độ bền vững, xác minh email, hỗ trợ
-            giáo viên và một số hoạt động GameZone chưa sẵn sàng hoặc chưa được xác minh đầy đủ.
+            Tài khoản, tiến độ học, thẻ từ vựng SRS và lịch sử bài làm được đồng bộ qua Supabase PostgreSQL. Các bài kiểm tra
+            khảo thí ngắn được gắn nhãn rõ là Mini-Mock chẩn đoán; dịch vụ giáo viên chấm tự luận trực tiếp chưa mở.
           </p>
         </section>
 
@@ -51,18 +48,16 @@ export default function TermsPage() {
             nhắc đến chỉ để mô tả mục tiêu luyện tập.
           </p>
           <p>
-            Bài viết tự chấm bằng AI chỉ khả dụng khi nhà cung cấp được cấu hình và người học chủ động đồng ý gửi
-            nội dung. Kết quả AI là tham khảo, có thể sai. Bản ghi giọng nói được tạo tại trình duyệt; hiện không
-            có chấm điểm giọng nói hoặc lưu bài nói trên máy chủ.
+            Chấm bài viết và bài nói bằng AI chỉ khả dụng khi máy chủ có cấu hình khóa API và người học chủ động bấm
+            nút gửi bài đánh giá. Kết quả AI mang tính tham khảo sư phạm, có thể sai sót; bản ghi âm không lưu vĩnh viễn trên máy chủ.
           </p>
         </section>
 
         <section className="space-y-3">
           <h2 className="text-lg font-bold text-slate-900">3. Tài khoản, dữ liệu và sử dụng phù hợp</h2>
           <p>
-            Quy trình tài khoản hiện chưa kết nối hệ thống định danh và xác minh email đã được xác nhận. Dữ liệu
-            học có thể chỉ tồn tại trong bộ nhớ ứng dụng hoặc trình duyệt. Người dùng không nên dựa vào website
-            như nơi lưu trữ duy nhất cho bài làm hoặc tiến độ quan trọng.
+            Đăng ký và đăng nhập vận hành qua Supabase Auth. Người dùng chịu trách nhiệm bảo mật mật khẩu tài khoản
+            cá nhân và tuân thủ quy định sử dụng hợp lệ.
           </p>
           <p>
             Người dùng không được phá hoại dịch vụ, truy cập trái phép vào dữ liệu của người khác, gửi nội dung
@@ -74,10 +69,9 @@ export default function TermsPage() {
         <section className="space-y-3">
           <h2 className="text-lg font-bold text-slate-900">4. Giá và thanh toán</h2>
           <p>
-            Hiện không có gói trả phí hoặc quy trình thanh toán được xác nhận là hoạt động. Không chuyển tiền dựa
-            trên thông tin giá, mã QR, tài khoản ngân hàng hoặc lời mời thanh toán hiển thị ngoài một quy trình
-            mua hàng đã được công bố và xác minh chính thức. Khi có dịch vụ trả phí, điều kiện, giá cuối cùng,
-            thuế, gia hạn, hủy và hoàn tiền sẽ được công bố trước khi đặt hàng.
+            Hạ tầng gói Nâng cấp Vĩnh viễn (259.000đ) và VietQR/PayOS được kiểm soát trạng thái mở/khóa trực tiếp
+            trên trang Bảng giá. Khi cổng thanh toán đang ở trạng thái tạm khóa hoặc chưa mở, người dùng không chuyển tiền
+            ngoài quy trình xác nhận đơn hàng chính thức hiển thị trên ứng dụng.
           </p>
         </section>
 

@@ -22,33 +22,41 @@ export default function AboutPage() {
         <article className="rounded-xl border border-slate-200 bg-white p-6">
           <Target className="mb-4 h-7 w-7 text-primary" />
           <h2 className="mb-2 font-bold text-slate-900">Nội dung theo cấp độ</h2>
-          <p className="text-sm leading-relaxed text-slate-600">Đã phát hành: Đức A1–A2, HSK 1–2 (khung truyền thống), TOCFL Band A (Level 1). Bản xem trước nội bộ: HSK 3.0 L1–L2 và TOCFL Level 2.</p>
+          <p className="text-sm leading-relaxed text-slate-600">
+            Đã xuất bản 12 khóa học (58 bài học, 1.600+ từ vựng): Tiếng Đức CEFR A1–B2, Tiếng Trung HSK 1–4 và TOCFL Band A–B. Các cấp cao hơn (C1–C2, HSK 5–9, TOCFL Band C) đang tiếp tục biên soạn.
+          </p>
         </article>
         <article className="rounded-xl border border-slate-200 bg-white p-6">
           <Languages className="mb-4 h-7 w-7 text-primary" />
           <h2 className="mb-2 font-bold text-slate-900">Ngôn ngữ riêng biệt</h2>
-          <p className="text-sm leading-relaxed text-slate-600">Khóa học, từ vựng và bài tập được gắn ngôn ngữ để giữ riêng dữ liệu Đức và Trung.</p>
+          <p className="text-sm leading-relaxed text-slate-600">
+            Khóa học, từ vựng, ngữ pháp, bài luyện và tiến độ được tách biệt hoàn toàn giữa hệ Tiếng Đức (CEFR) và Tiếng Trung (HSK / TOCFL).
+          </p>
         </article>
         <article className="rounded-xl border border-slate-200 bg-white p-6">
           <BookOpen className="mb-4 h-7 w-7 text-primary" />
-          <h2 className="mb-2 font-bold text-slate-900">Trạng thái minh bạch</h2>
-          <p className="text-sm leading-relaxed text-slate-600">Một số chức năng, lưu tiến độ lâu dài và nội dung ở cấp độ nâng cao chưa sẵn sàng.</p>
+          <h2 className="mb-2 font-bold text-slate-900">Lưu trữ &amp; Minh bạch</h2>
+          <p className="text-sm leading-relaxed text-slate-600">
+            Tài khoản, tiến độ học, thẻ SRS và lịch sử bài làm được đồng bộ qua Supabase PostgreSQL &amp; Row Level Security. Một số đề thi thử hiện ở dạng Mini-Mock chẩn đoán.
+          </p>
         </article>
       </section>
 
       <section className="space-y-4 text-sm leading-relaxed text-slate-700">
         <h2 className="text-xl font-bold text-slate-900">Phạm vi hiện tại</h2>
         <p>
-          {siteConfig.name} có một số khóa học, bộ từ vựng, chủ điểm ngữ pháp, hoạt động nghe/đọc, bài tập và trò chơi.
-          Mức độ bao phủ chưa phải giáo trình đầy đủ cho toàn bộ CEFR, HSK hoặc TOCFL; hãy xem số bài học và trạng thái tính năng hiển thị trước khi bắt đầu.
+          {siteConfig.name} cung cấp bài học tương tác 4 chế độ, từ vựng lặp lại ngắt quãng SM-2, chuyên đề ngữ pháp,
+          luyện 4 kỹ năng, mini-mock khảo thí và công cụ tra cứu cho Tiếng Đức (A1–B2) và Tiếng Trung (HSK 1–4, TOCFL Band A–B).
+          Mức độ bao phủ ở các cấp độ cao hơn vẫn đang tiếp tục mở rộng.
         </p>
         <p>
-          Nội dung luyện tập không phải đề thi chính thức hay chứng chỉ. Đơn vị vận hành, thông tin liên hệ pháp lý,
-          xác minh email, lưu tiến độ bền vững và các gói trả phí chưa được xác nhận.
+          Nội dung luyện tập và điểm số chỉ phục vụ tự học, không phải đề thi chính thức hay chứng chỉ từ Goethe-Institut,
+          telc, CLEC/HSK hay SC-TOP/TOCFL. Trạng thái cổng thanh toán trực tuyến và kênh liên hệ pháp lý được hiển thị công khai trên trang Bảng giá và Liên hệ.
         </p>
         <div className="flex flex-wrap gap-4 pt-2">
           <Link className="font-semibold text-primary underline" href="/courses">Xem các khóa học hiện có</Link>
           <Link className="font-semibold text-primary underline" href="/pricing">Xem trạng thái gói và thanh toán</Link>
+          <Link className="font-semibold text-primary underline" href="/features">Xem báo cáo tính năng thực tế</Link>
           <Link className="font-semibold text-primary underline" href="/privacy">Thông báo dữ liệu cá nhân</Link>
         </div>
       </section>

@@ -275,6 +275,17 @@ export default function CurriculumResearchAdminPage() {
 
   return (
     <div className="space-y-6 pb-16">
+      <div
+        role="status"
+        className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-xs text-amber-950 flex items-start gap-2.5"
+      >
+        <AlertTriangle className="h-4 w-4 text-amber-700 shrink-0 mt-0.5" />
+        <div>
+          <strong>Chế độ Phòng thử nghiệm (Bộ nhớ tạm — Chưa lưu bền vững trên Supabase):</strong>{" "}
+          Các tác vụ AI Nghiên cứu và số liệu chi phí trong màn hình này hiện lưu trên RAM máy chủ và sẽ đặt lại sau mỗi lần Vercel cold-start. Không dùng để lưu trữ biên tập chính thức.
+        </div>
+      </div>
+
       {/* Top Banner Header */}
       <div className="bg-gradient-to-r from-slate-900 via-indigo-950 to-purple-950 rounded-2xl p-6 text-white shadow-xl border border-indigo-900/40 relative overflow-hidden">
         <div className="absolute right-0 top-0 bottom-0 w-96 bg-[radial-gradient(circle_at_top_right,rgba(147,51,234,0.18),transparent_70%)] pointer-events-none" />

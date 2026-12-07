@@ -139,16 +139,16 @@ const ADMIN_NAV_GROUPS: AdminNavGroup[] = [
     ],
   },
   {
-    groupTitle: "AI & Trí tuệ Giáo trình",
+    groupTitle: "Phòng thử nghiệm (Bộ nhớ tạm — Chưa lưu DB)",
     items: [
       {
-        title: "Trí tuệ giáo trình (AI)",
+        title: "Trí tuệ giáo trình (Beta)",
         href: "/admin/curriculum-intelligence",
         icon: Brain,
         allowedRoles: EDITORIAL_ROLES,
       },
       {
-        title: "AI Nghiên cứu học liệu",
+        title: "AI Nghiên cứu (Beta)",
         href: "/admin/ai-research",
         icon: Compass,
         allowedRoles: EDITORIAL_ROLES,
