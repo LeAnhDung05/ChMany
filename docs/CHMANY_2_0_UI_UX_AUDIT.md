@@ -71,3 +71,16 @@
 - Loading, empty, error, offline and persistence states are explicit.
 - No nonfunctional controls introduced.
 - Typecheck, lint, unit, integration and selected E2E tests pass before merge.
+
+## Implemented on feature branch
+
+Branch: `feat/chmany-2.0-uiux-foundation`
+
+- Added `StudentSidebarNav`, grouped from the existing `siteConfig.nav.student` entries so every configured student route remains discoverable.
+- Added `StudentAppShell` with a collapsible desktop sidebar, language switcher, profile entry, existing mobile bottom navigation, and a real link to the existing tools route.
+- Added `SiteChrome` so student and admin application routes do not receive the public marketing Navbar/Footer above their own application shells.
+- Replaced the student route-group layout to use the new shell while retaining `StudentAuthGate`.
+- Added navigation route-coverage and nested-route active-state unit tests.
+- No database migration, payment logic, exam scoring, SRS algorithm or learning-content schema was changed in this foundation step.
+
+Validation note: the repository connector can inspect and write GitHub source, but cannot run the project's Node/pnpm test commands in this session. The branch must pass `pnpm typecheck`, `pnpm lint`, `pnpm test` and targeted Playwright journeys in CI/local before merge.
