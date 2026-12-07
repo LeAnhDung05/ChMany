@@ -9,7 +9,7 @@ const APP_ROUTE_PREFIXES = [
   "/beginner", "/vocabulary", "/practice", "/grammar", "/listening", "/reading",
   "/writing", "/speaking", "/shadowing", "/speed-quiz", "/stories", "/tools",
   "/exams", "/exam-attempts", "/exam-history", "/study-plan", "/leaderboard",
-  "/analytics", "/progress", "/profile", "/gamezone", "/admin",
+  "/analytics", "/progress", "/profile", "/gamezone",
 ];
 
 function isApplicationRoute(pathname: string) {
