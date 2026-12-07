@@ -25,12 +25,15 @@ function Badge({ className, variant = "default", ...props }: BadgeProps) {
             variant === "secondary",
           "border-transparent bg-destructive text-destructive-foreground":
             variant === "destructive",
-          "text-foreground border-border": variant === "outline",
-          "border-emerald-200 bg-emerald-50 text-emerald-800":
+          "text-foreground border-border bg-card": variant === "outline",
+          "border-emerald-200/80 bg-[#EAF4F1] text-[#25534B] dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-200":
             variant === "success",
-          "border-amber-200 bg-amber-50 text-amber-800": variant === "warning",
-          "border-amber-300 bg-amber-100 text-amber-900": variant === "german",
-          "border-red-300 bg-red-100 text-red-900": variant === "chinese",
+          "border-amber-200/90 bg-[#FDF3EA] text-[#9A4B2A] dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-200":
+            variant === "warning",
+          "border-[#E7C9AE] bg-[#FAF0E6] text-[#9A4B2A] dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-200":
+            variant === "german",
+          "border-[#E9C1BE] bg-[#FBF0EF] text-[#9F332C] dark:border-red-800/60 dark:bg-red-950/40 dark:text-red-200":
+            variant === "chinese",
         },
         className
       )}
