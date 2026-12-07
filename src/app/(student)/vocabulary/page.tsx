@@ -946,13 +946,9 @@ export default function VocabularyPage() {
                                 >
                                   {meaningHintStage < 2 ? "💡 Gợi ý tiếp" : "Đã hết gợi ý"}
                                 </button>
-                                <button
-                                  type="button"
-                                  onClick={() => setIsFlipped(true)}
-                                  className="text-[11px] font-bold text-indigo-700 hover:underline"
-                                >
-                                  Lật thẻ xem đáp án (chưa tính thuộc) →
-                                </button>
+                                <span className="text-[10px] text-slate-400">
+                                  Nhấn Enter để kiểm tra
+                                </span>
                               </div>
                             </div>
                           )}
@@ -1255,13 +1251,6 @@ export default function VocabularyPage() {
                         </div>
                         <p className="text-xs text-slate-400">Nhấp vào loa để nghe lại trước khi lật thẻ</p>
                       </div>
-                    )}
-
-                    {(flashcardMode === "word_to_meaning" || flashcardMode === "audio_to_word") && (
-                      <p className="text-xs text-slate-400 mt-4 flex items-center justify-center gap-1">
-                        <RotateCcw className="h-3 w-3" />
-                        <span>Nhấp vào thẻ để lật xem đáp án</span>
-                      </p>
                     )}
                   </div>
                 ) : (

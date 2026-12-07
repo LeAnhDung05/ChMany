@@ -344,11 +344,11 @@ export default function ExamTakingPage() {
           Vui lòng đăng nhập tài khoản học viên để khởi tạo đồng hồ làm bài và lưu kết quả đánh giá.
         </p>
         <div className="flex items-center justify-center gap-3 pt-2">
-          <Link href="/login">
-            <Button size="sm">Đăng nhập ngay</Button>
+          <Link href="/login" className={buttonVariants({ size: "sm" })}>
+            Đăng nhập ngay
           </Link>
-          <Link href="/exams">
-            <Button size="sm" variant="outline">Quay lại danh sách đề thi</Button>
+          <Link href="/exams" className={buttonVariants({ size: "sm", variant: "outline" })}>
+            Quay lại danh sách đề thi
           </Link>
         </div>
       </div>
@@ -371,8 +371,8 @@ export default function ExamTakingPage() {
           onRetry={() => setReloadNonce((n) => n + 1)}
         />
         <div className="text-center">
-          <Link href="/exams">
-            <Button size="sm" variant="outline">Quay lại danh sách đề thi</Button>
+          <Link href="/exams" className={buttonVariants({ size: "sm", variant: "outline" })}>
+            Quay lại danh sách đề thi
           </Link>
         </div>
       </div>
@@ -386,8 +386,8 @@ export default function ExamTakingPage() {
         <p className="text-sm text-slate-600">
           Không tìm thấy đề thi được yêu cầu hoặc đề thi chưa được xuất bản.
         </p>
-        <Link href="/exams">
-          <Button size="sm" variant="outline">Quay lại danh sách đề thi</Button>
+        <Link href="/exams" className={buttonVariants({ size: "sm", variant: "outline" })}>
+          Quay lại danh sách đề thi
         </Link>
       </div>
     );

@@ -7,7 +7,7 @@ import { useAuthStore } from "@/stores/auth-store";
 import { buildChineseFrameworkQuery, resolveChineseFramework } from "@/lib/language-routing";
 import { browserCatalogClient, type LearnCatalogPayload } from "@/lib/db/browser-catalog-client";
 import { getLevelAvailability } from "@/lib/curriculum/availability";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { ArrowRight, Clock, Award } from "lucide-react";
@@ -271,11 +271,16 @@ export default function ChineseLearnPathPage() {
                               <span className="text-[11px] text-slate-500">
                                 {course.totalLessons} bài học
                               </span>
-                              <Link href={`/courses/${course.id}`}>
-                                <Button size="sm" variant="outline" className="h-7 text-xs gap-1">
-                                  <span>Vào học</span>
-                                  <ArrowRight className="h-3 w-3" />
-                                </Button>
+                              <Link
+                                href={`/courses/${course.id}`}
+                                className={buttonVariants({
+                                  size: "sm",
+                                  variant: "outline",
+                                  className: "h-7 text-xs gap-1",
+                                })}
+                              >
+                                <span>Vào học</span>
+                                <ArrowRight className="h-3 w-3" />
                               </Link>
                             </div>
                           </div>
@@ -307,14 +312,13 @@ export default function ChineseLearnPathPage() {
                           </div>
                           <Link
                             href={`/exams?${new URLSearchParams({ lang: "zh", track: exam.examFramework, level: lvl.levelCode })}`}
+                            className={buttonVariants({
+                              size: "sm",
+                              variant: "ghost",
+                              className: "h-7 text-xs text-red-900 hover:bg-red-100 font-semibold shrink-0",
+                            })}
                           >
-                            <Button
-                              size="sm"
-                              variant="ghost"
-                              className="h-7 text-xs text-red-900 hover:bg-red-100 font-semibold"
-                            >
-                              Mở bài luyện →
-                            </Button>
+                            Mở bài luyện →
                           </Link>
                         </div>
                       ))

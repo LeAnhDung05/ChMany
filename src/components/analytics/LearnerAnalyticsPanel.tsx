@@ -8,7 +8,7 @@ import type { SkillPracticeLogRecord } from "@/app/api/skills/practice-log/route
 import { buildLearnerAnalyticsReport } from "@/lib/analytics/learner-analytics-engine";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { buttonVariants } from "@/components/ui/button";
 import { Progress } from "@/components/ui/progress";
 import {
   TrendingUp,
@@ -186,11 +186,16 @@ export function LearnerAnalyticsPanel({
                   <p className="text-xs font-bold text-slate-900 leading-snug">{rec.titleVi}</p>
                   <p className="text-[11px] text-slate-600 leading-relaxed">{rec.descriptionVi}</p>
                 </div>
-                <Link href={rec.href}>
-                  <Button variant="outline" size="sm" className="w-full h-7 text-[11px] font-bold gap-1">
-                    <span>Mở ngay</span>
-                    <ArrowRight className="h-3 w-3" />
-                  </Button>
+                <Link
+                  href={rec.href}
+                  className={buttonVariants({
+                    variant: "outline",
+                    size: "sm",
+                    className: "w-full h-7 text-[11px] font-bold gap-1",
+                  })}
+                >
+                  <span>Mở ngay</span>
+                  <ArrowRight className="h-3 w-3" />
                 </Link>
               </div>
             ))}
