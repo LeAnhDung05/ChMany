@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { waitUntil } from "@vercel/functions";
 import { z } from "zod";
 import { enforceRateLimitAsync } from "@/lib/security/rate-limit";
 import { getAuthenticatedUser } from "@/lib/auth/server-auth";
@@ -17,6 +18,7 @@ const TtsRequestSchema = z.object({
   variant: z.enum(["standard", "taiwan"]).default("standard"),
   voiceName: z.enum(["Kore", "Aoede"]).optional(),
   gender: z.enum(["female", "male", "auto"]).optional(),
+  skipCacheCheck: z.boolean().optional(),
 });
 
 export async function GET() {
@@ -33,7 +35,10 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
-  const authUser = await getAuthenticatedUser(request);
+  const [authUser, rawBody] = await Promise.all([
+    getAuthenticatedUser(request),
+    request.json().catch(() => null),
+  ]);
   if (!authUser) {
     return NextResponse.json(
       {
@@ -44,18 +49,6 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const rateLimited = await enforceRateLimitAsync(
-    request,
-    {
-      namespace: "tts:gemini",
-      limit: 60,
-      windowMs: 5 * 60 * 1000,
-    },
-    authUser.id
-  );
-  if (rateLimited) return rateLimited;
-
-  const rawBody = await request.json().catch(() => null);
   const parsed = TtsRequestSchema.safeParse(rawBody);
   if (!parsed.success) {
     return NextResponse.json(
@@ -64,13 +57,35 @@ export async function POST(request: NextRequest) {
     );
   }
 
+  const rateLimited = await enforceRateLimitAsync(
+    request,
+    {
+      namespace: "tts:gemini",
+      limit: 120,
+      windowMs: 5 * 60 * 1000,
+    },
+    authUser.id
+  );
+  if (rateLimited) return rateLimited;
+
   try {
-    const result = await synthesizeWithGeminiTts(parsed.data);
+    const result = await synthesizeWithGeminiTts({
+      ...parsed.data,
+      onBackgroundTask: (promise) => {
+        try {
+          waitUntil(promise);
+        } catch {
+          void promise;
+        }
+      },
+    });
     return NextResponse.json(result, {
       headers: {
         "Cache-Control": result.cached
           ? "public, max-age=86400"
           : "no-store, max-age=0",
+        "X-TTS-Model": result.model,
+        "X-TTS-Cache": result.cached ? "HIT" : "MISS",
       },
     });
   } catch (err: unknown) {

@@ -12,7 +12,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Progress } from "@/components/ui/progress";
 import { AudioPronounceButton } from "@/components/ui/audio-pronounce-button";
-import { playSpeech, stopSpeech } from "@/lib/speech";
+import { playSpeech, prefetchSpeech, stopSpeech } from "@/lib/speech";
 import confetti from "canvas-confetti";
 import { AIPersonalTutorDrawer } from "@/components/ai/AIPersonalTutorDrawer";
 import { studentDataReadiness } from "@/config/student-data-readiness";
@@ -397,19 +397,31 @@ export default function LessonDetailPage() {
     }
 
     const speakerVoiceMap = new Map<string, "Kore" | "Aoede">();
+    const resolveDialogueVoice = (index: number): "Kore" | "Aoede" => {
+      const line = lines[index];
+      const speakerKey = (line?.speaker || `speaker_${index % 2}`).trim().toLowerCase();
+      if (!speakerVoiceMap.has(speakerKey)) {
+        const firstVoice = lessonLanguage === "zh" ? "Aoede" : "Kore";
+        const secondVoice = firstVoice === "Kore" ? "Aoede" : "Kore";
+        speakerVoiceMap.set(speakerKey, speakerVoiceMap.size % 2 === 0 ? firstVoice : secondVoice);
+      }
+      return speakerVoiceMap.get(speakerKey) ?? (lessonLanguage === "zh" ? "Aoede" : "Kore");
+    };
+
     const speakLineAt = (index: number) => {
       if (index >= lines.length) {
         setActiveSpeakingLineKey(null);
         return;
       }
       const line = lines[index];
-      const speakerKey = (line.speaker || `speaker_${index % 2}`).trim().toLowerCase();
-      if (!speakerVoiceMap.has(speakerKey)) {
-        const firstVoice = lessonLanguage === "zh" ? "Aoede" : "Kore";
-        const secondVoice = firstVoice === "Kore" ? "Aoede" : "Kore";
-        speakerVoiceMap.set(speakerKey, speakerVoiceMap.size % 2 === 0 ? firstVoice : secondVoice);
+      const lineVoice = resolveDialogueVoice(index);
+
+      // Pre-warm the next dialogue line while this one plays so transitions have zero gap
+      if (index + 1 < lines.length) {
+        const nextLine = lines[index + 1];
+        const nextVoice = resolveDialogueVoice(index + 1);
+        prefetchSpeech(nextLine.text, lessonLanguage, { geminiVoice: nextVoice });
       }
-      const lineVoice = speakerVoiceMap.get(speakerKey) ?? (lessonLanguage === "zh" ? "Aoede" : "Kore");
 
       setActiveSpeakingLineKey(`${blockId}_${index}`);
       playSpeech(

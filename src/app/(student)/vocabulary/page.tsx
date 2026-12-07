@@ -33,7 +33,7 @@ import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { playSpeech } from "@/lib/speech";
+import { playSpeech, prefetchSpeech } from "@/lib/speech";
 import { AudioPronounceButton } from "@/components/ui/audio-pronounce-button";
 import { VocabularyDetailDialog } from "@/components/vocabulary/VocabularyDetailDialog";
 import {
@@ -276,6 +276,34 @@ export default function VocabularyPage() {
   }, [user, activeLanguage, searchTerm, selectedFramework, selectedLevelCode]);
 
   const currentReview = srsQueue[currentIndex];
+
+  // Silently pre-warm Kore/Aoede audio for the active & next flashcard so clicking Pronounce is instant
+  useEffect(() => {
+    if (!currentReview?.vocabulary) return;
+    const variant = activeLanguage === "zh" && chineseScript === "traditional" ? "taiwan" : "standard";
+    const pickWord = (vocab?: typeof currentReview.vocabulary) => {
+      if (!vocab) return "";
+      if (activeLanguage === "zh") {
+        return chineseScript === "traditional"
+          ? vocab.zhTraditional || vocab.word
+          : vocab.zhSimplified || vocab.word;
+      }
+      return vocab.word;
+    };
+
+    const currentWord = pickWord(currentReview.vocabulary);
+    if (currentWord) {
+      prefetchSpeech(currentWord, activeLanguage, { variant });
+    }
+
+    const nextVocab = srsQueue[currentIndex + 1]?.vocabulary;
+    const nextWord = pickWord(nextVocab);
+    if (!nextWord) return;
+    const timer = window.setTimeout(() => {
+      prefetchSpeech(nextWord, activeLanguage, { variant });
+    }, 450);
+    return () => window.clearTimeout(timer);
+  }, [activeLanguage, chineseScript, currentIndex, currentReview, srsQueue]);
 
   const clearAutoAdvanceTimer = useCallback(() => {
     if (autoAdvanceTimerRef.current) {

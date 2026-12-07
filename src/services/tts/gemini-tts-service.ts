@@ -28,12 +28,25 @@ export const GEMINI_TTS_VOICES: readonly GeminiVoiceProfile[] = [
 ] as const;
 
 export const GEMINI_TTS_MODEL_CHAIN = [
+  "gemini-3.8-flash-lite-tts",
   "gemini-3.8-flash-tts",
   "gemini-2.5-flash-preview-tts",
 ] as const;
 
 const STORAGE_BUCKET = "chmany-assets";
 const CACHE_PREFIX = "tts-cache/v1";
+const MODEL_COOLDOWN_MS = 5 * 60 * 1000;
+const unavailableModelsUntil = new Map<string, number>();
+
+export function resetTtsModelHealthCache(): void {
+  unavailableModelsUntil.clear();
+}
+
+export function buildPublicTtsCacheUrl(cachePath: string): string | null {
+  const supabaseUrl = getSupabaseUrl();
+  if (!supabaseUrl) return null;
+  return `${supabaseUrl.replace(/\/+$/, "")}/storage/v1/object/public/${STORAGE_BUCKET}/${cachePath}`;
+}
 
 export function resolveGeminiVoiceName(
   voiceName?: string,
@@ -112,23 +125,22 @@ function buildLanguageTtsPrompt(
   variant: "standard" | "taiwan"
 ): string {
   if (language === "de") {
-    return `Read the following German text aloud clearly in natural standard German (Hochdeutsch) for a language learner. Speak only the text itself without any introduction or explanation:\n\n${text}`;
+    return `Speak clearly in natural standard German (Hochdeutsch). Output only the spoken text:\n${text}`;
   }
   if (variant === "taiwan") {
-    return `Read the following Traditional Chinese text aloud clearly in natural Taiwanese Mandarin with accurate tones for a language learner. Speak only the text itself without any introduction or explanation:\n\n${text}`;
+    return `Speak clearly in natural Taiwanese Mandarin with accurate tones. Output only the spoken text:\n${text}`;
   }
-  return `Read the following Mandarin Chinese text aloud clearly in standard Putonghua with accurate tones for a language learner. Speak only the text itself without any introduction or explanation:\n\n${text}`;
+  return `Speak clearly in natural standard Mandarin (Putonghua) with accurate tones. Output only the spoken text:\n${text}`;
 }
 
 async function checkPublicStorageCache(cachePath: string): Promise<string | null> {
-  const supabaseUrl = getSupabaseUrl();
-  if (!supabaseUrl) return null;
-  const publicUrl = `${supabaseUrl.replace(/\/+$/, "")}/storage/v1/object/public/${STORAGE_BUCKET}/${cachePath}`;
+  const publicUrl = buildPublicTtsCacheUrl(cachePath);
+  if (!publicUrl) return null;
 
   try {
     const res = await fetch(publicUrl, {
       method: "HEAD",
-      signal: AbortSignal.timeout(2500),
+      signal: AbortSignal.timeout(900),
     });
     if (res.ok) {
       return publicUrl;
@@ -175,6 +187,8 @@ export async function synthesizeWithGeminiTts(params: {
   variant?: "standard" | "taiwan";
   voiceName?: string;
   gender?: "female" | "male" | "auto";
+  skipCacheCheck?: boolean;
+  onBackgroundTask?: (promise: Promise<unknown>) => void;
 }): Promise<SynthesizeGeminiTtsResult> {
   const variant = params.variant ?? "standard";
   const voiceName = resolveGeminiVoiceName(params.voiceName, params.language);
@@ -184,14 +198,19 @@ export async function synthesizeWithGeminiTts(params: {
     throw new Error("Nội dung cần đọc không được để trống.");
   }
 
-  // 1. Check Supabase Storage CDN cache first (0 API cost, <50ms latency)
+  // 1. Check Supabase Storage CDN cache + AI config in parallel (skip redundant HEAD if client already checked CDN)
   const cachePath = buildTtsCachePath({
     language: params.language,
     variant,
     voiceName,
     text: cleanText,
   });
-  const cachedUrl = await checkPublicStorageCache(cachePath);
+
+  const [cachedUrl, aiConfig] = await Promise.all([
+    params.skipCacheCheck ? Promise.resolve(null) : checkPublicStorageCache(cachePath),
+    getEffectiveAIConfig(),
+  ]);
+
   if (cachedUrl) {
     return {
       audioUrl: cachedUrl,
@@ -203,7 +222,6 @@ export async function synthesizeWithGeminiTts(params: {
   }
 
   // 2. Resolve configured Gemini API key (database /admin/settings or env var)
-  const aiConfig = await getEffectiveAIConfig();
   const apiKey = aiConfig.geminiApiKey?.trim();
   if (!apiKey) {
     throw new Error("GEMINI_TTS_UNCONFIGURED");
@@ -230,8 +248,13 @@ export async function synthesizeWithGeminiTts(params: {
   };
 
   let lastErrorText = "Không thể kết nối tới Gemini TTS.";
+  const now = Date.now();
+  const candidateModels = GEMINI_TTS_MODEL_CHAIN.filter(
+    (m) => (unavailableModelsUntil.get(m) ?? 0) <= now
+  );
+  const modelsToTry = candidateModels.length > 0 ? candidateModels : [...GEMINI_TTS_MODEL_CHAIN];
 
-  for (const model of GEMINI_TTS_MODEL_CHAIN) {
+  for (const model of modelsToTry) {
     try {
       const response = await fetch(
         `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
@@ -242,7 +265,7 @@ export async function synthesizeWithGeminiTts(params: {
             "x-goog-api-key": apiKey,
           },
           body: JSON.stringify(requestBody),
-          signal: AbortSignal.timeout(25_000),
+          signal: AbortSignal.timeout(15_000),
         }
       );
 
@@ -251,9 +274,13 @@ export async function synthesizeWithGeminiTts(params: {
         lastErrorText =
           (errPayload as { error?: { message?: string } })?.error?.message ||
           `Gemini TTS HTTP ${response.status}`;
-        // Retry next fallback model on 404 / 429 / 5xx; fail fast on 401/403
+        // Fail fast on 401/403 key auth errors
         if (response.status === 401 || response.status === 403) {
           throw new Error(`Gemini TTS auth error (${response.status}): ${lastErrorText}`);
+        }
+        // Temporarily deprioritize 404/400 unsupported models so future warm calls don't waste a roundtrip
+        if (response.status === 404 || response.status === 400) {
+          unavailableModelsUntil.set(model, Date.now() + MODEL_COOLDOWN_MS);
         }
         continue;
       }
@@ -296,22 +323,20 @@ export async function synthesizeWithGeminiTts(params: {
         finalBuffer = pcm16ToWavBuffer(rawBytes, sampleRate, 1, 16);
       }
 
-      // 3. Persist WAV to Supabase Storage public bucket for zero-cost future replays
-      const uploadedUrl =
-        finalMime === "audio/wav" ? await uploadWavToStorageCache(cachePath, finalBuffer) : null;
-
-      if (uploadedUrl) {
-        return {
-          audioUrl: uploadedUrl,
-          mimeType: finalMime,
-          voiceName,
-          cached: false,
-          model,
-        };
+      // 3. Persist WAV to Supabase Storage in the background (non-blocking via waitUntil)
+      // AND immediately return audioBase64 so the browser plays in 0ms without a second download!
+      const publicStorageUrl = finalMime === "audio/wav" ? buildPublicTtsCacheUrl(cachePath) : null;
+      if (finalMime === "audio/wav" && hasAdminSecretConfigured()) {
+        const uploadTask = uploadWavToStorageCache(cachePath, finalBuffer).catch(() => null);
+        if (params.onBackgroundTask) {
+          params.onBackgroundTask(uploadTask);
+        } else {
+          void uploadTask;
+        }
       }
 
       return {
-        audioUrl: null,
+        audioUrl: publicStorageUrl,
         audioBase64: finalBuffer.toString("base64"),
         mimeType: finalMime,
         voiceName,

@@ -267,7 +267,7 @@ export default function HomePage() {
                 </div>
                 <CardTitle className="text-base">3. Luyện phát âm & Viết câu</CardTitle>
                 <CardDescription className="text-xs">
-                  Nghe mẫu phát âm trực tiếp (Web Speech API), thu âm nghe lại cục bộ và hỗ trợ thanh gõ Umlaut (ä, ö, ü, ß).
+                  Giọng đọc AI Gemini tự nhiên (Kore &amp; Aoede) phát tức thì, thu âm nghe lại cục bộ và hỗ trợ thanh gõ Umlaut (ä, ö, ü, ß).
                 </CardDescription>
               </CardHeader>
               <CardContent className="pt-0">

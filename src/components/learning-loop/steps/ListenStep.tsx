@@ -1,12 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { LanguageCode } from "@/types";
 import type { GuidedListenLine } from "@/lib/learning-loop/step-content-builder";
 import { GuidedStepShell } from "../GuidedStepShell";
 import { AudioPronounceButton } from "@/components/ui/audio-pronounce-button";
 import { Button } from "@/components/ui/button";
-import { playSpeech, isSpeechSupported } from "@/lib/speech";
+import { playSpeech, prefetchSpeech, isSpeechSupported } from "@/lib/speech";
 import { Volume2, CheckCircle2 } from "lucide-react";
 
 interface ListenStepProps {
@@ -37,6 +37,24 @@ export function ListenStep({
   const [showTranslations, setShowTranslations] = useState(true);
 
   const speechAvailable = isSpeechSupported();
+
+  // Warm the first 2 listening lines in Kore/Aoede as soon as the step mounts
+  useEffect(() => {
+    if (!speechAvailable || lines.length === 0) return;
+    const variant = !isGerman && chineseScript === "traditional" ? "taiwan" : "standard";
+    const toText = (line: GuidedListenLine) =>
+      !isGerman && chineseScript === "traditional" && line.traditional
+        ? line.traditional
+        : line.text;
+
+    prefetchSpeech(toText(lines[0]), languageCode, { variant });
+    if (lines[1]) {
+      const timer = window.setTimeout(() => {
+        prefetchSpeech(toText(lines[1]), languageCode, { variant });
+      }, 400);
+      return () => window.clearTimeout(timer);
+    }
+  }, [speechAvailable, lines, isGerman, chineseScript, languageCode]);
 
   const markPlayed = (id: string) => {
     setPlayedIds((prev) => {

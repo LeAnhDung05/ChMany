@@ -4,6 +4,8 @@ import { useState, useEffect, useRef } from "react";
 import {
   playSpeech,
   stopSpeech,
+  prefetchSpeech,
+  isSpeechCachedLocally,
   getAudioPreferences,
   setAudioPreferences,
   resolvePreferredGeminiVoice,
@@ -45,6 +47,7 @@ export function AudioPronounceButton({
   const menuRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    setPrefs(getAudioPreferences());
     const handlePrefsChange = (e: Event) => {
       const custom = e as CustomEvent<AudioPreferences>;
       setPrefs(custom.detail || getAudioPreferences());
@@ -93,7 +96,14 @@ export function AudioPronounceButton({
     const currentGeminiVoice =
       overrideGeminiVoice ?? resolvePreferredGeminiVoice(language, prefs);
 
-    if (currentEngine === "gemini_tts") {
+    const isCachedHot =
+      currentEngine === "gemini_tts" &&
+      isSpeechCachedLocally(text, language, {
+        variant,
+        geminiVoice: currentGeminiVoice,
+      });
+
+    if (currentEngine === "gemini_tts" && !isCachedHot) {
       setIsLoadingAudio(true);
     } else {
       setIsPlaying(true);
@@ -181,6 +191,18 @@ export function AudioPronounceButton({
       <button
         type="button"
         onClick={(e) => handlePlay(e)}
+        onPointerEnter={() =>
+          prefetchSpeech(text, language, {
+            variant,
+            geminiVoice: resolvedVoice,
+          })
+        }
+        onFocus={() =>
+          prefetchSpeech(text, language, {
+            variant,
+            geminiVoice: resolvedVoice,
+          })
+        }
         className={`inline-flex items-center gap-1.5 rounded-full font-semibold transition-all ${sizeClasses} ${
           isPlaying || isLoadingAudio
             ? "bg-primary text-white shadow-sm ring-2 ring-primary/40"

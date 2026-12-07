@@ -6,6 +6,7 @@ import {
   getAudioPreferences,
   setAudioPreferences,
   resolvePreferredGeminiVoice,
+  buildClientTtsCachePath,
   DEFAULT_AUDIO_PREFERENCES,
   GEMINI_VOICE_OPTIONS,
 } from "@/lib/speech";
@@ -13,6 +14,7 @@ import {
   buildTtsCachePath,
   pcm16ToWavBuffer,
   resolveGeminiVoiceName,
+  GEMINI_TTS_MODEL_CHAIN,
 } from "@/services/tts/gemini-tts-service";
 
 describe("Speech Synthesis & Gemini Neural TTS Audio Engine", () => {
@@ -153,5 +155,46 @@ describe("Speech Synthesis & Gemini Neural TTS Audio Engine", () => {
     });
     expect(updatedBrowser.voiceEngine).toBe("browser_speech");
     expect(updatedBrowser.gender).toBe("male");
+  });
+
+  it("matches client WebCrypto SHA-256 cache path bit-for-bit with server buildTtsCachePath", async () => {
+    const cases = [
+      { language: "de" as const, variant: "standard" as const, voiceName: "Kore" as const, text: "  Guten   Tag! " },
+      { language: "zh" as const, variant: "standard" as const, voiceName: "Aoede" as const, text: "你好，很高兴认识你" },
+      { language: "zh" as const, variant: "taiwan" as const, voiceName: "Aoede" as const, text: "請問捷運站在哪裡？" },
+    ];
+
+    for (const c of cases) {
+      const serverPath = buildTtsCachePath(c);
+      const clientPath = await buildClientTtsCachePath(c);
+      expect(clientPath).toBe(serverPath);
+    }
+  });
+
+  it("prioritizes low-latency gemini-3.8-flash-lite-tts first in model chain", () => {
+    expect(GEMINI_TTS_MODEL_CHAIN[0]).toBe("gemini-3.8-flash-lite-tts");
+    expect(GEMINI_TTS_MODEL_CHAIN).toContain("gemini-3.8-flash-tts");
+    expect(GEMINI_TTS_MODEL_CHAIN).toContain("gemini-2.5-flash-preview-tts");
+  });
+
+  it("migrates legacy v2 browser_speech preferences to Kore & Aoede Gemini default while preserving speed", () => {
+    if (typeof window === "undefined") return;
+    localStorage.removeItem("chmany_audio_preferences_v3");
+    localStorage.setItem(
+      "chmany_audio_preferences_v2",
+      JSON.stringify({
+        voiceEngine: "browser_speech",
+        gender: "male",
+        geminiVoice: "Kore",
+        speed: 0.85,
+      })
+    );
+
+    const migrated = getAudioPreferences();
+    expect(migrated.voiceEngine).toBe("gemini_tts");
+    expect(migrated.geminiVoiceMode).toBe("auto");
+    expect(migrated.speed).toBe(0.85);
+    expect(resolvePreferredGeminiVoice("de", migrated)).toBe("Kore");
+    expect(resolvePreferredGeminiVoice("zh", migrated)).toBe("Aoede");
   });
 });

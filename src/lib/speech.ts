@@ -1,7 +1,13 @@
 /**
  * Hybrid Audio Engine for ChMany:
- * - Primary: Gemini Neural TTS (/api/tts) with Supabase Storage CDN cache + local session cache.
- * - Automatic Fallback: Browser Web Speech API (offline / rate-limit / unconfigured fallback).
+ * - Primary (Default): Gemini Neural TTS (Kore for German, Aoede for Chinese) with:
+ *   Tier 0: In-memory Blob URL cache (0ms)
+ *   Tier 1: Persistent Browser Cache Storage (chmany-tts-v1, ~2-5ms across reloads)
+ *   Tier 2: Direct Supabase Storage public CDN lookup via deterministic SHA-256 path (~60-150ms)
+ *   Tier 3: /api/tts synthesis returning audioBase64 immediately + background CDN upload
+ *   + In-flight promise deduplication & background prefetchSpeech()
+ *   + Gesture-unlocked reusable HTMLAudioElement so Safari/iOS never silently drop to device voice
+ * - Automatic Fallback: Browser Web Speech API only when Gemini TTS is unavailable/offline.
  */
 
 export type VoiceEngineType = "gemini_tts" | "browser_speech";
@@ -61,8 +67,18 @@ export interface CategorizedVoice {
   labelVi: string;
 }
 
-// Versioned storage key ensures existing users seamlessly upgrade from legacy browser_speech to Kore & Aoede
-const PREFERENCES_STORAGE_KEY = "chmany_audio_preferences_v2";
+// v3 guarantees Kore (DE) & Aoede (ZH) Gemini Neural TTS as default while preserving user speed from v2
+const LEGACY_PREFERENCES_STORAGE_KEY_V2 = "chmany_audio_preferences_v2";
+const PREFERENCES_STORAGE_KEY = "chmany_audio_preferences_v3";
+const TTS_BROWSER_CACHE_NAME = "chmany-tts-v1";
+const STORAGE_BUCKET = "chmany-assets";
+const CACHE_PREFIX = "tts-cache/v1";
+const MAX_CLIENT_AUDIO_CACHE_SIZE = 150;
+const MAX_CONCURRENT_PREFETCHES = 2;
+
+// 1-sample silent PCM WAV used to unlock the reusable HTMLAudioElement synchronously inside click handlers
+const SILENT_WAV_DATA_URI =
+  "data:audio/wav;base64,UklGRigAAABXQVZFZm10IBIAAAABAAEARKwAAIhYAQACABAAAABkYXRhAgAAAAEA";
 
 export const DEFAULT_AUDIO_PREFERENCES: AudioPreferences = {
   voiceEngine: "gemini_tts",
@@ -90,11 +106,16 @@ export function resolvePreferredGeminiVoice(
   return getDefaultGeminiVoiceForLanguage(language);
 }
 
-// Client-side session cache so replaying any word/sentence is instant (0 network calls)
+// Client-side session cache (cacheKey -> playable ObjectURL or URL) for 0ms instant replay
 const clientAudioCache = new Map<string, string>();
-let activeAudioElement: HTMLAudioElement | null = null;
-let activeAbortController: AbortController | null = null;
+// Deduplicates concurrent prefetch & play requests for the exact same audio phrase
+const inFlightAudioRequests = new Map<string, Promise<string | null>>();
+
+let sharedAudioElement: HTMLAudioElement | null = null;
+let sharedAudioUnlocked = false;
 let activePlaybackToken = 0;
+let activePrefetchCount = 0;
+let ttsApiAuthCooldownUntil = 0;
 
 function isValidGeminiVoice(value: unknown): value is GeminiVoiceName {
   return value === "Kore" || value === "Aoede";
@@ -104,8 +125,163 @@ function isValidEngine(value: unknown): value is VoiceEngineType {
   return value === "gemini_tts" || value === "browser_speech";
 }
 
+function getClientSupabaseUrl(): string | null {
+  const raw = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
+  if (!raw || raw.includes("placeholder") || raw.includes("your-project")) return null;
+  return raw.replace(/\/+$/, "");
+}
+
+function buildAudioCacheKey(
+  cleanedText: string,
+  language: "de" | "zh",
+  variant: "standard" | "taiwan",
+  voiceName: GeminiVoiceName
+): string {
+  const normalizedText = cleanedText.trim().normalize("NFKC").replace(/\s+/g, " ");
+  return `${language}|${variant}|${voiceName}|${normalizedText}`;
+}
+
 /**
- * Gets user audio preferences from localStorage or default
+ * Computes the EXACT deterministic Supabase Storage cache path matching server `buildTtsCachePath()`.
+ * Enables direct CDN & Browser Cache Storage hits without round-tripping through /api/tts.
+ */
+export async function buildClientTtsCachePath(params: {
+  language: "de" | "zh";
+  variant: "standard" | "taiwan";
+  voiceName: GeminiVoiceName;
+  text: string;
+}): Promise<string | null> {
+  const subtle =
+    typeof globalThis !== "undefined" ? globalThis.crypto?.subtle : undefined;
+  if (!subtle) return null;
+
+  const normalizedText = params.text.trim().normalize("NFKC").replace(/\s+/g, " ");
+  const input = `${params.language}|${params.variant}|${params.voiceName}|${normalizedText}`;
+  const encoded = new TextEncoder().encode(input);
+  const digestBuffer = await subtle.digest("SHA-256", encoded);
+  const hashHex = Array.from(new Uint8Array(digestBuffer))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("")
+    .slice(0, 32);
+
+  const langDir =
+    params.language === "de" ? "de-de" : params.variant === "taiwan" ? "zh-tw" : "zh-cn";
+  return `${CACHE_PREFIX}/${langDir}/${params.voiceName.toLowerCase()}/${hashHex}.wav`;
+}
+
+function storeClientAudioCacheEntry(cacheKey: string, src: string): void {
+  if (clientAudioCache.size >= MAX_CLIENT_AUDIO_CACHE_SIZE && !clientAudioCache.has(cacheKey)) {
+    const oldestKey = clientAudioCache.keys().next().value;
+    if (oldestKey) {
+      const oldestSrc = clientAudioCache.get(oldestKey);
+      clientAudioCache.delete(oldestKey);
+      if (oldestSrc?.startsWith("blob:") && typeof URL !== "undefined" && URL.revokeObjectURL) {
+        try {
+          URL.revokeObjectURL(oldestSrc);
+        } catch {
+          // Ignore revoke errors
+        }
+      }
+    }
+  }
+  clientAudioCache.set(cacheKey, src);
+}
+
+export function clearClientAudioCache(): void {
+  for (const src of clientAudioCache.values()) {
+    if (src.startsWith("blob:") && typeof URL !== "undefined" && URL.revokeObjectURL) {
+      try {
+        URL.revokeObjectURL(src);
+      } catch {
+        // Ignore
+      }
+    }
+  }
+  clientAudioCache.clear();
+  inFlightAudioRequests.clear();
+  ttsApiAuthCooldownUntil = 0;
+}
+
+function base64ToAudioBlob(base64: string, mimeType: string): Blob {
+  const binary = atob(base64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i += 1) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return new Blob([bytes], { type: mimeType || "audio/wav" });
+}
+
+function blobToPlayableSrc(blob: Blob, fallbackBase64?: string, mimeType = "audio/wav"): string {
+  if (typeof URL !== "undefined" && typeof URL.createObjectURL === "function") {
+    return URL.createObjectURL(blob);
+  }
+  if (fallbackBase64) {
+    return `data:${mimeType};base64,${fallbackBase64}`;
+  }
+  return "";
+}
+
+async function readFromBrowserCacheStorage(cachePath: string): Promise<Blob | null> {
+  if (typeof window === "undefined" || !("caches" in window)) return null;
+  try {
+    const cache = await window.caches.open(TTS_BROWSER_CACHE_NAME);
+    const cacheUrl = `https://chmany-tts.cache/${cachePath}`;
+    const matched = await cache.match(cacheUrl);
+    if (!matched || !matched.ok) return null;
+    const blob = await matched.blob();
+    return blob.size > 44 ? blob : null;
+  } catch {
+    return null;
+  }
+}
+
+async function writeToBrowserCacheStorage(cachePath: string, blob: Blob, mimeType: string): Promise<void> {
+  if (typeof window === "undefined" || !("caches" in window)) return;
+  try {
+    const cache = await window.caches.open(TTS_BROWSER_CACHE_NAME);
+    const cacheUrl = `https://chmany-tts.cache/${cachePath}`;
+    const response = new Response(blob, {
+      status: 200,
+      headers: {
+        "Content-Type": mimeType || "audio/wav",
+        "Cache-Control": "public, max-age=31536000, immutable",
+      },
+    });
+    await cache.put(cacheUrl, response);
+  } catch {
+    // Ignore storage quota or private-mode Cache API restrictions
+  }
+}
+
+async function fetchFromDirectCdn(cachePath: string): Promise<Blob | null> {
+  const supabaseUrl = getClientSupabaseUrl();
+  if (!supabaseUrl) return null;
+
+  const publicUrl = `${supabaseUrl}/storage/v1/object/public/${STORAGE_BUCKET}/${cachePath}`;
+  try {
+    const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const timeoutId = controller ? setTimeout(() => controller.abort(), 1800) : null;
+    try {
+      const res = await fetch(publicUrl, {
+        method: "GET",
+        mode: "cors",
+        cache: "force-cache",
+        signal: controller?.signal,
+      });
+      if (!res.ok) return null;
+      const blob = await res.blob();
+      return blob.size > 44 ? blob : null;
+    } finally {
+      if (timeoutId) clearTimeout(timeoutId);
+    }
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Gets user audio preferences from localStorage or default.
+ * Automatically migrates speed from v2 while guaranteeing Kore & Aoede Gemini Neural TTS default.
  */
 export function getAudioPreferences(): AudioPreferences {
   if (typeof window === "undefined") return { ...DEFAULT_AUDIO_PREFERENCES };
@@ -123,6 +299,25 @@ export function getAudioPreferences(): AudioPreferences {
           ? stored.geminiVoice
           : DEFAULT_AUDIO_PREFERENCES.geminiVoice,
       };
+    }
+
+    // One-time seamless migration from v2 -> v3: preserve user's speed preference, ensure Kore & Aoede default
+    const legacyRaw = localStorage.getItem(LEGACY_PREFERENCES_STORAGE_KEY_V2);
+    if (legacyRaw) {
+      const legacy = JSON.parse(legacyRaw) as Partial<AudioPreferences>;
+      const migrated: AudioPreferences = {
+        ...DEFAULT_AUDIO_PREFERENCES,
+        speed:
+          typeof legacy.speed === "number" && legacy.speed >= 0.5 && legacy.speed <= 2.0
+            ? legacy.speed
+            : DEFAULT_AUDIO_PREFERENCES.speed,
+        geminiVoiceMode:
+          legacy.geminiVoiceMode === "Kore" || legacy.geminiVoiceMode === "Aoede"
+            ? legacy.geminiVoiceMode
+            : "auto",
+      };
+      localStorage.setItem(PREFERENCES_STORAGE_KEY, JSON.stringify(migrated));
+      return migrated;
     }
   } catch {
     // Ignore storage parse errors
@@ -162,31 +357,41 @@ export function isSpeechSupported(): boolean {
 }
 
 /**
- * Stops both active Gemini HTMLAudioElement and browser Web Speech synthesis,
- * and cancels any in-flight TTS fetch request.
+ * Checks whether the cleaned phrase is already hot in RAM for instant 0ms playback.
+ */
+export function isSpeechCachedLocally(
+  text: string,
+  language: "de" | "zh" = "de",
+  options?: Partial<SpeechOptions>
+): boolean {
+  const cleaned = cleanTextForSpeech(text);
+  if (!cleaned) return false;
+  const prefs = getAudioPreferences();
+  const variant = options?.variant ?? "standard";
+  const voiceName = resolvePreferredGeminiVoice(language, prefs, options?.geminiVoice);
+  const cacheKey = buildAudioCacheKey(cleaned, language, variant, voiceName);
+  return clientAudioCache.has(cacheKey);
+}
+
+/**
+ * Stops both active Gemini HTMLAudioElement and browser Web Speech synthesis.
+ * Note: Does NOT abort in-flight cache warmups so prefetched audio completes cleanly into cache.
  */
 export function stopSpeech(): void {
   activePlaybackToken += 1;
 
-  if (activeAbortController) {
+  if (sharedAudioElement) {
     try {
-      activeAbortController.abort();
-    } catch {
-      // Ignore abort errors
-    }
-    activeAbortController = null;
-  }
-
-  if (activeAudioElement) {
-    try {
-      activeAudioElement.pause();
-      activeAudioElement.currentTime = 0;
-      activeAudioElement.onended = null;
-      activeAudioElement.onerror = null;
+      sharedAudioElement.onplay = null;
+      sharedAudioElement.onended = null;
+      sharedAudioElement.onerror = null;
+      sharedAudioElement.pause();
+      if (sharedAudioElement.readyState > 0) {
+        sharedAudioElement.currentTime = 0;
+      }
     } catch {
       // Ignore audio pause errors
     }
-    activeAudioElement = null;
   }
 
   if (typeof window !== "undefined" && "speechSynthesis" in window) {
@@ -361,6 +566,238 @@ export function playBrowserSpeech(
   }
 }
 
+function getOrCreateSharedAudioElement(): HTMLAudioElement {
+  if (!sharedAudioElement) {
+    sharedAudioElement = new Audio();
+    sharedAudioElement.preload = "auto";
+  }
+  return sharedAudioElement;
+}
+
+/**
+ * Unlocks the reusable HTMLAudioElement synchronously inside a user click gesture so
+ * Safari / iOS / Chrome allow async playback of Kore & Aoede even after a cold TTS fetch.
+ */
+function primeSharedAudioForGesture(): void {
+  if (typeof window === "undefined" || typeof Audio === "undefined") return;
+  if (sharedAudioUnlocked) return;
+  try {
+    const audio = getOrCreateSharedAudioElement();
+    audio.muted = true;
+    audio.src = SILENT_WAV_DATA_URI;
+    const p = audio.play();
+    if (p && typeof p.then === "function") {
+      p.then(() => {
+        if (audio.src === SILENT_WAV_DATA_URI) {
+          audio.pause();
+        }
+        audio.muted = false;
+        sharedAudioUnlocked = true;
+      }).catch(() => {
+        audio.muted = false;
+      });
+    } else {
+      audio.muted = false;
+      sharedAudioUnlocked = true;
+    }
+  } catch {
+    // Ignore autoplay priming errors
+  }
+}
+
+/**
+ * Resolves a playable audio src through the 3-tier fast path with promise deduplication:
+ *   Tier 0: In-memory Blob URL (0ms)
+ *   Tier 1: Persistent Browser Cache Storage (~2-5ms)
+ *   Tier 2: Direct Supabase Public Storage CDN (~60-150ms, works for guests too)
+ *   Tier 3: POST /api/tts returning immediate audioBase64 + background CDN upload
+ */
+async function resolveGeminiAudioSrc(params: {
+  cleanedText: string;
+  language: "de" | "zh";
+  variant: "standard" | "taiwan";
+  voiceName: GeminiVoiceName;
+  gender: VoiceGenderPreference;
+  isPrefetch?: boolean;
+}): Promise<string | null> {
+  const cacheKey = buildAudioCacheKey(
+    params.cleanedText,
+    params.language,
+    params.variant,
+    params.voiceName
+  );
+
+  // Tier 0: In-memory cache
+  const memHit = clientAudioCache.get(cacheKey);
+  if (memHit) return memHit;
+
+  // Deduplicate concurrent calls (e.g., hover prefetch followed immediately by click)
+  const existingPromise = inFlightAudioRequests.get(cacheKey);
+  if (existingPromise) return existingPromise;
+
+  const task = (async (): Promise<string | null> => {
+    const cachePath = await buildClientTtsCachePath({
+      language: params.language,
+      variant: params.variant,
+      voiceName: params.voiceName,
+      text: params.cleanedText,
+    });
+
+    // Tier 1: Persistent Browser Cache Storage (survives reloads)
+    if (cachePath) {
+      const localBlob = await readFromBrowserCacheStorage(cachePath);
+      if (localBlob) {
+        const src = blobToPlayableSrc(localBlob);
+        if (src) {
+          storeClientAudioCacheEntry(cacheKey, src);
+          return src;
+        }
+      }
+    }
+
+    // Tier 2: Direct Supabase Storage CDN lookup (zero Vercel/Auth/DB hop!)
+    let checkedCdnAndMissed = false;
+    if (cachePath && getClientSupabaseUrl()) {
+      const cdnBlob = await fetchFromDirectCdn(cachePath);
+      if (cdnBlob) {
+        void writeToBrowserCacheStorage(cachePath, cdnBlob, cdnBlob.type || "audio/wav");
+        const src = blobToPlayableSrc(cdnBlob);
+        if (src) {
+          storeClientAudioCacheEntry(cacheKey, src);
+          return src;
+        }
+      } else {
+        checkedCdnAndMissed = true;
+      }
+    }
+
+    // Avoid spamming /api/tts in background prefetch when user is unauthenticated (401 cooldown)
+    if (params.isPrefetch && Date.now() < ttsApiAuthCooldownUntil) {
+      return null;
+    }
+
+    // Tier 3: Cold synthesis via /api/tts (returns immediate audioBase64 + uploads to CDN via waitUntil)
+    try {
+      const res = await fetch("/api/tts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          text: params.cleanedText.slice(0, 1200),
+          language: params.language,
+          variant: params.variant,
+          voiceName: params.voiceName,
+          gender: params.gender,
+          skipCacheCheck: checkedCdnAndMissed,
+        }),
+      });
+
+      if (res.status === 401) {
+        ttsApiAuthCooldownUntil = Date.now() + 60_000;
+        return null;
+      }
+      if (!res.ok) {
+        return null;
+      }
+
+      const data = (await res.json()) as {
+        audioUrl?: string | null;
+        audioBase64?: string;
+        mimeType?: string;
+      };
+
+      const mimeType = data.mimeType || "audio/wav";
+
+      // Prefer immediate audioBase64 -> local Blob URL (0ms playback, zero second download!)
+      if (data.audioBase64) {
+        const blob = base64ToAudioBlob(data.audioBase64, mimeType);
+        if (cachePath) {
+          void writeToBrowserCacheStorage(cachePath, blob, mimeType);
+        }
+        const src = blobToPlayableSrc(blob, data.audioBase64, mimeType);
+        if (src) {
+          storeClientAudioCacheEntry(cacheKey, src);
+          return src;
+        }
+      }
+
+      // Fallback when server returned a storage-cache audioUrl without base64
+      if (data.audioUrl) {
+        try {
+          const audioRes = await fetch(data.audioUrl, { mode: "cors", cache: "force-cache" });
+          if (audioRes.ok) {
+            const blob = await audioRes.blob();
+            if (blob.size > 44) {
+              if (cachePath) {
+                void writeToBrowserCacheStorage(cachePath, blob, blob.type || mimeType);
+              }
+              const src = blobToPlayableSrc(blob);
+              if (src) {
+                storeClientAudioCacheEntry(cacheKey, src);
+                return src;
+              }
+            }
+          }
+        } catch {
+          // Fall back to direct audioUrl
+        }
+        storeClientAudioCacheEntry(cacheKey, data.audioUrl);
+        return data.audioUrl;
+      }
+
+      return null;
+    } catch {
+      return null;
+    }
+  })().finally(() => {
+    inFlightAudioRequests.delete(cacheKey);
+  });
+
+  inFlightAudioRequests.set(cacheKey, task);
+  return task;
+}
+
+/**
+ * Silently pre-warms Kore (DE) / Aoede (ZH) audio in the background (on hover, focus,
+ * active flashcard, or next dialogue line) so clicking play responds in <10ms.
+ */
+export function prefetchSpeech(
+  text: string,
+  language: "de" | "zh" = "de",
+  options?: Partial<SpeechOptions>
+): void {
+  if (typeof window === "undefined" || typeof Audio === "undefined") return;
+  const cleaned = cleanTextForSpeech(text);
+  if (!cleaned || cleaned.length > 420) return;
+
+  const prefs = getAudioPreferences();
+  const effectiveEngine = options?.voiceEngine ?? prefs.voiceEngine;
+  if (effectiveEngine !== "gemini_tts") return;
+
+  const variant = options?.variant ?? "standard";
+  const gender = options?.gender ?? prefs.gender;
+  const voiceName = resolvePreferredGeminiVoice(language, prefs, options?.geminiVoice);
+  const cacheKey = buildAudioCacheKey(cleaned, language, variant, voiceName);
+
+  if (clientAudioCache.has(cacheKey) || inFlightAudioRequests.has(cacheKey)) {
+    return;
+  }
+  if (activePrefetchCount >= MAX_CONCURRENT_PREFETCHES) {
+    return;
+  }
+
+  activePrefetchCount += 1;
+  void resolveGeminiAudioSrc({
+    cleanedText: cleaned,
+    language,
+    variant,
+    voiceName,
+    gender,
+    isPrefetch: true,
+  }).finally(() => {
+    activePrefetchCount = Math.max(0, activePrefetchCount - 1);
+  });
+}
+
 function playAudioSrc(
   src: string,
   rate: number,
@@ -371,20 +808,23 @@ function playAudioSrc(
 ) {
   if (token !== activePlaybackToken) return;
   try {
-    const audio = new Audio(src);
+    const audio = getOrCreateSharedAudioElement();
+    audio.onplay = null;
+    audio.onended = null;
+    audio.onerror = null;
+    audio.muted = false;
+    audio.src = src;
     audio.playbackRate = Math.max(0.5, Math.min(2.0, rate));
-    activeAudioElement = audio;
+    audio.currentTime = 0;
 
     audio.onplay = () => {
+      sharedAudioUnlocked = true;
       if (token === activePlaybackToken && options?.onStart) {
         options.onStart();
       }
     };
 
     audio.onended = () => {
-      if (activeAudioElement === audio) {
-        activeAudioElement = null;
-      }
       if (token === activePlaybackToken) {
         if (onEnd) onEnd();
         if (options?.onEnd) options.onEnd();
@@ -392,9 +832,6 @@ function playAudioSrc(
     };
 
     audio.onerror = () => {
-      if (activeAudioElement === audio) {
-        activeAudioElement = null;
-      }
       if (token === activePlaybackToken && fallbackToBrowser) {
         fallbackToBrowser();
       } else if (token === activePlaybackToken) {
@@ -405,9 +842,6 @@ function playAudioSrc(
     const playPromise = audio.play();
     if (playPromise && typeof playPromise.catch === "function") {
       playPromise.catch(() => {
-        if (activeAudioElement === audio) {
-          activeAudioElement = null;
-        }
         if (token === activePlaybackToken && fallbackToBrowser) {
           fallbackToBrowser();
         } else if (token === activePlaybackToken) {
@@ -447,73 +881,41 @@ function playGeminiNeuralSpeech(
     options?.geminiVoice
   );
 
-  const cacheKey = `${language}|${variant}|${voiceName}|${cleanedText}`;
+  const cacheKey = buildAudioCacheKey(cleanedText, language, variant, voiceName);
   const fallbackToBrowser = () => {
     playBrowserSpeech(cleanedText, language, rate, onEnd, options);
   };
 
+  // Tier 0 instant synchronous playback (0ms!)
   const cachedSrc = clientAudioCache.get(cacheKey);
   if (cachedSrc) {
     playAudioSrc(cachedSrc, rate, token, onEnd, options, fallbackToBrowser);
     return true;
   }
 
-  const controller = new AbortController();
-  activeAbortController = controller;
+  // Synchronously unlock reusable Audio element inside the user's click gesture
+  // so Safari/iOS never reject audio.play() after async resolution
+  primeSharedAudioForGesture();
 
-  void fetch("/api/tts", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    signal: controller.signal,
-    body: JSON.stringify({
-      text: cleanedText.slice(0, 1200),
-      language,
-      variant,
-      voiceName,
-      gender,
-    }),
+  void resolveGeminiAudioSrc({
+    cleanedText,
+    language,
+    variant,
+    voiceName,
+    gender,
+    isPrefetch: false,
   })
-    .then(async (res) => {
+    .then((src) => {
       if (token !== activePlaybackToken) return;
-      if (!res.ok) {
-        fallbackToBrowser();
-        return;
-      }
-      const data = (await res.json()) as {
-        audioUrl?: string | null;
-        audioBase64?: string;
-        mimeType?: string;
-      };
-      const src =
-        data.audioUrl ||
-        (data.audioBase64
-          ? `data:${data.mimeType || "audio/wav"};base64,${data.audioBase64}`
-          : null);
-
       if (!src) {
         fallbackToBrowser();
         return;
       }
-
-      if (clientAudioCache.size > 120) {
-        const firstKey = clientAudioCache.keys().next().value;
-        if (firstKey) clientAudioCache.delete(firstKey);
-      }
-      clientAudioCache.set(cacheKey, src);
-
       playAudioSrc(src, rate, token, onEnd, options, fallbackToBrowser);
     })
-    .catch((err: unknown) => {
-      if (err instanceof DOMException && err.name === "AbortError") {
-        return;
-      }
+    .catch(() => {
       if (token === activePlaybackToken) {
         fallbackToBrowser();
-      }
-    })
-    .finally(() => {
-      if (activeAbortController === controller) {
-        activeAbortController = null;
       }
     });
 
@@ -521,8 +923,8 @@ function playGeminiNeuralSpeech(
 }
 
 /**
- * Main entrypoint. Defaults to Gemini Neural TTS with Supabase CDN caching
- * and automatic transparent fallback to device Web Speech API.
+ * Main entrypoint. Defaults to Gemini Neural TTS (Kore for German, Aoede for Chinese)
+ * with 3-tier instant caching and automatic transparent fallback to device Web Speech API.
  */
 export function playSpeech(
   text: string,
