@@ -6,13 +6,11 @@ import { useAuthStore } from "@/stores/auth-store";
 import { useRouteLanguage } from "@/hooks/use-route-language";
 import {
   PRACTICE_MODES,
-  generatePracticeSession,
   evaluatePracticeAnswer,
-  getAvailablePracticeTopics,
   type PracticeExerciseMode,
   type PracticeSkillFilter,
   type GeneratedPracticeItem,
-} from "@/services/practice/practice-generator";
+} from "@/lib/practice/practice-types";
 import type { VocabularyDifficultyTier } from "@/types";
 import { AudioPronounceButton } from "@/components/ui/audio-pronounce-button";
 import { SentenceReorderWidget } from "@/components/shared/SentenceReorderWidget";
@@ -83,6 +81,9 @@ export default function PracticeCenterPage() {
 
   // Persistence & history
   const [history, setHistory] = useState<PracticeHistoryRow[]>([]);
+  const [availableTopics, setAvailableTopics] = useState<{ topic: string; count: number }[]>([]);
+  const [startingSession, setStartingSession] = useState(false);
+  const [startError, setStartError] = useState<string | null>(null);
   const [savingResult, setSavingResult] = useState(false);
   const [savedXpMessage, setSavedXpMessage] = useState<string | null>(null);
 
@@ -105,10 +106,25 @@ export default function PracticeCenterPage() {
         { value: "Band B", label: "TOCFL Band B (Level 3-4)" },
       ];
 
-  const availableTopics = useMemo(
-    () => getAvailablePracticeTopics(activeLanguage, selectedLevel),
-    [activeLanguage, selectedLevel]
-  );
+  useEffect(() => {
+    const controller = new AbortController();
+    const params = new URLSearchParams({
+      lang: activeLanguage,
+      level: selectedLevel,
+    });
+    fetch(`/api/practice/generate?${params.toString()}`, {
+      credentials: "include",
+      cache: "no-store",
+      signal: controller.signal,
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json: { topics?: { topic: string; count: number }[] } | null) => {
+        if (json?.topics) setAvailableTopics(json.topics);
+      })
+      .catch(() => undefined);
+
+    return () => controller.abort();
+  }, [activeLanguage, selectedLevel]);
 
   const completedModeSet = useMemo(() => {
     const s = new Set<string>();
@@ -204,34 +220,60 @@ export default function PracticeCenterPage() {
     return () => clearInterval(timer);
   }, [phase]);
 
-  const startSession = (override?: { topic?: string; mode?: PracticeExerciseMode }) => {
+  const startSession = async (override?: { topic?: string; mode?: PracticeExerciseMode }) => {
+    if (startingSession) return;
     const activeTopic = override?.topic ?? selectedTopic;
     const activeMode = override?.mode ?? selectedMode;
     if (override?.topic) setSelectedTopic(override.topic);
     if (override?.mode) setSelectedMode(override.mode);
 
-    const generated = generatePracticeSession({
-      language: activeLanguage,
-      levelCode: selectedLevel,
-      mode: activeMode,
-      count: questionCount,
-      topic: activeTopic,
-      skill: selectedSkill,
-      difficulty: selectedDifficulty,
-      prioritizeTopics: statusFilter === "review" ? weakTopicsFromHistory : [],
-    });
-    if (generated.length === 0) return;
+    setStartingSession(true);
+    setStartError(null);
+    try {
+      const res = await fetch("/api/practice/generate", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          language: activeLanguage,
+          levelCode: selectedLevel,
+          mode: activeMode,
+          count: questionCount,
+          topic: activeTopic,
+          skill: selectedSkill,
+          difficulty: selectedDifficulty,
+          prioritizeTopics: statusFilter === "review" ? weakTopicsFromHistory : [],
+        }),
+      });
+      const json = (await res.json().catch(() => ({}))) as {
+        items?: GeneratedPracticeItem[];
+        error?: string;
+      };
+      if (!res.ok) {
+        setStartError(json.error || "Không thể tạo bộ đề luyện tập lúc này.");
+        return;
+      }
+      const generated = json.items ?? [];
+      if (generated.length === 0) {
+        setStartError("Không tìm thấy bài tập phù hợp với bộ lọc hiện tại.");
+        return;
+      }
 
-    sessionIdRef.current = `prac_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
-    setQuestions(generated);
-    setCurrentIndex(0);
-    setResultsLog([]);
-    setTextAnswer("");
-    setSubmittedAnswer(null);
-    setIsCurrentCorrect(null);
-    setElapsedSeconds(0);
-    setSavedXpMessage(null);
-    setPhase("running");
+      sessionIdRef.current = `prac_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`;
+      setQuestions(generated);
+      setCurrentIndex(0);
+      setResultsLog([]);
+      setTextAnswer("");
+      setSubmittedAnswer(null);
+      setIsCurrentCorrect(null);
+      setElapsedSeconds(0);
+      setSavedXpMessage(null);
+      setPhase("running");
+    } catch {
+      setStartError("Lỗi kết nối máy chủ khi tạo bộ đề luyện tập.");
+    } finally {
+      setStartingSession(false);
+    }
   };
 
   const currentQuestion = questions[currentIndex] ?? null;
@@ -603,12 +645,20 @@ export default function PracticeCenterPage() {
                 <Button
                   type="button"
                   data-testid="practice-start-btn"
-                  onClick={() => startSession()}
+                  disabled={startingSession}
+                  onClick={() => void startSession()}
                   className="w-full gap-2 text-xs font-bold py-5"
                 >
                   <Play className="h-4 w-4" />
-                  <span>Tạo đề mới & Bắt đầu luyện tập</span>
+                  <span>
+                    {startingSession ? "Đang tạo đề luyện tập..." : "Tạo đề mới & Bắt đầu luyện tập"}
+                  </span>
                 </Button>
+                {startError && (
+                  <p className="text-[11px] font-semibold text-rose-700 bg-rose-50 border border-rose-200 rounded-lg px-3 py-2">
+                    {startError}
+                  </p>
+                )}
               </CardContent>
             </Card>
 
@@ -984,7 +1034,11 @@ export default function PracticeCenterPage() {
             </div>
 
             <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-              <Button onClick={() => startSession()} className="gap-1.5 text-xs font-bold">
+              <Button
+                disabled={startingSession}
+                onClick={() => void startSession()}
+                className="gap-1.5 text-xs font-bold"
+              >
                 <RotateCcw className="h-4 w-4" />
                 <span>Tạo bộ đề mới cùng chế độ</span>
               </Button>

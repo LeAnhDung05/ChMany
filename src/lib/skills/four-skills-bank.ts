@@ -3,23 +3,9 @@ import { PHASE3_EXPANSION_QUESTIONS } from "@/lib/db/phase3-exams-data";
 import { SEED_LESSONS, SEED_QUESTIONS } from "@/lib/db/seed-data";
 import { ALL_CENTRAL_PUBLISHED_VOCABULARY } from "@/lib/db/central-vocabulary-data";
 import type { LanguageCode } from "@/types";
+import type { FourSkillTask, FourSkillType } from "./four-skills-types";
 
-export type FourSkillType = "reading" | "listening" | "writing" | "speaking";
-
-export interface FourSkillTask {
-  id: string;
-  languageCode: LanguageCode;
-  skill: FourSkillType;
-  levelCode: string;
-  topicLabel: string;
-  taskKind: "mcq" | "open_response";
-  promptVi: string;
-  passageText?: string;
-  audioTranscript?: string;
-  options?: string[];
-  correctAnswer: string;
-  explanationVi: string;
-}
+export type { FourSkillTask, FourSkillType, PublicFourSkillTask } from "./four-skills-types";
 
 function stableHash(input: string): number {
   let h = 2166136261;

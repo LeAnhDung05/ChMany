@@ -7,7 +7,7 @@ import { useRouteLanguage } from "@/hooks/use-route-language";
 import { useTodayLearningPlan } from "@/hooks/use-today-learning-plan";
 import { LearnerAnalyticsPanel } from "@/components/analytics/LearnerAnalyticsPanel";
 import { siteConfig } from "@/config/site";
-import { repository } from "@/lib/db/repository";
+import { browserCatalogClient } from "@/lib/db/browser-catalog-client";
 import {
   browserLearningClient,
   type LearningSummaryResponse,
@@ -140,11 +140,13 @@ export default function StudentDashboardPage() {
 
   const loadData = useCallback(async () => {
     const [loadedCourses, vocabPool] = await Promise.all([
-      repository.getCourses(activeLanguage),
-      repository.getVocabulary({
-        language: activeLanguage,
-        frameworkId: activeLanguage === "de" ? "cefr" : "hsk_legacy",
-      }),
+      browserCatalogClient.getCourses(activeLanguage).catch(() => []),
+      browserCatalogClient
+        .getVocabulary({
+          language: activeLanguage,
+          frameworkId: activeLanguage === "de" ? "cefr" : "hsk_legacy",
+        })
+        .catch(() => []),
     ]);
     setCourses(loadedCourses);
 
@@ -154,7 +156,9 @@ export default function StudentDashboardPage() {
     setDailyVocab(vocabPool.slice(offset, offset + 4));
 
     const primaryCourse = loadedCourses[0];
-    const courseDetail = primaryCourse ? await repository.getCourseById(primaryCourse.id) : null;
+    const courseDetail = primaryCourse
+      ? await browserCatalogClient.getCourseById(primaryCourse.id)
+      : null;
     const courseLessons = courseDetail?.units.flatMap((u) => u.lessons ?? []) ?? [];
     const defaultLesson = courseLessons[0];
 

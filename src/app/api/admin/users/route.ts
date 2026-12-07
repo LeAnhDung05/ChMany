@@ -43,9 +43,9 @@ async function recordAdminAudit(
     await admin.from("audit_logs").insert({
       user_id: actorId,
       action,
-      target_type: "user_roles",
-      target_id: targetId,
-      metadata,
+      entity_type: "user_roles",
+      entity_id: targetId,
+      details: metadata,
     });
   } catch {
     // Best-effort audit logging
@@ -353,10 +353,11 @@ export async function PATCH(request: NextRequest) {
 
   const { userId, roles } = parsed.data;
   const uniqueRoles = Array.from(new Set(roles));
+  const callerIsSuperAdmin = auth.user.roles.includes("super_admin");
 
-  if (uniqueRoles.includes("super_admin") && !auth.user.roles.includes("super_admin")) {
+  if (uniqueRoles.includes("super_admin") && !callerIsSuperAdmin) {
     return NextResponse.json(
-      { error: "Chỉ Super Admin mới được thay đổi quyền super_admin." },
+      { error: "Chỉ Super Admin mới được cấp quyền super_admin." },
       { status: 403 }
     );
   }
@@ -373,6 +374,13 @@ export async function PATCH(request: NextRequest) {
   }
 
   if (shouldUseInMemoryRepository()) {
+    const existingTarget = await repository.getProfile(userId);
+    if (existingTarget?.roles.includes("super_admin") && !callerIsSuperAdmin) {
+      return NextResponse.json(
+        { error: "Chỉ Super Admin mới được thay đổi quyền của tài khoản Super Admin." },
+        { status: 403 }
+      );
+    }
     await repository.updateUserRoles(userId, uniqueRoles);
     return NextResponse.json({ userId, roles: uniqueRoles });
   }
@@ -389,24 +397,55 @@ export async function PATCH(request: NextRequest) {
 
   try {
     const admin = createAdminClient();
-    const { error: deleteErr } = await admin.from("user_roles").delete().eq("user_id", userId);
-    if (deleteErr) {
+    const { data: existingRoleRows, error: existingErr } = await admin
+      .from("user_roles")
+      .select("role")
+      .eq("user_id", userId);
+
+    if (existingErr) {
       return NextResponse.json(
-        { error: "Không thể cập nhật vai trò người dùng trong Supabase." },
+        { error: "Không thể kiểm tra vai trò hiện tại của người dùng trong Supabase." },
         { status: 500 }
       );
     }
 
-    const rows = uniqueRoles.map((role) => ({ user_id: userId, role }));
-    const { error: insertErr } = await admin.from("user_roles").insert(rows);
-    if (insertErr) {
+    const existingRoles = (existingRoleRows ?? []).map((r) => String(r.role));
+    if (existingRoles.includes("super_admin") && !callerIsSuperAdmin) {
+      return NextResponse.json(
+        { error: "Chỉ Super Admin mới được thay đổi quyền của tài khoản Super Admin." },
+        { status: 403 }
+      );
+    }
+
+    // Safe non-destructive diff: upsert new roles first so user is never left roleless on transient errors
+    const rowsToUpsert = uniqueRoles.map((role) => ({ user_id: userId, role }));
+    const { error: upsertErr } = await admin
+      .from("user_roles")
+      .upsert(rowsToUpsert, { onConflict: "user_id,role" });
+    if (upsertErr) {
       return NextResponse.json(
         { error: "Không thể lưu danh sách vai trò mới vào Supabase." },
         { status: 500 }
       );
     }
 
+    const rolesToRemove = existingRoles.filter((role) => !uniqueRoles.includes(role as UserRole));
+    if (rolesToRemove.length > 0) {
+      const { error: deleteErr } = await admin
+        .from("user_roles")
+        .delete()
+        .eq("user_id", userId)
+        .in("role", rolesToRemove);
+      if (deleteErr) {
+        return NextResponse.json(
+          { error: "Không thể thu hồi các vai trò cũ trong Supabase." },
+          { status: 500 }
+        );
+      }
+    }
+
     await recordAdminAudit(auth.user.id, "update_user_roles", userId, {
+      previousRoles: existingRoles,
       roles: uniqueRoles,
     });
 

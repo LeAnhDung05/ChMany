@@ -32,7 +32,7 @@ export async function GET(request: NextRequest) {
     const admin = createAdminClient();
     const { data, error } = await admin
       .from("audit_logs")
-      .select("id, user_id, action, target_type, target_id, ip_address, metadata, created_at")
+      .select("id, user_id, action, entity_type, entity_id, ip_address, details, created_at")
       .order("created_at", { ascending: false })
       .limit(100);
 
@@ -63,12 +63,12 @@ export async function GET(request: NextRequest) {
       action: String(row.action ?? ""),
       actorId: row.user_id ? String(row.user_id) : null,
       actorEmail: row.user_id ? (emailById.get(String(row.user_id)) ?? String(row.user_id)) : "system",
-      targetType: row.target_type ? String(row.target_type) : null,
-      targetId: row.target_id ? String(row.target_id) : null,
+      targetType: row.entity_type ? String(row.entity_type) : null,
+      targetId: row.entity_id ? String(row.entity_id) : null,
       ipAddress: row.ip_address ? String(row.ip_address) : null,
       details:
-        row.metadata && typeof row.metadata === "object"
-          ? (row.metadata as Record<string, unknown>)
+        row.details && typeof row.details === "object"
+          ? (row.details as Record<string, unknown>)
           : null,
       createdAt: String(row.created_at ?? new Date().toISOString()),
     }));

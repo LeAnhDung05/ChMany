@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { enforceRateLimitAsync } from "@/lib/security/rate-limit";
+import { getAuthenticatedUser } from "@/lib/auth/server-auth";
 import { getEffectiveAIConfig } from "@/lib/settings/platform-settings";
 import {
   GEMINI_TTS_VOICES,
@@ -32,11 +33,26 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
-  const rateLimited = await enforceRateLimitAsync(request, {
-    namespace: "tts:gemini",
-    limit: 60,
-    windowMs: 5 * 60 * 1000,
-  });
+  const authUser = await getAuthenticatedUser(request);
+  if (!authUser) {
+    return NextResponse.json(
+      {
+        code: "UNAUTHORIZED",
+        error: "Vui lòng đăng nhập để sử dụng giọng đọc AI.",
+      },
+      { status: 401 }
+    );
+  }
+
+  const rateLimited = await enforceRateLimitAsync(
+    request,
+    {
+      namespace: "tts:gemini",
+      limit: 60,
+      windowMs: 5 * 60 * 1000,
+    },
+    authUser.id
+  );
   if (rateLimited) return rateLimited;
 
   const rawBody = await request.json().catch(() => null);

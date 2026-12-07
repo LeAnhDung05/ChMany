@@ -368,9 +368,10 @@ export class SupabaseLearningAdapter {
 
     if (secErr) throw mapSupabaseError(secErr);
 
+    const { client: examReader } = this.getPrivilegedWriter();
     const sections = [];
     for (const sec of sectionRows ?? []) {
-      const { data: eqRows, error: eqErr } = await this.client
+      const { data: eqRows, error: eqErr } = await examReader
         .from("examination_questions")
         .select(
           "order_index, points, question:question_bank(id, slug, language_code, level_code, skill, question_type, difficulty, prompt_vi, passage_text, media_url, options, correct_answer, explanation_vi, default_points, tags, is_published)"

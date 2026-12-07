@@ -85,7 +85,7 @@ async function recordAdminAudit(
       action,
       entity_type: "platform_settings",
       entity_id: targetId,
-      metadata,
+      details: metadata,
     });
   } catch {
     // Non-fatal audit log write

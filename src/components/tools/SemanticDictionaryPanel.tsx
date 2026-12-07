@@ -4,7 +4,6 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { browserCatalogClient } from "@/lib/db/browser-catalog-client";
 import { browserLearningClient } from "@/lib/db/browser-learning-client";
-import { SEED_GRAMMAR } from "@/lib/db/seed-data";
 import { useAuthStore } from "@/stores/auth-store";
 import { inferVocabularyDifficultyTier } from "@/lib/vocabulary/vocab-quality-validator";
 import { AudioPronounceButton } from "@/components/ui/audio-pronounce-button";
@@ -12,7 +11,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
-import type { LanguageCode, VocabularyItem } from "@/types";
+import type { GrammarTopic, LanguageCode, VocabularyItem } from "@/types";
 import {
   Search,
   Bookmark,
@@ -53,6 +52,7 @@ export function SemanticDictionaryPanel({ language }: { language: LanguageCode }
   const isGerman = language === "de";
 
   const [catalog, setCatalog] = useState<VocabularyItem[]>([]);
+  const [grammarTopics, setGrammarTopics] = useState<GrammarTopic[]>([]);
   const [loadingCatalog, setLoadingCatalog] = useState(true);
   const [query, setQuery] = useState("");
   const [selectedTopic, setSelectedTopic] = useState("all");
@@ -80,13 +80,18 @@ export function SemanticDictionaryPanel({ language }: { language: LanguageCode }
 
     async function loadCatalog() {
       try {
-        const items = await browserCatalogClient.getVocabulary({ language });
+        const [items, grammar] = await Promise.all([
+          browserCatalogClient.getVocabulary({ language }),
+          browserCatalogClient.getGrammarTopics(language).catch(() => []),
+        ]);
         if (!active) return;
         setCatalog(items);
+        setGrammarTopics(grammar);
         setSelectedItem(items[0] ?? null);
       } catch {
         if (!active) return;
         setCatalog([]);
+        setGrammarTopics([]);
       } finally {
         if (active) setLoadingCatalog(false);
       }
@@ -317,14 +322,14 @@ export function SemanticDictionaryPanel({ language }: { language: LanguageCode }
 
   const relatedGrammarTopics = useMemo(() => {
     if (!selectedItem) return [];
-    const pool = SEED_GRAMMAR.filter((g) => g.languageCode === language);
+    const pool = grammarTopics.filter((g) => g.languageCode === language);
     const sameLevel = pool.filter((g) => {
       const a = g.levelCode.toUpperCase().replace(/^HSK\s*/i, "");
       const b = selectedItem.levelCode.toUpperCase().replace(/^HSK\s*/i, "");
       return a === b || a.includes(b) || b.includes(a);
     });
     return (sameLevel.length > 0 ? sameLevel : pool).slice(0, 3);
-  }, [selectedItem, language]);
+  }, [selectedItem, language, grammarTopics]);
 
   return (
     <div className="space-y-4">

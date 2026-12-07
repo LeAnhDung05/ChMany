@@ -17,7 +17,7 @@ import {
   type GuidedStepPayload,
 } from "@/lib/learning-loop/step-content-builder";
 import { browserLearningClient } from "@/lib/db/browser-learning-client";
-import { repository } from "@/lib/db/repository";
+import { browserCatalogClient } from "@/lib/db/browser-catalog-client";
 import {
   classifyPersistenceError,
   type PersistenceStatusInfo,
@@ -76,7 +76,8 @@ export function useGuidedLearningSession(initialLanguage?: LanguageCode) {
         return buildPayloadFromBeginnerStep(step);
       }
 
-      const lesson = await repository.getLessonById(contentRef);
+      const detail = await browserCatalogClient.getLessonById(contentRef);
+      const lesson = detail?.lesson ?? null;
       if (lesson) {
         return buildPayloadFromLesson(lesson, languageCode);
       }

@@ -5,6 +5,7 @@ import { gameScoringService } from "./game-scoring-service";
 import { gameRewardService } from "./game-reward-service";
 import { repository, shouldUseInMemoryRepository } from "@/lib/db/repository";
 import { createClient } from "@/lib/supabase/server";
+import { createAdminClient, hasAdminSecretConfigured } from "@/lib/supabase/admin";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import {
   GameSession,
@@ -87,9 +88,20 @@ export class GameSessionService {
     return !shouldUseInMemoryRepository() && isSupabaseConfigured();
   }
 
+  /**
+   * Uses service_role for server-authoritative game_sessions/game_results writes & reads
+   * (after API routes have verified authUser.id), so session_payload answers stay locked
+   * away from direct PostgREST access.
+   */
+  private getDbClient() {
+    return process.env.NODE_ENV !== "test" && hasAdminSecretConfigured()
+      ? createAdminClient()
+      : createClient();
+  }
+
   private async saveSessionToDb(session: GameSession, currentQuestionHintsUsed: number): Promise<void> {
     if (!this.useSupabasePersistence()) return;
-    const supabase = createClient();
+    const supabase = this.getDbClient();
     const payload: PersistedSessionPayload = {
       questions: session.questions,
       answers: session.answers,
@@ -133,7 +145,7 @@ export class GameSessionService {
     currentQuestionHintsUsed: number;
   } | null> {
     if (!this.useSupabasePersistence()) return null;
-    const supabase = createClient();
+    const supabase = this.getDbClient();
     const { data, error } = await supabase
       .from("game_sessions")
       .select("*")
@@ -147,7 +159,7 @@ export class GameSessionService {
   private async saveResultToDb(session: GameSession, summary: GameSessionSummary): Promise<void> {
     if (!this.useSupabasePersistence()) return;
     try {
-      const supabase = createClient();
+      const supabase = this.getDbClient();
       await supabase.from("game_results").upsert(
         {
           session_id: session.id,
@@ -533,7 +545,7 @@ export class GameSessionService {
     if (!this.useSupabasePersistence()) {
       return this.getUserHistory(userId, limit);
     }
-    const supabase = createClient();
+    const supabase = this.getDbClient();
     const { data, error } = await supabase
       .from("game_sessions")
       .select("*")

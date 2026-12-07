@@ -132,7 +132,7 @@ export async function getProfileForAuthUser(
     supabase
       .from("profiles")
       .select(
-        "full_name, avatar_url, preferred_locale, preferred_chinese_script, timezone, created_at"
+        "full_name, avatar_url, preferred_locale, preferred_chinese_script, timezone, is_premium, subscription_tier, subscription_expires_at, billing_cycle, created_at"
       )
       .eq("id", authUser.id)
       .maybeSingle(),

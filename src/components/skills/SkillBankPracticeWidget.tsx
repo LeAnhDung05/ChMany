@@ -1,8 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { LanguageCode } from "@/types";
-import { getFourSkillBank, type FourSkillType } from "@/lib/skills/four-skills-bank";
+import type { FourSkillType, PublicFourSkillTask } from "@/lib/skills/four-skills-types";
 import {
   AI_EVALUATION_DISCLAIMER_VI,
   SPEAKING_RUBRIC_CRITERIA,
@@ -32,28 +32,79 @@ interface SkillBankPracticeWidgetProps {
   titleVi: string;
 }
 
+interface CheckedTaskResult {
+  isCorrect: boolean;
+  correctAnswer: string;
+  explanationVi: string;
+}
+
 export function SkillBankPracticeWidget({
   language,
   skill,
   titleVi,
 }: SkillBankPracticeWidgetProps) {
   const [selectedLevel, setSelectedLevel] = useState<string>("all");
-  const allTasks = useMemo(
-    () => getFourSkillBank(language, skill, selectedLevel),
-    [language, skill, selectedLevel]
-  );
-
-  // Present up to 10 non-repeating tasks per drill set
-  const tasks = useMemo(() => allTasks.slice(0, 10), [allTasks]);
+  const [tasks, setTasks] = useState<PublicFourSkillTask[]>([]);
+  const [totalBankCount, setTotalBankCount] = useState<number>(0);
+  const [loadingTasks, setLoadingTasks] = useState<boolean>(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
 
   const [currentIdx, setCurrentIdx] = useState(0);
   const [responses, setResponses] = useState<Record<string, string>>({});
-  const [submittedIds, setSubmittedIds] = useState<Record<string, boolean>>({});
+  const [checkedResults, setCheckedResults] = useState<Record<string, CheckedTaskResult>>({});
+  const [checkingId, setCheckingId] = useState<string | null>(null);
   const [showTranscript, setShowTranscript] = useState(false);
   const [audioSpeed, setAudioSpeed] = useState(1.0);
   const [isPlaying, setIsPlaying] = useState(false);
   const [saveStatus, setSaveStatus] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    setLoadingTasks(true);
+    setLoadError(null);
+    setResponses({});
+    setCheckedResults({});
+    setCurrentIdx(0);
+    setShowTranscript(false);
+    setSaveStatus(null);
+
+    const params = new URLSearchParams({
+      lang: language,
+      skill,
+      level: selectedLevel,
+      limit: "10",
+    });
+
+    fetch(`/api/skills/bank?${params.toString()}`, {
+      credentials: "include",
+      cache: "no-store",
+      signal: controller.signal,
+    })
+      .then(async (res) => {
+        const json = (await res.json().catch(() => ({}))) as {
+          tasks?: PublicFourSkillTask[];
+          total?: number;
+          error?: string;
+        };
+        if (!res.ok) {
+          throw new Error(json.error || "Không thể tải ngân hàng luyện tập.");
+        }
+        setTasks(json.tasks ?? []);
+        setTotalBankCount(Number(json.total ?? json.tasks?.length ?? 0));
+      })
+      .catch((err: unknown) => {
+        if (err instanceof DOMException && err.name === "AbortError") return;
+        setTasks([]);
+        setTotalBankCount(0);
+        setLoadError(err instanceof Error ? err.message : "Không thể tải ngân hàng luyện tập.");
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setLoadingTasks(false);
+      });
+
+    return () => controller.abort();
+  }, [language, skill, selectedLevel]);
 
   const levelOptions = useMemo(() => {
     if (language === "de") {
@@ -62,22 +113,79 @@ export function SkillBankPracticeWidget({
     return ["all", "HSK 1", "HSK 2", "HSK 3", "HSK 4", "HSK 5", "HSK 6", "7-9", "Band B"];
   }, [language]);
 
+  if (loadingTasks) {
+    return (
+      <Card
+        className="border-indigo-200/80 shadow-sm bg-white"
+        data-testid={`skill-bank-widget-${skill}`}
+      >
+        <CardContent className="p-6 text-xs text-slate-500">
+          Đang tải ngân hàng nhiệm vụ chuyên sâu...
+        </CardContent>
+      </Card>
+    );
+  }
+
+  if (loadError) {
+    return (
+      <Card
+        className="border-amber-200 shadow-sm bg-amber-50/60"
+        data-testid={`skill-bank-widget-${skill}`}
+      >
+        <CardContent className="p-5 text-xs text-amber-900">{loadError}</CardContent>
+      </Card>
+    );
+  }
+
   const currentTask = tasks[currentIdx] ?? tasks[0];
   if (!currentTask) return null;
 
-  const completedCount = Object.keys(submittedIds).length;
-  const correctCount = tasks.filter((t) => {
-    if (!submittedIds[t.id]) return false;
-    if (t.taskKind === "mcq") return responses[t.id] === t.correctAnswer;
-    return (responses[t.id] || "").trim().length >= 8;
-  }).length;
+  const completedCount = Object.keys(checkedResults).length;
+  const correctCount = tasks.filter((t) => checkedResults[t.id]?.isCorrect).length;
 
-  const isCurrentSubmitted = Boolean(submittedIds[currentTask.id]);
+  const currentResult = checkedResults[currentTask.id];
+  const isCurrentSubmitted = Boolean(currentResult);
   const currentResponse = responses[currentTask.id] || "";
-  const isCurrentCorrect =
-    currentTask.taskKind === "mcq"
-      ? currentResponse === currentTask.correctAnswer
-      : currentResponse.trim().length >= 8;
+  const isCurrentCorrect = Boolean(currentResult?.isCorrect);
+
+  const handleCheckAnswer = async () => {
+    if (!currentResponse.trim() || checkingId === currentTask.id) return;
+    setCheckingId(currentTask.id);
+    try {
+      const res = await fetch("/api/skills/bank", {
+        method: "POST",
+        credentials: "include",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          language,
+          skill,
+          taskId: currentTask.id,
+          answer: currentResponse.trim(),
+        }),
+      });
+      const json = (await res.json().catch(() => ({}))) as Partial<CheckedTaskResult> & {
+        error?: string;
+      };
+      if (res.ok && typeof json.isCorrect === "boolean" && typeof json.correctAnswer === "string") {
+        setCheckedResults((prev) => ({
+          ...prev,
+          [currentTask.id]: {
+            isCorrect: json.isCorrect!,
+            correctAnswer: json.correctAnswer!,
+            explanationVi:
+              json.explanationVi ||
+              "Đối chiếu đáp án mẫu và tiêu chí ngữ pháp/từ vựng của cấp độ tương ứng.",
+          },
+        }));
+      } else {
+        setSaveStatus(json.error || "Không thể chấm đáp án lúc này, vui lòng thử lại.");
+      }
+    } catch {
+      setSaveStatus("Không thể kết nối máy chủ để chấm đáp án lúc này.");
+    } finally {
+      setCheckingId(null);
+    }
+  };
 
   const handleSaveSessionLog = async () => {
     if (saving || completedCount === 0) return;
@@ -126,7 +234,7 @@ export function SkillBankPracticeWidget({
                 Ngân hàng 10 câu/nhiệm vụ chuyên sâu
               </Badge>
               <Badge variant="outline" className="text-[10px]">
-                Tổng kho hiện có: {allTasks.length} câu {language === "de" ? "Đức" : "Trung"}
+                Tổng kho hiện có: {totalBankCount} câu {language === "de" ? "Đức" : "Trung"}
               </Badge>
             </div>
             <CardTitle className="text-base font-bold text-slate-900 mt-1.5">
@@ -158,7 +266,7 @@ export function SkillBankPracticeWidget({
               className="h-8 text-xs gap-1"
               onClick={() => {
                 setResponses({});
-                setSubmittedIds({});
+                setCheckedResults({});
                 setCurrentIdx(0);
                 setSaveStatus(null);
               }}
@@ -185,7 +293,7 @@ export function SkillBankPracticeWidget({
           <Progress value={Math.round((completedCount / Math.max(1, tasks.length)) * 100)} className="h-2" />
           <div className="flex flex-wrap gap-1.5 pt-1">
             {tasks.map((t, idx) => {
-              const done = Boolean(submittedIds[t.id]);
+              const done = Boolean(checkedResults[t.id]);
               const isCur = idx === currentIdx;
               return (
                 <button
@@ -294,7 +402,7 @@ export function SkillBankPracticeWidget({
           <div className="space-y-2">
             {currentTask.options.map((opt) => {
               const selected = currentResponse === opt;
-              const isRightOpt = opt === currentTask.correctAnswer;
+              const isRightOpt = Boolean(currentResult && opt === currentResult.correctAnswer);
               let cls = "border-slate-200 bg-white hover:bg-slate-50 text-slate-800";
               if (isCurrentSubmitted) {
                 if (isRightOpt) cls = "border-emerald-500 bg-emerald-50 text-emerald-900 font-semibold";
@@ -364,12 +472,10 @@ export function SkillBankPracticeWidget({
                 type="button"
                 size="sm"
                 className="text-xs font-bold"
-                disabled={!currentResponse.trim()}
-                onClick={() =>
-                  setSubmittedIds((prev) => ({ ...prev, [currentTask.id]: true }))
-                }
+                disabled={!currentResponse.trim() || checkingId === currentTask.id}
+                onClick={() => void handleCheckAnswer()}
               >
-                Kiểm tra & Xem lời giải
+                {checkingId === currentTask.id ? "Đang chấm..." : "Kiểm tra & Xem lời giải"}
               </Button>
             ) : (
               <Button
@@ -401,7 +507,7 @@ export function SkillBankPracticeWidget({
         </div>
 
         {/* Feedback & Explanation */}
-        {isCurrentSubmitted && (
+        {isCurrentSubmitted && currentResult && (
           <div
             className={`rounded-xl border p-3.5 text-xs space-y-1.5 ${
               isCurrentCorrect
@@ -413,15 +519,15 @@ export function SkillBankPracticeWidget({
               {currentTask.taskKind === "mcq"
                 ? isCurrentCorrect
                   ? "Chính xác!"
-                  : `Chưa đúng — Đáp án đúng: ${currentTask.correctAnswer}`
+                  : `Chưa đúng — Đáp án đúng: ${currentResult.correctAnswer}`
                 : "Đã ghi nhận bài làm — Đối chiếu đáp án tham khảo:"}
             </p>
             {currentTask.taskKind === "open_response" && (
               <p className="font-semibold text-slate-900 bg-white/80 rounded-lg p-2 border border-slate-200">
-                {currentTask.correctAnswer}
+                {currentResult.correctAnswer}
               </p>
             )}
-            <p className="leading-relaxed text-slate-700">{currentTask.explanationVi}</p>
+            <p className="leading-relaxed text-slate-700">{currentResult.explanationVi}</p>
           </div>
         )}
 

@@ -1,15 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
 import { paymentService } from "@/services/payment/payment-service";
-import { paymentReadiness } from "@/config/payment-readiness";
+import { getEffectivePaymentConfig } from "@/lib/settings/platform-settings";
 import { getAuthenticatedUser, isAdmin } from "@/lib/auth/server-auth";
+import { enforceRateLimitAsync } from "@/lib/security/rate-limit";
 
 export async function GET(
   request: NextRequest,
   context: { params: Promise<{ orderCode: string }> }
 ) {
-  if (paymentReadiness.status !== "available") {
+  const paymentConfig = await getEffectivePaymentConfig();
+  if (paymentConfig.status !== "available") {
     return NextResponse.json(
-      { success: false, error: paymentReadiness.message },
+      { success: false, error: paymentConfig.message },
       { status: 503 }
     );
   }
@@ -21,6 +23,13 @@ export async function GET(
       { status: 401 }
     );
   }
+
+  const rateLimited = await enforceRateLimitAsync(
+    request,
+    { namespace: "payment:order-lookup", limit: 60, windowMs: 5 * 60 * 1000 },
+    authUser.id
+  );
+  if (rateLimited) return rateLimited;
 
   try {
     const params = await context.params;

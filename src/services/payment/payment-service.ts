@@ -185,18 +185,28 @@ export class CommercialPaymentService {
     orderCode: number,
     status: OrderStatus,
     metadata?: Record<string, unknown>,
-    paymentReference?: string
+    paymentReference?: string,
+    options?: { expectedCurrentStatus?: OrderStatus }
   ): Promise<SubscriptionOrder | null> {
     if (shouldUseInMemoryRepository()) {
+      if (options?.expectedCurrentStatus) {
+        const current = await repository.getSubscriptionOrderByCode(orderCode);
+        if (!current || current.status !== options.expectedCurrentStatus) {
+          return null;
+        }
+      }
       return repository.updateSubscriptionOrderStatus(orderCode, status, metadata);
     }
     this.assertLivePersistenceReady();
     const existing = await this.findOrderByCode(orderCode);
     if (!existing) return null;
+    if (options?.expectedCurrentStatus && existing.status !== options.expectedCurrentStatus) {
+      return null;
+    }
 
     const admin = createAdminClient();
     const nowIso = new Date().toISOString();
-    const { data, error } = await admin
+    let query = admin
       .from("subscription_orders")
       .update({
         status,
@@ -208,9 +218,13 @@ export class CommercialPaymentService {
           ...(metadata ?? {}),
         },
       })
-      .eq("order_code", orderCode)
-      .select("*")
-      .maybeSingle();
+      .eq("order_code", orderCode);
+
+    if (options?.expectedCurrentStatus) {
+      query = query.eq("status", options.expectedCurrentStatus);
+    }
+
+    const { data, error } = await query.select("*").maybeSingle();
 
     if (error) {
       throw new Error(error.message || "Không thể cập nhật trạng thái đơn hàng.");
@@ -240,6 +254,10 @@ export class CommercialPaymentService {
       processed_at: tx.processedAt,
     });
     if (error) {
+      // Unique violation means a concurrent retry already persisted the transaction idempotently.
+      if (error.code === "23505") {
+        return;
+      }
       throw new Error(error.message || "Không thể lưu lịch sử giao dịch thanh toán.");
     }
   }
@@ -487,7 +505,27 @@ export class CommercialPaymentService {
       return { success: false, message: "Dữ liệu webhook thiếu orderCode", error: "INVALID_PAYLOAD" };
     }
 
+    // Verify HMAC-SHA256 signature BEFORE any database lookup or state mutation
+    // to prevent unauthenticated order enumeration, expiry mutation, and PII disclosure.
+    const checksumKey =
+      this.explicitChecksumKey ?? effectiveConfig.payosChecksumKey ?? this.getChecksumKey();
+    const effectiveSignature = signature || payload.signature;
+    const isSignatureValid = this.verifyWebhookSignature(orderData, effectiveSignature, checksumKey);
+    const isUnitTestWithoutSecret = process.env.NODE_ENV === "test" && !checksumKey;
+
+    if (!isSignatureValid && !isUnitTestWithoutSecret) {
+      return {
+        success: false,
+        message: "Chữ ký webhook không hợp lệ (HMAC SHA256 mismatch)",
+        error: "INVALID_SIGNATURE",
+      };
+    }
+
     const orderCode = Number(orderData.orderCode);
+    if (!Number.isInteger(orderCode) || orderCode <= 0) {
+      return { success: false, message: "Mã đơn hàng webhook không hợp lệ", error: "INVALID_PAYLOAD" };
+    }
+
     const order = await this.findOrderByCode(orderCode);
 
     if (!order) {
@@ -515,9 +553,13 @@ export class CommercialPaymentService {
     }
 
     if (new Date(order.expiresAt).getTime() < Date.now()) {
-      await this.updateOrderStatus(orderCode, "cancelled", {
-        cancelReason: "Hết thời gian thanh toán (30 phút)",
-      });
+      await this.updateOrderStatus(
+        orderCode,
+        "cancelled",
+        { cancelReason: "Hết thời gian thanh toán (30 phút)" },
+        undefined,
+        { expectedCurrentStatus: "pending" }
+      );
       return {
         success: false,
         message: `Đơn hàng #${orderCode} đã hết hạn thanh toán.`,
@@ -525,26 +567,18 @@ export class CommercialPaymentService {
       };
     }
 
-    // Verify HMAC signature whenever a checksum key is configured or outside unit-test mode
-    const checksumKey = this.explicitChecksumKey ?? effectiveConfig.payosChecksumKey ?? this.getChecksumKey();
-    const effectiveSignature = signature || payload.signature;
-    const isSignatureValid = this.verifyWebhookSignature(orderData, effectiveSignature, checksumKey);
-    const isUnitTestWithoutSecret = process.env.NODE_ENV === "test" && !checksumKey;
-
-    if (!isSignatureValid && !isUnitTestWithoutSecret) {
-      return {
-        success: false,
-        message: "Chữ ký webhook không hợp lệ (HMAC SHA256 mismatch)",
-        error: "INVALID_SIGNATURE",
-      };
-    }
-
     // Validate finite amount paid (blocks NaN, undefined, negative, and underpayment)
     const paidAmount = Number(orderData.amount);
     if (!Number.isFinite(paidAmount) || paidAmount < order.amountVnd) {
-      await this.updateOrderStatus(orderCode, "failed", {
-        failureReason: `Số tiền thanh toán (${String(orderData.amount)}) không hợp lệ hoặc ít hơn giá trị đơn hàng (${order.amountVnd}đ)`,
-      });
+      await this.updateOrderStatus(
+        orderCode,
+        "failed",
+        {
+          failureReason: `Số tiền thanh toán (${String(orderData.amount)}) không hợp lệ hoặc ít hơn giá trị đơn hàng (${order.amountVnd}đ)`,
+        },
+        undefined,
+        { expectedCurrentStatus: "pending" }
+      );
       return {
         success: false,
         message: "Số tiền thanh toán không đủ hoặc không hợp lệ",
@@ -552,6 +586,7 @@ export class CommercialPaymentService {
       };
     }
 
+    // Atomic conditional transition prevents concurrent webhooks from double-activating or duplicating transactions.
     const updatedOrder = await this.updateOrderStatus(
       orderCode,
       "completed",
@@ -560,8 +595,25 @@ export class CommercialPaymentService {
         transactionDateTime: orderData.transactionDateTime || new Date().toISOString(),
         gatewayTransactionId: orderData.paymentLinkId || `tx_${Date.now()}`,
       },
-      orderData.reference || orderData.paymentLinkId
+      orderData.reference || orderData.paymentLinkId,
+      { expectedCurrentStatus: "pending" }
     );
+
+    if (!updatedOrder) {
+      const latest = await this.findOrderByCode(orderCode);
+      if (latest?.status === "completed") {
+        return {
+          success: true,
+          message: `Đơn hàng #${orderCode} đã được xử lý hoàn tất trước đó (Idempotent).`,
+          order: latest,
+        };
+      }
+      return {
+        success: false,
+        message: `Đơn hàng #${orderCode} đã thay đổi trạng thái trong lúc xử lý.`,
+        error: "INVALID_ORDER_STATE",
+      };
+    }
 
     await this.activateUserSubscription(order.userId, order.tier, order.billingCycle);
 
@@ -586,7 +638,7 @@ export class CommercialPaymentService {
         order.billingCycle === "lifetime"
           ? `Đơn hàng #${orderCode} đã kích hoạt thành công gói Nâng cấp vĩnh viễn (Pro Trọn Đời)!`
           : `Đơn hàng #${orderCode} kích hoạt thành công gói ${order.tier.toUpperCase()}!`,
-      order: updatedOrder || order,
+      order: updatedOrder,
     };
   }
 
@@ -741,8 +793,24 @@ export class CommercialPaymentService {
         approvalNote: note?.trim() || "Admin xác nhận đối soát chuyển khoản VietQR",
         approvedAt: new Date().toISOString(),
       },
-      reference
+      reference,
+      { expectedCurrentStatus: "pending" }
     );
+
+    if (!updatedOrder) {
+      const latest = await this.findOrderByCode(orderCode);
+      if (latest?.status === "completed") {
+        return {
+          success: true,
+          message: `Đơn hàng #${orderCode} đã được kích hoạt trước đó.`,
+          order: latest,
+        };
+      }
+      return {
+        success: false,
+        message: `Đơn hàng #${orderCode} không ở trạng thái chờ thanh toán (${latest?.status ?? "unknown"}).`,
+      };
+    }
 
     await this.activateUserSubscription(order.userId, order.tier, order.billingCycle);
 
