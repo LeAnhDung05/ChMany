@@ -44,8 +44,7 @@ export function StudentSidebarNav({ collapsed = false }: { collapsed?: boolean }
   return (
     <nav aria-label="Điều hướng học tập" className="space-y-3">
       {STUDENT_NAV_GROUPS.map((group, groupIndex) => {
-        const containsActive = group.hrefs.some((href) => isStudentNavItemActive(pathname, href));
-        const isOpen = collapsed || !(closedGroups[group.title] ?? false) || containsActive;
+        const isOpen = collapsed || !(closedGroups[group.title] ?? false);
         return (
           <section key={group.title} className={cn(groupIndex > 0 && "border-t border-slate-100 pt-3")}>
             {!collapsed && (
