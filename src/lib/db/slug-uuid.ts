@@ -16,6 +16,7 @@ export type CatalogEntityType =
   | "lesson"
   | "block"
   | "vocab"
+  | "grammar"
   | "exam"
   | "section"
   | "question"

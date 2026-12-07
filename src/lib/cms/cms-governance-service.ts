@@ -1117,7 +1117,7 @@ export async function persistCmsEntityToSupabase(
     }
 
     if (entityType === "grammar") {
-      const dbId = toCatalogUuid("question", `grammar_${rawId}`);
+      const dbId = toCatalogUuid("grammar", rawId);
       const { error } = await admin.from("grammar_topics").upsert(
         {
           id: dbId,
