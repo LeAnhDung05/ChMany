@@ -105,8 +105,37 @@ export function tokenizeSentenceForBuilder(
     return chunks;
   }
 
-  // Chinese: strip outer punctuation for clean assembly, group into 1–2 char natural chunks
+  // Chinese: strip outer punctuation for clean assembly, segment on natural word boundaries
   const stripped = clean.replace(/[，。！？、；：“”‘’（）().,!?]/g, "").replace(/\s+/g, "");
+  if (!stripped) return [];
+
+  if (typeof Intl !== "undefined" && typeof Intl.Segmenter === "function") {
+    const segmenter = new Intl.Segmenter("zh-CN", { granularity: "word" });
+    const rawWords: string[] = [];
+    for (const seg of segmenter.segment(stripped)) {
+      if (seg.segment.trim()) rawWords.push(seg.segment);
+    }
+    if (rawWords.length >= 2) {
+      if (rawWords.length <= 8) return rawWords;
+      const merged: string[] = [];
+      for (let i = 0; i < rawWords.length; i++) {
+        const word = rawWords[i];
+        const remainingAfter = rawWords.length - 1 - i;
+        if (
+          merged.length > 0 &&
+          merged.length + remainingAfter + 1 > 8 &&
+          merged[merged.length - 1].length === 1 &&
+          word.length <= 2
+        ) {
+          merged[merged.length - 1] += word;
+        } else {
+          merged.push(word);
+        }
+      }
+      return merged;
+    }
+  }
+
   const chars = Array.from(stripped);
   if (chars.length <= 6) return chars;
   const chunks: string[] = [];
