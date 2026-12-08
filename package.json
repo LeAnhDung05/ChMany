@@ -12,6 +12,12 @@
     "test:e2e": "node tests/e2e/critical-journeys.mjs",
     "test:e2e:learning-loop": "node tests/e2e/guided-learning-loop.mjs",
     "content:seed:wave1": "node scripts/build-wave1-seed.mjs",
+    "vocab:open:download": "node scripts/data-engine/open-vocabulary-pipeline.mjs download",
+    "vocab:open:normalize": "node scripts/data-engine/open-vocabulary-pipeline.mjs normalize",
+    "vocab:open:validate": "node scripts/data-engine/open-vocabulary-pipeline.mjs validate",
+    "vocab:open:build": "node scripts/data-engine/open-vocabulary-pipeline.mjs all",
+    "vocab:open:translate": "node scripts/data-engine/translate-open-vocabulary-vi.mjs",
+    "vocab:open:export": "node scripts/data-engine/export-open-vocabulary-staging.mjs",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
@@ -19,7 +25,7 @@
     "@radix-ui/react-dialog": "^1.1.2",
     "@radix-ui/react-dropdown-menu": "^2.1.2",
     "@radix-ui/react-progress": "^1.1.0",
-    "@radix-ui/react-tabs": "^1.1.1",
+    "@radix-ui/react-tabs": "^1.1.0",
     "@supabase/ssr": "^0.5.1",
     "@supabase/supabase-js": "^2.45.6",
     "@vercel/functions": "^3.12.1",
