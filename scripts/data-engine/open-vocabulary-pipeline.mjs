@@ -130,7 +130,6 @@ function normalizeChinesePos(value) {
 }
 function normalizeChinese(rows) {
   const found = new Set();
-  const offsets = { "1": 0, "2": 300, "3": 500, "4": 1000, "5": 2000, "6": 3600, "7": 5400 };
   const output = [];
   rows.forEach(function (row, index) {
     const simplified = clean(row.simplified || row.hanzi || row.word || row.headword);
@@ -145,8 +144,8 @@ function normalizeChinese(rows) {
     const levelCode = band === "7" || band === "7-9" ? "7-9" : (band || hsk2Level || "UNASSIGNED");
     const sourceRecordId = clean(row.id) || String(index + 1);
     const sequence = num(row.hsk3_seq || row.sequence || row.seq);
-    const numericBand = band === "7-9" ? 7 : num(band);
-    const hskOrder = numericBand && sequence ? (offsets[String(numericBand)] || 0) + sequence : null;
+    // Keep the source sequence scoped to its band; do not invent a global order.
+    const hskOrder = null;
     const pinyinNumbered = clean(row.pinyin_num || row.pinyin_numbered || row.pinyinNumeric);
     const key = frameworkId + "|" + levelCode + "|" + simplified + "|" + pinyin;
     if (found.has(key)) return;
@@ -204,7 +203,7 @@ function validateAndReport(records, sourceVersions) {
     if (!item.id || !item.word) errors.push({ id: item.id || null, code: "MISSING_ID_OR_WORD" });
     if (seenIds.has(item.id)) errors.push({ id: item.id, code: "DUPLICATE_ID" });
     seenIds.add(item.id);
-    const key = [item.languageCode, item.frameworkId, item.levelCode, item.word].join("|");
+    const key = [item.languageCode, item.frameworkId, item.levelCode, item.word, item.languageCode === "zh" ? item.zhPinyin : item.partOfSpeech].join("|");
     if (seenKeys.has(key)) errors.push({ id: item.id, code: "DUPLICATE_KEY" });
     seenKeys.add(key);
     if (!item.sourceDocId || !item.sourceUrl || !item.licenseUrl || !item.attributionText) {
