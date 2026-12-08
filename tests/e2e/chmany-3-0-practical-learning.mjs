@@ -625,6 +625,31 @@ async function run() {
     await page.getByText("Thực chiến Khẩu ngữ HSKK").first().waitFor({ state: "visible" });
     console.log("PASS 5b: Chinese Radicals, Mi/Tian Writing Sheet, 20 Connectors Drill & 12 ZH Scenarios verified.");
 
+    // 5c. Verify Expanded German A1-B2 Practical Library (/tools?lang=de & 12 DE Roleplay scenarios)
+    await page.goto(`${BASE_URL}/tools?lang=de`, { waitUntil: "networkidle" });
+    await page.getByText("Phòng Luyện Động Từ Đi Giới Từ & Nomen-Verb").first().waitFor({ state: "visible", timeout: 15000 });
+    await page.getByText("warten auf + Akk.").first().waitFor({ state: "visible" });
+    await assertNoHorizontalOverflow(page, "German Verb+Prep Lab");
+    await saveShot(page, "38-german-verb-prep-lab.png");
+
+    await page.getByTestId("de-verb-prep-toggle-drill").click();
+    await page.getByTestId("de-verb-prep-drill-container").waitFor({ state: "visible" });
+    await page.getByTestId("active-drill-deck").waitFor({ state: "visible" });
+
+    await page.getByTestId("tools-tab-de-goethe-dach").click();
+    await page.getByTestId("de-exam-submode-dach").waitFor({ state: "visible" });
+    await page.getByTestId("de-exam-submode-dach").click();
+    await page.getByTestId("de-dach-variants-grid").waitFor({ state: "visible" });
+    await page.getByText("das Brötchen").first().waitFor({ state: "visible" });
+    await page.getByText("die Semmel").first().waitFor({ state: "visible" });
+    await assertNoHorizontalOverflow(page, "German Goethe & D-A-CH Panel");
+    await saveShot(page, "39-german-goethe-dach-panel.png");
+
+    await page.goto(`${BASE_URL}/roleplay?lang=de`, { waitUntil: "networkidle" });
+    await page.getByText("Gọi điện báo nghỉ ốm & gửi giấy Krankschreibung").first().waitFor({ state: "visible", timeout: 15000 });
+    await page.getByText("Tranh luận Pro & Kontra chuẩn Goethe B2").first().waitFor({ state: "visible" });
+    console.log("PASS 5c: German 24 Verb+Prep Lab, Goethe A1-B2 & D-A-CH Panel, and 12 DE Scenarios verified.");
+
     // 6. Mobile 390x844 verification on /roleplay
     const mobileCtx = await browser.newContext({ viewport: { width: 390, height: 844 } });
     await mobileCtx.addCookies([buildAuthCookie(BASE_URL)]);

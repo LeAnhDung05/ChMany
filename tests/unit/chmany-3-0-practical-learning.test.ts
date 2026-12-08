@@ -19,9 +19,20 @@ import {
 } from "@/lib/chinese/radicals-and-connectors";
 import {
   convertChineseScript,
+  CORE_GERMAN_NOUN_GENDERS,
+  GERMAN_VERB_CONJUGATIONS,
+  lookupGermanArticle,
   SIMPLIFIED_TRADITIONAL_CONTRAST_DECK,
   STATIC_S2T_PAIRS,
 } from "@/lib/tools/language-tools";
+import {
+  buildGermanVerbPrepActiveDrills,
+  GERMAN_B2_IDIOMS,
+  GERMAN_DACH_VARIANTS,
+  GERMAN_EXAM_INSTRUCTIONS,
+  GERMAN_MEDICAL_SPECIALISTS,
+  GERMAN_VERB_PREPOSITIONS,
+} from "@/lib/german/practical-a1-b2";
 import type { LessonBlock } from "@/types";
 
 describe("ChMany 3.0 Practical Learning Core", () => {
@@ -30,7 +41,7 @@ describe("ChMany 3.0 Practical Learning Core", () => {
       const deScenarios = getRoleplayScenariosByLanguage("de");
       const zhScenarios = getRoleplayScenariosByLanguage("zh");
 
-      expect(deScenarios.length).toBeGreaterThanOrEqual(6);
+      expect(deScenarios.length).toBeGreaterThanOrEqual(12);
       expect(zhScenarios.length).toBeGreaterThanOrEqual(12);
       expect(deScenarios.length + zhScenarios.length).toBe(ROLEPLAY_SCENARIOS.length);
 
@@ -280,6 +291,46 @@ describe("ChMany 3.0 Practical Learning Core", () => {
         "坐地铁",
         "去公司",
       ]);
+    });
+  });
+
+  describe("German Practical Library (A1-B2 Verb+Prep, Goethe Instructions, D-A-CH & 40 Verbs)", () => {
+    it("provides 24 German Verb+Preposition & Nomen-Verb patterns and generates Sentence Builder + Spot-Fix drills", () => {
+      expect(GERMAN_VERB_PREPOSITIONS).toHaveLength(24);
+      const drills = buildGermanVerbPrepActiveDrills("all", 6);
+      expect(drills).toHaveLength(6);
+      expect(drills.every((d) => d.languageCode === "de")).toBe(true);
+      expect(drills.some((d) => d.type === "sentence_builder")).toBe(true);
+      expect(drills.some((d) => d.type === "spot_fix")).toBe(true);
+    });
+
+    it("provides Goethe A1-B2 exam instructions, 16 D-A-CH variants, B2 idioms & medical specialists", () => {
+      expect(GERMAN_EXAM_INSTRUCTIONS).toHaveLength(24);
+      expect(GERMAN_DACH_VARIANTS).toHaveLength(16);
+      expect(
+        GERMAN_DACH_VARIANTS.some(
+          (v) => v.deTerm.includes("Brötchen") && v.atTerm.includes("Semmel") && v.chTerm.includes("Brötli")
+        )
+      ).toBe(true);
+      expect(
+        GERMAN_DACH_VARIANTS.some(
+          (v) => v.deTerm.includes("Krankenhaus") && v.atTerm.includes("Spital")
+        )
+      ).toBe(true);
+      expect(GERMAN_B2_IDIOMS).toHaveLength(10);
+      expect(GERMAN_MEDICAL_SPECIALISTS).toHaveLength(8);
+    });
+
+    it("expands German verbs to 40 unique entries and resolves 100+ Goethe A1-B2 noun genders accurately", () => {
+      expect(GERMAN_VERB_CONJUGATIONS.length).toBeGreaterThanOrEqual(40);
+      const uniqueVerbs = new Set(GERMAN_VERB_CONJUGATIONS.map((v) => v.infinitive));
+      expect(uniqueVerbs.size).toBe(GERMAN_VERB_CONJUGATIONS.length);
+
+      expect(CORE_GERMAN_NOUN_GENDERS.length).toBeGreaterThanOrEqual(100);
+      expect(lookupGermanArticle("Zeugnis").article).toBe("das");
+      expect(lookupGermanArticle("Krankschreibung").article).toBe("die");
+      expect(lookupGermanArticle("Betriebsrat").article).toBe("der");
+      expect(lookupGermanArticle("Mädchen").article).toBe("das");
     });
   });
 });
