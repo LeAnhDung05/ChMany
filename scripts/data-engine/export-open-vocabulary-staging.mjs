@@ -90,7 +90,7 @@ function validate(records) {
     if (!item.id || !item.word) errors.push({ id: item.id || null, code: "MISSING_ID_OR_WORD" });
     if (ids.has(item.id)) errors.push({ id: item.id, code: "DUPLICATE_ID" });
     ids.add(item.id);
-    const key = [item.languageCode, item.frameworkId, item.levelCode, item.word].join("|");
+    const key = [item.languageCode, item.frameworkId, item.levelCode, item.word, item.languageCode === "zh" ? item.zhPinyin : item.partOfSpeech].join("|");
     if (unique.has(key)) errors.push({ id: item.id, code: "DUPLICATE_CANONICAL_KEY" });
     unique.add(key);
     if (!item.sourceDocId || !item.sourceUrl || !item.licenseUrl || !item.attributionText) {
