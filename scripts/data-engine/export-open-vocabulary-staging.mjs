@@ -153,6 +153,7 @@ function validate(records) {
     warningCount: warnings.length,
     canStage: errors.length === 0,
     canPublish: false,
+    duplicatePolicy: "Before insertion, skip matching learner vocabulary and other-source staging rows by language, headword, Pinyin (Chinese) and part of speech when present.",
     errors,
     warningsSample: warnings.slice(0, 500)
   };
@@ -250,8 +251,22 @@ function makeSql(records, hashes, report) {
     const chunkSize = 200;
     for (let start = 0; start < rows.length; start += chunkSize) {
       const chunk = rows.slice(start, start + chunkSize);
-      lines.push("INSERT INTO public.vocabulary_staging_items (batch_id,source_doc_id,source_page,source_row_index,language_code,framework_id,level_code,word,lemma,translation_vi,additional_meanings,part_of_speech,topic,de_article,de_plural,de_collocation,pronunciation_ipa,zh_simplified,zh_traditional,zh_pinyin,zh_example_pinyin,zh_classifier,zh_hsk_order,zh_level_tag,zh_stage,example_sentence,example_sentence_vi,verification_status,external_source_key,source_record_id,source_gloss_en,source_example_en,source_license_category,source_url,attribution_text,translation_status,translation_model,frequency_rank,frequency_per_million,zh_pinyin_numbered,zh_hsk_band,zh_hsk_sequence,zh_hsk2_level)");
-      lines.push("VALUES\n" + chunk.join(",\n"));
+      const columns = "batch_id,source_doc_id,source_page,source_row_index,language_code,framework_id,level_code,word,lemma,translation_vi,additional_meanings,part_of_speech,topic,de_article,de_plural,de_collocation,pronunciation_ipa,zh_simplified,zh_traditional,zh_pinyin,zh_example_pinyin,zh_classifier,zh_hsk_order,zh_level_tag,zh_stage,example_sentence,example_sentence_vi,verification_status,external_source_key,source_record_id,source_gloss_en,source_example_en,source_license_category,source_url,attribution_text,translation_status,translation_model,frequency_rank,frequency_per_million,zh_pinyin_numbered,zh_hsk_band,zh_hsk_sequence,zh_hsk2_level";
+      lines.push("INSERT INTO public.vocabulary_staging_items (" + columns + ")");
+      lines.push("SELECT incoming.* FROM (VALUES\n" + chunk.join(",\n") + "\n) AS incoming (" + columns + ")");
+      lines.push("WHERE NOT EXISTS (");
+      lines.push("  SELECT 1 FROM public.vocabulary_items v");
+      lines.push("  WHERE v.language_code = incoming.language_code AND v.word = incoming.word");
+      lines.push("    AND (incoming.language_code <> 'zh' OR v.zh_pinyin IS NULL OR v.zh_pinyin = incoming.zh_pinyin)");
+      lines.push("    AND (incoming.part_of_speech IS NULL OR v.part_of_speech IS NULL OR v.part_of_speech = incoming.part_of_speech)");
+      lines.push(")");
+      lines.push("AND NOT EXISTS (");
+      lines.push("  SELECT 1 FROM public.vocabulary_staging_items s");
+      lines.push("  WHERE s.language_code = incoming.language_code AND s.word = incoming.word");
+      lines.push("    AND (incoming.language_code <> 'zh' OR s.zh_pinyin IS NULL OR s.zh_pinyin = incoming.zh_pinyin)");
+      lines.push("    AND (incoming.part_of_speech IS NULL OR s.part_of_speech IS NULL OR s.part_of_speech = incoming.part_of_speech)");
+      lines.push("    AND NOT (s.source_doc_id = incoming.source_doc_id AND s.external_source_key = incoming.external_source_key)");
+      lines.push(")");
       lines.push("ON CONFLICT (source_doc_id,external_source_key) WHERE external_source_key IS NOT NULL DO UPDATE SET");
       lines.push("translation_vi=COALESCE(NULLIF(public.vocabulary_staging_items.translation_vi,''),EXCLUDED.translation_vi),");
       lines.push("additional_meanings=CASE WHEN cardinality(public.vocabulary_staging_items.additional_meanings)=0 THEN EXCLUDED.additional_meanings ELSE public.vocabulary_staging_items.additional_meanings END,");
