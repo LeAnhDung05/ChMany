@@ -1,0 +1,1 @@
+const message = "Does this work?";\nconsole.log(message);\n
