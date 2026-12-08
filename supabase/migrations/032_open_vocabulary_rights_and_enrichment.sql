@@ -28,7 +28,8 @@ ALTER TABLE public.vocabulary_staging_items
   ADD COLUMN IF NOT EXISTS zh_pinyin_numbered TEXT,
   ADD COLUMN IF NOT EXISTS zh_hsk_band TEXT,
   ADD COLUMN IF NOT EXISTS zh_hsk_sequence INTEGER,
-  ADD COLUMN IF NOT EXISTS zh_hsk2_level TEXT;
+  ADD COLUMN IF NOT EXISTS zh_hsk2_level TEXT,
+  ADD COLUMN IF NOT EXISTS zh_example_pinyin TEXT;
 
 ALTER TABLE public.vocabulary_items
   ADD COLUMN IF NOT EXISTS source_license_category TEXT,
