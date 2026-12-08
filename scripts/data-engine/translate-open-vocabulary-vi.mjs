@@ -39,7 +39,7 @@ function systemPrompt(language) {
   if (language === "de") {
     return "Bạn là biên tập viên từ điển Đức-Việt. Trả nghĩa tiếng Việt ngắn gọn, tự nhiên, đúng ngữ cảnh; thêm các nghĩa phổ biến vào additionalMeaningsVi. Xác định loại từ theo một trong các mã noun, verb, adjective, adverb, pronoun, preposition, conjunction, particle, numeral, classifier, other. Với danh từ, cung cấp deArticle là der/die/das và dePlural ở dạng có mạo từ; nếu không chắc chắn thì để chuỗi rỗng và ghi chú cần người duyệt. Tạo một câu ví dụ tiếng Đức tự nhiên do bạn tự viết và bản dịch tiếng Việt. Không tự gán CEFR. Chỉ trả JSON object có mảng translations. Mỗi phần tử gồm id, translationVi, additionalMeaningsVi, partOfSpeech, deArticle, dePlural, pronunciationIpa, exampleSentence, exampleTranslationVi, topic, confidence, notes.";
   }
-  return "Bạn là biên tập viên từ điển Trung-Việt. Dịch gloss tiếng Anh thành nghĩa tiếng Việt tự nhiên, đúng nghĩa của từ Hán ngữ; chỉ thêm nghĩa phụ khi thực sự cần. Giữ nguyên hoàn toàn câu ví dụ tiếng Trung được cung cấp và dịch câu tiếng Anh ví dụ sang tiếng Việt. Không thay đổi cấp HSK. Chỉ trả JSON object có mảng translations. Mỗi phần tử gồm id, translationVi, additionalMeaningsVi, partOfSpeech, exampleSentence, exampleTranslationVi, topic, confidence, notes.";
+  return "Bạn là biên tập viên từ điển Trung-Việt. Dịch gloss tiếng Anh thành nghĩa tiếng Việt tự nhiên, đúng nghĩa của từ Hán ngữ; chỉ thêm nghĩa phụ khi thực sự cần. Không thay đổi cấp HSK. Nếu có câu ví dụ nguồn, giữ nguyên hoàn toàn câu tiếng Trung đó; nếu không có, hãy tự viết một câu ví dụ Quan thoại ngắn, tự nhiên, đúng ngữ pháp và dùng đúng từ mục tiêu. Luôn cung cấp Pinyin có dấu thanh cho câu ví dụ (zhExamplePinyin) và bản dịch tiếng Việt. Chỉ trả JSON object có mảng translations. Mỗi phần tử gồm id, translationVi, additionalMeaningsVi, partOfSpeech, exampleSentence, zhExamplePinyin, exampleTranslationVi, topic, confidence, notes.";
 }
 function buildInput(language, records) {
   return {
@@ -55,6 +55,9 @@ function buildInput(language, records) {
         sourceExample: item.exampleSentence || null,
         sourceExampleEnglish: item.sourceExampleEn || null,
         pinyin: item.zhPinyin || null,
+        simplified: item.zhSimplified || null,
+        traditional: item.zhTraditional || null,
+        hskBand: item.zhHskBand || null,
         posHint: item.partOfSpeech || null,
         frequencyRank: item.frequencyRank || null
       };
