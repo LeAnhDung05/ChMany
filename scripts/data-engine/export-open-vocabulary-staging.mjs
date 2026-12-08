@@ -146,7 +146,7 @@ function makeSql(records, hashes, report) {
       sql(source.id), sql(source.name), sql(language === "de" ? "de-frequency-latest.tsv" : "hsk-3-0-words.json"),
       sql(hashes[language]), sql(source.languageCode), sql(source.framework), String(subset.length), "0", "0",
       sql(source.licenseCategory), sql(source.attribution), sql(source.levelPolicy), sql(source.homepage),
-      sql(source.licenseUrl), sql(source.license), "TRUE", source.shareAlikeRequired ? "TRUE" : "FALSE", "TRUE", "TRUE"
+      sql(source.licenseUrl), sql(source.licenseVersion), "TRUE", source.shareAlikeRequired ? "TRUE" : "FALSE", "TRUE", "TRUE"
     ].join(",") + ")");
     lines.push("ON CONFLICT (id) DO UPDATE SET title=EXCLUDED.title,file_hash=EXCLUDED.file_hash,extracted_count=EXCLUDED.extracted_count,license_category=EXCLUDED.license_category,attribution_text=EXCLUDED.attribution_text,notes=EXCLUDED.notes,source_url=EXCLUDED.source_url,license_url=EXCLUDED.license_url,license_version=EXCLUDED.license_version,commercial_use_allowed=EXCLUDED.commercial_use_allowed,share_alike_required=EXCLUDED.share_alike_required,rights_verified=EXCLUDED.rights_verified,attribution_required=EXCLUDED.attribution_required,updated_at=timezone('utc'::text,now());");
   }
