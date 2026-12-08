@@ -86,6 +86,9 @@ function validate(records) {
   const ids = new Set();
   const unique = new Set();
   let vi = 0;
+  let completeExamples = 0;
+  const toneMarks = /[āáǎàēéěèīíǐìōóǒòūúǔùǖǘǚǜ]/u;
+  const placeholder = /^(?:chưa\s+(?:có\s+nghĩa|dịch)|chờ\s+biên\s+tập|todo|tbd|\[)/i;
   for (const item of records) {
     if (!item.id || !item.word) errors.push({ id: item.id || null, code: "MISSING_ID_OR_WORD" });
     if (ids.has(item.id)) errors.push({ id: item.id, code: "DUPLICATE_ID" });
@@ -96,19 +99,44 @@ function validate(records) {
     if (!item.sourceDocId || !item.sourceUrl || !item.licenseUrl || !item.attributionText) {
       errors.push({ id: item.id, code: "MISSING_SOURCE_OR_LICENSE" });
     }
-    if (item.translationVi) vi++;
-    else warnings.push({ id: item.id, code: "MISSING_VI_TRANSLATION" });
-    if (item.languageCode === "de" && item.levelCode === "UNASSIGNED") {
-      warnings.push({ id: item.id, code: "CEFR_REVIEW_REQUIRED" });
+    if (item.commercialUseAllowed !== true) {
+      errors.push({ id: item.id, code: "COMMERCIAL_REUSE_NOT_CLEARED" });
     }
-    if (item.languageCode === "de" && item.partOfSpeech === "noun" && (!item.deArticle || !item.dePlural)) {
-      warnings.push({ id: item.id, code: "GERMAN_NOUN_GENDER_OR_PLURAL_REVIEW" });
+    if (!item.translationVi || placeholder.test(clean(item.translationVi))) {
+      errors.push({ id: item.id, code: "MISSING_OR_PLACEHOLDER_VIETNAMESE_MEANING" });
+    } else {
+      vi++;
     }
-    if (item.languageCode === "zh" && (!item.zhSimplified || !item.zhTraditional || !item.zhPinyin)) {
-      errors.push({ id: item.id, code: "CHINESE_PRONUNCIATION_OR_SCRIPT_MISSING" });
+    if (!item.exampleSentence || !item.exampleTranslationVi) {
+      errors.push({ id: item.id, code: "MISSING_OR_UNTRANSLATED_EXAMPLE" });
+    } else {
+      completeExamples++;
     }
-    if (item.translationStatus === "machine_translated") {
-      warnings.push({ id: item.id, code: "MACHINE_TRANSLATION_HUMAN_REVIEW_REQUIRED" });
+    if (item.languageCode === "de") {
+      if (item.levelCode === "UNASSIGNED") warnings.push({ id: item.id, code: "CEFR_REVIEW_REQUIRED" });
+      if (!item.partOfSpeech) warnings.push({ id: item.id, code: "GERMAN_PART_OF_SPEECH_REVIEW" });
+      if (item.partOfSpeech === "noun" && (!item.deArticle || !item.dePlural)) {
+        errors.push({ id: item.id, code: "GERMAN_NOUN_REQUIRES_ARTICLE_AND_PLURAL" });
+      }
+      if (item.translationStatus === "machine_translated") {
+        warnings.push({ id: item.id, code: "MACHINE_TRANSLATION_HUMAN_REVIEW_REQUIRED" });
+      }
+    } else if (item.languageCode === "zh") {
+      if (!item.zhSimplified || !item.zhTraditional || !item.zhPinyin) {
+        errors.push({ id: item.id, code: "CHINESE_SCRIPT_OR_PINYIN_MISSING" });
+      }
+      if (!item.zhPinyinNumbered && !toneMarks.test(item.zhPinyin || "")) {
+        errors.push({ id: item.id, code: "CHINESE_PINYIN_TONE_MISSING" });
+      }
+      if (!item.zhHskBand && !item.zhHsk2Level) {
+        errors.push({ id: item.id, code: "CHINESE_HSK_MEMBERSHIP_MISSING" });
+      }
+      if (!item.zhExamplePinyin) {
+        errors.push({ id: item.id, code: "CHINESE_EXAMPLE_PINYIN_MISSING" });
+      }
+      if (item.translationStatus === "machine_translated") {
+        warnings.push({ id: item.id, code: "MACHINE_TRANSLATION_HUMAN_REVIEW_REQUIRED" });
+      }
     }
   }
   return {
@@ -120,6 +148,7 @@ function validate(records) {
     },
     translatedVi: vi,
     vietnameseCoveragePercent: records.length ? Number((vi / records.length * 100).toFixed(2)) : 0,
+    examplesWithVietnamese: completeExamples,
     technicalErrors: errors.length,
     warningCount: warnings.length,
     canStage: errors.length === 0,
