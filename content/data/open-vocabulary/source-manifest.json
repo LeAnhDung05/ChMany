@@ -8,6 +8,7 @@
       "downloadUrl": "https://shiberu.app/data/frequency/de-frequency-latest.tsv",
       "homepage": "https://shiberu.app/german-frequency-list",
       "license": "CC BY-SA 4.0",
+      "licenseVersion": "4.0",
       "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
       "licenseCategory": "cc_by_sa",
       "commercialUseAllowed": true,
@@ -22,12 +23,13 @@
       "downloadUrl": "https://hearmandarin.com/datasets/hsk-3-0-words.json",
       "homepage": "https://hearmandarin.com/datasets/",
       "license": "CC BY 4.0",
+      "licenseVersion": "4.0",
       "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
       "licenseCategory": "cc_by",
       "commercialUseAllowed": true,
       "shareAlikeRequired": false,
       "attribution": "HSK 3.0 vocabulary dataset by HearMandarin (https://hearmandarin.com/datasets/), licensed under CC BY 4.0. ChMany is not affiliated with CLEC or Chinese Testing International.",
-      "framework": "hsk_3_0",
+      "framework": "hsk_3_0_and_legacy",
       "levelPolicy": "Use hsk3_band and hsk3_seq from the source; band 7 represents the combined HSK 7-9 band."
     }
   },
