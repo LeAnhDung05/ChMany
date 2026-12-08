@@ -265,7 +265,7 @@ function makeSql(records, hashes, report) {
       lines.push("  WHERE s.language_code = incoming.language_code AND s.word = incoming.word");
       lines.push("    AND (incoming.language_code <> 'zh' OR s.zh_pinyin IS NULL OR s.zh_pinyin = incoming.zh_pinyin)");
       lines.push("    AND (incoming.part_of_speech IS NULL OR s.part_of_speech IS NULL OR s.part_of_speech = incoming.part_of_speech)");
-      lines.push("    AND NOT (s.source_doc_id = incoming.source_doc_id AND s.external_source_key = incoming.external_source_key)");
+      lines.push("    AND NOT (COALESCE(s.source_doc_id,'') = incoming.source_doc_id AND COALESCE(s.external_source_key,'') = incoming.external_source_key)");
       lines.push(")");
       lines.push("ON CONFLICT (source_doc_id,external_source_key) WHERE external_source_key IS NOT NULL DO UPDATE SET");
       lines.push("translation_vi=COALESCE(NULLIF(public.vocabulary_staging_items.translation_vi,''),EXCLUDED.translation_vi),");
