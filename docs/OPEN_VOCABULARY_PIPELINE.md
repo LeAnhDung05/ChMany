@@ -116,8 +116,9 @@ The editor must review meanings, multiple senses, part of speech, German gender/
 
 - IDs are deterministic from source identity and canonical key.
 - German case-sensitive lemmas are preserved; Chinese keys include framework, level, simplified form and Pinyin.
-- The exporter checks duplicate IDs/keys, source attribution and essential script/pronunciation fields.
-- German CEFR-unassigned entries, missing Vietnamese meanings, missing German article/plural and machine translations produce review warnings.
+- The exporter checks duplicate IDs/keys, source attribution, commercial-use rights and essential script/pronunciation fields.
+- Export is blocked until every row has a non-placeholder Vietnamese meaning and a translated example; German nouns also require article and plural, while Chinese entries require script variants, tone-marked/numeric Pinyin, an HSK membership and example Pinyin.
+- German CEFR-unassigned entries, incomplete POS enrichment and machine translations produce review warnings.
 - A successful technical check means only that the row can be staged. It does not certify linguistic accuracy or copyright clearance.
 
 ## 8. Supabase import
