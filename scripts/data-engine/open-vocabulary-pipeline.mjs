@@ -140,8 +140,9 @@ function normalizeChinese(rows) {
     const rawBand = clean(row.hsk3_band || row.band || row.level || row.hsk_level);
     const digits = rawBand.replace(/[^0-9]/g, "");
     const band = rawBand === "7-9" || rawBand === "7–9" ? "7-9" : digits;
+    const hsk2Level = clean(row.hsk2_level);
     const frameworkId = band ? "hsk_3_0" : "hsk_legacy";
-    const levelCode = band === "7" || band === "7-9" ? "7-9" : (band || "UNASSIGNED");
+    const levelCode = band === "7" || band === "7-9" ? "7-9" : (band || hsk2Level || "UNASSIGNED");
     const sourceRecordId = clean(row.id) || String(index + 1);
     const sequence = num(row.hsk3_seq || row.sequence || row.seq);
     const numericBand = band === "7-9" ? 7 : num(band);
@@ -170,7 +171,7 @@ function normalizeChinese(rows) {
       zhHskBand: band || null,
       zhHskSequence: sequence,
       zhHskOrder: hskOrder,
-      zhHsk2Level: clean(row.hsk2_level) || null,
+      zhHsk2Level: hsk2Level || null,
       exampleSentence: clean(row.example_zh || row.example_sentence || row.example) || null,
       exampleTranslationVi: null,
       sourceGlossEn: clean(row.gloss_en || row.en || row.meaning_en) || null,
