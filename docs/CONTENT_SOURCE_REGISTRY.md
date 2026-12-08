@@ -1,12 +1,14 @@
 # Content source registry
 
-**Last checked:** 2026-11-09. A listed institution is a reference source, not a claim that ChMany has permission to copy its content.
+**Last checked:** 2026-12-08. A listed institution is a reference source, not a claim that ChMany has permission to copy its content.
 
 | Source | Use in ChMany | Current verification | Reuse decision |
 |---|---|---|---|
 | [Council of Europe CEFR descriptors](https://www.coe.int/en/web/common-european-framework-reference-languages/cefr-descriptors) | German Can-Do mapping and progression | Official page identifies the 2020 Companion Volume update | Paraphrase objectives; do not reproduce descriptor text or the protected PDF |
 | [Goethe-Institut exam preparation](https://www.goethe.de/en/spr/prf/ueb.html) | Goethe-specific format and preparation references | Institutional source; individual asset rights must be checked | Link and summarize format only; no exam/audio reproduction |
 | [COERLL Deutsch im Blick](https://coerll.utexas.edu/coerll/oer/deutsch-im-blick/) | Candidate OER for German examples and activities | Page identifies CC BY; verify attribution/license on each asset before adaptation | Adapt only with required attribution; preserve item-level provenance |
+| [Shiberu German Word Frequency List](https://shiberu.app/german-frequency-list) | Candidate 10,000-word German frequency/lemma layer | Page confirms an 80,000-word TSV with rank, lemma and per-million fields; updated 2026; CC BY-SA 4.0 explicitly allows commercial reuse | Approved for a separately attributed CC BY-SA data layer; retain Shiberu attribution and ShareAlike obligations; frequency rank is not a CEFR level |
+| [HearMandarin HSK 3.0 Word List Dataset](https://hearmandarin.com/datasets/) | Chinese headwords, script variants, Pinyin and HSK 3.0/2.0 metadata | Page lists 11,147 records, JSON/CSV, version 2026-12-07, and CC BY 4.0; JSON supplies stable IDs, simplified/traditional, Pinyin, HSK band/sequence, HSK 2.0 level and English teaching gloss | Approved with HearMandarin attribution; translations and new examples must be ChMany-authored/reviewed; HSK 3.0 band 7 remains combined 7–9 |
 | [Chinese Tests Service HSK 3.0 syllabus](https://www.chinesetest.cn/syllabus) | HSK 3.0 level/task/topic/vocabulary/character/grammar mapping | Official CTI portal lists syllabus and Levels 1–9; use current version and dates | Link/metadata and original ChMany synthesis only; do not copy syllabus tables or exam material |
 | [CTI HSK 3.0 launch notice](https://old.chinesetest.cn/gonewcontent.do?flag=kdnew&id=51336883) | Test rollout status | Notice gives first worldwide official test date as 2026-12-13 | Cite date; recheck before future releases |
 | [Chinese MOE GF0025-2021](https://hudong.moe.gov.cn/jyb_xwfb/gzdt_gzdt/s5987/202103/t20210329_523304.html) | Broad Chinese proficiency reference | Ministry publication is dated 2021-03-31 and effective 2021-07-01 | Normative summary/reference; keep distinct from the new HSK exam syllabus |

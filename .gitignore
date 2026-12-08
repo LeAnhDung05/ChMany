@@ -44,3 +44,9 @@ supabase/.temp/
 *.tsbuildinfo
 next-env.d.ts
 
+# Open vocabulary source files and generated import artifacts (downloaded at run time)
+content/data/open-vocabulary/raw/
+content/data/open-vocabulary/.generated/
+content/data/open-vocabulary/translations/
+content/data/open-vocabulary/reports/
+content/data/open-vocabulary/source-lock.json
