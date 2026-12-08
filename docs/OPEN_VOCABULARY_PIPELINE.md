@@ -53,15 +53,15 @@ No API key is required to download, normalize, or validate source structure. Tra
 
 Install project dependencies:
 
-    npm ci
+    pnpm install --frozen-lockfile
 
 Download the upstream datasets:
 
-    npm run vocab:open:download
+    pnpm vocab:open:download
 
 Normalize data, preserve source IDs, levels, Pinyin and ranking, and create the translation queue:
 
-    npm run vocab:open:normalize -- --limit-de=10000
+    pnpm vocab:open:normalize -- --limit-de=10000
 
 Configure translation credentials in the shell. Never commit them:
 
@@ -72,17 +72,17 @@ Configure translation credentials in the shell. Never commit them:
 
 Translate German and Chinese records in resumable batches:
 
-    npm run vocab:open:translate -- --language=both --batch-size=15
+    pnpm vocab:open:translate -- --language=both --batch-size=15
 
 Optional small test run before full translation:
 
-    npm run vocab:open:translate -- --language=de --max=50 --batch-size=10
-    npm run vocab:open:translate -- --language=zh --max=50 --batch-size=10
+    pnpm vocab:open:translate -- --language=de --max=50 --batch-size=10
+    pnpm vocab:open:translate -- --language=zh --max=50 --batch-size=10
 
 Validate the normalized source structure, then export final SQL and an import manifest:
 
-    npm run vocab:open:validate
-    npm run vocab:open:export
+    pnpm vocab:open:validate
+    pnpm vocab:open:export
 
 The translator appends checkpoints to JSONL files. Re-running it skips IDs that already have a Vietnamese translation, so interrupted runs can resume. To retry a bad translation, remove only that ID's JSONL line after editorial review.
 
