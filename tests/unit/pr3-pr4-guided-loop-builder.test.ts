@@ -75,12 +75,12 @@ describe("PR-3 & PR-4: Guided Step Content Builder & Hybrid Navigation", () => {
     expect(sparsePayload.recall.fallbackCards).toHaveLength(2);
   });
 
-  it("exposes /learning-loop in Hybrid navigation while preserving all free-learning routes and middleware protection", () => {
+  it("exposes /learning-loop and /roleplay in streamlined Hybrid navigation while preserving middleware protection", () => {
     const hrefs = siteConfig.nav.student.map((item) => item.href);
     expect(hrefs).toContain("/learning-loop");
     expect(hrefs).toContain("/dashboard");
-    expect(hrefs).toContain("/beginner");
     expect(hrefs).toContain("/courses");
+    expect(hrefs).toContain("/roleplay");
     expect(hrefs).toContain("/vocabulary");
     expect(hrefs).toContain("/practice");
     expect(hrefs).toContain("/exams");
@@ -90,5 +90,7 @@ describe("PR-3 & PR-4: Guided Step Content Builder & Hybrid Navigation", () => {
       "utf8"
     );
     expect(middlewareSrc).toContain('"/learning-loop"');
+    expect(middlewareSrc).toContain('"/beginner"');
+    expect(middlewareSrc).toContain('"/roleplay"');
   });
 });

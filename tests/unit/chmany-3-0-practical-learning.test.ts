@@ -1,0 +1,222 @@
+import { describe, it, expect, beforeEach } from "vitest";
+import {
+  getRoleplayScenariosByLanguage,
+  ROLEPLAY_SCENARIOS,
+} from "@/lib/roleplay/scenarios";
+import { runRoleplayTurn } from "@/services/ai/roleplay-service";
+import {
+  buildActiveDrillsFromGuidedLoop,
+  buildActiveDrillsFromLesson,
+  isSentenceBuilderMatch,
+  tokenizeSentenceForBuilder,
+} from "@/lib/learning/active-drills";
+import { useMistakeNotebookStore } from "@/stores/mistake-notebook-store";
+import type { LessonBlock } from "@/types";
+
+describe("ChMany 3.0 Practical Learning Core", () => {
+  describe("Real-Life AI Roleplay Scenarios & Deterministic Engine", () => {
+    it("strictly separates German and Chinese scenario catalogs with 3 concrete missions each", () => {
+      const deScenarios = getRoleplayScenariosByLanguage("de");
+      const zhScenarios = getRoleplayScenariosByLanguage("zh");
+
+      expect(deScenarios.length).toBeGreaterThanOrEqual(6);
+      expect(zhScenarios.length).toBeGreaterThanOrEqual(6);
+      expect(deScenarios.length + zhScenarios.length).toBe(ROLEPLAY_SCENARIOS.length);
+
+      for (const s of deScenarios) {
+        expect(s.languageCode).toBe("de");
+        expect(s.missions).toHaveLength(3);
+        expect(s.openingLine.native.length).toBeGreaterThan(5);
+      }
+
+      for (const s of zhScenarios) {
+        expect(s.languageCode).toBe("zh");
+        expect(s.missions).toHaveLength(3);
+        expect(s.openingLine.pinyin).toBeTruthy();
+        expect(s.openingLine.traditional).toBeTruthy();
+      }
+    });
+
+    it("evaluates multi-turn German roleplay mission progress and completes with score in fallback mode", async () => {
+      const savedKey = process.env.GEMINI_API_KEY;
+      const savedGoogleKey = process.env.GOOGLE_AI_API_KEY;
+      delete process.env.GEMINI_API_KEY;
+      delete process.env.GOOGLE_AI_API_KEY;
+
+      try {
+        const turn1 = await runRoleplayTurn({
+          language: "de",
+          scenarioId: "de_cafe_berlin",
+          userMessage: "Guten Morgen! Ich möchte bitte einen Cappuccino.",
+          history: [],
+          completedMissionIds: [],
+        });
+
+        expect(turn1.provider).toBe("fallback");
+        expect(turn1.completedMissionIds).toContain("m1");
+        expect(turn1.isScenarioComplete).toBe(false);
+        expect(turn1.replyNative).not.toMatch(/[\u4e00-\u9fff]/);
+
+        const turn2 = await runRoleplayTurn({
+          language: "de",
+          scenarioId: "de_cafe_berlin",
+          userMessage: "Ein Croissant zum Mitnehmen, und kann ich mit Karte zahlen?",
+          history: [
+            { role: "user", content: "Guten Morgen! Ich möchte bitte einen Cappuccino." },
+            { role: "assistant", content: turn1.replyNative },
+          ],
+          completedMissionIds: turn1.completedMissionIds,
+        });
+
+        expect(turn2.completedMissionIds).toEqual(expect.arrayContaining(["m1", "m2", "m3"]));
+        expect(turn2.isScenarioComplete).toBe(true);
+        expect(turn2.finalScore?.overall).toBeGreaterThanOrEqual(70);
+        expect(turn2.finalScore?.missionCompletion).toBe(100);
+      } finally {
+        if (savedKey !== undefined) process.env.GEMINI_API_KEY = savedKey;
+        if (savedGoogleKey !== undefined) process.env.GOOGLE_AI_API_KEY = savedGoogleKey;
+      }
+    });
+
+    it("evaluates Chinese roleplay turns with pinyin and traditional support without German leakage", async () => {
+      const savedKey = process.env.GEMINI_API_KEY;
+      const savedGoogleKey = process.env.GOOGLE_AI_API_KEY;
+      delete process.env.GEMINI_API_KEY;
+      delete process.env.GOOGLE_AI_API_KEY;
+
+      try {
+        const res = await runRoleplayTurn({
+          language: "zh",
+          scenarioId: "zh_milktea_order",
+          userMessage: "你好，我要一杯珍珠奶茶，半糖少冰。",
+          history: [],
+          completedMissionIds: [],
+          chineseScript: "traditional",
+        });
+
+        expect(res.completedMissionIds).toEqual(expect.arrayContaining(["m1", "m2"]));
+        expect(res.replyPinyin).toBeTruthy();
+        expect(res.replyTraditional).toBeTruthy();
+      } finally {
+        if (savedKey !== undefined) process.env.GEMINI_API_KEY = savedKey;
+        if (savedGoogleKey !== undefined) process.env.GOOGLE_AI_API_KEY = savedGoogleKey;
+      }
+    });
+  });
+
+  describe("Active Drill Engine (Sentence Builder, Blind Audio, 8s Reflex, Spot & Fix)", () => {
+    it("tokenizes and validates German umlaut/ß sentences and Chinese Hanzi sentences accurately", () => {
+      const deTokens = tokenizeSentenceForBuilder("Ich möchte ein Wörterbuch kaufen.", "de");
+      expect(deTokens).toEqual(["Ich", "möchte", "ein", "Wörterbuch", "kaufen."]);
+      expect(isSentenceBuilderMatch(deTokens, deTokens, "de")).toBe(true);
+      expect(
+        isSentenceBuilderMatch(["möchte", "Ich", "ein", "Wörterbuch", "kaufen."], deTokens, "de")
+      ).toBe(false);
+
+      const zhTokens = tokenizeSentenceForBuilder("我要一杯珍珠奶茶。", "zh");
+      expect(zhTokens.length).toBeGreaterThanOrEqual(4);
+      expect(isSentenceBuilderMatch(zhTokens, zhTokens, "zh")).toBe(true);
+    });
+
+    it("generates diverse active drills from real German lesson blocks including der/die/das fix", () => {
+      const blocks: LessonBlock[] = [
+        {
+          id: "blk_dlg",
+          lessonId: "l1",
+          blockType: "dialogue",
+          orderIndex: 1,
+          content: {
+            lines: [
+              { speaker: "Anna", text: "Was möchten Sie heute trinken?", translationVi: "Hôm nay bạn muốn uống gì?" },
+              { speaker: "Ben", text: "Ich möchte bitte einen Kaffee.", translationVi: "Cho tôi một ly cà phê nhé." },
+            ],
+          },
+        },
+        {
+          id: "blk_voc",
+          lessonId: "l1",
+          blockType: "vocabulary_spotlight",
+          orderIndex: 2,
+          content: {
+            words: [
+              { word: "der Bahnhof", deArticle: "der", translationVi: "Nhà ga" },
+              { word: "die Wohnung", deArticle: "die", translationVi: "Căn hộ" },
+            ],
+          },
+        },
+      ];
+
+      const drills = buildActiveDrillsFromLesson(blocks, "de", 6);
+      const types = new Set(drills.map((d) => d.type));
+      expect(types.has("sentence_builder")).toBe(true);
+      expect(types.has("blind_audio")).toBe(true);
+      expect(types.has("quick_response")).toBe(true);
+      expect(types.has("spot_fix")).toBe(true);
+      expect(drills.every((d) => d.languageCode === "de")).toBe(true);
+    });
+
+    it("generates active drills from guided learning loop payloads for Chinese", () => {
+      const drills = buildActiveDrillsFromGuidedLoop(
+        "zh",
+        [{ id: "i1", text: "图书馆", pronunciation: "túshūguǎn", meaningVi: "Thư viện" }],
+        [
+          { id: "l1", speaker: "A", text: "你去哪儿学习？", translationVi: "Bạn đi đâu học bài?" },
+          { id: "l2", speaker: "B", text: "下午我去图书馆看书。", translationVi: "Chiều tôi tới thư viện đọc sách." },
+        ],
+        5
+      );
+      expect(drills.length).toBeGreaterThanOrEqual(3);
+      expect(drills.every((d) => d.languageCode === "zh")).toBe(true);
+    });
+  });
+
+  describe("Mistake Notebook Store (Language Isolation & 2-Streak Graduation)", () => {
+    beforeEach(() => {
+      useMistakeNotebookStore.setState({
+        mistakes: [],
+        savedPhrases: [],
+        hydrated: true,
+      });
+    });
+
+    it("isolates DE vs ZH mistakes, deduplicates misses, and graduates after 2 correct recalls", () => {
+      const store = useMistakeNotebookStore.getState();
+      store.recordMistake({
+        languageCode: "de",
+        prompt: "Chọn quán từ cho Wohnung",
+        correctAnswer: "die",
+        userWrongAnswer: "der",
+        source: "lesson_drill",
+      });
+      store.recordMistake({
+        languageCode: "de",
+        prompt: "Chọn quán từ cho Wohnung",
+        correctAnswer: "die",
+        userWrongAnswer: "das",
+        source: "lesson_drill",
+      });
+      store.recordMistake({
+        languageCode: "zh",
+        prompt: "Nghĩa của 图书馆",
+        correctAnswer: "Thư viện",
+        source: "practice",
+      });
+
+      const stateAfterMiss = useMistakeNotebookStore.getState();
+      const deItems = stateAfterMiss.mistakes.filter((m) => m.languageCode === "de");
+      const zhItems = stateAfterMiss.mistakes.filter((m) => m.languageCode === "zh");
+      expect(deItems).toHaveLength(1);
+      expect(deItems[0].missCount).toBe(2);
+      expect(zhItems).toHaveLength(1);
+
+      const firstRecall = store.recordCorrectRecall(deItems[0].id);
+      expect(firstRecall.graduated).toBe(false);
+      expect(useMistakeNotebookStore.getState().mistakes.find((m) => m.id === deItems[0].id)?.correctStreak).toBe(1);
+
+      const secondRecall = store.recordCorrectRecall(deItems[0].id);
+      expect(secondRecall.graduated).toBe(true);
+      expect(useMistakeNotebookStore.getState().mistakes.filter((m) => m.languageCode === "de")).toHaveLength(0);
+      expect(useMistakeNotebookStore.getState().mistakes.filter((m) => m.languageCode === "zh")).toHaveLength(1);
+    });
+  });
+});
