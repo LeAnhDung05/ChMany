@@ -147,22 +147,25 @@ function normalizeChinese(rows) {
     // Keep the source sequence scoped to its band; do not invent a global order.
     const hskOrder = null;
     const pinyinNumbered = clean(row.pinyin_num || row.pinyin_numbered || row.pinyinNumeric);
-    const key = frameworkId + "|" + levelCode + "|" + simplified + "|" + pinyin;
+    const normalizedPos = normalizeChinesePos(row.pos_en || row.part_of_speech || row.pos) || "";
+    const glossEn = clean(row.gloss_en || row.en || row.meaning_en) || "";
+    // Preserve same-word/same-pinyin homographs with distinct POS or syllabus senses (e.g. 花 verb vs 花 noun).
+    const key = [frameworkId, levelCode, simplified, pinyin, normalizedPos, glossEn.toLowerCase()].join("|");
     if (found.has(key)) return;
     found.add(key);
     output.push({
       id: id("zh-hearmandarin", sourceRecordId + "|" + key),
       sourceRecordId,
-      externalSourceKey: sourceRecordId + "|" + key,
+      externalSourceKey: sourceRecordId + "|" + frameworkId + "|" + levelCode + "|" + simplified + "|" + pinyin,
       languageCode: "zh",
       frameworkId,
       levelCode,
       word: simplified,
       lemma: simplified,
       translationVi: null,
-      translationEn: clean(row.gloss_en || row.en || row.meaning_en) || null,
+      translationEn: glossEn || null,
       additionalMeaningsVi: [],
-      partOfSpeech: normalizeChinesePos(row.pos_en || row.part_of_speech || row.pos),
+      partOfSpeech: normalizedPos || null,
       zhSimplified: simplified,
       zhTraditional: traditional,
       zhPinyin: pinyin,
@@ -203,7 +206,15 @@ function validateAndReport(records, sourceVersions) {
     if (!item.id || !item.word) errors.push({ id: item.id || null, code: "MISSING_ID_OR_WORD" });
     if (seenIds.has(item.id)) errors.push({ id: item.id, code: "DUPLICATE_ID" });
     seenIds.add(item.id);
-    const key = [item.languageCode, item.frameworkId, item.levelCode, item.word, item.languageCode === "zh" ? item.zhPinyin : item.partOfSpeech].join("|");
+    const key = [
+      item.languageCode,
+      item.frameworkId,
+      item.levelCode,
+      item.word,
+      item.languageCode === "zh" ? item.zhPinyin : "",
+      item.partOfSpeech || "",
+      item.languageCode === "zh" ? (item.sourceGlossEn || "").toLowerCase() : ""
+    ].join("|");
     if (seenKeys.has(key)) errors.push({ id: item.id, code: "DUPLICATE_KEY" });
     seenKeys.add(key);
     if (!item.sourceDocId || !item.sourceUrl || !item.licenseUrl || !item.attributionText) {

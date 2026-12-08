@@ -21,9 +21,13 @@ function sql(value) {
   if (value == null || value === "") return "NULL";
   return "'" + String(value).replace(/\u0000/g, "").replace(/'/g, "''") + "'";
 }
-function sqlNum(value) {
-  if (value == null || value === "" || !Number.isFinite(Number(value))) return "NULL";
-  return String(Number(value));
+function sqlInt(value) {
+  if (value == null || value === "" || !Number.isFinite(Number(value))) return "NULL::int";
+  return String(Math.trunc(Number(value))) + "::int";
+}
+function sqlNumeric(value) {
+  if (value == null || value === "" || !Number.isFinite(Number(value))) return "NULL::numeric";
+  return String(Number(value)) + "::numeric";
 }
 function sqlArray(values) {
   if (!Array.isArray(values) || values.length === 0) return "'{}'::text[]";
@@ -93,7 +97,15 @@ function validate(records) {
     if (!item.id || !item.word) errors.push({ id: item.id || null, code: "MISSING_ID_OR_WORD" });
     if (ids.has(item.id)) errors.push({ id: item.id, code: "DUPLICATE_ID" });
     ids.add(item.id);
-    const key = [item.languageCode, item.frameworkId, item.levelCode, item.word, item.languageCode === "zh" ? item.zhPinyin : item.partOfSpeech].join("|");
+    const key = [
+      item.languageCode,
+      item.frameworkId,
+      item.levelCode,
+      item.word,
+      item.languageCode === "zh" ? item.zhPinyin : "",
+      item.partOfSpeech || "",
+      item.languageCode === "zh" ? (item.sourceGlossEn || "").toLowerCase() : ""
+    ].join("|");
     if (unique.has(key)) errors.push({ id: item.id, code: "DUPLICATE_CANONICAL_KEY" });
     unique.add(key);
     if (!item.sourceDocId || !item.sourceUrl || !item.licenseUrl || !item.attributionText) {
@@ -174,7 +186,7 @@ function makeSql(records, hashes, report) {
     lines.push("INSERT INTO public.vocabulary_source_documents (id,title,file_name,file_hash,language_code,program,extracted_count,verified_count,published_count,license_category,attribution_text,notes,source_url,license_url,license_version,commercial_use_allowed,share_alike_required,rights_verified,attribution_required)");
     lines.push("VALUES (" + [
       sql(source.id), sql(source.name), sql(language === "de" ? "de-frequency-latest.tsv" : "hsk-3-0-words.json"),
-      sql(hashes[language]), sql(source.languageCode), sql(source.framework), String(subset.length), "0", "0",
+      sql(hashes[language]), sql(source.languageCode || language), sql(source.framework), String(subset.length), "0", "0",
       sql(source.licenseCategory), sql(source.attribution), sql(source.levelPolicy), sql(source.homepage),
       sql(source.licenseUrl), sql(source.licenseVersion), "TRUE", source.shareAlikeRequired ? "TRUE" : "FALSE", "TRUE", "TRUE"
     ].join(",") + ")");
@@ -204,8 +216,8 @@ function makeSql(records, hashes, report) {
       const fields = [
         sql(batchId) + "::uuid",
         sql(item.sourceDocId),
-        "NULL",
-        String(index + 1),
+        "NULL::int",
+        String(index + 1) + "::int",
         sql(item.languageCode),
         sql(item.frameworkId),
         sql(item.levelCode),
@@ -224,7 +236,7 @@ function makeSql(records, hashes, report) {
         sql(item.zhPinyin),
         sql(item.zhExamplePinyin),
         sql(item.zhClassifier),
-        sqlNum(item.zhHskOrder),
+        sqlInt(item.zhHskOrder),
         sql(levelTag),
         sql(item.zhStage),
         sql(item.exampleSentence),
@@ -239,11 +251,11 @@ function makeSql(records, hashes, report) {
         sql(item.attributionText),
         sql(item.translationStatus),
         sql(item.translationModel),
-        sqlNum(item.frequencyRank),
-        sqlNum(item.frequencyPerMillion),
+        sqlInt(item.frequencyRank),
+        sqlNumeric(item.frequencyPerMillion),
         sql(item.zhPinyinNumbered),
         sql(item.zhHskBand),
-        sqlNum(item.zhHskSequence),
+        sqlInt(item.zhHskSequence),
         sql(item.zhHsk2Level)
       ];
       return "(" + fields.join(",") + ")";
