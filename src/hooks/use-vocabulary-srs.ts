@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useAuthStore } from "@/stores/auth-store";
+import { useMistakeNotebookStore } from "@/stores/mistake-notebook-store";
 import { useRouteLanguage } from "@/hooks/use-route-language";
 import { browserCatalogClient } from "@/lib/db/browser-catalog-client";
 import { browserLearningClient } from "@/lib/db/browser-learning-client";
@@ -365,6 +366,16 @@ export function useVocabularySrs() {
       clearAutoAdvanceTimer();
       if (!currentReview || isRecordingReview) return;
 
+      if (rating === "again" && currentReview.vocabulary) {
+        useMistakeNotebookStore.getState().recordMistake({
+          languageCode: activeLanguage,
+          prompt: `Ôn thẻ SRS: "${currentReview.vocabulary.translationVi}"`,
+          correctAnswer: currentReview.vocabulary.word,
+          explanationVi: currentReview.vocabulary.exampleSentence || undefined,
+          source: "srs",
+        });
+      }
+
       if (user) {
         setIsRecordingReview(true);
         setSrsStatus({ state: "saving", message: "Đang lưu tiến độ ôn tập SRS..." });
@@ -425,6 +436,7 @@ export function useVocabularySrs() {
       }
     },
     [
+      activeLanguage,
       clearAutoAdvanceTimer,
       currentIndex,
       currentReview,

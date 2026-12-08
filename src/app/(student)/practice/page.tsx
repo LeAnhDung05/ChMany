@@ -1,17 +1,56 @@
 "use client";
 
-import { Suspense } from "react";
+import { Suspense, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { BookOpenCheck, ListChecks } from "lucide-react";
 import { usePracticeCenter } from "@/hooks/use-practice-center";
+import { useMistakeNotebookStore } from "@/stores/mistake-notebook-store";
+import { WorkspaceHubTabs } from "@/components/layout/WorkspaceHubTabs";
 import { PracticeHeaderBanner } from "@/components/practice/PracticeHeaderBanner";
 import { PracticeSetupWorkspace } from "@/components/practice/PracticeSetupWorkspace";
 import { PracticeSessionRunner } from "@/components/practice/PracticeSessionRunner";
 import { PracticeSessionSummary } from "@/components/practice/PracticeSessionSummary";
+import { MistakeNotebookPanel } from "@/components/practice/MistakeNotebookPanel";
+import { cn } from "@/lib/utils";
 
 function PracticeCenterContent() {
   const vm = usePracticeCenter();
+  const searchParams = useSearchParams();
+  const { mistakes, savedPhrases, hydrateFromStorage } = useMistakeNotebookStore();
+  const [activeView, setActiveView] = useState<"hub" | "mistakes">(
+    searchParams.get("view") === "mistakes" ? "mistakes" : "hub"
+  );
+
+  useEffect(() => {
+    hydrateFromStorage();
+  }, [hydrateFromStorage]);
+
+  useEffect(() => {
+    if (searchParams.get("view") === "mistakes") {
+      setActiveView("mistakes");
+    }
+  }, [searchParams]);
+
+  const langMistakeCount = mistakes.filter((m) => m.languageCode === vm.activeLanguage).length;
+  const langSavedCount = savedPhrases.filter((p) => p.languageCode === vm.activeLanguage).length;
 
   return (
     <div className="space-y-6 pb-10">
+      <WorkspaceHubTabs
+        ariaLabel="Điều hướng nhanh Trung tâm Luyện kỹ năng"
+        activeLanguage={vm.activeLanguage}
+        items={[
+          { label: "Luyện tổng hợp", href: "/practice" },
+          { label: "Luyện Nghe", href: "/listening" },
+          { label: "Luyện Nói", href: "/speaking" },
+          { label: "Luyện Đọc", href: "/reading" },
+          { label: "Luyện Viết", href: "/writing" },
+          { label: "Truyện song ngữ", href: "/stories" },
+          { label: "Shadowing", href: "/shadowing" },
+          { label: "Phản xạ 60s", href: "/speed-quiz" },
+        ]}
+      />
+
       <PracticeHeaderBanner
         activeLanguage={vm.activeLanguage}
         onSelectLanguage={vm.setActiveLanguage}
@@ -20,6 +59,54 @@ function PracticeCenterContent() {
       />
 
       {vm.phase === "setup" && (
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setActiveView("hub")}
+            className={cn(
+              "inline-flex items-center gap-1.5 rounded-2xl border px-4 py-2 text-xs font-bold transition-colors",
+              activeView === "hub"
+                ? "border-primary bg-primary text-primary-foreground"
+                : "border-border bg-card text-muted-foreground hover:text-foreground"
+            )}
+          >
+            <ListChecks className="h-3.5 w-3.5" />
+            <span>Bài luyện theo kỹ năng</span>
+          </button>
+          <button
+            type="button"
+            data-testid="practice-mistakes-tab"
+            onClick={() => setActiveView("mistakes")}
+            className={cn(
+              "inline-flex items-center gap-1.5 rounded-2xl border px-4 py-2 text-xs font-bold transition-colors",
+              activeView === "mistakes"
+                ? "border-primary bg-primary text-primary-foreground"
+                : "border-border bg-card text-muted-foreground hover:text-foreground"
+            )}
+          >
+            <BookOpenCheck className="h-3.5 w-3.5" />
+            <span>Sổ lỗi sai &amp; Cụm từ đã lưu</span>
+            {(langMistakeCount > 0 || langSavedCount > 0) && (
+              <span
+                className={cn(
+                  "rounded-full px-1.5 py-0.5 text-[10px] font-extrabold tabular-nums",
+                  activeView === "mistakes"
+                    ? "bg-primary-foreground/20 text-primary-foreground"
+                    : "bg-accent text-primary"
+                )}
+              >
+                {langMistakeCount + langSavedCount}
+              </span>
+            )}
+          </button>
+        </div>
+      )}
+
+      {vm.phase === "setup" && activeView === "mistakes" && (
+        <MistakeNotebookPanel activeLanguage={vm.activeLanguage} />
+      )}
+
+      {vm.phase === "setup" && activeView === "hub" && (
         <PracticeSetupWorkspace
           activeLanguage={vm.activeLanguage}
           isAuthenticated={Boolean(vm.user)}

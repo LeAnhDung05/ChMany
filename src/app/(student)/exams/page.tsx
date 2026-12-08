@@ -2,6 +2,7 @@
 
 import { Suspense } from "react";
 import { useExamCenter } from "@/hooks/use-exam-center";
+import { WorkspaceHubTabs } from "@/components/layout/WorkspaceHubTabs";
 import { ExamCenterHeader } from "@/components/exams/ExamCenterHeader";
 import { ExamResumeBanner } from "@/components/exams/ExamResumeBanner";
 import { ExamGuideAccordion } from "@/components/exams/ExamGuideAccordion";
@@ -19,6 +20,15 @@ function ExamsCatalogContent() {
 
   return (
     <div className="space-y-6 pb-10">
+      <WorkspaceHubTabs
+        ariaLabel="Điều hướng Kho đề thi và Lịch sử thi"
+        activeLanguage={vm.activeLanguage}
+        items={[
+          { label: "Kho đề thi chuẩn", href: "/exams" },
+          { label: "Lịch sử & Chữa bài", href: "/exam-history", preserveLang: false },
+        ]}
+      />
+
       <ExamCenterHeader
         activeLanguage={vm.activeLanguage}
         onSelectLanguage={vm.setActiveLanguage}

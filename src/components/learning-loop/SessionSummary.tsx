@@ -6,7 +6,7 @@ import type { GuidedCompletionSummary } from "@/hooks/use-guided-learning-sessio
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { CheckCircle2, Sparkles, Clock, BookOpen, ArrowRight } from "lucide-react";
+import { CheckCircle2, Sparkles, Clock, BookOpen, ArrowRight, MessageSquare } from "lucide-react";
 
 interface SessionSummaryProps {
   languageCode: LanguageCode;
@@ -96,18 +96,28 @@ export function SessionSummary({
         </div>
       </CardContent>
 
-      <CardFooter className="p-6 pt-3 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-center gap-3">
-        <Link href="/dashboard" className="w-full sm:w-auto">
-          <Button className="w-full sm:w-auto gap-1.5 text-xs font-bold px-6">
-            <span>Về Hôm nay</span>
+      <CardFooter className="p-6 pt-3 border-t border-slate-100 flex flex-wrap items-center justify-center gap-3">
+        <Link
+          href={`/roleplay?lang=${languageCode}&topic=${encodeURIComponent(titleVi)}`}
+          className="w-full sm:w-auto"
+        >
+          <Button className="w-full sm:w-auto gap-1.5 text-xs font-bold px-5">
+            <MessageSquare className="h-4 w-4" />
+            <span>Thực chiến AI 3 phút với bài vừa học</span>
             <ArrowRight className="h-4 w-4" />
           </Button>
         </Link>
 
-        <Link href={freeLearningHref} className="w-full sm:w-auto">
+        <Link href="/dashboard" className="w-full sm:w-auto">
           <Button variant="outline" className="w-full sm:w-auto gap-1.5 text-xs font-semibold px-5">
+            <span>Về Bàn học</span>
+          </Button>
+        </Link>
+
+        <Link href={freeLearningHref} className="w-full sm:w-auto">
+          <Button variant="ghost" className="w-full sm:w-auto gap-1.5 text-xs font-semibold px-4">
             <BookOpen className="h-4 w-4" />
-            <span>Học sâu hơn (Bài đầy đủ)</span>
+            <span>Xem bài đầy đủ</span>
           </Button>
         </Link>
       </CardFooter>

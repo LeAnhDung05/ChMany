@@ -5,8 +5,8 @@ import { usePathname } from "next/navigation";
 import {
   LayoutDashboard,
   GraduationCap,
+  MessageSquare,
   Sparkles,
-  Zap,
   Award,
 } from "lucide-react";
 
@@ -24,31 +24,33 @@ const MOBILE_NAV_ITEMS = [
     matchPrefix: ["/courses", "/lessons", "/learn", "/learning-loop", "/beginner"],
   },
   {
+    href: "/roleplay",
+    label: "Thực chiến",
+    icon: MessageSquare,
+    matchPrefix: ["/roleplay", "/speaking", "/shadowing"],
+  },
+  {
     href: "/vocabulary",
     label: "Từ vựng",
     icon: Sparkles,
     matchPrefix: ["/vocabulary", "/grammar", "/stories", "/tools"],
   },
   {
-    href: "/practice",
-    label: "Luyện tập",
-    icon: Zap,
+    href: "/exams",
+    label: "Luyện & Thi",
+    icon: Award,
     matchPrefix: [
+      "/exams",
+      "/exam-history",
+      "/exam-attempts",
       "/practice",
       "/listening",
       "/reading",
-      "/speed-quiz",
-      "/shadowing",
-      "/speaking",
       "/writing",
+      "/speed-quiz",
       "/gamezone",
+      "/leaderboard",
     ],
-  },
-  {
-    href: "/exams",
-    label: "Thi thử",
-    icon: Award,
-    matchPrefix: ["/exams", "/exam-history", "/exam-attempts", "/leaderboard"],
   },
 ];
 

@@ -7,7 +7,8 @@ import { GuidedStepShell } from "../GuidedStepShell";
 import { AudioPronounceButton } from "@/components/ui/audio-pronounce-button";
 import { Button } from "@/components/ui/button";
 import { playSpeech, prefetchSpeech, isSpeechSupported } from "@/lib/speech";
-import { Volume2, CheckCircle2 } from "lucide-react";
+import { Volume2, CheckCircle2, Eye, EyeOff, Headphones } from "lucide-react";
+import { useStudyPreferencesStore } from "@/stores/study-preferences-store";
 
 interface ListenStepProps {
   languageCode: LanguageCode;
@@ -31,10 +32,17 @@ export function ListenStep({
   onSkip,
 }: ListenStepProps) {
   const isGerman = languageCode === "de";
+  const { hidePinyin, toggleHidePinyin, hydrateFromStorage } = useStudyPreferencesStore();
   const [playedIds, setPlayedIds] = useState<Set<string>>(new Set());
   const [isPlayingAll, setIsPlayingAll] = useState(false);
   const [confirmedManual, setConfirmedManual] = useState(false);
   const [showTranslations, setShowTranslations] = useState(true);
+  const [blindTranscript, setBlindTranscript] = useState(false);
+  const [revealedLineIds, setRevealedLineIds] = useState<Record<string, boolean>>({});
+
+  useEffect(() => {
+    hydrateFromStorage();
+  }, [hydrateFromStorage]);
 
   const speechAvailable = isSpeechSupported();
 
@@ -129,13 +137,42 @@ export function ListenStep({
             <span>{isPlayingAll ? "Đang phát toàn đoạn..." : "Phát toàn đoạn mẫu"}</span>
           </Button>
 
-          <button
-            type="button"
-            onClick={() => setShowTranslations((prev) => !prev)}
-            className="text-xs font-medium text-slate-500 hover:text-slate-800 underline underline-offset-2"
-          >
-            {showTranslations ? "Ẩn nghĩa tiếng Việt để tập nghe" : "Hiện nghĩa tiếng Việt"}
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={() => {
+                setBlindTranscript((prev) => !prev);
+                setRevealedLineIds({});
+              }}
+              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${
+                blindTranscript
+                  ? "border-primary bg-accent text-primary"
+                  : "border-border bg-card text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              <Headphones className="h-3.5 w-3.5" />
+              <span>{blindTranscript ? "Đang bật Nghe mù (ẩn chữ)" : "Bật chế độ Nghe mù"}</span>
+            </button>
+
+            {!isGerman && (
+              <button
+                type="button"
+                onClick={toggleHidePinyin}
+                className="inline-flex items-center gap-1 rounded-full border border-border bg-card px-2.5 py-1 text-xs font-semibold text-muted-foreground hover:text-foreground"
+              >
+                {hidePinyin ? <Eye className="h-3 w-3" /> : <EyeOff className="h-3 w-3" />}
+                <span>{hidePinyin ? "Hiện Pinyin" : "Ẩn Pinyin"}</span>
+              </button>
+            )}
+
+            <button
+              type="button"
+              onClick={() => setShowTranslations((prev) => !prev)}
+              className="text-xs font-medium text-slate-500 hover:text-slate-800 underline underline-offset-2"
+            >
+              {showTranslations ? "Ẩn nghĩa tiếng Việt" : "Hiện nghĩa tiếng Việt"}
+            </button>
+          </div>
         </div>
 
         {!speechAvailable && (
@@ -173,18 +210,38 @@ export function ListenStep({
                         {line.speaker}
                       </span>
                     )}
-                    <p
-                      className={`text-sm font-bold text-slate-900 leading-snug ${
-                        !isGerman ? "font-chinese text-base" : ""
-                      }`}
-                    >
-                      {displayText}
-                    </p>
-                    {line.pronunciation && (
-                      <p className="text-xs font-mono text-slate-500">{line.pronunciation}</p>
-                    )}
-                    {showTranslations && line.translationVi && (
-                      <p className="text-xs text-slate-600">{line.translationVi}</p>
+                    {blindTranscript && !revealedLineIds[line.id] ? (
+                      <div className="space-y-1">
+                        <p className="text-xs font-semibold text-muted-foreground italic">
+                          Đang ẩn chữ — bấm nút loa bên phải để nghe trước
+                        </p>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setRevealedLineIds((prev) => ({ ...prev, [line.id]: true }));
+                          }}
+                          className="text-[11px] font-bold text-primary hover:underline"
+                        >
+                          Hiện chữ để kiểm tra
+                        </button>
+                      </div>
+                    ) : (
+                      <>
+                        <p
+                          className={`text-sm font-bold text-slate-900 leading-snug ${
+                            !isGerman ? "font-chinese text-base" : ""
+                          }`}
+                        >
+                          {displayText}
+                        </p>
+                        {line.pronunciation && (isGerman || !hidePinyin) && (
+                          <p className="text-xs font-mono text-slate-500">{line.pronunciation}</p>
+                        )}
+                        {showTranslations && line.translationVi && (
+                          <p className="text-xs text-slate-600">{line.translationVi}</p>
+                        )}
+                      </>
                     )}
                   </div>
 

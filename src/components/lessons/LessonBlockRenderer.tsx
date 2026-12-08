@@ -23,6 +23,8 @@ import {
   type VocabSpotlightWord,
 } from "@/lib/lessons/lesson-player-selectors";
 import { AudioPronounceButton } from "@/components/ui/audio-pronounce-button";
+import { QuickSaveToSrsButton } from "@/components/shared/QuickSaveToSrsButton";
+import { useStudyPreferencesStore } from "@/stores/study-preferences-store";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -76,6 +78,7 @@ export function LessonBlockRenderer({
   onSelectQuizOption,
 }: LessonBlockRendererProps) {
   const isChinese = lessonLanguage === "zh";
+  const { hidePinyin, toggleHidePinyin } = useStudyPreferencesStore();
   const grammarRows = (block.content?.table as GrammarTableRow[] | undefined) ?? [];
   const usesQuestionTableSchema = grammarRows.some((r) => Boolean(r.question));
 
@@ -312,25 +315,39 @@ export function LessonBlockRenderer({
               <Sparkles className="h-4 w-4 text-amber-600 shrink-0" aria-hidden="true" />
               <span>{block.content.title}</span>
             </div>
-            <Button
-              type="button"
-              variant="outline"
-              size="sm"
-              onClick={onToggleHideVocabTranslations}
-              className="h-8 text-xs gap-1.5 border-amber-300 bg-white text-amber-900 hover:bg-amber-100/60"
-            >
-              {hideVocabTranslations ? (
-                <>
-                  <Eye className="h-3.5 w-3.5 text-amber-700" />
-                  <span>Hiện toàn bộ nghĩa</span>
-                </>
-              ) : (
-                <>
-                  <EyeOff className="h-3.5 w-3.5 text-amber-700" />
-                  <span>Tự nhớ nghĩa (Active Recall)</span>
-                </>
+            <div className="flex items-center gap-2 flex-wrap">
+              {isChinese && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={toggleHidePinyin}
+                  className="h-8 text-xs gap-1.5"
+                >
+                  {hidePinyin ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
+                  <span>{hidePinyin ? "Hiện Pinyin" : "Ẩn Pinyin"}</span>
+                </Button>
               )}
-            </Button>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                onClick={onToggleHideVocabTranslations}
+                className="h-8 text-xs gap-1.5 border-amber-300 bg-white text-amber-900 hover:bg-amber-100/60"
+              >
+                {hideVocabTranslations ? (
+                  <>
+                    <Eye className="h-3.5 w-3.5 text-amber-700" />
+                    <span>Hiện toàn bộ nghĩa</span>
+                  </>
+                ) : (
+                  <>
+                    <EyeOff className="h-3.5 w-3.5 text-amber-700" />
+                    <span>Tự nhớ nghĩa (Active Recall)</span>
+                  </>
+                )}
+              </Button>
+            </div>
           </CardHeader>
           <CardContent className="p-5 sm:p-6 pt-0">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -352,13 +369,22 @@ export function LessonBlockRenderer({
                       >
                         {w.word}
                       </span>
-                      <AudioPronounceButton
-                        text={w.word}
-                        language={lessonLanguage}
-                        size="xs"
-                      />
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <QuickSaveToSrsButton
+                          compact
+                          languageCode={lessonLanguage}
+                          word={w.word}
+                          meaningVi={w.translation}
+                          pronunciation={w.pronunciation}
+                        />
+                        <AudioPronounceButton
+                          text={w.word}
+                          language={lessonLanguage}
+                          size="xs"
+                        />
+                      </div>
                     </div>
-                    {w.pronunciation && (
+                    {w.pronunciation && (!isChinese || !hidePinyin) && (
                       <p className="mt-1 text-[11px] font-mono text-primary">
                         {w.pronunciation}
                       </p>

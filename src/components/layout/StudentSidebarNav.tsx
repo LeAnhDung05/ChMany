@@ -6,28 +6,50 @@ import { usePathname } from "next/navigation";
 import { siteConfig } from "@/config/site";
 import { cn } from "@/lib/utils";
 import {
-  LayoutDashboard, GraduationCap, BookOpen, Sparkles, FileText, Headphones,
-  BookMarked, PenTool, Mic, Award, History, BarChart3, Flame, User, Zap,
-  Volume2, Compass, ListChecks, Wrench, Target, Trophy, type LucideIcon,
+  LayoutDashboard,
+  BookOpen,
+  Sparkles,
+  MessageSquare,
+  BrainCircuit,
+  Zap,
+  Award,
+  BarChart3,
+  type LucideIcon,
   ChevronDown,
 } from "lucide-react";
 
 const ICON_MAP: Record<string, LucideIcon> = {
-  LayoutDashboard, GraduationCap, BookOpen, Sparkles, FileText, Headphones,
-  BookMarked, PenTool, Mic, Award, History, BarChart3, Flame, User, Zap,
-  Volume2, Compass, ListChecks, Wrench, Target, Trophy,
+  LayoutDashboard,
+  BookOpen,
+  Sparkles,
+  MessageSquare,
+  BrainCircuit,
+  Zap,
+  Award,
+  BarChart3,
 };
 
 export const STUDENT_NAV_GROUPS = [
-  { title: "HỌC TẬP", hrefs: ["/dashboard", "/learn", "/courses", "/learning-loop", "/beginner"] },
-  { title: "LUYỆN TẬP", hrefs: ["/vocabulary", "/practice", "/listening", "/reading", "/writing", "/speaking", "/grammar", "/shadowing", "/stories", "/tools", "/speed-quiz"] },
-  { title: "ĐÁNH GIÁ & PHÁT TRIỂN", hrefs: ["/exams", "/exam-history", "/analytics", "/progress", "/study-plan", "/leaderboard"] },
-  { title: "TÀI KHOẢN", hrefs: ["/profile"] },
+  { title: "HỌC & THỰC CHIẾN", hrefs: ["/dashboard", "/learning-loop", "/courses", "/roleplay"] },
+  { title: "LUYỆN & ĐÁNH GIÁ", hrefs: ["/vocabulary", "/practice", "/exams", "/analytics"] },
 ] as const;
 
-const ROUTE_ALIASES: Record<string, string[]> = {
-  "/courses": ["/lessons"],
-  "/exams": ["/exam-attempts"],
+export const ROUTE_ALIASES: Record<string, string[]> = {
+  "/courses": ["/lessons", "/beginner", "/learn"],
+  "/vocabulary": ["/tools"],
+  "/practice": [
+    "/listening",
+    "/reading",
+    "/writing",
+    "/speaking",
+    "/grammar",
+    "/shadowing",
+    "/stories",
+    "/speed-quiz",
+    "/gamezone",
+  ],
+  "/exams": ["/exam-attempts", "/exam-history"],
+  "/analytics": ["/progress", "/study-plan", "/leaderboard", "/profile"],
 };
 
 export function isStudentNavItemActive(pathname: string, href: string) {

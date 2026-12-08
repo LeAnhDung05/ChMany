@@ -1,9 +1,13 @@
 "use client";
 
+import { useEffect, useState } from "react";
+import { Eye, EyeOff } from "lucide-react";
 import type { LanguageCode } from "@/types";
 import type { GuidedLearnItem } from "@/lib/learning-loop/step-content-builder";
 import { GuidedStepShell } from "../GuidedStepShell";
 import { AudioPronounceButton } from "@/components/ui/audio-pronounce-button";
+import { QuickSaveToSrsButton } from "@/components/shared/QuickSaveToSrsButton";
+import { useStudyPreferencesStore } from "@/stores/study-preferences-store";
 import { Badge } from "@/components/ui/badge";
 
 interface LearnStepProps {
@@ -26,18 +30,52 @@ export function LearnStep({
   onSkip,
 }: LearnStepProps) {
   const isGerman = languageCode === "de";
+  const { hidePinyin, toggleHidePinyin, hydrateFromStorage } = useStudyPreferencesStore();
+  const [hideMeanings, setHideMeanings] = useState(false);
+  const [revealedIds, setRevealedIds] = useState<Record<string, boolean>>({});
+
+  useEffect(() => {
+    hydrateFromStorage();
+  }, [hydrateFromStorage]);
 
   return (
     <GuidedStepShell
       stepNumber={1}
       stepTitleVi={titleVi}
-      stepSubtitleVi="Xem nhanh nghĩa tiếng Việt, cách phát âm và 1 ví dụ ngắn cho từng mục."
-      estimatedMinutes={4}
-      primaryLabel="Tôi đã xem, sang bước Nghe"
+      stepSubtitleVi="Nghe nhanh, thử che nghĩa để tự bật phản xạ nhớ và lưu ngay từ quan trọng vào SRS."
+      estimatedMinutes={3}
+      primaryLabel="Tôi đã nắm, sang bước Nghe"
       isSaving={isSaving}
       onPrimary={onComplete}
       onSkip={onSkip}
     >
+      {items.length > 0 && (
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              setHideMeanings((prev) => !prev);
+              setRevealedIds({});
+            }}
+            className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold text-foreground hover:bg-muted"
+          >
+            {hideMeanings ? <Eye className="h-3.5 w-3.5 text-primary" /> : <EyeOff className="h-3.5 w-3.5 text-primary" />}
+            <span>{hideMeanings ? "Hiện tất cả nghĩa" : "Che nghĩa để tự nhớ"}</span>
+          </button>
+
+          {!isGerman && (
+            <button
+              type="button"
+              onClick={toggleHidePinyin}
+              className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-xs font-semibold text-muted-foreground hover:text-foreground"
+            >
+              {hidePinyin ? <Eye className="h-3.5 w-3.5" /> : <EyeOff className="h-3.5 w-3.5" />}
+              <span>{hidePinyin ? "Hiện Pinyin" : "Ẩn Pinyin"}</span>
+            </button>
+          )}
+        </div>
+      )}
+
       {items.length === 0 ? (
         <div className="rounded-xl border border-slate-200 bg-slate-50 p-5 text-xs text-slate-600 text-center">
           Bài học này chưa có khối từ vựng tách riêng. Bạn có thể chuyển sang bước Nghe để tiếp tục phiên học.
@@ -83,7 +121,7 @@ export function LearnStep({
                             : `Phồn thể: ${item.traditional}`}
                         </div>
                       )}
-                    {item.pronunciation && (
+                    {item.pronunciation && (isGerman || !hidePinyin) && (
                       <div className="text-xs font-mono text-slate-500">
                         {item.pronunciation}
                       </div>
@@ -98,8 +136,29 @@ export function LearnStep({
                   />
                 </div>
 
-                <div className="text-xs font-bold text-primary pt-1 border-t border-slate-100">
-                  {item.meaningVi}
+                <div className="flex items-center justify-between gap-2 pt-1 border-t border-slate-100">
+                  {hideMeanings && !revealedIds[item.id] ? (
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setRevealedIds((prev) => ({ ...prev, [item.id]: true }))
+                      }
+                      className="text-xs font-semibold text-primary hover:underline"
+                    >
+                      Chạm để xem nghĩa tiếng Việt
+                    </button>
+                  ) : (
+                    <div className="text-xs font-bold text-primary">{item.meaningVi}</div>
+                  )}
+
+                  <QuickSaveToSrsButton
+                    compact
+                    languageCode={languageCode}
+                    word={displayText}
+                    meaningVi={item.meaningVi}
+                    pronunciation={item.pronunciation}
+                    article={item.article}
+                  />
                 </div>
 
                 {isGerman && item.plural && (

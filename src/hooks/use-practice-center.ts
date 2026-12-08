@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import { useMistakeNotebookStore } from "@/stores/mistake-notebook-store";
 import { useAuthStore } from "@/stores/auth-store";
 import { useRouteLanguage } from "@/hooks/use-route-language";
 import {
@@ -279,12 +280,22 @@ export function usePracticeCenter() {
       const isRight = evaluatePracticeAnswer(currentQuestion, rawAns);
       setSubmittedAnswer(rawAns);
       setIsCurrentCorrect(isRight);
+      if (!isRight) {
+        useMistakeNotebookStore.getState().recordMistake({
+          languageCode: activeLanguage,
+          prompt: currentQuestion.promptVi,
+          correctAnswer: currentQuestion.correctAnswer,
+          userWrongAnswer: rawAns,
+          explanationVi: currentQuestion.explanationVi,
+          source: "practice",
+        });
+      }
       setResultsLog((prev) => [
         ...prev,
         { item: currentQuestion, userAnswer: rawAns, isCorrect: isRight },
       ]);
     },
-    [currentQuestion, submittedAnswer]
+    [activeLanguage, currentQuestion, submittedAnswer]
   );
 
   const finishAndSaveSession = useCallback(

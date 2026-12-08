@@ -7,8 +7,16 @@ import {
   convertChineseScript,
   GERMAN_VERB_CONJUGATIONS,
   lookupGermanArticle,
+  SIMPLIFIED_TRADITIONAL_CONTRAST_DECK,
 } from "@/lib/tools/language-tools";
+import { CHINESE_CORE_RADICALS } from "@/lib/chinese/radicals-and-connectors";
+import { WorkspaceHubTabs } from "@/components/layout/WorkspaceHubTabs";
 import { SemanticDictionaryPanel } from "@/components/tools/SemanticDictionaryPanel";
+import { ChineseRadicalsAndWritingPanel } from "@/components/tools/ChineseRadicalsAndWritingPanel";
+import { ChineseConnectorLabPanel } from "@/components/tools/ChineseConnectorLabPanel";
+import { GermanVerbPrepositionLabPanel } from "@/components/tools/GermanVerbPrepositionLabPanel";
+import { GermanExamAndDachPanel } from "@/components/tools/GermanExamAndDachPanel";
+import { QuickSaveToSrsButton } from "@/components/shared/QuickSaveToSrsButton";
 import { AudioPronounceButton } from "@/components/ui/audio-pronounce-button";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -77,6 +85,15 @@ export default function StudyToolsPage() {
 
   return (
     <div className="space-y-6 pb-10">
+      <WorkspaceHubTabs
+        ariaLabel="Điều hướng Từ vựng SRS và Công cụ tra cứu"
+        activeLanguage={activeLanguage}
+        items={[
+          { label: "Ôn tập SRS & Kho từ", href: "/vocabulary" },
+          { label: "Từ điển & Công cụ tra cứu", href: "/tools" },
+        ]}
+      />
+
       {/* HEADER */}
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
@@ -89,8 +106,8 @@ export default function StudyToolsPage() {
           </h1>
           <p className="mt-1 text-xs text-slate-600">
             {isGerman
-              ? "Tra từ điển, kiểm tra quán từ der/die/das, bảng chia 22 động từ cốt lõi và bàn phím Umlaut (ä, ö, ü, ß)."
-              : "Tra từ điển Hán–Việt, chuyển Pinyin số sang dấu thanh, chuyển đổi Giản thể ↔ Phồn thể và luyện 4 thanh điệu."}
+              ? `24 cụm Động từ + Giới từ & Nomen-Verb A2–B2, sổ tay khẩu lệnh thi Goethe A1–B2 & D-A-CH, tra giống der/die/das, bảng chia ${GERMAN_VERB_CONJUGATIONS.length} động từ cốt lõi và bàn phím Umlaut.`
+              : `Tra từ điển Hán–Việt, ${CHINESE_CORE_RADICALS.length} bộ thủ chiết tự & tạo vở tập viết Ô Mễ/Điền, 20 cấu trúc nối câu thực chiến, chuyển đổi 300+ chữ Giản ↔ Phồn (TOCFL) và Pinyin.`}
           </p>
         </div>
 
@@ -120,23 +137,39 @@ export default function StudyToolsPage() {
 
       {/* GERMAN TOOLS */}
       {isGerman ? (
-        <Tabs defaultValue="dict" className="space-y-5">
+        <Tabs defaultValue="verb-prep" className="space-y-5">
           <TabsList className="bg-slate-100 p-1 flex-wrap h-auto">
-            <TabsTrigger value="dict" className="text-xs gap-1.5">
-              <BookOpen className="h-3.5 w-3.5" />
-              <span>Từ điển &amp; Ngữ nghĩa Đức – Việt</span>
+            <TabsTrigger value="verb-prep" data-testid="tools-tab-de-verb-prep" className="text-xs gap-1.5">
+              <span>24 Động từ + Giới từ</span>
+            </TabsTrigger>
+            <TabsTrigger value="goethe-dach" data-testid="tools-tab-de-goethe-dach" className="text-xs gap-1.5">
+              <span>Goethe A1–B2 &amp; D-A-CH</span>
             </TabsTrigger>
             <TabsTrigger value="article" className="text-xs gap-1.5">
               <span>Tra giống der/die/das</span>
             </TabsTrigger>
             <TabsTrigger value="verbs" className="text-xs gap-1.5">
-              <span>Bảng chia động từ</span>
+              <span>{GERMAN_VERB_CONJUGATIONS.length} Động từ A1–B2</span>
+            </TabsTrigger>
+            <TabsTrigger value="dict" className="text-xs gap-1.5">
+              <BookOpen className="h-3.5 w-3.5" />
+              <span>Từ điển Đức – Việt</span>
             </TabsTrigger>
             <TabsTrigger value="umlaut" className="text-xs gap-1.5">
               <Keyboard className="h-3.5 w-3.5" />
-              <span>Bàn phím Umlaut (ä ö ü ß)</span>
+              <span>Bàn phím Umlaut</span>
             </TabsTrigger>
           </TabsList>
+
+          {/* 0A. 24 GERMAN VERB + PREPOSITION & NOMEN-VERB LAB */}
+          <TabsContent value="verb-prep">
+            <GermanVerbPrepositionLabPanel />
+          </TabsContent>
+
+          {/* 0B. GOETHE A1-B2 INSTRUCTIONS, D-A-CH & B2 IDIOMS/FACHÄRZTE */}
+          <TabsContent value="goethe-dach">
+            <GermanExamAndDachPanel />
+          </TabsContent>
 
           {/* 1. GERMAN ARTICLE LOOKUP */}
           <TabsContent value="article" className="space-y-4">
@@ -345,24 +378,40 @@ export default function StudyToolsPage() {
         </Tabs>
       ) : (
         /* CHINESE TOOLS */
-        <Tabs defaultValue="dict" className="space-y-5">
+        <Tabs defaultValue="radicals" className="space-y-5">
           <TabsList className="bg-slate-100 p-1 flex-wrap h-auto">
+            <TabsTrigger value="radicals" data-testid="tools-tab-radicals" className="text-xs gap-1.5">
+              <span>Bộ thủ &amp; Tập viết Hán tự</span>
+            </TabsTrigger>
+            <TabsTrigger value="connectors" data-testid="tools-tab-connectors" className="text-xs gap-1.5">
+              <span>20 Cấu trúc nối câu</span>
+            </TabsTrigger>
+            <TabsTrigger value="script" data-testid="tools-tab-script" className="text-xs gap-1.5">
+              <ArrowLeftRight className="h-3.5 w-3.5" />
+              <span>Giản ↔ Phồn (300+ chữ)</span>
+            </TabsTrigger>
             <TabsTrigger value="dict" className="text-xs gap-1.5">
               <BookOpen className="h-3.5 w-3.5" />
-              <span>Từ điển &amp; Ngữ nghĩa Trung – Việt</span>
+              <span>Từ điển Trung – Việt</span>
             </TabsTrigger>
             <TabsTrigger value="pinyin" className="text-xs">
-              Chuyển Pinyin số → Dấu thanh
-            </TabsTrigger>
-            <TabsTrigger value="script" className="text-xs gap-1.5">
-              <ArrowLeftRight className="h-3.5 w-3.5" />
-              <span>Giản thể ↔ Phồn thể</span>
+              Pinyin số → Dấu
             </TabsTrigger>
             <TabsTrigger value="tones" className="text-xs gap-1.5">
               <Volume2 className="h-3.5 w-3.5" />
-              <span>Bảng 4 Thanh điệu</span>
+              <span>4 Thanh điệu</span>
             </TabsTrigger>
           </TabsList>
+
+          {/* 0A. RADICALS, DECOMPOSER & WRITING SHEET */}
+          <TabsContent value="radicals">
+            <ChineseRadicalsAndWritingPanel />
+          </TabsContent>
+
+          {/* 0B. 20 PRACTICAL CONNECTORS + ACTIVE DRILL */}
+          <TabsContent value="connectors">
+            <ChineseConnectorLabPanel />
+          </TabsContent>
 
           {/* 1. PINYIN CONVERTER */}
           <TabsContent value="pinyin">
@@ -479,6 +528,53 @@ export default function StudyToolsPage() {
                     </Button>
                   </div>
                 </div>
+              </CardContent>
+            </Card>
+
+            {/* TOCFL Simplified vs Traditional High-Frequency Contrast Cards */}
+            <Card className="border-border bg-card mt-4">
+              <CardHeader className="p-5 pb-3">
+                <CardTitle className="text-base font-extrabold text-foreground">
+                  Bộ Thẻ Đối Chiếu Giản Thể ↔ Phồn Thể (Ôn TOCFL Đài Loan)
+                </CardTitle>
+                <CardDescription className="text-xs">
+                  Nắm quy tắc rút gọn bộ thủ cốt lõi giúp đọc hiểu song song cả chữ Đại Lục và chữ Đài Loan.
+                </CardDescription>
+              </CardHeader>
+              <CardContent className="p-5 pt-2 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+                {SIMPLIFIED_TRADITIONAL_CONTRAST_DECK.map((pair) => (
+                  <div
+                    key={pair.simplified}
+                    className="rounded-2xl border border-border bg-muted/30 p-3.5 space-y-2"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-1.5 font-chinese text-lg font-extrabold text-foreground">
+                        <span>{pair.simplified}</span>
+                        <span className="text-xs text-muted-foreground">→</span>
+                        <span className="text-primary">{pair.traditional}</span>
+                      </div>
+                      <AudioPronounceButton
+                        text={pair.traditional}
+                        language="zh"
+                        variant="taiwan"
+                        size="xs"
+                      />
+                    </div>
+                    <div className="text-[11px] font-mono text-primary font-semibold">
+                      {pair.pinyin} · <span className="font-sans text-foreground">{pair.meaningVi}</span>
+                    </div>
+                    <p className="text-[11px] text-muted-foreground leading-relaxed">
+                      {pair.ruleTipVi}
+                    </p>
+                    <QuickSaveToSrsButton
+                      compact
+                      languageCode="zh"
+                      word={`${pair.simplified} (${pair.traditional})`}
+                      meaningVi={pair.meaningVi}
+                      pronunciation={pair.pinyin}
+                    />
+                  </div>
+                ))}
               </CardContent>
             </Card>
           </TabsContent>

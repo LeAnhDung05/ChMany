@@ -216,6 +216,10 @@ function LearningLoopContent() {
             <PracticeStep
               titleVi={payload.practice.titleVi}
               questions={payload.practice.questions}
+              languageCode={session.languageCode}
+              chineseScript={chineseScript}
+              learnItems={payload.learn.items}
+              listenLines={payload.listen.lines}
               isSaving={savingStep}
               onScoreChange={setPracticeStats}
               onComplete={() => void persistStepTransition("practice", "completed")}

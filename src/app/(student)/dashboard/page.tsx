@@ -11,6 +11,7 @@ import { DashboardHeader } from "@/components/dashboard/DashboardHeader";
 import { TodaysLearningMission } from "@/components/dashboard/TodaysLearningMission";
 import { ContinueLearningCard } from "@/components/dashboard/ContinueLearningCard";
 import { LearningOverview } from "@/components/dashboard/LearningOverview";
+import { QuickLearningModeBar } from "@/components/dashboard/QuickLearningModeBar";
 import { SkillTrainingGrid } from "@/components/dashboard/SkillTrainingGrid";
 import { WeeklyActivityChart } from "@/components/dashboard/WeeklyActivityChart";
 import { DailyVocabularyCard } from "@/components/dashboard/DailyVocabularyCard";
@@ -98,6 +99,12 @@ export default function StudentDashboardPage() {
           activeLanguage={activeLanguage}
           stats={stats}
           isLoading={isLoadingLearning}
+        />
+
+        {/* QUICK PRACTICAL LEARNING MODES (3-5m AI Roleplay / 5m Quick Fix / 15m Active Loop) */}
+        <QuickLearningModeBar
+          activeLanguage={activeLanguage}
+          dueSrsWords={stats.dueWords}
         />
 
         {/* MAIN RESPONSIVE 2-COLUMN BENTO WORKSPACE */}

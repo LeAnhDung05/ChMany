@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -10,12 +10,15 @@ import {
   Sparkles,
   Trophy,
   X,
+  Zap,
 } from "lucide-react";
-import type { LanguageCode, Profile } from "@/types";
+import type { LanguageCode, LessonBlock, Profile } from "@/types";
 import type {
   MasteryQuizItem,
   VocabSpotlightWord,
 } from "@/lib/lessons/lesson-player-selectors";
+import { buildActiveDrillsFromLesson } from "@/lib/learning/active-drills";
+import { ActiveDrillDeck } from "@/components/learning/ActiveDrillDeck";
 import { studentDataReadiness } from "@/config/student-data-readiness";
 import { AudioPronounceButton } from "@/components/ui/audio-pronounce-button";
 import { Badge } from "@/components/ui/badge";
@@ -24,6 +27,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
 interface LessonMasteryModeProps {
   lessonLanguage: LanguageCode;
+  blocks?: LessonBlock[];
   vocabWords: VocabSpotlightWord[];
   quizItems: MasteryQuizItem[];
   user: Profile | null;
@@ -34,6 +38,7 @@ interface LessonMasteryModeProps {
 
 export function LessonMasteryMode({
   lessonLanguage,
+  blocks = [],
   vocabWords,
   quizItems,
   user,
@@ -42,6 +47,10 @@ export function LessonMasteryMode({
   onClaimMasteryXp,
 }: LessonMasteryModeProps) {
   const isChinese = lessonLanguage === "zh";
+  const activeDrills = useMemo(
+    () => buildActiveDrillsFromLesson(blocks, lessonLanguage, 6),
+    [blocks, lessonLanguage]
+  );
 
   const [flashcardIndex, setFlashcardIndex] = useState(0);
   const [isFlashcardFlipped, setIsFlashcardFlipped] = useState(false);
@@ -58,6 +67,28 @@ export function LessonMasteryMode({
 
   return (
     <div className="space-y-6">
+      {/* SECTION 0: PRACTICAL ACTIVE DRILLS (SENTENCE BUILDER · BLIND AUDIO · 8s REFLEX) */}
+      {activeDrills.length > 0 && (
+        <section className="space-y-2.5" aria-label="Luyện thực chiến ghép câu và phản xạ">
+          <div className="flex items-center justify-between gap-2 px-1">
+            <div className="flex items-center gap-2">
+              <Zap className="h-4 w-4 text-primary" aria-hidden="true" />
+              <h3 className="text-sm font-extrabold text-foreground">
+                Luyện thực chiến: Ghép câu · Nghe mù · Phản xạ 8 giây
+              </h3>
+            </div>
+            <span className="text-[11px] font-semibold text-muted-foreground">
+              {activeDrills.length} thẻ tương tác
+            </span>
+          </div>
+          <ActiveDrillDeck
+            drills={activeDrills}
+            source="lesson_drill"
+            chineseScript={user?.preferredChineseScript ?? "simplified"}
+          />
+        </section>
+      )}
+
       {/* SECTION A: INTERACTIVE FLASHCARDS */}
       {activeFlashcard && (
         <Card className="border-amber-200/90 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)] overflow-hidden">
