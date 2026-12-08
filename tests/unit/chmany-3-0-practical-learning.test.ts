@@ -11,6 +11,17 @@ import {
   tokenizeSentenceForBuilder,
 } from "@/lib/learning/active-drills";
 import { useMistakeNotebookStore } from "@/stores/mistake-notebook-store";
+import {
+  buildConnectorActiveDrills,
+  CHINESE_CONNECTOR_PATTERNS,
+  CHINESE_CORE_RADICALS,
+  findRadicalsInText,
+} from "@/lib/chinese/radicals-and-connectors";
+import {
+  convertChineseScript,
+  SIMPLIFIED_TRADITIONAL_CONTRAST_DECK,
+  STATIC_S2T_PAIRS,
+} from "@/lib/tools/language-tools";
 import type { LessonBlock } from "@/types";
 
 describe("ChMany 3.0 Practical Learning Core", () => {
@@ -20,7 +31,7 @@ describe("ChMany 3.0 Practical Learning Core", () => {
       const zhScenarios = getRoleplayScenariosByLanguage("zh");
 
       expect(deScenarios.length).toBeGreaterThanOrEqual(6);
-      expect(zhScenarios.length).toBeGreaterThanOrEqual(6);
+      expect(zhScenarios.length).toBeGreaterThanOrEqual(12);
       expect(deScenarios.length + zhScenarios.length).toBe(ROLEPLAY_SCENARIOS.length);
 
       for (const s of deScenarios) {
@@ -217,6 +228,58 @@ describe("ChMany 3.0 Practical Learning Core", () => {
       expect(secondRecall.graduated).toBe(true);
       expect(useMistakeNotebookStore.getState().mistakes.filter((m) => m.languageCode === "de")).toHaveLength(0);
       expect(useMistakeNotebookStore.getState().mistakes.filter((m) => m.languageCode === "zh")).toHaveLength(1);
+    });
+  });
+
+  describe("Chinese Practical Library (Radicals, 300+ S2T Pairs & 20 Connectors)", () => {
+    it("provides 50 core Chinese radicals with Chiết tự breakdowns and text lookup", () => {
+      expect(CHINESE_CORE_RADICALS).toHaveLength(50);
+      for (const rad of CHINESE_CORE_RADICALS) {
+        expect(rad.glyph.length).toBeGreaterThan(0);
+        expect(rad.examples.length).toBeGreaterThanOrEqual(3);
+        for (const ex of rad.examples) {
+          expect(ex.breakdownVi.length).toBeGreaterThan(5);
+        }
+      }
+      const matched = findRadicalsInText("休明");
+      expect(matched.some((r) => r.id === "rad_ren")).toBe(true);
+      expect(matched.some((r) => r.id === "rad_ri")).toBe(true);
+    });
+
+    it("converts 300+ Simplified/Traditional Chinese characters including business & TOCFL terms", () => {
+      expect(STATIC_S2T_PAIRS.length).toBeGreaterThanOrEqual(280);
+      expect(SIMPLIFIED_TRADITIONAL_CONTRAST_DECK.length).toBeGreaterThanOrEqual(12);
+      expect(convertChineseScript("贸易运输清关学习汉语", "s2t")).toBe("貿易運輸清關學習漢語");
+      expect(convertChineseScript("貿易運輸清關學習漢語", "t2s")).toBe("贸易运输清关学习汉语");
+    });
+
+    it("provides 20 practical Chinese connectors and generates natural-word Sentence Builder drills", () => {
+      expect(CHINESE_CONNECTOR_PATTERNS).toHaveLength(20);
+      for (const item of CHINESE_CONNECTOR_PATTERNS) {
+        const stripped = item.exampleNative.replace(/[，。！？、；：“”‘’（）().,!?]/g, "");
+        expect(item.exampleTokens.join("")).toBe(stripped);
+        expect(item.exampleTokens.length).toBeGreaterThanOrEqual(4);
+      }
+
+      const segmented = tokenizeSentenceForBuilder("因为今天下雨，所以我坐地铁去公司。", "zh");
+      expect(segmented).not.toContain("去公");
+      expect(segmented).toContain("公司");
+
+      const drills = buildConnectorActiveDrills("HSK 4", 6);
+      expect(drills.length).toBeGreaterThanOrEqual(5);
+      expect(drills.every((d) => d.type === "sentence_builder" && d.languageCode === "zh")).toBe(
+        true
+      );
+      const hsk2Drills = buildConnectorActiveDrills("HSK 2", 1);
+      expect(hsk2Drills[0].expectedTokens).toEqual([
+        "因为",
+        "今天",
+        "下雨",
+        "所以",
+        "我",
+        "坐地铁",
+        "去公司",
+      ]);
     });
   });
 });

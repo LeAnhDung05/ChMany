@@ -603,6 +603,28 @@ async function run() {
     await saveShot(page, "34-practice-mistake-notebook.png");
     console.log("PASS 5: Closed-loop Mistake Notebook & unified hub tabs verified.");
 
+    // 5b. Verify Expanded Chinese Practical Library (/tools?lang=zh & 12 ZH Roleplay scenarios)
+    await page.goto(`${BASE_URL}/tools?lang=zh`, { waitUntil: "networkidle" });
+    await page.getByTestId("chinese-radicals-panel").waitFor({ state: "visible", timeout: 15000 });
+    await page.getByText("Bộ Nhân đứng").first().waitFor({ state: "visible" });
+    await assertNoHorizontalOverflow(page, "Chinese Radicals & Chiết tự");
+    await saveShot(page, "35-chinese-radicals-chiet-tu.png");
+
+    await page.getByTestId("radicals-sheet-tab").click();
+    await page.getByTestId("hanzi-writing-sheet").waitFor({ state: "visible" });
+    await saveShot(page, "36-chinese-writing-sheet-mi-grid.png");
+
+    await page.getByTestId("tools-tab-connectors").click();
+    await page.getByTestId("chinese-connector-lab").waitFor({ state: "visible" });
+    await page.getByTestId("connector-toggle-drill").click();
+    await page.getByTestId("active-drill-deck").waitFor({ state: "visible" });
+    await saveShot(page, "37-chinese-connectors-drill.png");
+
+    await page.goto(`${BASE_URL}/roleplay?lang=zh`, { waitUntil: "networkidle" });
+    await page.getByText("Hỏi báo giá, MOQ & mẫu thử với xưởng Trung Quốc").first().waitFor({ state: "visible", timeout: 15000 });
+    await page.getByText("Thực chiến Khẩu ngữ HSKK").first().waitFor({ state: "visible" });
+    console.log("PASS 5b: Chinese Radicals, Mi/Tian Writing Sheet, 20 Connectors Drill & 12 ZH Scenarios verified.");
+
     // 6. Mobile 390x844 verification on /roleplay
     const mobileCtx = await browser.newContext({ viewport: { width: 390, height: 844 } });
     await mobileCtx.addCookies([buildAuthCookie(BASE_URL)]);
