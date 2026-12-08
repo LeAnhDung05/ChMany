@@ -297,14 +297,32 @@ function makeSql(records, hashes, report) {
 async function main() {
   await fs.mkdir(OUT, { recursive: true });
   await fs.mkdir(REPORTS, { recursive: true });
+  const onlyTranslated = process.argv.includes("--only-translated");
+  const langArg = process.argv.find(function (arg) { return arg.startsWith("--language="); });
+  const langFilter = langArg ? langArg.split("=")[1] : "both";
+  if (!["both", "de", "zh"].includes(langFilter)) {
+    throw new Error("--language must be both, de, or zh");
+  }
+
   const deData = await readJson(path.join(OUT, "de.normalized.json"));
   const zhData = await readJson(path.join(OUT, "zh.normalized.json"));
   const deTranslations = await readJsonl(path.join(BASE, "translations/de.jsonl"));
   const zhTranslations = await readJsonl(path.join(BASE, "translations/zh.jsonl"));
-  const records = applyTranslations(
-    deData.records.concat(zhData.records),
+  const rawPool = (langFilter === "zh" ? [] : deData.records).concat(
+    langFilter === "de" ? [] : zhData.records
+  );
+  let records = applyTranslations(
+    rawPool,
     new Map([...deTranslations.entries(), ...zhTranslations.entries()])
   );
+  if (onlyTranslated) {
+    records = records.filter(function (item) {
+      return Boolean(item.translationVi && clean(item.translationVi));
+    });
+    if (records.length === 0) {
+      throw new Error("--only-translated found 0 translated records. Run translation first.");
+    }
+  }
   const report = validate(records);
   await fs.writeFile(path.join(REPORTS, "validation-report.json"), JSON.stringify(report, null, 2) + "\n", "utf8");
   if (report.technicalErrors > 0) {
