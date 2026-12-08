@@ -71,6 +71,7 @@ function applyTranslations(records, translations) {
       pronunciationIpa: clean(translated.pronunciationIpa) || record.pronunciationIpa,
       exampleSentence: clean(translated.exampleSentence) || record.exampleSentence,
       exampleTranslationVi: clean(translated.exampleTranslationVi) || record.exampleTranslationVi,
+      zhExamplePinyin: clean(translated.zhExamplePinyin) || record.zhExamplePinyin,
       topic: clean(translated.topic) || record.topic,
       translationStatus: translated.translationVi ? "machine_translated" : "pending",
       translationModel: clean(translated.translationModel) || null,
@@ -191,6 +192,7 @@ function makeSql(records, hashes, report) {
         sql(item.zhSimplified),
         sql(item.zhTraditional),
         sql(item.zhPinyin),
+        sql(item.zhExamplePinyin),
         sql(item.zhClassifier),
         sqlNum(item.zhHskOrder),
         sql(levelTag),
@@ -219,7 +221,7 @@ function makeSql(records, hashes, report) {
     const chunkSize = 200;
     for (let start = 0; start < rows.length; start += chunkSize) {
       const chunk = rows.slice(start, start + chunkSize);
-      lines.push("INSERT INTO public.vocabulary_staging_items (batch_id,source_doc_id,source_page,source_row_index,language_code,framework_id,level_code,word,lemma,translation_vi,additional_meanings,part_of_speech,topic,de_article,de_plural,de_collocation,pronunciation_ipa,zh_simplified,zh_traditional,zh_pinyin,zh_classifier,zh_hsk_order,zh_level_tag,zh_stage,example_sentence,example_sentence_vi,verification_status,external_source_key,source_record_id,source_gloss_en,source_example_en,source_license_category,source_url,attribution_text,translation_status,translation_model,frequency_rank,frequency_per_million,zh_pinyin_numbered,zh_hsk_band,zh_hsk_sequence,zh_hsk2_level)");
+      lines.push("INSERT INTO public.vocabulary_staging_items (batch_id,source_doc_id,source_page,source_row_index,language_code,framework_id,level_code,word,lemma,translation_vi,additional_meanings,part_of_speech,topic,de_article,de_plural,de_collocation,pronunciation_ipa,zh_simplified,zh_traditional,zh_pinyin,zh_example_pinyin,zh_classifier,zh_hsk_order,zh_level_tag,zh_stage,example_sentence,example_sentence_vi,verification_status,external_source_key,source_record_id,source_gloss_en,source_example_en,source_license_category,source_url,attribution_text,translation_status,translation_model,frequency_rank,frequency_per_million,zh_pinyin_numbered,zh_hsk_band,zh_hsk_sequence,zh_hsk2_level)");
       lines.push("VALUES\n" + chunk.join(",\n"));
       lines.push("ON CONFLICT (source_doc_id,external_source_key) WHERE external_source_key IS NOT NULL DO UPDATE SET");
       lines.push("translation_vi=COALESCE(NULLIF(public.vocabulary_staging_items.translation_vi,''),EXCLUDED.translation_vi),");
