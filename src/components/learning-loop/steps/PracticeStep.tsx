@@ -1,14 +1,26 @@
 "use client";
 
-import { useState, useEffect } from "react";
-import type { GuidedPracticeQuestion } from "@/lib/learning-loop/step-content-builder";
+import { useState, useEffect, useMemo } from "react";
+import type { LanguageCode } from "@/types";
+import type {
+  GuidedLearnItem,
+  GuidedListenLine,
+  GuidedPracticeQuestion,
+} from "@/lib/learning-loop/step-content-builder";
+import { buildActiveDrillsFromGuidedLoop } from "@/lib/learning/active-drills";
+import { ActiveDrillDeck } from "@/components/learning/ActiveDrillDeck";
+import { useMistakeNotebookStore } from "@/stores/mistake-notebook-store";
 import { GuidedStepShell } from "../GuidedStepShell";
 import { Badge } from "@/components/ui/badge";
-import { Check, X } from "lucide-react";
+import { Check, X, Zap } from "lucide-react";
 
 interface PracticeStepProps {
   titleVi: string;
   questions: GuidedPracticeQuestion[];
+  languageCode?: LanguageCode;
+  chineseScript?: "simplified" | "traditional";
+  learnItems?: GuidedLearnItem[];
+  listenLines?: GuidedListenLine[];
   isSaving: boolean;
   onScoreChange: (stats: { correct: number; total: number }) => void;
   onComplete: () => void;
@@ -19,13 +31,23 @@ interface PracticeStepProps {
 export function PracticeStep({
   titleVi,
   questions,
+  languageCode = "de",
+  chineseScript = "simplified",
+  learnItems = [],
+  listenLines = [],
   isSaving,
   onScoreChange,
   onComplete,
   onBack,
   onSkip,
 }: PracticeStepProps) {
+  const { recordMistake } = useMistakeNotebookStore();
   const [answers, setAnswers] = useState<Record<string, string>>({});
+
+  const activeDrills = useMemo(
+    () => buildActiveDrillsFromGuidedLoop(languageCode, learnItems, listenLines, 4),
+    [languageCode, learnItems, listenLines]
+  );
 
   const answeredCount = questions.filter((q) => Boolean(answers[q.id])).length;
   const correctCount = questions.filter(
@@ -55,6 +77,20 @@ export function PracticeStep({
       onBack={onBack}
       onSkip={onSkip}
     >
+      {activeDrills.length > 0 && (
+        <div className="mb-5 space-y-2.5">
+          <div className="flex items-center gap-1.5 text-xs font-extrabold text-primary">
+            <Zap className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Thực chiến nhanh: Ghép câu · Nghe mù · Phản xạ 8 giây</span>
+          </div>
+          <ActiveDrillDeck
+            drills={activeDrills}
+            source="learning_loop"
+            chineseScript={chineseScript}
+          />
+        </div>
+      )}
+
       {questions.length === 0 ? (
         <div className="rounded-xl border border-slate-200 bg-slate-50 p-5 text-xs text-slate-600 text-center">
           Bài học này chưa có câu hỏi nhúng riêng. Bạn có thể chuyển sang bước Nhớ lại (SRS).
@@ -122,11 +158,20 @@ export function PracticeStep({
                         key={opt}
                         type="button"
                         disabled={isAnswered}
-                        onClick={() =>
-                          setAnswers((prev) =>
-                            prev[q.id] ? prev : { ...prev, [q.id]: opt }
-                          )
-                        }
+                        onClick={() => {
+                          if (answers[q.id]) return;
+                          setAnswers((prev) => ({ ...prev, [q.id]: opt }));
+                          if (opt !== q.correctAnswer) {
+                            recordMistake({
+                              languageCode,
+                              prompt: q.promptVi,
+                              correctAnswer: q.correctAnswer,
+                              userWrongAnswer: opt,
+                              explanationVi: q.explanationVi,
+                              source: "learning_loop",
+                            });
+                          }
+                        }}
                         className={`rounded-lg border px-3 py-2.5 text-left text-xs transition-all flex items-center justify-between gap-2 ${style}`}
                       >
                         <span>{opt}</span>

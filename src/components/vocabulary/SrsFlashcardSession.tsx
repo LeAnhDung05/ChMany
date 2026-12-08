@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Progress } from "@/components/ui/progress";
 import { AudioPronounceButton } from "@/components/ui/audio-pronounce-button";
+import { GermanQuickKeysBar } from "@/components/shared/GermanQuickKeysBar";
 import { playSpeech } from "@/lib/speech";
 import { inferVocabularyDifficultyTier } from "@/lib/vocabulary/vocab-quality-validator";
 import {
@@ -728,6 +729,13 @@ export function SrsFlashcardSession({
                       Kiểm tra
                     </Button>
                   </div>
+
+                  {isGerman && (
+                    <GermanQuickKeysBar
+                      compact
+                      onInsertChar={(char) => onChangeFillInput(`${fillInput}${char}`)}
+                    />
+                  )}
 
                   <div className="flex items-center justify-between text-xs pt-1">
                     <button

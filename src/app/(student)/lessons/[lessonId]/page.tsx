@@ -470,6 +470,9 @@ export default function LessonDetailPage() {
           {studyMode === "roleplay" && (
             <LessonRoleplayMode
               lessonLanguage={lessonLanguage}
+              lessonTitle={readyLesson.titleVi}
+              lessonLevel={readyCourse?.levelCode}
+              keyPhrases={allVocabWords.map((w) => w.word).filter(Boolean).slice(0, 5)}
               allSpeakers={allSpeakers}
               dialogueBlocks={dialogueBlocks}
               selectedRoleSpeaker={selectedRoleSpeaker}
@@ -488,6 +491,7 @@ export default function LessonDetailPage() {
           {studyMode === "mastery" && (
             <LessonMasteryMode
               lessonLanguage={lessonLanguage}
+              blocks={visibleBlocks}
               vocabWords={allVocabWords}
               quizItems={masteryQuizItems}
               user={user}
