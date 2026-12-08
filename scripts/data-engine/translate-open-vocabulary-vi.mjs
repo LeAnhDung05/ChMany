@@ -120,7 +120,14 @@ async function runLanguage(language, apiKey, model, endpoint, batchSize, maxCoun
   for (let start = 0; start < pending.length; start += batchSize) {
     const batch = pending.slice(start, start + batchSize);
     const translated = await translateBatch(language, batch, apiKey, model, endpoint);
-    await fs.appendFile(file, translated.map(function (row) { return JSON.stringify(row); }).join("\n") + "\n", "utf8");
+    let separator = "";
+    try {
+      const existingText = await fs.readFile(file, "utf8");
+      if (existingText.length > 0 && !existingText.endsWith("\n")) separator = "\n";
+    } catch {
+      // The checkpoint file is created by the first successful batch.
+    }
+    await fs.appendFile(file, separator + translated.map(function (row) { return JSON.stringify(row); }).join("\n") + "\n", "utf8");
     translated.forEach(function (row) { done.set(row.id, row); });
     total += translated.length;
     console.log(language + ": translated " + total + "/" + pending.length);
