@@ -162,6 +162,13 @@ export interface VocabularySourceDocument {
   licenseCategory: string;
   attributionText?: string;
   notes?: string;
+  sourceUrl?: string;
+  licenseUrl?: string;
+  licenseVersion?: string;
+  commercialUseAllowed?: boolean;
+  shareAlikeRequired?: boolean;
+  rightsVerified?: boolean;
+  attributionRequired?: boolean;
   createdAt?: string;
   updatedAt?: string;
 }
@@ -220,6 +227,28 @@ export interface VocabularyStagingItem {
   reviewedBy?: string;
   reviewedAt?: string;
   publishedVocabularyId?: string;
+  // Migration 032 open-vocabulary provenance, licensing & translation workflow
+  stagingPool?: "open_vocabulary" | "legacy_staging" | "supabase";
+  externalSourceKey?: string;
+  sourceRecordId?: string;
+  sourceGlossEn?: string;
+  sourceExampleEn?: string;
+  sourceLicenseCategory?: string;
+  licenseName?: string;
+  sourceUrl?: string;
+  licenseUrl?: string;
+  attributionText?: string;
+  commercialUseAllowed?: boolean;
+  shareAlikeRequired?: boolean;
+  translationStatus?: "pending" | "machine_translated" | "human_reviewed" | "approved" | "rejected";
+  translationModel?: string;
+  frequencyRank?: number;
+  frequencyPerMillion?: number;
+  zhPinyinNumbered?: string;
+  zhHskBand?: string;
+  zhHskSequence?: number;
+  zhHsk2Level?: string;
+  zhExamplePinyin?: string;
   createdAt?: string;
   updatedAt?: string;
 }
