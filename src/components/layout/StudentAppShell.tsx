@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import {
   ArrowRight,
   Flame,
+  MessageSquare,
   Moon,
   PanelLeftClose,
   PanelLeftOpen,
@@ -14,7 +15,6 @@ import {
   Sparkles,
   Sun,
   Trophy,
-  Zap,
 } from "lucide-react";
 import { siteConfig } from "@/config/site";
 import { StudentSidebarNav } from "@/components/layout/StudentSidebarNav";
@@ -100,20 +100,35 @@ export function StudentAppShell({ children }: { children: React.ReactNode }) {
     pathname === "/dashboard"
       ? { title: "Bàn học của bạn", tag: "TRANG CHỦ" }
       : pathname.startsWith("/learning-loop")
-        ? { title: "Học hôm nay", tag: "PHIÊN 5 BƯỚC" }
-        : pathname.startsWith("/courses") || pathname.startsWith("/lessons")
-          ? { title: "Khóa học & Bài học", tag: "KHÓA HỌC" }
-          : pathname.startsWith("/vocabulary")
-            ? { title: "Từ vựng & Ôn tập", tag: "SRS SM-2" }
-            : pathname.startsWith("/practice")
-              ? { title: "Trung tâm Luyện tập", tag: "LUYỆN TẬP" }
-              : pathname.startsWith("/exams") ||
-                  pathname.startsWith("/exam-history") ||
-                  pathname.startsWith("/exam-attempts")
-                ? { title: "Trung tâm thi thử", tag: "THI THỬ" }
-                : pathname.startsWith("/analytics")
-                  ? { title: "Phân tích học tập", tag: "PHÂN TÍCH" }
-                  : { title: "Không gian học tập", tag: "CHMANY" };
+        ? { title: "Học hôm nay", tag: "THỰC CHIẾN 15P" }
+        : pathname.startsWith("/roleplay")
+          ? { title: "Thực chiến tình huống AI", tag: "AI ROLEPLAY" }
+          : pathname.startsWith("/courses") ||
+              pathname.startsWith("/lessons") ||
+              pathname.startsWith("/beginner") ||
+              pathname.startsWith("/learn")
+            ? { title: "Khóa học & Bài học", tag: "KHÓA HỌC" }
+            : pathname.startsWith("/vocabulary") || pathname.startsWith("/tools")
+              ? { title: "Từ vựng & Tra cứu", tag: "SRS SM-2" }
+              : pathname.startsWith("/practice") ||
+                  pathname.startsWith("/listening") ||
+                  pathname.startsWith("/speaking") ||
+                  pathname.startsWith("/reading") ||
+                  pathname.startsWith("/writing") ||
+                  pathname.startsWith("/stories") ||
+                  pathname.startsWith("/shadowing") ||
+                  pathname.startsWith("/speed-quiz")
+                ? { title: "Trung tâm Luyện kỹ năng", tag: "LUYỆN TẬP" }
+                : pathname.startsWith("/exams") ||
+                    pathname.startsWith("/exam-history") ||
+                    pathname.startsWith("/exam-attempts")
+                  ? { title: "Trung tâm thi thử", tag: "THI THỬ" }
+                  : pathname.startsWith("/analytics") ||
+                      pathname.startsWith("/progress") ||
+                      pathname.startsWith("/study-plan") ||
+                      pathname.startsWith("/leaderboard")
+                    ? { title: "Tiến độ & Kế hoạch", tag: "TIẾN ĐỘ" }
+                    : { title: "Không gian học tập", tag: "CHMANY" };
 
   return (
     <div className="chmany-warm-workspace min-h-screen bg-background text-foreground">
@@ -266,18 +281,18 @@ export function StudentAppShell({ children }: { children: React.ReactNode }) {
 
           {/* Bento Card 4: Calm Guide Mode Footer Card */}
           {!collapsed && (
-            <div className="rounded-3xl border border-border bg-card p-4 shadow-[0_1px_2px_rgba(31,29,26,0.035)] space-y-2">
+            <div className="rounded-3xl border border-border bg-card p-3.5 shadow-[0_1px_2px_rgba(31,29,26,0.035)] space-y-2">
               <span className="inline-flex items-center rounded-full border border-border bg-muted px-2.5 py-0.5 text-[9px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
-                CHẾ ĐỘ ĐỒNG HÀNH
+                THỰC CHIẾN MỖI NGÀY
               </span>
               <p className="text-xs font-bold leading-snug text-foreground">
-                Từng bước nhỏ mỗi ngày. Bạn đang đi rất đúng hướng.
+                Học ngắn, bật câu ngay — 3 phút giao tiếp hơn 30 phút chỉ đọc.
               </p>
               <Link
-                href={`/learning-loop?lang=${activeLanguage}`}
+                href={`/roleplay?lang=${activeLanguage}`}
                 className="inline-flex items-center gap-1.5 text-[11px] font-bold text-primary hover:underline"
               >
-                <span>Bắt đầu phiên 20 phút</span>
+                <span>Vào hội thoại AI 3 phút</span>
                 <ArrowRight className="h-3 w-3" />
               </Link>
             </div>
@@ -373,11 +388,11 @@ export function StudentAppShell({ children }: { children: React.ReactNode }) {
                 )}
 
                 <Link
-                  href={`/speed-quiz?lang=${activeLanguage}`}
-                  className="hidden md:inline-flex h-9 items-center gap-1.5 rounded-full border border-border bg-card px-3 text-xs font-semibold text-foreground transition-colors hover:bg-muted"
+                  href={`/roleplay?lang=${activeLanguage}`}
+                  className="hidden md:inline-flex h-9 items-center gap-1.5 rounded-full border border-primary/25 bg-accent/80 px-3 text-xs font-bold text-primary transition-colors hover:bg-accent"
                 >
-                  <Zap className="h-3.5 w-3.5 text-[#B85D38]" aria-hidden="true" />
-                  <span>Phản xạ</span>
+                  <MessageSquare className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Thực chiến AI</span>
                 </Link>
 
                 <button

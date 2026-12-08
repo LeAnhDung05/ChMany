@@ -8,10 +8,10 @@ import { useThemeStore } from "@/stores/theme-store";
 
 const APP_ROUTE_PREFIXES = [
   "/dashboard", "/onboarding", "/learn", "/courses", "/lessons", "/learning-loop",
-  "/beginner", "/vocabulary", "/practice", "/grammar", "/listening", "/reading",
-  "/writing", "/speaking", "/shadowing", "/speed-quiz", "/stories", "/tools",
-  "/exams", "/exam-attempts", "/exam-history", "/study-plan", "/leaderboard",
-  "/analytics", "/progress", "/profile", "/gamezone",
+  "/roleplay", "/beginner", "/vocabulary", "/practice", "/grammar", "/listening",
+  "/reading", "/writing", "/speaking", "/shadowing", "/speed-quiz", "/stories",
+  "/tools", "/exams", "/exam-attempts", "/exam-history", "/study-plan",
+  "/leaderboard", "/analytics", "/progress", "/profile", "/gamezone",
 ];
 
 function isApplicationRoute(pathname: string) {

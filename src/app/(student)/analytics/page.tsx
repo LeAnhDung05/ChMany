@@ -3,6 +3,7 @@
 import { Suspense } from "react";
 import { useAnalyticsHub } from "@/hooks/use-analytics-hub";
 import { PersistenceStatusBanner } from "@/components/shared/PersistenceStatusBanner";
+import { WorkspaceHubTabs } from "@/components/layout/WorkspaceHubTabs";
 import { AnalyticsHeaderBanner } from "@/components/analytics/AnalyticsHeaderBanner";
 import { LearnerAnalyticsPanel } from "@/components/analytics/LearnerAnalyticsPanel";
 import { GradedExamSkillsCard } from "@/components/analytics/GradedExamSkillsCard";
@@ -13,6 +14,17 @@ function AnalyticsHubContent() {
 
   return (
     <div className="space-y-6 pb-10">
+      <WorkspaceHubTabs
+        ariaLabel="Điều hướng Tiến độ, Kế hoạch và Xếp hạng"
+        activeLanguage={vm.activeLanguage}
+        items={[
+          { label: "Phân tích năng lực", href: "/analytics" },
+          { label: "Kế hoạch học tập", href: "/study-plan", preserveLang: false },
+          { label: "Thành tích & Streak", href: "/progress" },
+          { label: "Bảng xếp hạng", href: "/leaderboard", preserveLang: false },
+        ]}
+      />
+
       {vm.statusInfo.state !== "idle" && vm.statusInfo.state !== "syncing" && (
         <PersistenceStatusBanner status={vm.statusInfo} onRetry={vm.retryLoad} />
       )}

@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { useVocabularySrs } from "@/hooks/use-vocabulary-srs";
 import { PersistenceStatusBanner } from "@/components/shared/PersistenceStatusBanner";
 import { VocabularyDetailDialog } from "@/components/vocabulary/VocabularyDetailDialog";
+import { WorkspaceHubTabs } from "@/components/layout/WorkspaceHubTabs";
 import { VocabularyHeaderBar } from "@/components/vocabulary/VocabularyHeaderBar";
 import {
   SrsFlashcardSession,
@@ -20,6 +21,15 @@ function VocabularySrsContent() {
 
   return (
     <div className="space-y-6 pb-10">
+      <WorkspaceHubTabs
+        ariaLabel="Điều hướng Từ vựng SRS và Công cụ tra cứu"
+        activeLanguage={vm.activeLanguage}
+        items={[
+          { label: "Ôn tập SRS & Kho từ", href: "/vocabulary" },
+          { label: "Từ điển & Công cụ (der/die/das · Pinyin)", href: "/tools" },
+        ]}
+      />
+
       <VocabularyHeaderBar
         activeLanguage={vm.activeLanguage}
         onSelectLanguage={vm.setActiveLanguage}

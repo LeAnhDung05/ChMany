@@ -48,6 +48,7 @@ function hasSupabaseAuthCookie(request: NextRequest): boolean {
 const STUDENT_LEARNING_PATHS = [
   "/dashboard",
   "/learning-loop",
+  "/roleplay",
   "/beginner",
   "/learn",
   "/courses",

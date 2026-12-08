@@ -18,6 +18,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { PersistenceStatusBanner } from "@/components/shared/PersistenceStatusBanner";
+import { WorkspaceHubTabs } from "@/components/layout/WorkspaceHubTabs";
 import { CourseFilterBar } from "@/components/courses/CourseFilterBar";
 import { CourseResumeBanner } from "@/components/courses/CourseResumeBanner";
 import { CourseCard } from "@/components/courses/CourseCard";
@@ -158,6 +159,17 @@ export default function CoursesPage() {
 
   return (
     <div className="space-y-6 pb-8">
+      <WorkspaceHubTabs
+        ariaLabel="Điều hướng nhóm Khóa học và Lộ trình"
+        activeLanguage={activeLanguage}
+        items={[
+          { label: "Khóa học", href: "/courses" },
+          { label: "Nhập môn từ số 0", href: "/beginner" },
+          { label: "Lộ trình tổng quan", href: "/learn", preserveLang: false },
+          { label: "Học hôm nay (15p)", href: "/learning-loop" },
+        ]}
+      />
+
       {/* Page Header & Search */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div className="space-y-1">
