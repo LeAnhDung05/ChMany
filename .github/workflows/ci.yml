@@ -37,6 +37,9 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile
 
+      - name: Open vocabulary pipeline syntax
+        run: pnpm vocab:open:check
+
       - name: TypeScript
         run: pnpm typecheck
 

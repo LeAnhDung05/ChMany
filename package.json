@@ -12,6 +12,13 @@
     "test:e2e": "node tests/e2e/critical-journeys.mjs",
     "test:e2e:learning-loop": "node tests/e2e/guided-learning-loop.mjs",
     "content:seed:wave1": "node scripts/build-wave1-seed.mjs",
+    "vocab:open:download": "node scripts/data-engine/open-vocabulary-pipeline.mjs download",
+    "vocab:open:normalize": "node scripts/data-engine/open-vocabulary-pipeline.mjs normalize",
+    "vocab:open:validate": "node scripts/data-engine/open-vocabulary-pipeline.mjs validate",
+    "vocab:open:build": "node scripts/data-engine/open-vocabulary-pipeline.mjs all",
+    "vocab:open:translate": "node scripts/data-engine/translate-open-vocabulary-vi.mjs",
+    "vocab:open:export": "node scripts/data-engine/export-open-vocabulary-staging.mjs",
+    "vocab:open:check": "node --check scripts/data-engine/open-vocabulary-pipeline.mjs && node --check scripts/data-engine/translate-open-vocabulary-vi.mjs && node --check scripts/data-engine/export-open-vocabulary-staging.mjs",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
