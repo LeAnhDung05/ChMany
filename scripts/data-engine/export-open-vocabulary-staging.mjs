@@ -323,9 +323,6 @@ async function main() {
   console.log("SQL ready: " + sqlFile);
   console.log("Records: " + report.totalRecords + "; VI coverage: " + report.vietnameseCoveragePercent + "%; publishable=false.");
 }
-async function readJson(file) {
-  return JSON.parse(await fs.readFile(file, "utf8"));
-}
 main().catch(function (error) {
   console.error(error && error.stack ? error.stack : error);
   process.exitCode = 1;
