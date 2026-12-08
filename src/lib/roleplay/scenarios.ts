@@ -45,7 +45,7 @@ export interface RoleplayScenario {
 
 export const ROLEPLAY_SCENARIOS: RoleplayScenario[] = [
   // =========================================================================
-  // GERMAN (DE) — 6 REAL-LIFE SCENARIOS (A1 -> B2)
+  // GERMAN (DE) — 12 REAL-LIFE SCENARIOS (A1 -> B2)
   // =========================================================================
   {
     id: "de_cafe_berlin",
@@ -375,9 +375,339 @@ export const ROLEPLAY_SCENARIOS: RoleplayScenario[] = [
       },
     ],
   },
+  {
+    id: "de_supermarket_bakery",
+    languageCode: "de",
+    levelCode: "A1",
+    category: "daily",
+    categoryLabelVi: "Đời sống",
+    titleVi: "Mua bánh mì & thanh toán tại tiệm bánh / siêu thị Đức",
+    settingVi: "Sáng thứ Bảy, bạn ghé tiệm bánh (Bäckerei) ở góc phố mua đồ ăn sáng và hỏi thêm về túi đựng & tiền lẻ.",
+    aiRoleVi: "Nhân viên tiệm bánh (Bäckerin)",
+    estimatedMinutes: 3,
+    openingLine: {
+      native: "Guten Morgen! Was darf es heute für Sie sein?",
+      translationVi: "Chào buổi sáng! Hôm nay bạn muốn mua gì nào?",
+    },
+    missions: [
+      {
+        id: "m1",
+        labelVi: "Gọi số lượng bánh mì (Brötchen / Vollkornbrot / Brezel)",
+        hintNative: "Guten Morgen! Ich hätte gern vier Brötchen und eine Brezel.",
+        keywords: ["brötchen", "brot", "brezel", "vollkorn", "semmel", "hätte", "möchte", "bitte"],
+      },
+      {
+        id: "m2",
+        labelVi: "Trả lời xem có mua thêm gì không và hỏi xin túi giấy (Tüte)",
+        hintNative: "Das ist alles, danke. Kann ich bitte noch eine kleine Tüte haben?",
+        keywords: ["alles", "tüte", "sackerl", "tasche", "nein", "danke", "noch"],
+      },
+      {
+        id: "m3",
+        labelVi: "Hỏi tổng tiền và thanh toán (tiền mặt hoặc thẻ)",
+        hintNative: "Wie viel kostet das zusammen? Ich zahle gern mit Karte.",
+        keywords: ["kostet", "zusammen", "karte", "bar", "zahlen", "bezahlen", "euro", "quittung"],
+      },
+    ],
+    usefulPhrases: [
+      { native: "das Brötchen (A: die Semmel)", meaningVi: "Bánh mì ổ nhỏ ăn sáng", article: "das" },
+      { native: "die Tüte (A: das Sackerl)", meaningVi: "Túi đựng đồ", article: "die" },
+      { native: "Das ist alles, danke.", meaningVi: "Bấy nhiêu thôi, cảm ơn." },
+      { native: "Stimmt so!", meaningVi: "Giữ lại tiền thừa nhé!" },
+    ],
+    fallbackReplies: [
+      {
+        native: "Sehr gerne, vier frische Brötchen und eine Brezel! Darf es sonst noch etwas sein? Vielleicht ein Stück Apfelkuchen?",
+        translationVi: "Có ngay, bốn ổ bánh mì nóng và một chiếc bánh vòng! Bạn có muốn lấy thêm gì nữa không? Một miếng bánh táo nhé?",
+      },
+      {
+        native: "Natürlich, hier ist eine Papiertüte. Das macht zusammen 4,80 Euro. Möchten Sie bar oder mit Karte zahlen?",
+        translationVi: "Tất nhiên rồi, túi giấy đây ạ. Tổng cộng là 4,80 Euro. Bạn muốn trả tiền mặt hay thẻ?",
+      },
+      {
+        native: "Vielen Dank und guten Appetit! Ein schönes Wochenende wünsche ich Ihnen!",
+        translationVi: "Cảm ơn bạn và chúc ngon miệng! Chúc bạn cuối tuần vui vẻ!",
+      },
+    ],
+  },
+  {
+    id: "de_hotel_checkin",
+    languageCode: "de",
+    levelCode: "A2",
+    category: "travel",
+    categoryLabelVi: "Di chuyển",
+    titleVi: "Check-in khách sạn & xử lý sự cố phòng tại Munich",
+    settingVi: "Bạn đến khách sạn ở Munich lúc tối muộn sau chuyến tàu dài, làm thủ tục nhận phòng và hỏi giờ ăn sáng + Wi-Fi.",
+    aiRoleVi: "Lễ tân khách sạn (Rezeptionist)",
+    estimatedMinutes: 4,
+    openingLine: {
+      native: "Guten Abend und herzlich willkommen im Hotel Isar! Haben Sie bei uns eine Reservierung?",
+      translationVi: "Chào buổi tối và chào mừng quý khách đến khách sạn Isar! Bạn đã đặt phòng trước chưa?",
+    },
+    missions: [
+      {
+        id: "m1",
+        labelVi: "Xác nhận đặt phòng kèm tên, số đêm và xuất trình hộ chiếu",
+        hintNative: "Ja, ich habe ein Einzelzimmer für drei Nächte auf den Namen Nguyen reserviert. Hier ist mein Reisepass.",
+        keywords: ["reserviert", "reservierung", "zimmer", "nächte", "name", "reisepass", "pass", "ausweis"],
+      },
+      {
+        id: "m2",
+        labelVi: "Hỏi giờ ăn sáng (Frühstück) và mật khẩu Wi-Fi (WLAN-Passwort)",
+        hintNative: "Wann gibt es morgens Frühstück und wie lautet das WLAN-Passwort?",
+        keywords: ["frühstück", "wann", "uhr", "wlan", "internet", "passwort"],
+      },
+      {
+        id: "m3",
+        labelVi: "Báo nhẹ 1 yêu cầu/sự cố (thêm gối, phòng yên tĩnh hoặc kiểm tra máy sưởi)",
+        hintNative: "Entschuldigung, die Heizung im Zimmer funktioniert nicht richtig. Könnten Sie das prüfen?",
+        keywords: ["heizung", "kissen", "handtuch", "ruhig", "funktioniert", "problem", "prüfen", "danke"],
+      },
+    ],
+    usefulPhrases: [
+      { native: "die Reservierung", meaningVi: "Việc đặt chỗ / đặt phòng", article: "die" },
+      { native: "das Einzelzimmer / Doppelzimmer", meaningVi: "Phòng đơn / phòng đôi", article: "das" },
+      { native: "die Heizung funktioniert nicht", meaningVi: "Máy sưởi không hoạt động" },
+      { native: "die Übernachtung", meaningVi: "Việc lưu trú qua đêm", article: "die" },
+    ],
+    fallbackReplies: [
+      {
+        native: "Vielen Dank! Ich habe Ihre Reservierung gefunden — Zimmer 304 im dritten Stock mit Blick in den ruhigen Innenhof. Haben Sie noch Fragen zum Aufenthalt?",
+        translationVi: "Cảm ơn bạn! Tôi đã thấy đặt phòng của bạn — phòng 304 tầng 3 nhìn ra sân trong yên tĩnh. Bạn còn câu hỏi nào về kỳ lưu trú không?",
+      },
+      {
+        native: "Das Frühstücksbuffet ist von 7:00 bis 10:30 Uhr geöffnet. Das WLAN-Passwort steht auf Ihrer Zimmerkarte. Kann ich sonst noch etwas für Sie tun?",
+        translationVi: "Buffet sáng mở từ 7:00 đến 10:30. Mật khẩu Wi-Fi in sẵn trên thẻ phòng. Tôi có thể hỗ trợ thêm gì nữa không?",
+      },
+      {
+        native: "Kein Problem, unser Hausmeister schaut sofort nach der Heizung und bringt auch ein zusätzliches Kissen vorbei. Angenehme Nachtruhe!",
+        translationVi: "Không vấn đề gì, kỹ thuật viên của chúng tôi sẽ kiểm tra máy sưởi ngay và mang thêm gối lên. Chúc bạn ngủ ngon!",
+      },
+    ],
+  },
+  {
+    id: "de_krankschreibung_arbeit",
+    languageCode: "de",
+    levelCode: "B1",
+    category: "work",
+    categoryLabelVi: "Thủ tục & Công việc",
+    titleVi: "Gọi điện báo nghỉ ốm & gửi giấy Krankschreibung (eAU)",
+    settingVi: "Sáng nay bạn bị sốt cao không thể đi làm. Bạn gọi điện cho trưởng nhóm (Teamleiterin) báo nghỉ đúng quy trình tại Đức.",
+    aiRoleVi: "Trưởng nhóm (Frau Schneider)",
+    estimatedMinutes: 4,
+    openingLine: {
+      native: "Guten Morgen, Schneider am Apparat. Alles in Ordnung bei Ihnen?",
+      translationVi: "Chào buổi sáng, Schneider đang nghe máy. Mọi chuyện bên bạn ổn chứ?",
+    },
+    missions: [
+      {
+        id: "m1",
+        labelVi: "Xin lỗi và thông báo bị ốm, nêu ngắn gọn tình trạng sức khỏe",
+        hintNative: "Guten Morgen Frau Schneider, es tut mir leid, aber ich bin heute krank und habe Fieber.",
+        keywords: ["krank", "fieber", "erkältet", "kopfschmerzen", "krankmelden", "tut mir leid", "nicht kommen"],
+      },
+      {
+        id: "m2",
+        labelVi: "Nói rõ lịch đi khám bác sĩ gia đình (Hausarzt) và thời gian dự kiến nghỉ",
+        hintNative: "Ich gehe heute Vormittag zum Hausarzt und lasse mir eine Krankschreibung ausstellen.",
+        keywords: ["hausarzt", "arzt", "krankschreibung", "attest", "eau", "tage", "bescheid"],
+      },
+      {
+        id: "m3",
+        labelVi: "Chủ động bàn giao việc gấp cho đồng nghiệp (Vertretung) để sếp yên tâm",
+        hintNative: "Ich habe die dringenden Aufgaben schon per E-Mail an meinen Kollegen übergeben.",
+        keywords: ["aufgaben", "kollege", "kollegin", "vertretung", "email", "e-mail", "übergeben", "projekt", "danke"],
+      },
+    ],
+    usefulPhrases: [
+      { native: "sich krankmelden", meaningVi: "Báo nghỉ ốm với công ty" },
+      { native: "die Krankschreibung (eAU)", meaningVi: "Giấy chứng nhận nghỉ ốm điện tử", article: "die" },
+      { native: "die Vertretung", meaningVi: "Người làm thay / bàn giao tạm thời", article: "die" },
+      { native: "Ich gebe Ihnen sofort Bescheid.", meaningVi: "Tôi sẽ báo lại ngay cho anh/chị." },
+    ],
+    fallbackReplies: [
+      {
+        native: "Ohje, das tut mir leid zu hören! Gehen Sie heute zum Hausarzt, damit wir wissen, wie lange Sie voraussichtlich ausfallen?",
+        translationVi: "Ôi, rất tiếc khi nghe vậy! Hôm nay bạn có đi khám bác sĩ gia đình để công ty biết dự kiến bạn nghỉ mấy ngày không?",
+      },
+      {
+        native: "Super, die elektronische Krankschreibung (eAU) ruft unsere Personalabteilung dann ab. Wie sieht es mit den Terminen heute aus — braucht jemand eine kurze Übergabe?",
+        translationVi: "Tuyệt, phòng nhân sự sẽ tự tải giấy nghỉ ốm điện tử eAU. Còn các lịch hôm nay thì sao — có cần bàn giao nhanh cho ai không?",
+      },
+      {
+        native: "Vielen Dank für die schnelle Information und die tolle Vorbereitung! Kurieren Sie sich gut aus — gute Besserung!",
+        translationVi: "Cảm ơn bạn đã báo sớm và chuẩn bị bàn giao chu đáo! Bạn nghỉ ngơi cho mau khỏe nhé!",
+      },
+    ],
+  },
+  {
+    id: "de_nachbar_laerm",
+    languageCode: "de",
+    levelCode: "B1",
+    category: "daily",
+    categoryLabelVi: "Đời sống",
+    titleVi: "Trao đổi lịch sự với hàng xóm về tiếng ồn chung cư",
+    settingVi: "Đã 22:30 (giờ yên lặng Nachtruhe tại Đức) mà căn hộ bên cạnh vẫn mở nhạc khá lớn. Bạn sang gõ cửa trao đổi nhẹ nhàng.",
+    aiRoleVi: "Hàng xóm căn hộ bên cạnh (Lukas)",
+    estimatedMinutes: 4,
+    openingLine: {
+      native: "Hallo! Oh, entschuldige — ist unsere Musik etwa zu laut bei dir drüben?",
+      translationVi: "Chào bạn! Ôi xin lỗi — nhạc bên mình mở có bị to quá sang bên phòng bạn không?",
+    },
+    missions: [
+      {
+        id: "m1",
+        labelVi: "Trình bày lịch sự rằng nhạc hơi to và ngày mai bạn phải dậy sớm",
+        hintNative: "Hallo Lukas, ja, die Musik ist leider ziemlich laut und ich muss morgen früh arbeiten.",
+        keywords: ["laut", "musik", "früh", "arbeiten", "schlafen", "prüfung", "morgen", "leider"],
+      },
+      {
+        id: "m2",
+        labelVi: "Nhắc khéo giờ yên lặng (Ruhezeit sau 22h) và mong tôn trọng nhau (Rücksicht)",
+        hintNative: "Ab 22 Uhr gilt im Haus die Ruhezeit. Könntest du die Musik bitte etwas leiser drehen?",
+        keywords: ["ruhezeit", "hausordnung", "leiser", "rücksicht", "22", "uhr", "bitte"],
+      },
+      {
+        id: "m3",
+        labelVi: "Thống nhất giải pháp vui vẻ để giữ hòa khí hàng xóm",
+        hintNative: "Kein Problem, am Wochenende ist es entspannter — danke für dein Verständnis!",
+        keywords: ["verständnis", "danke", "wochenende", "bescheid", "kein problem", "schönen abend", "nacht"],
+      },
+    ],
+    usefulPhrases: [
+      { native: "die Ruhezeit / Nachtruhe", meaningVi: "Khung giờ giữ yên lặng (22:00–06:00)", article: "die" },
+      { native: "Rücksicht nehmen auf + Akk.", meaningVi: "Tôn trọng / để ý tới người khác" },
+      { native: "Könnten Sie es bitte etwas leiser stellen?", meaningVi: "Bạn có thể vặn nhỏ xuống một chút được không?" },
+      { native: "die Hausordnung", meaningVi: "Nội quy tòa nhà / chung cư", article: "die" },
+    ],
+    fallbackReplies: [
+      {
+        native: "Oh Mann, das war mir gar nicht bewusst, dass die Wände hier so dünn sind! Ab wann gilt hier nochmal die offizielle Ruhezeit im Mietshaus?",
+        translationVi: "Ôi trời, mình không để ý tường ở đây cách âm kém thế! Ở tòa nhà mình giờ yên lặng chính thức bắt đầu từ mấy giờ nhỉ?",
+      },
+      {
+        native: "Verstehe total, ich drehe die Lautstärke sofort runter und mache das Fenster zu. Wenn ich am Wochenende mal Besuch habe, gebe ich dir vorher kurz Bescheid!",
+        translationVi: "Mình hiểu hoàn toàn, mình vặn nhỏ nhạc ngay và đóng cửa sổ lại. Cuối tuần nào có khách mình sẽ báo trước cho bạn nhé!",
+      },
+      {
+        native: "Danke, dass du direkt vorbeigekommen bist statt dich beim Vermieter zu beschweren. Schlaf gut!",
+        translationVi: "Cảm ơn bạn đã sang nói trực tiếp thay vì phàn nàn với chủ nhà. Chúc bạn ngủ ngon!",
+      },
+    ],
+  },
+  {
+    id: "de_duales_studium_ausbildung",
+    languageCode: "de",
+    levelCode: "B2",
+    category: "work",
+    categoryLabelVi: "Thủ tục & Công việc",
+    titleVi: "Phỏng vấn chọn lộ trình Ausbildung / Duales Studium",
+    settingVi: "Bạn trao đổi với cán bộ phụ trách đào tạo (Ausbildungsleiter) về nguyện vọng học nghề kép / đại học kép tại Đức.",
+    aiRoleVi: "Cán bộ đào tạo doanh nghiệp (Herr Brandt)",
+    estimatedMinutes: 5,
+    openingLine: {
+      native: "Schön, dass Sie heute da sind! Warum haben Sie sich speziell für eine Ausbildung beziehungsweise ein duales Studium bei uns entschieden?",
+      translationVi: "Rất vui được gặp bạn hôm nay! Vì sao bạn lại đặc biệt chọn chương trình học nghề / đại học kép tại công ty chúng tôi?",
+    },
+    missions: [
+      {
+        id: "m1",
+        labelVi: "Giải thích lý do chọn kết hợp lý thuyết (Theorie) và thực hành (Praxis)",
+        hintNative: "Ich habe mich für dieses Modell entschieden, weil ich Theorie und Praxis direkt verbinden möchte.",
+        keywords: ["theorie", "praxis", "verbinden", "ausbildung", "studium", "duales", "erfahrung", "entschieden"],
+      },
+      {
+        id: "m2",
+        labelVi: "Trình bày 1 kinh nghiệm thực tập / kỹ năng làm việc thực tế bạn đã có",
+        hintNative: "Während meines Praktikums habe ich gelernt, selbstständig zu arbeiten und Verantwortung zu übernehmen.",
+        keywords: ["praktikum", "erfahrung", "selbstständig", "verantwortung", "team", "gelernt", "nebenjob"],
+      },
+      {
+        id: "m3",
+        labelVi: "Hỏi về cơ hội được giữ lại làm việc (Übernahme) hoặc mô hình giờ làm",
+        hintNative: "Wie hoch sind die Chancen auf eine Übernahme nach dem Abschluss und welche Weiterbildungen gibt es?",
+        keywords: ["übernahme", "weiterbildung", "abschluss", "arbeitszeit", "chancen", "frage", "perspektive"],
+      },
+    ],
+    usefulPhrases: [
+      { native: "sich entscheiden für + Akk.", meaningVi: "Quyết định chọn phương án nào" },
+      { native: "Theorie und Praxis verbinden", meaningVi: "Kết hợp lý thuyết và thực hành" },
+      { native: "die Übernahmechance", meaningVi: "Cơ hội được tuyển chính thức sau tốt nghiệp", article: "die" },
+      { native: "Verantwortung übernehmen", meaningVi: "Đảm nhận trách nhiệm" },
+    ],
+    fallbackReplies: [
+      {
+        native: "Die Verbindung von Theorie und Praxis ist tatsächlich der größte Vorteil unseres Programms. Haben Sie bereits praktische Erfahrungen, etwa durch ein Praktikum oder einen Nebenjob?",
+        translationVi: "Sự kết hợp lý thuyết và thực hành đúng là ưu điểm lớn nhất của chương trình bên tôi. Bạn đã có kinh nghiệm thực tế nào qua kỳ thực tập hay việc làm thêm chưa?",
+      },
+      {
+        native: "Das klingt nach einer sehr soliden Basis! Haben Sie noch konkrete Fragen zur Vergütung, zu den Arbeitszeitmodellen oder zu den Übernahmechancen nach dem Abschluss?",
+        translationVi: "Nghe rất có nền tảng vững chắc! Bạn còn câu hỏi cụ thể nào về trợ cấp đào tạo, mô hình giờ làm hay cơ hội giữ lại sau tốt nghiệp không?",
+      },
+      {
+        native: "Über 85 Prozent unserer Absolventen übernehmen wir direkt in ein unbefristetes Arbeitsverhältnis. Vielen Dank für das überzeugende Gespräch!",
+        translationVi: "Hơn 85% học viên tốt nghiệp được chúng tôi ký hợp đồng chính thức không thời hạn. Cảm ơn bạn vì buổi trao đổi rất thuyết phục!",
+      },
+    ],
+  },
+  {
+    id: "de_goethe_b1_b2_diskussion",
+    languageCode: "de",
+    levelCode: "B2",
+    category: "work",
+    categoryLabelVi: "Luyện nói Goethe B1/B2",
+    titleVi: "Tranh luận Pro & Kontra chuẩn Goethe B2: Homeoffice hay Văn phòng?",
+    settingVi: "Mô phỏng phần thi Nói Goethe B2 (Diskussion): Bạn và bạn thi cần cân nhắc ưu/nhược điểm của làm việc tại nhà (Homeoffice) và chốt giải pháp chung.",
+    aiRoleVi: "Bạn thi cùng phòng Goethe B2 (Jonas)",
+    estimatedMinutes: 5,
+    openingLine: {
+      native: "Lass uns direkt starten! Immer mehr Firmen bieten Homeoffice an. Ich finde, man spart enorm viel Pendelzeit. Wie siehst du das?",
+      translationVi: "Bắt đầu ngay nhé! Ngày càng nhiều công ty cho làm việc tại nhà. Mình thấy tiết kiệm được rất nhiều thời gian đi lại. Bạn nghĩ sao?",
+    },
+    missions: [
+      {
+        id: "m1",
+        labelVi: "Bày tỏ quan điểm (đồng tình 1 phần) và nêu 1 lợi ích của Homeoffice",
+        hintNative: "Da stimme ich dir teilweise zu. Einerseits spart man Zeit und kann konzentrierter arbeiten.",
+        keywords: ["stimme", "meinung", "einerseits", "vorteil", "zeit", "flexibel", "konzentriert", "recht"],
+      },
+      {
+        id: "m2",
+        labelVi: "Phản biện nêu 1 nhược điểm (thiếu giao tiếp nhóm / khó tách bạch công việc)",
+        hintNative: "Andererseits fehlt der persönliche Austausch im Team und man muss manchmal Isolation in Kauf nehmen.",
+        keywords: ["andererseits", "nachteil", "kontakt", "austausch", "team", "grenze", "kauf nehmen", "aber", "jedoch"],
+      },
+      {
+        id: "m3",
+        labelVi: "Đề xuất giải pháp trung hòa (mô hình Hybrid 2–3 ngày/tuần) để kết luận chung",
+        hintNative: "Deshalb wäre ein hybrides Arbeitszeitmodell der beste Kompromiss — zum Beispiel drei Tage Büro und zwei Tage Homeoffice.",
+        keywords: ["kompromiss", "hybrid", "lösung", "vorschlag", "einigen", "tage", "büro", "deshalb", "zusammenfassend"],
+      },
+    ],
+    usefulPhrases: [
+      { native: "Meiner Meinung nach ...", meaningVi: "Theo quan điểm của tôi..." },
+      { native: "Einerseits ..., andererseits ...", meaningVi: "Một mặt ..., mặt khác..." },
+      { native: "etwas in Kauf nehmen", meaningVi: "Chấp nhận đánh đổi điều gì" },
+      { native: "einen guten Kompromiss finden", meaningVi: "Tìm ra một giải pháp dung hòa tốt" },
+    ],
+    fallbackReplies: [
+      {
+        native: "Guter Punkt! Wenn ich allerdings an neue Mitarbeitende denke, befürchte ich, dass der spontane Austausch im Team leidet. Welche Nachteile siehst du denn im reinen Homeoffice?",
+        translationVi: "Ý hay đấy! Tuy nhiên nếu nghĩ đến nhân viên mới, mình lo là sự trao đổi tự nhiên trong nhóm sẽ bị giảm. Bạn thấy làm ở nhà hoàn toàn có nhược điểm gì?",
+      },
+      {
+        native: "Da hast du absolut recht — die Grenze zwischen Arbeit und Freizeit verschwimmt schnell. Auf welche gemeinsame Lösung könnten wir uns also einigen?",
+        translationVi: "Bạn hoàn toàn có lý — ranh giới giữa công việc và thời gian riêng rất dễ bị mờ. Vậy chúng ta có thể thống nhất giải pháp chung nào?",
+      },
+      {
+        native: "Ein hybrides Modell mit festen Teamtagen im Büro klingt nach einem perfekten Kompromiss! Damit haben wir beide Seiten super abgedeckt.",
+        translationVi: "Mô hình kết hợp (Hybrid) có ngày họp nhóm cố định tại văn phòng nghe như một thỏa hiệp hoàn hảo! Vậy là hai đứa đã bao quát cả hai chiều rất tốt.",
+      },
+    ],
+  },
 
   // =========================================================================
-  // CHINESE (ZH) — 6 REAL-LIFE SCENARIOS (HSK 1 -> HSK 5 / TOCFL)
+  // CHINESE (ZH) — 12 REAL-LIFE SCENARIOS (HSK 1 -> HSK 5 / TOCFL)
   // =========================================================================
   {
     id: "zh_milktea_order",

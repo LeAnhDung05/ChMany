@@ -14,6 +14,8 @@ import { WorkspaceHubTabs } from "@/components/layout/WorkspaceHubTabs";
 import { SemanticDictionaryPanel } from "@/components/tools/SemanticDictionaryPanel";
 import { ChineseRadicalsAndWritingPanel } from "@/components/tools/ChineseRadicalsAndWritingPanel";
 import { ChineseConnectorLabPanel } from "@/components/tools/ChineseConnectorLabPanel";
+import { GermanVerbPrepositionLabPanel } from "@/components/tools/GermanVerbPrepositionLabPanel";
+import { GermanExamAndDachPanel } from "@/components/tools/GermanExamAndDachPanel";
 import { QuickSaveToSrsButton } from "@/components/shared/QuickSaveToSrsButton";
 import { AudioPronounceButton } from "@/components/ui/audio-pronounce-button";
 import { Button } from "@/components/ui/button";
@@ -104,7 +106,7 @@ export default function StudyToolsPage() {
           </h1>
           <p className="mt-1 text-xs text-slate-600">
             {isGerman
-              ? "Tra từ điển, kiểm tra quán từ der/die/das, bảng chia 22 động từ cốt lõi và bàn phím Umlaut (ä, ö, ü, ß)."
+              ? `24 cụm Động từ + Giới từ & Nomen-Verb A2–B2, sổ tay khẩu lệnh thi Goethe A1–B2 & D-A-CH, tra giống der/die/das, bảng chia ${GERMAN_VERB_CONJUGATIONS.length} động từ cốt lõi và bàn phím Umlaut.`
               : `Tra từ điển Hán–Việt, ${CHINESE_CORE_RADICALS.length} bộ thủ chiết tự & tạo vở tập viết Ô Mễ/Điền, 20 cấu trúc nối câu thực chiến, chuyển đổi 300+ chữ Giản ↔ Phồn (TOCFL) và Pinyin.`}
           </p>
         </div>
@@ -135,23 +137,39 @@ export default function StudyToolsPage() {
 
       {/* GERMAN TOOLS */}
       {isGerman ? (
-        <Tabs defaultValue="dict" className="space-y-5">
+        <Tabs defaultValue="verb-prep" className="space-y-5">
           <TabsList className="bg-slate-100 p-1 flex-wrap h-auto">
-            <TabsTrigger value="dict" className="text-xs gap-1.5">
-              <BookOpen className="h-3.5 w-3.5" />
-              <span>Từ điển &amp; Ngữ nghĩa Đức – Việt</span>
+            <TabsTrigger value="verb-prep" data-testid="tools-tab-de-verb-prep" className="text-xs gap-1.5">
+              <span>24 Động từ + Giới từ</span>
+            </TabsTrigger>
+            <TabsTrigger value="goethe-dach" data-testid="tools-tab-de-goethe-dach" className="text-xs gap-1.5">
+              <span>Goethe A1–B2 &amp; D-A-CH</span>
             </TabsTrigger>
             <TabsTrigger value="article" className="text-xs gap-1.5">
               <span>Tra giống der/die/das</span>
             </TabsTrigger>
             <TabsTrigger value="verbs" className="text-xs gap-1.5">
-              <span>Bảng chia động từ</span>
+              <span>{GERMAN_VERB_CONJUGATIONS.length} Động từ A1–B2</span>
+            </TabsTrigger>
+            <TabsTrigger value="dict" className="text-xs gap-1.5">
+              <BookOpen className="h-3.5 w-3.5" />
+              <span>Từ điển Đức – Việt</span>
             </TabsTrigger>
             <TabsTrigger value="umlaut" className="text-xs gap-1.5">
               <Keyboard className="h-3.5 w-3.5" />
-              <span>Bàn phím Umlaut (ä ö ü ß)</span>
+              <span>Bàn phím Umlaut</span>
             </TabsTrigger>
           </TabsList>
+
+          {/* 0A. 24 GERMAN VERB + PREPOSITION & NOMEN-VERB LAB */}
+          <TabsContent value="verb-prep">
+            <GermanVerbPrepositionLabPanel />
+          </TabsContent>
+
+          {/* 0B. GOETHE A1-B2 INSTRUCTIONS, D-A-CH & B2 IDIOMS/FACHÄRZTE */}
+          <TabsContent value="goethe-dach">
+            <GermanExamAndDachPanel />
+          </TabsContent>
 
           {/* 1. GERMAN ARTICLE LOOKUP */}
           <TabsContent value="article" className="space-y-4">
