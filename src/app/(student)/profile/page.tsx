@@ -2,6 +2,7 @@
 
 import { useState, useEffect } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useAuthStore } from "@/stores/auth-store";
 import { siteConfig } from "@/config/site";
 import { browserLearningClient } from "@/lib/db/browser-learning-client";
@@ -22,6 +23,7 @@ import {
   FileDown,
   AlertTriangle,
   Lock,
+  LogOut,
   ShieldCheck,
 } from "lucide-react";
 import {
@@ -33,7 +35,8 @@ import {
 import { UpgradeModal } from "@/components/subscription/UpgradeModal";
 
 export default function ProfilePage() {
-  const { user, setUser, setEnrollments } = useAuthStore();
+  const router = useRouter();
+  const { user, setUser, setEnrollments, logout, isLoggingOut } = useAuthStore();
   const [fullName, setFullName] = useState(user?.fullName || `Học viên ${siteConfig.name}`);
   const [chineseScript, setChineseScript] = useState<"simplified" | "traditional">(
     user?.preferredChineseScript || "simplified"
@@ -459,6 +462,34 @@ export default function ProfilePage() {
           )}
 
           <div className="space-y-3">
+            {/* Sign out of current session */}
+            <div className="p-3.5 rounded-xl border border-slate-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+              <div>
+                <h5 className="font-bold text-xs text-slate-900">
+                  Đăng xuất phiên hiện tại
+                </h5>
+                <p className="text-[11px] text-slate-500 mt-0.5">
+                  Kết thúc phiên đăng nhập trên thiết bị này một cách an toàn và quay về trang đăng nhập.
+                </p>
+              </div>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                data-testid="profile-logout-btn"
+                disabled={isLoggingOut}
+                onClick={async () => {
+                  await logout();
+                  router.push("/login");
+                  router.refresh();
+                }}
+                className="text-xs font-semibold text-rose-700 border-rose-200 bg-white hover:bg-rose-50 shrink-0 gap-1.5"
+              >
+                <LogOut className="h-3.5 w-3.5" />
+                <span>{isLoggingOut ? "Đang đăng xuất..." : "Đăng xuất tài khoản"}</span>
+              </Button>
+            </div>
+
             {/* Export Learning Data (Active & Functional) */}
             <div className="p-3.5 rounded-xl border border-slate-200 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
               <div>

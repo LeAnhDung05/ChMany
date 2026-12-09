@@ -2,11 +2,12 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
   ArrowRight,
   Flame,
+  LogOut,
   MessageSquare,
   Moon,
   PanelLeftClose,
@@ -32,11 +33,19 @@ import { cn } from "@/lib/utils";
 
 export function StudentAppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname() || "/dashboard";
-  const { user } = useAuthStore();
+  const router = useRouter();
+  const { user, logout, isLoggingOut } = useAuthStore();
   const { activeLanguage, setActiveLanguage } = useRouteLanguage();
   const { mode, toggleMode, hydrateFromStorage } = useThemeStore();
   const shellStats = useLearnerShellStore();
   const [collapsed, setCollapsed] = useState(false);
+
+  const handleLogout = async () => {
+    if (isLoggingOut) return;
+    await logout();
+    router.push("/login");
+    router.refresh();
+  };
 
   const isGerman = activeLanguage === "de";
   const canAccessCms = Boolean(
@@ -279,23 +288,54 @@ export function StudentAppShell({ children }: { children: React.ReactNode }) {
             <StudentSidebarNav collapsed={collapsed} />
           </div>
 
-          {/* Bento Card 4: Calm Guide Mode Footer Card */}
-          {!collapsed && (
-            <div className="rounded-3xl border border-border bg-card p-3.5 shadow-[0_1px_2px_rgba(31,29,26,0.035)] space-y-2">
-              <span className="inline-flex items-center rounded-full border border-border bg-muted px-2.5 py-0.5 text-[9px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
-                THỰC CHIẾN MỖI NGÀY
-              </span>
-              <p className="text-xs font-bold leading-snug text-foreground">
-                Học ngắn, bật câu ngay — 3 phút giao tiếp hơn 30 phút chỉ đọc.
-              </p>
-              <Link
-                href={`/roleplay?lang=${activeLanguage}`}
-                className="inline-flex items-center gap-1.5 text-[11px] font-bold text-primary hover:underline"
-              >
-                <span>Vào hội thoại AI 3 phút</span>
-                <ArrowRight className="h-3 w-3" />
-              </Link>
+          {/* Bento Card 4: Calm Guide Mode Footer Card + Logout */}
+          {!collapsed ? (
+            <div className="rounded-3xl border border-border bg-card p-3.5 shadow-[0_1px_2px_rgba(31,29,26,0.035)] space-y-2.5">
+              <div className="space-y-1.5">
+                <span className="inline-flex items-center rounded-full border border-border bg-muted px-2.5 py-0.5 text-[9px] font-bold uppercase tracking-[0.12em] text-muted-foreground">
+                  THỰC CHIẾN MỖI NGÀY
+                </span>
+                <p className="text-xs font-bold leading-snug text-foreground">
+                  Học ngắn, bật câu ngay — 3 phút giao tiếp hơn 30 phút chỉ đọc.
+                </p>
+                <Link
+                  href={`/roleplay?lang=${activeLanguage}`}
+                  className="inline-flex items-center gap-1.5 text-[11px] font-bold text-primary hover:underline"
+                >
+                  <span>Vào hội thoại AI 3 phút</span>
+                  <ArrowRight className="h-3 w-3" />
+                </Link>
+              </div>
+              {user && (
+                <div className="pt-2 border-t border-border/70">
+                  <button
+                    type="button"
+                    data-testid="sidebar-logout-btn"
+                    disabled={isLoggingOut}
+                    onClick={() => void handleLogout()}
+                    className="flex w-full items-center gap-2 rounded-2xl px-2.5 py-2 text-xs font-semibold text-muted-foreground transition-colors hover:bg-rose-50 hover:text-rose-700 dark:hover:bg-rose-950/40 dark:hover:text-rose-300 disabled:opacity-50"
+                  >
+                    <LogOut className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span>{isLoggingOut ? "Đang đăng xuất..." : "Đăng xuất tài khoản"}</span>
+                  </button>
+                </div>
+              )}
             </div>
+          ) : (
+            user && (
+              <div className="flex justify-center rounded-3xl border border-border bg-card p-2 shadow-[0_1px_2px_rgba(31,29,26,0.035)]">
+                <button
+                  type="button"
+                  title="Đăng xuất tài khoản"
+                  aria-label="Đăng xuất tài khoản"
+                  disabled={isLoggingOut}
+                  onClick={() => void handleLogout()}
+                  className="flex h-9 w-9 items-center justify-center rounded-2xl text-muted-foreground transition-colors hover:bg-rose-50 hover:text-rose-700 dark:hover:bg-rose-950/40 dark:hover:text-rose-300 disabled:opacity-50"
+                >
+                  <LogOut className="h-4 w-4" aria-hidden="true" />
+                </button>
+              </div>
+            )
           )}
         </aside>
 
@@ -457,6 +497,23 @@ export function StudentAppShell({ children }: { children: React.ReactNode }) {
                     {displayName}
                   </span>
                 </Link>
+
+                {user && (
+                  <button
+                    type="button"
+                    data-testid="student-logout-btn"
+                    title="Đăng xuất tài khoản"
+                    aria-label="Đăng xuất tài khoản"
+                    disabled={isLoggingOut}
+                    onClick={() => void handleLogout()}
+                    className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border bg-card px-2.5 sm:px-3 text-xs font-semibold text-muted-foreground transition-colors hover:border-rose-300 hover:bg-rose-50 hover:text-rose-700 dark:hover:border-rose-800 dark:hover:bg-rose-950/40 dark:hover:text-rose-300 disabled:opacity-50"
+                  >
+                    <LogOut className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                    <span className="hidden sm:inline">
+                      {isLoggingOut ? "Đang thoát..." : "Đăng xuất"}
+                    </span>
+                  </button>
+                )}
               </div>
             </div>
           </header>
