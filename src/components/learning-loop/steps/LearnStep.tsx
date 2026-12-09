@@ -33,6 +33,26 @@ export function LearnStep({
   const { hidePinyin, toggleHidePinyin, hydrateFromStorage } = useStudyPreferencesStore();
   const [hideMeanings, setHideMeanings] = useState(false);
   const [revealedIds, setRevealedIds] = useState<Record<string, boolean>>({});
+  const [chunkIndex, setChunkIndex] = useState(0);
+
+  const CHUNK_SIZE = 4;
+  const totalChunks = Math.max(1, Math.ceil(items.length / CHUNK_SIZE));
+  const safeChunkIndex = Math.min(chunkIndex, totalChunks - 1);
+  const visibleItems = items.slice(
+    safeChunkIndex * CHUNK_SIZE,
+    safeChunkIndex * CHUNK_SIZE + CHUNK_SIZE
+  );
+
+  useEffect(() => {
+    setChunkIndex(0);
+  }, [items]);
+
+  const articleBadgeStyle = (article?: "der" | "die" | "das") => {
+    if (article === "der") return "border-blue-300 bg-blue-50 text-blue-800";
+    if (article === "die") return "border-rose-300 bg-rose-50 text-rose-800";
+    if (article === "das") return "border-emerald-300 bg-emerald-50 text-emerald-800";
+    return "border-amber-300 bg-amber-50 text-amber-800";
+  };
 
   useEffect(() => {
     hydrateFromStorage();
@@ -81,8 +101,33 @@ export function LearnStep({
           Bài học này chưa có khối từ vựng tách riêng. Bạn có thể chuyển sang bước Nghe để tiếp tục phiên học.
         </div>
       ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-          {items.map((item) => {
+        <div className="space-y-3">
+          {totalChunks > 1 && (
+            <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-muted/40 px-3 py-2 text-xs">
+              <span className="font-semibold text-foreground">
+                Nhóm nhỏ {safeChunkIndex + 1}/{totalChunks} ({visibleItems.length}/{items.length} mục — học từng phần gọn)
+              </span>
+              <div className="flex items-center gap-1.5">
+                {Array.from({ length: totalChunks }, (_, idx) => (
+                  <button
+                    key={idx}
+                    type="button"
+                    onClick={() => setChunkIndex(idx)}
+                    className={`rounded-lg px-2.5 py-1 text-xs font-bold transition-colors ${
+                      idx === safeChunkIndex
+                        ? "bg-primary text-primary-foreground"
+                        : "border border-border bg-card text-muted-foreground hover:text-foreground"
+                    }`}
+                  >
+                    Nhóm {idx + 1}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            {visibleItems.map((item) => {
             const displayText =
               !isGerman && chineseScript === "traditional" && item.traditional
                 ? item.traditional
@@ -99,7 +144,7 @@ export function LearnStep({
                       {isGerman && item.article && (
                         <Badge
                           variant="outline"
-                          className="text-[10px] font-bold uppercase border-amber-300 bg-amber-50 text-amber-800"
+                          className={`text-[10px] font-bold uppercase ${articleBadgeStyle(item.article)}`}
                         >
                           {item.article}
                         </Badge>
@@ -179,6 +224,7 @@ export function LearnStep({
               </div>
             );
           })}
+          </div>
         </div>
       )}
     </GuidedStepShell>

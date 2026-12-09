@@ -187,9 +187,22 @@ export function PracticeStep({
                 </div>
 
                 {isAnswered && (
-                  <div className="rounded-lg border border-slate-200 bg-white p-2.5 text-xs text-slate-700 leading-relaxed">
-                    <strong>Giải thích: </strong>
-                    {q.explanationVi}
+                  <div
+                    className={`rounded-lg border p-2.5 text-xs leading-relaxed space-y-1 ${
+                      isCorrectChoice
+                        ? "border-emerald-200 bg-emerald-50/40 text-slate-700"
+                        : "border-amber-200 bg-amber-50/50 text-amber-950"
+                    }`}
+                  >
+                    <div>
+                      <strong>{isCorrectChoice ? "Giải thích: " : "Gợi ý & Giải thích: "}</strong>
+                      {q.explanationVi}
+                    </div>
+                    {!isCorrectChoice && (
+                      <div className="text-[11px] font-semibold text-amber-800">
+                        • Đã lưu câu này vào Sổ lỗi sai để ưu tiên nhắc lại ở bước Nhớ lại (Recall).
+                      </div>
+                    )}
                   </div>
                 )}
               </div>

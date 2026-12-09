@@ -53,6 +53,7 @@ export default function LessonDetailPage() {
     reload,
     markBlockCompleted,
     toggleBlockCompleted,
+    syncFocusStep,
     handleSaveNotes,
     handleMarkCompleted,
     handleClaimMasteryXp,
@@ -62,8 +63,8 @@ export default function LessonDetailPage() {
     onSyncLanguage: setActiveLanguage,
   });
 
-  // UI Studio State
-  const [studyMode, setStudyMode] = useState<StudyMode>("all");
+  // UI Studio State — defaults to "focus" (step-by-step bite-sized cards per ChMany 2.0)
+  const [studyMode, setStudyMode] = useState<StudyMode>("focus");
   const [focusIndex, setFocusIndex] = useState(0);
   const [checkedObjectives, setCheckedObjectives] = useState<Record<string, boolean>>({});
   const [showAITutor, setShowAITutor] = useState(false);
@@ -81,7 +82,7 @@ export default function LessonDetailPage() {
 
   // Reset per-lesson UI state when navigating between lessons
   useEffect(() => {
-    setStudyMode("all");
+    setStudyMode("focus");
     setFocusIndex(0);
     setSelectedRoleSpeaker("all");
     setRevealedRoleLines({});
@@ -403,7 +404,10 @@ export default function LessonDetailPage() {
                       key={b.id}
                       type="button"
                       aria-current={i === safeFocusIndex ? "step" : undefined}
-                      onClick={() => setFocusIndex(i)}
+                      onClick={() => {
+                        setFocusIndex(i);
+                        syncFocusStep(i);
+                      }}
                       className={`h-7 w-7 rounded-lg text-xs font-bold transition-colors ${
                         i === safeFocusIndex
                           ? "bg-primary text-white shadow-2xs"
@@ -440,7 +444,9 @@ export default function LessonDetailPage() {
                     onClick={() => {
                       const currentBlock = visibleBlocks[safeFocusIndex];
                       if (currentBlock) markBlockCompleted(currentBlock.id, true);
-                      setFocusIndex((prev) => Math.min(visibleBlocks.length - 1, prev + 1));
+                      const nextIdx = Math.min(visibleBlocks.length - 1, safeFocusIndex + 1);
+                      setFocusIndex(nextIdx);
+                      syncFocusStep(nextIdx);
                     }}
                     className="gap-1.5 text-xs font-bold"
                   >

@@ -1,546 +1,677 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useAuthStore } from "@/stores/auth-store";
 import { siteConfig } from "@/config/site";
 import { browserLearningClient } from "@/lib/db/browser-learning-client";
 import { DEFAULT_DAILY_GOAL_MINUTES } from "@/lib/learning-loop/profile-enrollments";
 import { studentDataReadiness } from "@/config/student-data-readiness";
+import {
+  CHINESE_FRAMEWORK_OPTIONS,
+  CHINESE_GOAL_OPTIONS,
+  GERMAN_GOAL_OPTIONS,
+  describeRecommendedCourse,
+  evaluateLanguagePlacement,
+  getGoalTitleVi,
+  getPlacementQuestions,
+  getPublishedLevelOptions,
+  getQuestionDisplay,
+  mapGoalIdToStudyPurpose,
+  resolveNextTargetLevel,
+  type ChineseFrameworkId,
+  type ChineseScriptPreference,
+  type LanguagePlacementResult,
+  type OnboardingFrameworkId,
+} from "@/lib/onboarding/placement-engine";
+import type { LanguageCode } from "@/types";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardFooter, CardHeader } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Badge } from "@/components/ui/badge";
 import {
-  ArrowRight,
   ArrowLeft,
-  CheckCircle2,
-  Sparkles,
-  PlaneTakeoff,
-  Briefcase,
-  Award,
-  BookOpen,
+  ArrowRight,
   Check,
+  CheckCircle2,
+  Clock,
+  Compass,
+  ShieldCheck,
+  SkipForward,
+  Sparkles,
   X,
 } from "lucide-react";
 
-interface PlacementQuestion {
-  id: string;
-  levelTag: string;
-  prompt: string;
-  options: string[];
-  correctAnswer: string;
-  explanationVi: string;
-}
+const DAILY_MINUTES_OPTIONS = [10, 15, 20, 30] as const;
 
-const GERMAN_PLACEMENT_QUESTIONS: PlacementQuestion[] = [
-  {
-    id: "de_q1",
-    levelTag: "A1.1",
-    prompt: "Câu 1 (Cơ bản A1.1): Quán từ xác định của danh từ 'Buch' (cuốn sách) là gì?",
-    options: ["das Buch", "der Buch", "die Buch", "den Buch"],
-    correctAnswer: "das Buch",
-    explanationVi: "Danh từ 'Buch' thuộc giống trung (neutral), đi với quán từ 'das'.",
-  },
-  {
-    id: "de_q2",
-    levelTag: "A1.2",
-    prompt: "Câu 2 (Sơ cấp A1.2): Điền quán từ đúng ở cách Akkusativ: 'Ich kaufe ___ (der) Apfel.'",
-    options: ["einen", "ein", "eine", "einem"],
-    correctAnswer: "einen",
-    explanationVi: "Sau động từ 'kaufen' là tân ngữ trực tiếp (Akkusativ): giống đực 'der Apfel' đổi thành 'einen Apfel'.",
-  },
-  {
-    id: "de_q3",
-    levelTag: "A2",
-    prompt: "Câu 3 (Sơ trung cấp A2): Chọn câu đúng với liên từ 'weil': 'Er bleibt zu Hause, weil ...'",
-    options: [
-      "... er heute krank ist.",
-      "... er ist heute krank.",
-      "... ist er heute krank.",
-      "... heute er ist krank.",
-    ],
-    correctAnswer: "... er heute krank ist.",
-    explanationVi: "Trong mệnh đề phụ với 'weil', động từ được chia ('ist') luôn đứng ở cuối câu.",
-  },
-];
-
-const CHINESE_PLACEMENT_QUESTIONS: PlacementQuestion[] = [
-  {
-    id: "zh_q1",
-    levelTag: "HSK 1",
-    prompt: "Câu 1 (Nhập môn HSK 1): Câu 'Nhà tôi có 4 người' nói chuẩn nhất là gì?",
-    options: [
-      "我家有四口人。(Wǒ jiā yǒu sì kǒu rén.)",
-      "我家有四本。(Wǒ jiā yǒu sì běn.)",
-      "我是四口人。(Wǒ shì sì kǒu rén.)",
-      "我家四口有人。",
-    ],
-    correctAnswer: "我家有四口人。(Wǒ jiā yǒu sì kǒu rén.)",
-    explanationVi: "Lượng từ dùng để đếm số thành viên trong gia đình là '口' (kǒu).",
-  },
-  {
-    id: "zh_q2",
-    levelTag: "HSK 2",
-    prompt: "Câu 2 (Sơ cấp HSK 2): Chọn câu so sánh chữ 比 ĐÚNG ngữ pháp:",
-    options: [
-      "今天比昨天冷。(Hôm nay lạnh hơn hôm qua)",
-      "今天比昨天很冷。",
-      "今天比昨天非常冷。",
-      "今天很冷比昨天。",
-    ],
-    correctAnswer: "今天比昨天冷。(Hôm nay lạnh hơn hôm qua)",
-    explanationVi: "Trong câu so sánh chữ 比, không dùng phó từ chỉ mức độ '很' hoặc '非常' trước tính từ.",
-  },
-  {
-    id: "zh_q3",
-    levelTag: "HSK 3 / TOCFL",
-    prompt: "Câu 3 (Trung cấp HSK 3): Chọn câu phủ định đúng với trợ từ trải nghiệm '过':",
-    options: [
-      "我没有去过北京。(Tôi chưa từng đi Bắc Kinh)",
-      "我不去过北京。",
-      "我没有去北京过。",
-      "我没过北京去。",
-    ],
-    correctAnswer: "我没有去过北京。(Tôi chưa từng đi Bắc Kinh)",
-    explanationVi: "Phủ định của cấu trúc trải nghiệm 'V + 过' là '没(有) + V + 过 + Tân ngữ'.",
-  },
-];
+const STEP_LABELS = [
+  "1. Ngôn ngữ",
+  "2. Mục tiêu",
+  "3. Trình độ",
+  "4. Đánh giá",
+  "5. Lộ trình",
+] as const;
 
 export default function OnboardingPage() {
   const router = useRouter();
-  const { user, setActiveLanguage, setEnrollments } = useAuthStore();
+  const { user, setUser, setActiveLanguage, setEnrollments } = useAuthStore();
 
   const [step, setStep] = useState(1);
-  const [chosenLanguage, setChosenLanguage] = useState<"de" | "zh" | "both">("de");
-  const [learningGoal, setLearningGoal] = useState("study_abroad");
-  const [currentLevel, setCurrentLevel] = useState("beginner");
-  const [placementAnswers, setPlacementAnswers] = useState<Record<string, string>>({});
+  const [chosenScope, setChosenScope] = useState<"de" | "zh" | "both">("de");
+
+  // Chinese-specific framework & script preferences
+  const [zhFramework, setZhFramework] = useState<ChineseFrameworkId>("hsk_legacy");
+  const [chineseScript, setChineseScript] = useState<ChineseScriptPreference>(
+    user?.preferredChineseScript === "traditional" ? "traditional" : "simplified"
+  );
+
+  // Strictly independent per-language goals, declared levels, placement answers, skip flags, and manual overrides
+  const [goals, setGoals] = useState<Record<LanguageCode, string>>({
+    de: "ausbildung",
+    zh: "communication_zh",
+  });
+  const [declaredLevels, setDeclaredLevels] = useState<Record<LanguageCode, string>>({
+    de: "zero",
+    zh: "zero",
+  });
+  const [placementTab, setPlacementTab] = useState<LanguageCode>("de");
+  const [placementAnswers, setPlacementAnswers] = useState<
+    Record<LanguageCode, Record<string, string>>
+  >({
+    de: {},
+    zh: {},
+  });
+  const [placementSkipped, setPlacementSkipped] = useState<Record<LanguageCode, boolean>>({
+    de: false,
+    zh: false,
+  });
+  const [manualLevelOverrides, setManualLevelOverrides] = useState<
+    Partial<Record<LanguageCode, string>>
+  >({});
+
+  // Daily goal & first session language choice (never silently forces German when `both`)
+  const [dailyMinutes, setDailyMinutes] = useState<number>(DEFAULT_DAILY_GOAL_MINUTES);
+  const [firstSessionLanguage, setFirstSessionLanguage] = useState<LanguageCode>("de");
+
+  // Persistence state (never loses form inputs on error)
   const [isSaving, setIsSaving] = useState(false);
   const [saveError, setSaveError] = useState<string | null>(null);
+
+  const selectedLanguages: LanguageCode[] = useMemo(() => {
+    if (chosenScope === "both") return ["de", "zh"];
+    return [chosenScope];
+  }, [chosenScope]);
+
+  const hasGerman = selectedLanguages.includes("de");
+  const hasChinese = selectedLanguages.includes("zh");
+
+  const frameworksByLang: Record<LanguageCode, OnboardingFrameworkId> = useMemo(
+    () => ({
+      de: "cefr",
+      zh: zhFramework,
+    }),
+    [zhFramework]
+  );
+
+  // Independent placement evaluation per language (zero cross-language contamination)
+  const dePlacement: LanguagePlacementResult = useMemo(
+    () =>
+      evaluateLanguagePlacement({
+        languageCode: "de",
+        targetFramework: "cefr",
+        selfDeclaredLevelId: declaredLevels.de,
+        answers: placementAnswers.de,
+        skipped: placementSkipped.de,
+      }),
+    [declaredLevels.de, placementAnswers.de, placementSkipped.de]
+  );
+
+  const zhPlacement: LanguagePlacementResult = useMemo(
+    () =>
+      evaluateLanguagePlacement({
+        languageCode: "zh",
+        targetFramework: zhFramework,
+        selfDeclaredLevelId: declaredLevels.zh,
+        answers: placementAnswers.zh,
+        skipped: placementSkipped.zh,
+        chineseScript,
+      }),
+    [declaredLevels.zh, placementAnswers.zh, placementSkipped.zh, zhFramework, chineseScript]
+  );
+
+  const placementByLang: Record<LanguageCode, LanguagePlacementResult> = {
+    de: dePlacement,
+    zh: zhPlacement,
+  };
+
+  const getConfirmedCurrentLevel = (lang: LanguageCode): string =>
+    manualLevelOverrides[lang] ?? placementByLang[lang].recommendedCurrentLevel;
+
+  const getConfirmedTargetLevel = (lang: LanguageCode): string =>
+    resolveNextTargetLevel(lang, frameworksByLang[lang], getConfirmedCurrentLevel(lang));
+
+  const effectivePlacementTab: LanguageCode =
+    chosenScope === "both" ? placementTab : chosenScope;
+
+  const effectiveStartLanguage: LanguageCode =
+    chosenScope === "both" ? firstSessionLanguage : chosenScope;
 
   const totalSteps = 5;
   const progressPercent = (step / totalSteps) * 100;
 
-  const activePlacementQuestions =
-    chosenLanguage === "zh" ? CHINESE_PLACEMENT_QUESTIONS : GERMAN_PLACEMENT_QUESTIONS;
+  const handleSelectScope = (scope: "de" | "zh" | "both") => {
+    setChosenScope(scope);
+    if (scope === "de") {
+      setPlacementTab("de");
+      setFirstSessionLanguage("de");
+    } else if (scope === "zh") {
+      setPlacementTab("zh");
+      setFirstSessionLanguage("zh");
+    }
+    setSaveError(null);
+  };
 
-  const placementCorrectCount = activePlacementQuestions.filter(
-    (q) => placementAnswers[q.id] === q.correctAnswer
-  ).length;
+  const handleSelectZhFramework = (fw: ChineseFrameworkId) => {
+    setZhFramework(fw);
+    // Reset Chinese level override if no longer in the framework's published levels
+    const options = getPublishedLevelOptions("zh", fw);
+    if (!options.some((opt) => opt.id === declaredLevels.zh || opt.levelCode === declaredLevels.zh)) {
+      setDeclaredLevels((prev) => ({ ...prev, zh: "zero" }));
+    }
+    setManualLevelOverrides((prev) => {
+      const next = { ...prev };
+      delete next.zh;
+      return next;
+    });
+    if (fw === "tocfl") {
+      setChineseScript("traditional");
+    }
+  };
 
-  const isRecommendedIntermediate =
-    currentLevel === "intermediate" || placementCorrectCount === 3;
-  const isRecommendedElementary =
-    !isRecommendedIntermediate && (currentLevel === "elementary" || placementCorrectCount === 2);
+  const handleSelectDeclaredLevel = (lang: LanguageCode, levelId: string) => {
+    setDeclaredLevels((prev) => ({ ...prev, [lang]: levelId }));
+    setManualLevelOverrides((prev) => {
+      const next = { ...prev };
+      delete next[lang];
+      return next;
+    });
+    if (levelId === "zero") {
+      setPlacementSkipped((prev) => ({ ...prev, [lang]: false }));
+    }
+  };
 
-  const recommendedDeLevel = isRecommendedIntermediate ? "A2" : "A1";
-  const recommendedZhLevel = isRecommendedIntermediate ? "HSK 2" : "HSK 1";
+  const handleSelectPlacementAnswer = (lang: LanguageCode, questionId: string, option: string) => {
+    setPlacementAnswers((prev) => ({
+      ...prev,
+      [lang]: { ...prev[lang], [questionId]: option },
+    }));
+    setManualLevelOverrides((prev) => {
+      const next = { ...prev };
+      delete next[lang];
+      return next;
+    });
+  };
 
-  const recommendedCourseBadge =
-    chosenLanguage === "zh"
-      ? isRecommendedIntermediate
-        ? "Hán Ngữ HSK 2 (Sơ Trung Cấp)"
-        : isRecommendedElementary
-          ? "Hán Ngữ HSK 1 (Tăng Tốc)"
-          : "Hán Ngữ HSK 1 (Nhập Môn)"
-      : isRecommendedIntermediate
-        ? "Tiếng Đức A2 (Giao Tiếp Đời Sống)"
-        : isRecommendedElementary
-          ? "Tiếng Đức A1.2 (Đời Sống & Mua Sắm)"
-          : "Tiếng Đức A1.1 (Nhập Môn Từ Số 0)";
-
-  const recommendedFirstLessonHref =
-    chosenLanguage === "zh"
-      ? isRecommendedIntermediate
-        ? "/lessons/lesson_zh_restaurant"
-        : isRecommendedElementary
-          ? "/lessons/lesson_zh_family"
-          : "/lessons/lesson_zh_pinyin"
-      : isRecommendedIntermediate
-        ? "/lessons/lesson_de_wohnen"
-        : isRecommendedElementary
-          ? "/lessons/lesson_de_essen"
-          : "/lessons/lesson_de_hello";
-
-  const handleFinish = async (destinationHref = "/dashboard") => {
+  const handleFinish = async (destinationMode: "guided" | "dashboard" = "guided") => {
     setIsSaving(true);
     setSaveError(null);
 
-    const enrollments = [];
-    const enrollmentsPayload: Array<{
-      languageCode: "de" | "zh";
-      targetFramework: string;
-      targetLevel: string;
-      learningGoal: string;
-    }> = [];
-
-    if (chosenLanguage === "de" || chosenLanguage === "both") {
-      enrollments.push({
-        id: "enr_de",
+    const nowIso = new Date().toISOString();
+    const enrollments = selectedLanguages.map((lang) => {
+      const confirmedCurrent = getConfirmedCurrentLevel(lang);
+      const confirmedTarget = getConfirmedTargetLevel(lang);
+      const goalLabel = getGoalTitleVi(lang, goals[lang]);
+      return {
+        id: `enr_${lang}`,
         userId: user?.id || "demo_student",
-        languageCode: "de" as const,
-        targetFramework: "cefr",
-        targetLevel: recommendedDeLevel,
-        learningGoal,
+        languageCode: lang,
+        targetFramework: frameworksByLang[lang],
+        targetLevel: confirmedTarget,
+        learningGoal: goalLabel,
         isActive: true,
-        createdAt: new Date().toISOString(),
-      });
-      enrollmentsPayload.push({
-        languageCode: "de",
-        targetFramework: "cefr",
-        targetLevel: recommendedDeLevel,
-        learningGoal,
-      });
-    }
-    if (chosenLanguage === "zh" || chosenLanguage === "both") {
-      enrollments.push({
-        id: "enr_zh",
-        userId: user?.id || "demo_student",
-        languageCode: "zh" as const,
-        targetFramework: "hsk_legacy",
-        targetLevel: recommendedZhLevel,
-        learningGoal,
-        isActive: true,
-        createdAt: new Date().toISOString(),
-      });
-      enrollmentsPayload.push({
-        languageCode: "zh",
-        targetFramework: "hsk_legacy",
-        targetLevel: recommendedZhLevel,
-        learningGoal,
-      });
-    }
+        createdAt: nowIso,
+        _currentLevel: confirmedCurrent,
+      };
+    });
 
-    const primaryLang = chosenLanguage === "zh" ? "zh" : "de";
+    const enrollmentsPayload = enrollments.map((e) => ({
+      languageCode: e.languageCode,
+      targetFramework: e.targetFramework,
+      targetLevel: e.targetLevel,
+      learningGoal: e.learningGoal,
+    }));
+
+    const primaryLang = effectiveStartLanguage;
     const primaryPayload =
       enrollmentsPayload.find((e) => e.languageCode === primaryLang) ?? enrollmentsPayload[0];
 
-    setEnrollments(enrollments);
-    setActiveLanguage(primaryLang);
-
     if (user && studentDataReadiness.durablePersistence) {
       try {
-        const res = await browserLearningClient.updateUserProfile({
+        const profileRes = await browserLearningClient.updateUserProfile({
           fullName: user.fullName || `Học viên ${siteConfig.name}`,
-          preferredChineseScript: user.preferredChineseScript || "simplified",
+          preferredChineseScript: chineseScript,
           timezone: user.timezone || "Asia/Ho_Chi_Minh",
           activeEnrollment: primaryPayload,
           enrollments: enrollmentsPayload,
-          dailyGoalMinutes: DEFAULT_DAILY_GOAL_MINUTES,
+          dailyGoalMinutes: dailyMinutes,
         });
-        if (Array.isArray(res.enrollments) && res.enrollments.length > 0) {
-          setEnrollments(res.enrollments as typeof enrollments);
+
+        // Persist each language's confirmed current_level, target_level, framework, and purpose independently
+        await Promise.all(
+          selectedLanguages.map((lang) =>
+            browserLearningClient.saveStudyPlan({
+              languageCode: lang,
+              targetFramework: frameworksByLang[lang],
+              currentLevel: getConfirmedCurrentLevel(lang),
+              targetLevel: getConfirmedTargetLevel(lang),
+              dailyMinutes,
+              learningPurpose: mapGoalIdToStudyPurpose(lang, goals[lang]),
+            })
+          )
+        );
+
+        if (Array.isArray(profileRes.enrollments) && profileRes.enrollments.length > 0) {
+          setEnrollments(
+            profileRes.enrollments as Array<{
+              id: string;
+              userId: string;
+              languageCode: LanguageCode;
+              targetFramework: string;
+              targetLevel: string;
+              learningGoal?: string;
+              isActive: boolean;
+              createdAt: string;
+            }>
+          );
+        } else {
+          setEnrollments(enrollments);
         }
+        setUser({ ...user, preferredChineseScript: chineseScript });
       } catch (err) {
         setIsSaving(false);
         setSaveError(
           err instanceof Error
-            ? `Chưa lưu được lộ trình lên máy chủ: ${err.message}. Vui lòng thử lại.`
-            : "Chưa lưu được lộ trình lên máy chủ. Vui lòng kiểm tra kết nối và thử lại."
+            ? `Chưa lưu được lộ trình lên máy chủ: ${err.message}. Thông tin bạn chọn vẫn được giữ nguyên, hãy thử lại.`
+            : "Chưa lưu được lộ trình lên máy chủ. Thông tin bạn chọn vẫn được giữ nguyên, vui lòng thử lại."
         );
         return;
       }
+    } else {
+      setEnrollments(enrollments);
+      if (user) {
+        setUser({ ...user, preferredChineseScript: chineseScript });
+      }
     }
 
+    setActiveLanguage(primaryLang);
     setIsSaving(false);
-    router.push(destinationHref);
+
+    const targetHref =
+      destinationMode === "guided" ? `/learning-loop?lang=${primaryLang}` : "/dashboard";
+    router.push(targetHref);
   };
 
   return (
-    <div className="flex min-h-[calc(100vh-8rem)] items-center justify-center px-4 py-8 bg-slate-50">
-      <Card className="w-full max-w-2xl border-slate-200 shadow-md">
-        <CardHeader>
-          <div className="flex items-center justify-between text-xs text-slate-500 mb-2">
-            <h1 className="text-xs font-semibold text-slate-700">Thiết lập lộ trình học cá nhân hóa</h1>
-            <span className="font-semibold text-primary">
+    <div className="flex min-h-[calc(100vh-8rem)] items-center justify-center px-4 py-6 sm:py-8 bg-background">
+      <Card className="w-full max-w-3xl border-border bg-card shadow-sm rounded-3xl">
+        <CardHeader className="space-y-3 pb-4 border-b border-border/70">
+          <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div className="flex items-center gap-2">
+              <Compass className="h-4 w-4 text-primary" aria-hidden="true" />
+              <h1 className="font-bold text-foreground">
+                Thiết lập lộ trình cá nhân hóa · {siteConfig.name} 2.0
+              </h1>
+            </div>
+            <span className="font-bold text-primary">
               Bước {step} / {totalSteps}
             </span>
           </div>
+
           <Progress value={progressPercent} className="h-1.5" />
+
+          <div
+            className="grid grid-cols-5 gap-1.5"
+            role="tablist"
+            aria-label="Các bước thiết lập lộ trình"
+          >
+            {STEP_LABELS.map((label, idx) => {
+              const stepNum = idx + 1;
+              const isActive = step === stepNum;
+              const isVisited = step > stepNum;
+              return (
+                <button
+                  key={label}
+                  type="button"
+                  role="tab"
+                  aria-selected={isActive}
+                  onClick={() => setStep(stepNum)}
+                  className={`rounded-xl px-2 py-1.5 text-[11px] font-semibold truncate transition-colors ${
+                    isActive
+                      ? "bg-primary text-primary-foreground"
+                      : isVisited
+                        ? "bg-accent text-primary"
+                        : "bg-muted/70 text-muted-foreground hover:text-foreground"
+                  }`}
+                >
+                  {label}
+                </button>
+              );
+            })}
+          </div>
         </CardHeader>
 
-        <CardContent className="pt-4">
-          {/* STEP 1: CHOOSE LANGUAGE */}
+        <CardContent className="pt-6 pb-6">
+          {/* ============================================================== */}
+          {/* STEP 1: CHOOSE LANGUAGE (+ CHINESE FRAMEWORK & SCRIPT)         */}
+          {/* ============================================================== */}
           {step === 1 && (
-            <div className="space-y-6">
-              <div className="text-center">
-                <h2 className="text-2xl font-bold text-slate-900">
+            <div className="space-y-6" data-testid="onboarding-step-1">
+              <div className="text-center space-y-1">
+                <h2 className="text-xl sm:text-2xl font-extrabold text-foreground">
                   Bạn muốn học ngôn ngữ nào?
                 </h2>
-                <p className="text-xs text-slate-500 mt-1">
-                  Bạn có thể thay đổi hoặc học song song cả hai ngôn ngữ bất cứ lúc nào.
+                <p className="text-xs text-muted-foreground">
+                  Tiếng Đức và Tiếng Trung có hồ sơ trình độ, mục tiêu và tiến độ tách biệt hoàn toàn.
                 </p>
               </div>
 
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
                 <button
                   type="button"
-                  onClick={() => {
-                    setChosenLanguage("de");
-                    setPlacementAnswers({});
-                  }}
-                  className={`rounded-xl border-2 p-5 text-left transition-all ${
-                    chosenLanguage === "de"
-                      ? "border-amber-500 bg-amber-50/50 shadow-sm"
-                      : "border-slate-200 hover:border-slate-300 bg-white"
+                  data-testid="onboarding-lang-de"
+                  onClick={() => handleSelectScope("de")}
+                  className={`rounded-2xl border-2 p-4 sm:p-5 text-left transition-all ${
+                    chosenScope === "de"
+                      ? "border-primary bg-accent/60 shadow-xs"
+                      : "border-border bg-card hover:border-primary/40"
                   }`}
                 >
-                  <span className="text-3xl">🇩🇪</span>
-                  <h3 className="font-bold text-slate-900 mt-2 text-sm">Tiếng Đức</h3>
-                  <p className="text-xs text-slate-500 mt-1">
-                    CEFR A1 – C2. Goethe, telc, du học nghề Đức.
+                  <span className="text-3xl" aria-hidden="true">🇩🇪</span>
+                  <h3 className="font-bold text-foreground mt-2 text-sm">Tiếng Đức</h3>
+                  <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
+                    CEFR A1–B2 · Goethe, telc, ÖSD &amp; du học nghề Ausbildung.
                   </p>
                 </button>
 
                 <button
                   type="button"
-                  onClick={() => {
-                    setChosenLanguage("zh");
-                    setPlacementAnswers({});
-                  }}
-                  className={`rounded-xl border-2 p-5 text-left transition-all ${
-                    chosenLanguage === "zh"
-                      ? "border-red-500 bg-red-50/50 shadow-sm"
-                      : "border-slate-200 hover:border-slate-300 bg-white"
+                  data-testid="onboarding-lang-zh"
+                  onClick={() => handleSelectScope("zh")}
+                  className={`rounded-2xl border-2 p-4 sm:p-5 text-left transition-all ${
+                    chosenScope === "zh"
+                      ? "border-primary bg-accent/60 shadow-xs"
+                      : "border-border bg-card hover:border-primary/40"
                   }`}
                 >
-                  <span className="text-3xl">🇨🇳</span>
-                  <h3 className="font-bold text-slate-900 mt-2 text-sm">Tiếng Trung</h3>
-                  <p className="text-xs text-slate-500 mt-1">
-                    HSK truyền thống 2.0 và TOCFL Đài Loan (Giản & Phồn thể).
+                  <span className="text-3xl" aria-hidden="true">🇨🇳</span>
+                  <h3 className="font-bold text-foreground mt-2 text-sm">Tiếng Trung</h3>
+                  <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
+                    HSK 2.0, HSK 3.0 &amp; TOCFL Đài Loan · Giản thể hoặc Phồn thể.
                   </p>
                 </button>
 
                 <button
                   type="button"
-                  onClick={() => {
-                    setChosenLanguage("both");
-                    setPlacementAnswers({});
-                  }}
-                  className={`rounded-xl border-2 p-5 text-left transition-all ${
-                    chosenLanguage === "both"
-                      ? "border-primary bg-indigo-50/50 shadow-sm"
-                      : "border-slate-200 hover:border-slate-300 bg-white"
+                  data-testid="onboarding-lang-both"
+                  onClick={() => handleSelectScope("both")}
+                  className={`rounded-2xl border-2 p-4 sm:p-5 text-left transition-all ${
+                    chosenScope === "both"
+                      ? "border-primary bg-accent/60 shadow-xs"
+                      : "border-border bg-card hover:border-primary/40"
                   }`}
                 >
-                  <div className="flex gap-1 text-2xl">
-                    <span>🇩🇪</span>
-                    <span>🇨🇳</span>
-                  </div>
-                  <h3 className="font-bold text-slate-900 mt-2 text-sm">Học Cả Hai</h3>
-                  <p className="text-xs text-slate-500 mt-1">
-                    Học song song tiếng Đức và tiếng Trung linh hoạt.
+                  <span className="text-3xl" aria-hidden="true">🇩🇪🇨🇳</span>
+                  <h3 className="font-bold text-foreground mt-2 text-sm">Học cả hai</h3>
+                  <p className="text-xs text-muted-foreground mt-1 leading-relaxed">
+                    2 hồ sơ trình độ &amp; mục tiêu độc lập · Luân phiên 20 phút/ngày.
                   </p>
                 </button>
               </div>
-            </div>
-          )}
 
-          {/* STEP 2: CHOOSE OBJECTIVE */}
-          {step === 2 && (
-            <div className="space-y-6">
-              <div className="text-center">
-                <h2 className="text-2xl font-bold text-slate-900">
-                  Mục tiêu chính của bạn là gì?
-                </h2>
-                <p className="text-xs text-slate-500 mt-1">
-                  Hệ thống sẽ tối ưu hóa bài tập và từ vựng phù hợp với mục tiêu này.
-                </p>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {[
-                  {
-                    id: "study_abroad",
-                    icon: PlaneTakeoff,
-                    title: "Du học & Định cư",
-                    desc: "Chuẩn bị hồ sơ du học Đức hoặc Đài Loan / Trung Quốc.",
-                  },
-                  {
-                    id: "exam_prep",
-                    icon: Award,
-                    title: "Luyện thi chứng chỉ",
-                    desc: "Thi đỗ Goethe A1/B1, telc, HSK 1-4 hoặc TOCFL.",
-                  },
-                  {
-                    id: "work",
-                    icon: Briefcase,
-                    title: "Công việc & Thương mại",
-                    desc: "Giao tiếp với đối tác, làm việc tại công ty đa quốc gia.",
-                  },
-                  {
-                    id: "general",
-                    icon: BookOpen,
-                    title: "Giao tiếp đời sống",
-                    desc: "Xem phim, đọc sách, sở thích cá nhân và du lịch.",
-                  },
-                ].map((item) => {
-                  const Icon = item.icon;
-                  const isSelected = learningGoal === item.id;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => setLearningGoal(item.id)}
-                      className={`flex items-start gap-3 rounded-xl border-2 p-4 text-left transition-all ${
-                        isSelected
-                          ? "border-primary bg-indigo-50/40 shadow-sm"
-                          : "border-slate-200 hover:border-slate-300 bg-white"
-                      }`}
-                    >
-                      <div
-                        className={`p-2 rounded-lg ${
-                          isSelected ? "bg-primary text-white" : "bg-slate-100 text-slate-600"
-                        }`}
-                      >
-                        <Icon className="h-5 w-5" />
-                      </div>
-                      <div>
-                        <h4 className="font-bold text-xs text-slate-900">{item.title}</h4>
-                        <p className="text-[11px] text-slate-500 mt-0.5">{item.desc}</p>
-                      </div>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          )}
-
-          {/* STEP 3: STARTING PROFICIENCY */}
-          {step === 3 && (
-            <div className="space-y-6">
-              <div className="text-center">
-                <h2 className="text-2xl font-bold text-slate-900">
-                  Trình độ hiện tại của bạn?
-                </h2>
-                <p className="text-xs text-slate-500 mt-1">
-                  Ở bước tiếp theo, hệ thống sẽ cho bạn làm 3 câu kiểm tra xếp lớp nhanh để xác nhận.
-                </p>
-              </div>
-
-              <div className="space-y-3">
-                {[
-                  {
-                    id: "beginner",
-                    title: "Người mới bắt đầu (Chưa biết gì)",
-                    desc: "Bắt đầu từ bảng chữ cái, phát âm Pinyin hoặc giống danh từ der/die/das.",
-                  },
-                  {
-                    id: "elementary",
-                    title: "Đã có kiến thức nền tảng cơ bản (A1 / HSK 1)",
-                    desc: "Đã biết chào hỏi, số đếm và một số cấu trúc câu đơn giản.",
-                  },
-                  {
-                    id: "intermediate",
-                    title: "Đã có trình độ sơ trung cấp (A2/B1 hoặc HSK 2/3)",
-                    desc: "Muốn học tiếp ngữ pháp nâng cao và giải đề thi thử 4 kỹ năng.",
-                  },
-                ].map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => setCurrentLevel(item.id)}
-                    className={`w-full rounded-xl border-2 p-4 text-left transition-all flex items-center justify-between ${
-                      currentLevel === item.id
-                        ? "border-primary bg-indigo-50/40 shadow-sm"
-                        : "border-slate-200 hover:border-slate-300 bg-white"
-                    }`}
-                  >
-                    <div>
-                      <h4 className="font-bold text-xs text-slate-900">{item.title}</h4>
-                      <p className="text-[11px] text-slate-500 mt-0.5">{item.desc}</p>
+              {hasChinese && (
+                <div
+                  className="rounded-2xl border border-border bg-muted/40 p-4 space-y-4"
+                  data-testid="onboarding-chinese-options"
+                >
+                  <div className="space-y-2">
+                    <div className="text-xs font-bold text-foreground">
+                      Chọn khung chương trình Tiếng Trung
                     </div>
-                    {currentLevel === item.id && (
-                      <CheckCircle2 className="h-5 w-5 text-primary shrink-0 ml-2" />
-                    )}
-                  </button>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* STEP 4: 3-QUESTION ADAPTIVE PLACEMENT TEST */}
-          {step === 4 && (
-            <div className="space-y-5">
-              <div className="text-center">
-                <Badge variant="secondary" className="mb-2">
-                  Kiểm tra xếp lớp nhanh (3 câu • Đúng {placementCorrectCount}/3)
-                </Badge>
-                <h2 className="text-xl font-bold text-slate-900">
-                  {chosenLanguage === "zh"
-                    ? "Đánh giá nhanh năng lực Tiếng Trung (HSK 1 – HSK 3)"
-                    : "Đánh giá nhanh năng lực Tiếng Đức (CEFR A1 – A2)"}
-                </h2>
-                <p className="text-xs text-slate-500 mt-1">
-                  Hãy chọn đáp án bạn cho là đúng nhất để hệ thống gợi ý bài học khởi đầu sát trình độ.
-                </p>
-              </div>
-
-              <div className="space-y-4">
-                {activePlacementQuestions.map((q) => {
-                  const selected = placementAnswers[q.id];
-                  const isAnswered = Boolean(selected);
-                  return (
-                    <div
-                      key={q.id}
-                      className="rounded-xl border border-slate-200 bg-slate-50/60 p-4 space-y-2.5"
-                    >
-                      <div className="flex items-center justify-between">
-                        <Badge variant="outline" className="text-[10px]">
-                          Mức {q.levelTag}
-                        </Badge>
-                        {isAnswered && (
-                          <span
-                            className={`text-[11px] font-bold ${
-                              selected === q.correctAnswer ? "text-emerald-700" : "text-amber-700"
+                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                      {CHINESE_FRAMEWORK_OPTIONS.map((fw) => {
+                        const active = zhFramework === fw.id;
+                        return (
+                          <button
+                            key={fw.id}
+                            type="button"
+                            data-testid={`onboarding-zh-fw-${fw.id}`}
+                            onClick={() => handleSelectZhFramework(fw.id as ChineseFrameworkId)}
+                            className={`rounded-xl border p-3 text-left transition-all ${
+                              active
+                                ? "border-primary bg-accent/70"
+                                : "border-border bg-card hover:border-primary/40"
                             }`}
                           >
-                            {selected === q.correctAnswer ? "✓ Chính xác" : "Gợi ý ôn tập"}
-                          </span>
-                        )}
+                            <div className="text-xs font-bold text-foreground">{fw.nameVi}</div>
+                            <div className="text-[11px] font-semibold text-primary mt-0.5">
+                              {fw.badgeVi}
+                            </div>
+                            <p className="text-[11px] text-muted-foreground mt-1 leading-snug">
+                              {fw.descriptionVi}
+                            </p>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-border/70">
+                    <div>
+                      <div className="text-xs font-bold text-foreground">Kiểu chữ Hán ưu tiên</div>
+                      <p className="text-[11px] text-muted-foreground">
+                        Bạn có thể đổi lại bất cứ lúc nào trong bài học &amp; từ vựng.
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        data-testid="onboarding-script-simplified"
+                        onClick={() => setChineseScript("simplified")}
+                        className={`rounded-xl border px-3 py-1.5 text-xs font-bold transition-colors ${
+                          chineseScript === "simplified"
+                            ? "border-primary bg-primary text-primary-foreground"
+                            : "border-border bg-card text-foreground"
+                        }`}
+                      >
+                        Giản thể (简体)
+                      </button>
+                      <button
+                        type="button"
+                        data-testid="onboarding-script-traditional"
+                        onClick={() => setChineseScript("traditional")}
+                        className={`rounded-xl border px-3 py-1.5 text-xs font-bold transition-colors ${
+                          chineseScript === "traditional"
+                            ? "border-primary bg-primary text-primary-foreground"
+                            : "border-border bg-card text-foreground"
+                        }`}
+                      >
+                        Phồn thể (繁體)
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
+
+          {/* ============================================================== */}
+          {/* STEP 2: INDEPENDENT GOALS PER LANGUAGE                         */}
+          {/* ============================================================== */}
+          {step === 2 && (
+            <div className="space-y-6" data-testid="onboarding-step-2">
+              <div className="text-center space-y-1">
+                <h2 className="text-xl sm:text-2xl font-extrabold text-foreground">
+                  Mục tiêu học tập của bạn là gì?
+                </h2>
+                <p className="text-xs text-muted-foreground">
+                  {chosenScope === "both"
+                    ? "Chọn mục tiêu riêng cho Tiếng Đức và Tiếng Trung — không cần giống nhau."
+                    : "Hệ thống sẽ kết nối bài học, luyện tập và kiểm tra theo đúng mục tiêu bạn chọn."}
+                </p>
+              </div>
+
+              <div
+                className={`grid grid-cols-1 ${
+                  hasGerman && hasChinese ? "md:grid-cols-2" : ""
+                } gap-4`}
+              >
+                {hasGerman && (
+                  <div className="rounded-2xl border border-border bg-muted/30 p-4 space-y-3">
+                    <div className="flex items-center justify-between">
+                      <Badge variant="german" className="text-xs font-bold">
+                        🇩🇪 Mục tiêu Tiếng Đức
+                      </Badge>
+                      <span className="text-[11px] text-muted-foreground">CEFR</span>
+                    </div>
+                    <div className="space-y-2">
+                      {GERMAN_GOAL_OPTIONS.map((goal) => {
+                        const active = goals.de === goal.id;
+                        return (
+                          <button
+                            key={goal.id}
+                            type="button"
+                            data-testid={`onboarding-goal-de-${goal.id}`}
+                            onClick={() => setGoals((prev) => ({ ...prev, de: goal.id }))}
+                            className={`w-full rounded-xl border p-3 text-left transition-all ${
+                              active
+                                ? "border-primary bg-accent/70"
+                                : "border-border bg-card hover:border-primary/40"
+                            }`}
+                          >
+                            <div className="text-xs font-bold text-foreground">{goal.titleVi}</div>
+                            <div className="text-[11px] text-muted-foreground mt-0.5">
+                              {goal.descriptionVi}
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {hasChinese && (
+                  <div className="rounded-2xl border border-border bg-muted/30 p-4 space-y-3">
+                    <div className="flex items-center justify-between">
+                      <Badge variant="chinese" className="text-xs font-bold">
+                        🇨🇳 Mục tiêu Tiếng Trung
+                      </Badge>
+                      <span className="text-[11px] text-muted-foreground uppercase">
+                        {zhFramework === "hsk_legacy"
+                          ? "HSK 2.0"
+                          : zhFramework === "hsk_3_0"
+                            ? "HSK 3.0"
+                            : "TOCFL"}
+                      </span>
+                    </div>
+                    <div className="space-y-2">
+                      {CHINESE_GOAL_OPTIONS.map((goal) => {
+                        const active = goals.zh === goal.id;
+                        return (
+                          <button
+                            key={goal.id}
+                            type="button"
+                            data-testid={`onboarding-goal-zh-${goal.id}`}
+                            onClick={() => setGoals((prev) => ({ ...prev, zh: goal.id }))}
+                            className={`w-full rounded-xl border p-3 text-left transition-all ${
+                              active
+                                ? "border-primary bg-accent/70"
+                                : "border-border bg-card hover:border-primary/40"
+                            }`}
+                          >
+                            <div className="text-xs font-bold text-foreground">{goal.titleVi}</div>
+                            <div className="text-[11px] text-muted-foreground mt-0.5">
+                              {goal.descriptionVi}
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+
+          {/* ============================================================== */}
+          {/* STEP 3: INDEPENDENT CURRENT LEVEL (PUBLISHED CATALOG ONLY)     */}
+          {/* ============================================================== */}
+          {step === 3 && (
+            <div className="space-y-6" data-testid="onboarding-step-3">
+              <div className="text-center space-y-1">
+                <h2 className="text-xl sm:text-2xl font-extrabold text-foreground">
+                  Trình độ hiện tại của bạn
+                </h2>
+                <p className="text-xs text-muted-foreground">
+                  Người mới hoàn toàn sẽ bắt đầu từ Beginner Path; người đã có nền tảng sẽ vào thẳng khóa đúng cấp độ, không bị ép học lại từ đầu.
+                </p>
+              </div>
+
+              <div
+                className={`grid grid-cols-1 ${
+                  hasGerman && hasChinese ? "md:grid-cols-2" : ""
+                } gap-4`}
+              >
+                {selectedLanguages.map((lang) => {
+                  const options = getPublishedLevelOptions(lang, frameworksByLang[lang]);
+                  return (
+                    <div
+                      key={lang}
+                      className="rounded-2xl border border-border bg-muted/30 p-4 space-y-2.5"
+                    >
+                      <div className="flex items-center justify-between pb-1">
+                        <Badge
+                          variant={lang === "de" ? "german" : "chinese"}
+                          className="text-xs font-bold"
+                        >
+                          {lang === "de" ? "🇩🇪 Trình độ Tiếng Đức" : "🇨🇳 Trình độ Tiếng Trung"}
+                        </Badge>
+                        <span className="text-[11px] text-muted-foreground">
+                          Cấp độ đã phát hành
+                        </span>
                       </div>
-                      <p className="text-xs font-bold text-slate-900">{q.prompt}</p>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                        {q.options.map((opt) => {
-                          const isSelected = selected === opt;
-                          const isCorrect = opt === q.correctAnswer;
-                          let style = "border-slate-200 bg-white hover:bg-slate-50 text-slate-800";
-                          if (isAnswered) {
-                            if (isSelected && isCorrect) {
-                              style =
-                                "border-emerald-500 bg-emerald-50 text-emerald-950 font-bold ring-1 ring-emerald-500";
-                            } else if (isSelected && !isCorrect) {
-                              style = "border-rose-400 bg-rose-50 text-rose-900 font-semibold";
-                            } else if (isCorrect) {
-                              style = "border-emerald-400 bg-emerald-50/60 text-emerald-900 font-semibold";
-                            }
-                          }
+
+                      <div className="space-y-2">
+                        {options.map((opt) => {
+                          const active = declaredLevels[lang] === opt.id;
                           return (
                             <button
-                              key={opt}
+                              key={opt.id}
                               type="button"
-                              onClick={() =>
-                                setPlacementAnswers((prev) => ({ ...prev, [q.id]: opt }))
-                              }
-                              className={`rounded-lg border p-2.5 text-left text-xs transition-all flex items-center justify-between gap-2 ${style}`}
+                              data-testid={`onboarding-level-${lang}-${opt.id}`}
+                              onClick={() => handleSelectDeclaredLevel(lang, opt.id)}
+                              className={`w-full rounded-xl border p-3 text-left transition-all ${
+                                active
+                                  ? "border-primary bg-accent/70"
+                                  : "border-border bg-card hover:border-primary/40"
+                              }`}
                             >
-                              <span>{opt}</span>
-                              {isAnswered && isSelected && isCorrect && (
-                                <Check className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
-                              )}
-                              {isAnswered && isSelected && !isCorrect && (
-                                <X className="h-3.5 w-3.5 text-rose-600 shrink-0" />
-                              )}
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="text-xs font-bold text-foreground">
+                                  {opt.labelVi}
+                                </span>
+                                {opt.isProTrack && (
+                                  <Badge variant="secondary" className="text-[10px]">
+                                    Pro
+                                  </Badge>
+                                )}
+                              </div>
+                              <p className="text-[11px] text-muted-foreground mt-0.5 leading-snug">
+                                {opt.descriptionVi}
+                              </p>
                             </button>
                           );
                         })}
                       </div>
-                      {isAnswered && (
-                        <p className="text-[11px] text-slate-600 bg-white rounded-lg p-2 border border-slate-100">
-                          💡 {q.explanationVi}
-                        </p>
-                      )}
                     </div>
                   );
                 })}
@@ -548,90 +679,460 @@ export default function OnboardingPage() {
             </div>
           )}
 
-          {/* STEP 5: FINAL SUMMARY & GENERATED PATH */}
-          {step === 5 && (
-            <div className="space-y-6 text-center">
-              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-600 mb-2">
-                <Sparkles className="h-8 w-8" />
-              </div>
-              <h2 className="text-2xl font-bold text-slate-900">
-                Lộ Trình Của Bạn Đã Sẵn Sàng!
-              </h2>
-              <p className="text-xs text-slate-600 max-w-md mx-auto">
-                Dựa trên mục tiêu và kết quả bài kiểm tra xếp lớp ({placementCorrectCount}/3 câu đúng),{" "}
-                {user?.fullName || "bạn"} được gợi ý lộ trình:
-              </p>
-
-              <div className="rounded-2xl border border-primary/20 bg-indigo-50/50 p-6 max-w-lg mx-auto text-left space-y-3.5">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-xs font-semibold text-slate-500">Lộ trình khởi đầu:</span>
-                  {chosenLanguage === "both" ? (
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      <Badge variant="german" className="text-xs">
-                        🇩🇪 Đức {recommendedDeLevel}
-                      </Badge>
-                      <Badge variant="chinese" className="text-xs">
-                        🇨🇳 Trung {recommendedZhLevel}
-                      </Badge>
-                    </div>
-                  ) : (
-                    <Badge variant="default" className="text-xs">
-                      {recommendedCourseBadge}
-                    </Badge>
-                  )}
-                </div>
-
-                <div className="rounded-xl border border-indigo-200/80 bg-white p-3.5 space-y-1.5 text-xs">
-                  <div className="flex flex-wrap items-center justify-between gap-1">
-                    <span className="font-bold text-slate-900">
-                      5-Step Learning Loop · {DEFAULT_DAILY_GOAL_MINUTES} phút/ngày · Hybrid
-                    </span>
-                    <Badge variant="secondary" className="text-[10px]">
-                      Mặc định
-                    </Badge>
-                  </div>
-                  <p className="text-[11px] text-slate-600 leading-relaxed">
-                    Mỗi ngày hoàn thành 5 bước gọn: <strong>Học → Nghe → Hiểu → Luyện → Nhớ lại (SRS)</strong>. Bạn luôn có thể chuyển sang học tự do bất cứ lúc nào.
+          {/* ============================================================== */}
+          {/* STEP 4: INDEPENDENT OPTIONAL PLACEMENT (6 QUESTIONS / LANG)    */}
+          {/* ============================================================== */}
+          {step === 4 && (
+            <div className="space-y-5" data-testid="onboarding-step-4">
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div className="space-y-1">
+                  <h2 className="text-lg sm:text-xl font-extrabold text-foreground">
+                    Kiểm tra đầu vào nhanh (Tùy chọn)
+                  </h2>
+                  <p className="text-xs text-muted-foreground">
+                    6 câu/ngôn ngữ chấm hoàn toàn độc lập. Bạn luôn có thể bỏ qua và bắt đầu học ngay.
                   </p>
-                  {chosenLanguage === "both" && (
-                    <p className="text-[11px] text-indigo-900 bg-indigo-50/70 rounded-lg px-2.5 py-1.5 border border-indigo-100">
-                      <strong>Lịch song ngữ ({DEFAULT_DAILY_GOAL_MINUTES} phút tổng/ngày):</strong> T2/T4/T6 Tiếng Đức · T3/T5/T7 Tiếng Trung · Chủ nhật tự chọn (không nhân đôi thành 40 phút; tiến độ 2 ngôn ngữ tách riêng).
-                    </p>
-                  )}
                 </div>
 
-                <div className="space-y-1.5 text-xs text-slate-700">
-                  <p>✓ 12 bước nhập môn từ Số 0 &amp; giáo trình tương tác theo cấp độ</p>
-                  <p>✓ Kho từ vựng chuẩn hóa tích hợp ôn tập lặp lại ngắt quãng SM-2</p>
-                  <p>✓ Đề thi thử bấm giờ tự động chấm điểm kèm giải thích chi tiết</p>
-                </div>
-
-                {saveError && (
-                  <div className="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-[11px] font-medium text-rose-800">
-                    {saveError}
+                {chosenScope === "both" && (
+                  <div
+                    className="flex items-center gap-1.5 rounded-xl border border-border bg-muted/50 p-1"
+                    role="tablist"
+                    aria-label="Chọn ngôn ngữ kiểm tra đầu vào"
+                  >
+                    {(["de", "zh"] as const).map((lang) => {
+                      const active = effectivePlacementTab === lang;
+                      const res = placementByLang[lang];
+                      return (
+                        <button
+                          key={lang}
+                          type="button"
+                          role="tab"
+                          aria-selected={active}
+                          data-testid={`onboarding-placement-tab-${lang}`}
+                          onClick={() => setPlacementTab(lang)}
+                          className={`rounded-lg px-3 py-1.5 text-xs font-bold transition-colors ${
+                            active
+                              ? "bg-primary text-primary-foreground"
+                              : "text-muted-foreground hover:text-foreground"
+                          }`}
+                        >
+                          {lang === "de" ? "🇩🇪 Tiếng Đức" : "🇨🇳 Tiếng Trung"}
+                          {res.mode === "zero_beginner"
+                            ? " (Số 0)"
+                            : res.mode === "skipped"
+                              ? " (Bỏ qua)"
+                              : res.answeredCount > 0
+                                ? ` (${res.answeredCount}/${res.totalQuestions})`
+                                : ""}
+                        </button>
+                      );
+                    })}
                   </div>
                 )}
+              </div>
 
-                <div className="pt-2 border-t border-indigo-100">
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    disabled={isSaving}
-                    onClick={() => void handleFinish(recommendedFirstLessonHref)}
-                    className="w-full text-xs font-bold border-primary text-primary hover:bg-primary/5"
-                  >
-                    Học ngay bài đầu tiên được gợi ý →
-                  </Button>
+              {(() => {
+                const lang = effectivePlacementTab;
+                const res = placementByLang[lang];
+                const questions = getPlacementQuestions(lang);
+                const langLabel = lang === "de" ? "Tiếng Đức" : "Tiếng Trung";
+
+                if (res.mode === "zero_beginner") {
+                  return (
+                    <div
+                      className="rounded-2xl border border-primary/25 bg-accent/50 p-6 text-center space-y-3"
+                      data-testid={`onboarding-placement-zero-${lang}`}
+                    >
+                      <CheckCircle2 className="h-8 w-8 text-primary mx-auto" aria-hidden="true" />
+                      <div className="text-sm font-bold text-foreground">
+                        Miễn kiểm tra đầu vào cho {langLabel} (Bắt đầu từ Số 0)
+                      </div>
+                      <p className="text-xs text-muted-foreground max-w-md mx-auto">
+                        Hệ thống sẽ đưa bạn vào thẳng <strong>Lộ trình Nhập môn 12 bước</strong> để học chuẩn phát âm và nền tảng trước khi sang khóa chính thức.
+                      </p>
+                      {chosenScope === "both" && (
+                        <p className="text-xs font-semibold text-primary">
+                          Hãy kiểm tra tab {lang === "de" ? "🇨🇳 Tiếng Trung" : "🇩🇪 Tiếng Đức"} phía trên nếu ngôn ngữ còn lại của bạn đã có nền tảng!
+                        </p>
+                      )}
+                    </div>
+                  );
+                }
+
+                if (placementSkipped[lang]) {
+                  return (
+                    <div
+                      className="rounded-2xl border border-border bg-muted/40 p-6 text-center space-y-3"
+                      data-testid={`onboarding-placement-skipped-${lang}`}
+                    >
+                      <div className="text-sm font-bold text-foreground">
+                        Đã bỏ qua bài đánh giá {langLabel}
+                      </div>
+                      <p className="text-xs text-muted-foreground max-w-md mx-auto">
+                        {res.explanationVi}
+                      </p>
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        onClick={() =>
+                          setPlacementSkipped((prev) => ({ ...prev, [lang]: false }))
+                        }
+                        className="text-xs"
+                      >
+                        Làm lại bài đánh giá {langLabel}
+                      </Button>
+                    </div>
+                  );
+                }
+
+                return (
+                  <div className="space-y-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-border bg-muted/40 px-3.5 py-2.5 text-xs">
+                      <span className="font-semibold text-foreground">
+                        Đang đánh giá: {langLabel} · Đã trả lời {res.answeredCount}/{res.totalQuestions} câu
+                      </span>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        data-testid={`onboarding-skip-placement-${lang}`}
+                        onClick={() =>
+                          setPlacementSkipped((prev) => ({ ...prev, [lang]: true }))
+                        }
+                        className="h-7 px-2.5 text-xs font-semibold text-muted-foreground hover:text-foreground gap-1"
+                      >
+                        <SkipForward className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Bỏ qua kiểm tra {langLabel}</span>
+                      </Button>
+                    </div>
+
+                    <div className="space-y-3">
+                      {questions.map((q) => {
+                        const display = getQuestionDisplay(q, chineseScript);
+                        const selected = placementAnswers[lang][q.id];
+                        const isAnswered = Boolean(selected);
+
+                        return (
+                          <div
+                            key={q.id}
+                            className="rounded-2xl border border-border bg-muted/25 p-4 space-y-2.5"
+                          >
+                            <div className="flex items-start justify-between gap-2">
+                              <p className="text-xs sm:text-sm font-bold text-foreground">
+                                {display.promptVi}
+                              </p>
+                              <Badge variant="outline" className="text-[10px] shrink-0">
+                                {q.levelTag}
+                              </Badge>
+                            </div>
+
+                            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                              {display.options.map((opt) => {
+                                const isSelected = selected === opt;
+                                const isCorrect = opt === display.correctAnswer;
+                                let style =
+                                  "border-border bg-card text-foreground hover:border-primary/40";
+                                if (isAnswered && isCorrect) {
+                                  style = "border-emerald-500 bg-emerald-50/90 text-emerald-950 font-semibold dark:bg-emerald-950/40 dark:text-emerald-100";
+                                } else if (isAnswered && isSelected && !isCorrect) {
+                                  style = "border-rose-400 bg-rose-50/90 text-rose-950 dark:bg-rose-950/40 dark:text-rose-100";
+                                }
+
+                                return (
+                                  <button
+                                    key={opt}
+                                    type="button"
+                                    onClick={() => handleSelectPlacementAnswer(lang, q.id, opt)}
+                                    className={`rounded-xl border p-2.5 text-left text-xs transition-all flex items-center justify-between gap-2 ${style}`}
+                                  >
+                                    <span>{opt}</span>
+                                    {isAnswered && isSelected && isCorrect && (
+                                      <Check className="h-3.5 w-3.5 text-emerald-600 shrink-0" />
+                                    )}
+                                    {isAnswered && isSelected && !isCorrect && (
+                                      <X className="h-3.5 w-3.5 text-rose-600 shrink-0" />
+                                    )}
+                                  </button>
+                                );
+                              })}
+                            </div>
+
+                            {isAnswered && (
+                              <p className="text-xs text-muted-foreground bg-card rounded-xl p-2.5 border border-border/70">
+                                💡 {q.explanationVi}
+                              </p>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    {res.answeredCount > 0 && (
+                      <div className="rounded-2xl border border-primary/25 bg-accent/50 p-4 space-y-2 text-xs">
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <span className="font-extrabold text-foreground">
+                            Kết quả đề xuất ({langLabel}): {res.recommendedCurrentLevel}
+                          </span>
+                          <Badge variant="secondary" className="text-[11px]">
+                            {res.confidenceLabelVi}
+                          </Badge>
+                        </div>
+                        <p className="text-muted-foreground">{res.explanationVi}</p>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+                          <div>
+                            <strong className="text-foreground">Đã nắm tốt:</strong>{" "}
+                            <span className="text-muted-foreground">{res.strengthsVi.join(", ")}</span>
+                          </div>
+                          <div>
+                            <strong className="text-foreground">Cần củng cố:</strong>{" "}
+                            <span className="text-muted-foreground">{res.gapsVi.join(", ")}</span>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
+            </div>
+          )}
+
+          {/* ============================================================== */}
+          {/* STEP 5: PERSONALIZED LEARNING PLAN & SINGLE PRIMARY CTA        */}
+          {/* ============================================================== */}
+          {step === 5 && (
+            <div className="space-y-5" data-testid="onboarding-step-5">
+              <div className="text-center space-y-1.5">
+                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-accent text-primary">
+                  <Sparkles className="h-6 w-6" aria-hidden="true" />
                 </div>
+                <h2 className="text-xl sm:text-2xl font-extrabold text-foreground">
+                  Lộ Trình Học Cá Nhân Hóa Đã Sẵn Sàng
+                </h2>
+                <p className="text-xs text-muted-foreground max-w-lg mx-auto">
+                  {user?.fullName || "Bạn"} có thể điều chỉnh lại trình độ khởi đầu bên dưới trước khi lưu và vào ngay phiên Guided Learning đầu tiên.
+                </p>
+              </div>
+
+              {/* Independent Per-Language Plan Cards */}
+              <div
+                className={`grid grid-cols-1 ${
+                  hasGerman && hasChinese ? "md:grid-cols-2" : ""
+                } gap-4`}
+              >
+                {selectedLanguages.map((lang) => {
+                  const res = placementByLang[lang];
+                  const fw = frameworksByLang[lang];
+                  const confirmedCurrent = getConfirmedCurrentLevel(lang);
+                  const confirmedTarget = getConfirmedTargetLevel(lang);
+                  const levelChoices = getPublishedLevelOptions(lang, fw).filter(
+                    (opt) => !opt.isUnsure
+                  );
+                  const courseLabel = describeRecommendedCourse(lang, fw, confirmedCurrent);
+
+                  return (
+                    <div
+                      key={lang}
+                      data-testid={`onboarding-plan-card-${lang}`}
+                      className="rounded-2xl border border-border bg-muted/25 p-4 space-y-3 text-xs"
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <Badge
+                          variant={lang === "de" ? "german" : "chinese"}
+                          className="text-xs font-bold"
+                        >
+                          {lang === "de" ? "🇩🇪 Lộ trình Tiếng Đức" : "🇨🇳 Lộ trình Tiếng Trung"}
+                        </Badge>
+                        <span className="font-semibold text-muted-foreground uppercase">
+                          {fw === "cefr"
+                            ? "CEFR"
+                            : fw === "hsk_legacy"
+                              ? "HSK 2.0"
+                              : fw === "hsk_3_0"
+                                ? "HSK 3.0"
+                                : "TOCFL"}
+                        </span>
+                      </div>
+
+                      <div className="space-y-1.5">
+                        <label
+                          htmlFor={`override-level-${lang}`}
+                          className="block text-[11px] font-semibold text-muted-foreground"
+                        >
+                          Trình độ khởi đầu (có thể chỉnh lại):
+                        </label>
+                        <select
+                          id={`override-level-${lang}`}
+                          data-testid={`onboarding-confirm-level-${lang}`}
+                          value={confirmedCurrent}
+                          onChange={(e) =>
+                            setManualLevelOverrides((prev) => ({
+                              ...prev,
+                              [lang]: e.target.value,
+                            }))
+                          }
+                          className="w-full rounded-xl border border-border bg-card px-3 py-2 text-xs font-bold text-foreground focus:outline-none focus:ring-2 focus:ring-primary/40"
+                        >
+                          {levelChoices.map((opt) => (
+                            <option key={opt.id} value={opt.levelCode}>
+                              {opt.labelVi}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+
+                      <div className="space-y-1 rounded-xl border border-border/70 bg-card p-3">
+                        <div>
+                          <span className="text-muted-foreground">Khóa khởi đầu: </span>
+                          <strong className="text-foreground">{courseLabel}</strong>
+                        </div>
+                        <div>
+                          <span className="text-muted-foreground">Mục tiêu kế tiếp: </span>
+                          <strong className="text-primary">{confirmedTarget}</strong>
+                          <span className="text-muted-foreground">
+                            {" "}
+                            · {getGoalTitleVi(lang, goals[lang])}
+                          </span>
+                        </div>
+                        {lang === "zh" && (
+                          <div>
+                            <span className="text-muted-foreground">Kiểu chữ: </span>
+                            <strong className="text-foreground">
+                              {chineseScript === "traditional" ? "Phồn thể (繁體)" : "Giản thể (简体)"}
+                            </strong>
+                          </div>
+                        )}
+                      </div>
+
+                      <div className="space-y-1 text-[11px] text-muted-foreground">
+                        <div className="flex items-center gap-1.5 text-foreground font-semibold">
+                          <ShieldCheck className="h-3.5 w-3.5 text-primary shrink-0" />
+                          <span>{res.confidenceLabelVi}</span>
+                        </div>
+                        <div>• Đã nắm: {res.strengthsVi.join(", ")}</div>
+                        <div>• Củng cố: {res.gapsVi.join(", ")}</div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {/* Daily Time Goal & Bilingual First-Session Language Choice */}
+              <div className="rounded-2xl border border-border bg-muted/35 p-4 space-y-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="space-y-0.5">
+                    <div className="flex items-center gap-1.5 text-xs font-bold text-foreground">
+                      <Clock className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
+                      <span>Thời lượng học mỗi ngày (chung 1 phiên Guided)</span>
+                    </div>
+                    <p className="text-[11px] text-muted-foreground">
+                      Mặc định 20 phút/ngày (không nhân đôi thành 40 phút khi học song ngữ).
+                    </p>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    {DAILY_MINUTES_OPTIONS.map((mins) => (
+                      <button
+                        key={mins}
+                        type="button"
+                        data-testid={`onboarding-minutes-${mins}`}
+                        onClick={() => setDailyMinutes(mins)}
+                        className={`rounded-xl border px-3 py-1.5 text-xs font-bold transition-colors ${
+                          dailyMinutes === mins
+                            ? "border-primary bg-primary text-primary-foreground"
+                            : "border-border bg-card text-foreground hover:border-primary/40"
+                        }`}
+                      >
+                        {mins} phút
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                {chosenScope === "both" && (
+                  <div
+                    className="pt-3 border-t border-border/70 flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+                    data-testid="onboarding-first-language-picker"
+                  >
+                    <div className="space-y-0.5">
+                      <div className="text-xs font-bold text-foreground">
+                        Chọn ngôn ngữ cho phiên học đầu tiên hôm nay
+                      </div>
+                      <p className="text-[11px] text-muted-foreground">
+                        Lịch luân phiên T2/T4/T6 Đức · T3/T5/T7 Trung · CN tự chọn. Hôm nay bạn muốn mở màn ngôn ngữ nào?
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <button
+                        type="button"
+                        data-testid="onboarding-start-lang-de"
+                        onClick={() => setFirstSessionLanguage("de")}
+                        className={`rounded-xl border px-3 py-1.5 text-xs font-bold transition-colors ${
+                          firstSessionLanguage === "de"
+                            ? "border-primary bg-primary text-primary-foreground"
+                            : "border-border bg-card text-foreground"
+                        }`}
+                      >
+                        🇩🇪 Tiếng Đức
+                      </button>
+                      <button
+                        type="button"
+                        data-testid="onboarding-start-lang-zh"
+                        onClick={() => setFirstSessionLanguage("zh")}
+                        className={`rounded-xl border px-3 py-1.5 text-xs font-bold transition-colors ${
+                          firstSessionLanguage === "zh"
+                            ? "border-primary bg-primary text-primary-foreground"
+                            : "border-border bg-card text-foreground"
+                        }`}
+                      >
+                        🇨🇳 Tiếng Trung
+                      </button>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {saveError && (
+                <div
+                  role="alert"
+                  className="rounded-xl border border-rose-300 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-900"
+                >
+                  {saveError}
+                </div>
+              )}
+
+              {/* SINGLE PRIMARY CTA PER PRD §6 */}
+              <div className="flex flex-col items-center gap-2 pt-1">
+                <Button
+                  type="button"
+                  size="lg"
+                  disabled={isSaving}
+                  data-testid="onboarding-primary-cta"
+                  onClick={() => void handleFinish("guided")}
+                  className="w-full sm:w-auto min-w-[280px] gap-2 text-sm font-extrabold"
+                >
+                  <span>
+                    {isSaving ? "Đang lưu lộ trình..." : "Bắt đầu hành trình học tập"}
+                  </span>
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Button>
+                <button
+                  type="button"
+                  disabled={isSaving}
+                  onClick={() => void handleFinish("dashboard")}
+                  className="text-xs font-semibold text-muted-foreground hover:text-foreground underline-offset-4 hover:underline"
+                >
+                  Lưu lộ trình và về Bàn học trước
+                </button>
               </div>
             </div>
           )}
         </CardContent>
 
-        <CardFooter className="flex justify-between border-t border-slate-100 pt-4">
+        <CardFooter className="flex items-center justify-between border-t border-border/70 pt-4">
           {step > 1 ? (
             <Button
+              type="button"
               variant="outline"
               size="sm"
               onClick={() => setStep(step - 1)}
@@ -646,24 +1147,19 @@ export default function OnboardingPage() {
 
           {step < totalSteps ? (
             <Button
+              type="button"
               size="sm"
+              data-testid="onboarding-next-step"
               onClick={() => setStep(step + 1)}
-              className="gap-1.5 text-xs font-semibold"
+              className="gap-1.5 text-xs font-bold"
             >
               <span>Tiếp tục</span>
               <ArrowRight className="h-3.5 w-3.5" />
             </Button>
           ) : (
-            <Button
-              size="sm"
-              variant="success"
-              disabled={isSaving}
-              onClick={() => void handleFinish("/dashboard")}
-              className="gap-1.5 text-xs font-semibold"
-            >
-              <span>{isSaving ? "Đang thiết lập..." : "Vào bàn học ngay"}</span>
-              <ArrowRight className="h-3.5 w-3.5" />
-            </Button>
+            <span className="text-[11px] text-muted-foreground">
+              Bước cuối · Nhấn nút chính phía trên để bắt đầu
+            </span>
           )}
         </CardFooter>
       </Card>

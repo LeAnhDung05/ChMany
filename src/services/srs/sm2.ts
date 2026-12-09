@@ -99,3 +99,34 @@ export function calculateSM2(
     status,
   };
 }
+
+export function formatSm2IntervalVi(intervalDays: number): string {
+  if (intervalDays <= 1) return "1 ngày";
+  if (intervalDays < 30) return `${intervalDays} ngày`;
+  const months = Math.round(intervalDays / 30);
+  return `${months} tháng`;
+}
+
+/**
+ * Computes exact SM-2 next-review interval previews for all 4 ratings of a card
+ * so UI buttons never display hardcoded approximate intervals (PRD §8 & P1 #5).
+ */
+export function getSM2IntervalPreview(
+  current: {
+    repetitionCount: number;
+    intervalDays: number;
+    easeFactor: number;
+  },
+  now: Date = new Date()
+): Record<ReviewRating, { intervalDays: number; labelVi: string }> {
+  const ratings: ReviewRating[] = ["again", "hard", "good", "easy"];
+  const result = {} as Record<ReviewRating, { intervalDays: number; labelVi: string }>;
+  for (const rating of ratings) {
+    const calc = calculateSM2(current, rating, now);
+    result[rating] = {
+      intervalDays: calc.intervalDays,
+      labelVi: formatSm2IntervalVi(calc.intervalDays),
+    };
+  }
+  return result;
+}

@@ -5,6 +5,7 @@ import type { Course, Lesson, TodayLearningPlanResponse, VocabularyReview } from
 import type { LearningSummaryResponse } from "@/lib/db/browser-learning-client";
 import type { LessonProgressDetail } from "@/lib/db/persistence-errors";
 import {
+  computeBilingualProgressBreakdown,
   computeDashboardStats,
   computeGuidedMissionSummary,
   computeWeeklyActivity,
@@ -527,6 +528,87 @@ describe("ChMany Dashboard 2.0 domain selectors & integrity", () => {
         }
         expect(content, `${file} must not contain placeholder href="#"`).not.toContain('href="#"');
       }
+    });
+
+    it("enforces Decision 2: Dashboard keeps strictly 5 zones and relocates secondary widgets to dedicated pages", () => {
+      const dashboardSrc = fs.readFileSync(
+        path.resolve(process.cwd(), "src/app/(student)/dashboard/page.tsx"),
+        "utf8"
+      );
+      expect(dashboardSrc).toContain("DashboardHeader");
+      expect(dashboardSrc).toContain("TodaysLearningMission");
+      expect(dashboardSrc).toContain("ContinueLearningCard");
+      expect(dashboardSrc).toContain("ReviewCenterCard");
+      expect(dashboardSrc).toContain("LearningOverview");
+
+      // Relocated widgets and collapsible accordion must NOT remain on Dashboard
+      expect(dashboardSrc).not.toContain("QuickLearningModeBar");
+      expect(dashboardSrc).not.toContain("SkillTrainingGrid");
+      expect(dashboardSrc).not.toContain("WeeklyActivityChart");
+      expect(dashboardSrc).not.toContain("DailyChallenges");
+      expect(dashboardSrc).not.toContain("DailyVocabularyCard");
+      expect(dashboardSrc).not.toContain("<details");
+
+      // Verify widgets live in their target pages
+      const practiceSrc = fs.readFileSync(
+        path.resolve(process.cwd(), "src/app/(student)/practice/page.tsx"),
+        "utf8"
+      );
+      expect(practiceSrc).toContain("QuickLearningModeBar");
+      expect(practiceSrc).toContain("SkillTrainingGrid");
+
+      const analyticsSrc = fs.readFileSync(
+        path.resolve(process.cwd(), "src/app/(student)/analytics/page.tsx"),
+        "utf8"
+      );
+      expect(analyticsSrc).toContain("WeeklyActivityChart");
+
+      const gamezoneSrc = fs.readFileSync(
+        path.resolve(process.cwd(), "src/app/(student)/gamezone/page.tsx"),
+        "utf8"
+      );
+      expect(gamezoneSrc).toContain("DailyChallenges");
+
+      const vocabSrc = fs.readFileSync(
+        path.resolve(process.cwd(), "src/app/(student)/vocabulary/page.tsx"),
+        "utf8"
+      );
+      expect(vocabSrc).toContain("DailyVocabularyCard");
+    });
+
+    it("keeps German and Chinese progress strictly isolated in bilingual breakdown", () => {
+      const summary = makeEmptySummary();
+      summary.lessonProgressDetails = [
+        makeProgressDetail({
+          lessonId: "lesson_de_01",
+          lessonSlug: "lesson_de_01",
+          courseId: "course_de_a1",
+          isCompleted: true,
+          status: "completed",
+          completionPercent: 100,
+        }),
+        makeProgressDetail({
+          lessonId: "lesson_de_02",
+          lessonSlug: "lesson_de_02",
+          courseId: "course_de_a1",
+          isCompleted: false,
+          status: "in_progress",
+          completionPercent: 50,
+        }),
+      ];
+
+      const breakdown = computeBilingualProgressBreakdown(summary, {
+        de: new Set(["course_de_a1"]),
+        zh: new Set(["course_zh_hsk1"]),
+      });
+
+      expect(breakdown.de.completedLessons).toBe(1);
+      expect(breakdown.de.inProgressLessons).toBe(1);
+      expect(breakdown.de.hasAnyActivity).toBe(true);
+
+      expect(breakdown.zh.completedLessons).toBe(0);
+      expect(breakdown.zh.inProgressLessons).toBe(0);
+      expect(breakdown.zh.hasAnyActivity).toBe(false);
     });
   });
 });

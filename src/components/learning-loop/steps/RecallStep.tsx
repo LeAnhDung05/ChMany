@@ -1,8 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { LanguageCode, ReviewRating, VocabularyReview } from "@/types";
 import type { GuidedRecallFallbackCard } from "@/lib/learning-loop/step-content-builder";
+import { getSM2IntervalPreview } from "@/services/srs/sm2";
+import { useMistakeNotebookStore } from "@/stores/mistake-notebook-store";
 import { GuidedStepShell } from "../GuidedStepShell";
 import { AudioPronounceButton } from "@/components/ui/audio-pronounce-button";
 import { Button } from "@/components/ui/button";
@@ -33,18 +35,53 @@ export function RecallStep({
   onBack,
 }: RecallStepProps) {
   const isGerman = languageCode === "de";
+  const { mistakes, hydrateFromStorage } = useMistakeNotebookStore();
+
+  useEffect(() => {
+    hydrateFromStorage();
+  }, [hydrateFromStorage]);
+
+  // Prioritize recent missed questions from Practice into fallback Recall cards
+  const prioritizedFallbackCards = useMemo(() => {
+    const recentLangMistakes = mistakes
+      .filter((m) => m.languageCode === languageCode)
+      .slice(0, 2)
+      .map<GuidedRecallFallbackCard>((m) => ({
+        id: `mistake_recall_${m.id}`,
+        promptFront: m.prompt,
+        answerVi: m.correctAnswer,
+        example: m.explanationVi,
+      }));
+    const existingPrompts = new Set(recentLangMistakes.map((c) => c.promptFront.toLowerCase()));
+    const dedupedFallback = fallbackCards.filter(
+      (c) => !existingPrompts.has(c.promptFront.toLowerCase())
+    );
+    return [...recentLangMistakes, ...dedupedFallback];
+  }, [mistakes, languageCode, fallbackCards]);
+
   const hasRealSrs = srsQueue.length > 0;
-  const totalCards = hasRealSrs ? srsQueue.length : fallbackCards.length;
+  const totalCards = hasRealSrs ? srsQueue.length : prioritizedFallbackCards.length;
 
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isFlipped, setIsFlipped] = useState(false);
   const [completedCount, setCompletedCount] = useState(0);
   const [ratingBusy, setRatingBusy] = useState(false);
+  const [ratedVocabIds, setRatedVocabIds] = useState<Set<string>>(new Set());
 
   const isDoneCards = totalCards === 0 || completedCount >= totalCards;
 
   const currentSrs = hasRealSrs ? srsQueue[currentIndex] : undefined;
-  const currentFallback = !hasRealSrs ? fallbackCards[currentIndex] : undefined;
+  const currentFallback = !hasRealSrs ? prioritizedFallbackCards[currentIndex] : undefined;
+  const isMistakeCard = Boolean(currentFallback?.id.startsWith("mistake_recall_"));
+
+  const sm2Intervals = useMemo(() => {
+    if (!currentSrs) return null;
+    return getSM2IntervalPreview({
+      repetitionCount: currentSrs.repetitionCount ?? 0,
+      intervalDays: currentSrs.intervalDays ?? 0,
+      easeFactor: currentSrs.easeFactor ?? 2.5,
+    });
+  }, [currentSrs]);
 
   const frontWord = hasRealSrs
     ? !isGerman && chineseScript === "traditional"
@@ -71,11 +108,17 @@ export function RecallStep({
 
   const handleRateRealSrs = async (rating: ReviewRating) => {
     if (!currentSrs?.vocabularyId || ratingBusy) return;
+    if (ratedVocabIds.has(currentSrs.vocabularyId)) return;
     setRatingBusy(true);
     const ok = await onRateSrs(currentSrs.vocabularyId, rating);
     setRatingBusy(false);
     if (!ok) return;
 
+    setRatedVocabIds((prev) => {
+      const next = new Set(prev);
+      next.add(currentSrs.vocabularyId);
+      return next;
+    });
     const nextDone = completedCount + 1;
     setCompletedCount(nextDone);
     setIsFlipped(false);
@@ -88,7 +131,7 @@ export function RecallStep({
     const nextDone = completedCount + 1;
     setCompletedCount(nextDone);
     setIsFlipped(false);
-    if (currentIndex + 1 < fallbackCards.length) {
+    if (currentIndex + 1 < prioritizedFallbackCards.length) {
       setCurrentIndex(currentIndex + 1);
     }
   };
@@ -139,6 +182,11 @@ export function RecallStep({
                 : "border-slate-200 bg-white cursor-pointer hover:border-primary/40"
             }`}
           >
+            {isMistakeCard && (
+              <Badge variant="outline" className="border-amber-300 bg-amber-50 text-amber-900 text-[11px]">
+                Ưu tiên ôn lại · Câu từng làm sai
+              </Badge>
+            )}
             <div className="flex items-center justify-center gap-2">
               <span
                 className={`text-2xl sm:text-3xl font-extrabold text-slate-900 ${
@@ -190,24 +238,45 @@ export function RecallStep({
 
           {isFlipped && (
             hasRealSrs ? (
-              <div className="grid grid-cols-4 gap-2">
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2" data-testid="recall-sm2-rating-bar">
                 {(
                   [
-                    { rating: "again", label: "Quên", sub: "< 1 ngày", cls: "border-red-200 bg-red-50 text-red-800 hover:bg-red-100" },
-                    { rating: "hard", label: "Khó", sub: "1–2 ngày", cls: "border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100" },
-                    { rating: "good", label: "Nhớ tốt", sub: "3–5 ngày", cls: "border-blue-200 bg-blue-50 text-blue-800 hover:bg-blue-100" },
-                    { rating: "easy", label: "Dễ", sub: "7+ ngày", cls: "border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100" },
+                    {
+                      rating: "again" as const,
+                      label: "Quên",
+                      sub: sm2Intervals?.again.labelVi ?? "1 ngày",
+                      cls: "border-red-200 bg-red-50 text-red-800 hover:bg-red-100",
+                    },
+                    {
+                      rating: "hard" as const,
+                      label: "Khó",
+                      sub: sm2Intervals?.hard.labelVi ?? "1 ngày",
+                      cls: "border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100",
+                    },
+                    {
+                      rating: "good" as const,
+                      label: "Nhớ tốt",
+                      sub: sm2Intervals?.good.labelVi ?? "1 ngày",
+                      cls: "border-blue-200 bg-blue-50 text-blue-800 hover:bg-blue-100",
+                    },
+                    {
+                      rating: "easy" as const,
+                      label: "Dễ",
+                      sub: sm2Intervals?.easy.labelVi ?? "3 ngày",
+                      cls: "border-emerald-200 bg-emerald-50 text-emerald-800 hover:bg-emerald-100",
+                    },
                   ] as const
                 ).map((btn) => (
                   <button
                     key={btn.rating}
                     type="button"
+                    data-testid={`recall-rate-${btn.rating}`}
                     disabled={ratingBusy}
                     onClick={() => void handleRateRealSrs(btn.rating)}
                     className={`rounded-xl border p-2.5 text-center transition-colors ${btn.cls}`}
                   >
                     <div className="text-xs font-bold">{btn.label}</div>
-                    <div className="text-[10px] opacity-80">{btn.sub}</div>
+                    <div className="text-[10px] opacity-80">Ôn sau {btn.sub}</div>
                   </button>
                 ))}
               </div>

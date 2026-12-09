@@ -10,7 +10,8 @@ import {
   computeScopedCatalogCounts,
   extractAvailableLevels,
   filterCourseExplorerItems,
-  findMostRecentActiveCourse,
+  findActiveInProgressCourses,
+  findRecommendedCourseForLanguage,
   type CourseLanguageFilter,
   type CourseProgressFilter,
   type CourseStatusFilter,
@@ -26,7 +27,7 @@ import { CourseGridSkeleton } from "@/components/courses/CourseExplorerSkeleton"
 
 export default function CoursesPage() {
   const searchParams = useSearchParams();
-  const { user, isPro } = useAuthStore();
+  const { user, enrollments, isPro } = useAuthStore();
   const { activeLanguage, setActiveLanguage } = useRouteLanguage();
   const userIsPro = isPro();
 
@@ -112,10 +113,30 @@ export default function CoursesPage() {
     ]
   );
 
-  const mostRecentActiveCourse = useMemo(
-    () => (hasProgressTracking ? findMostRecentActiveCourse(coursesData, selectedLanguage) : null),
+  const activeInProgressCourses = useMemo(
+    () =>
+      hasProgressTracking
+        ? findActiveInProgressCourses(coursesData, selectedLanguage, 2)
+        : [],
     [coursesData, selectedLanguage, hasProgressTracking]
   );
+
+  const recommendedCourseIds = useMemo(() => {
+    const ids = new Set<string>();
+    const langsToCheck: Array<"de" | "zh"> =
+      selectedLanguage === "all" ? ["de", "zh"] : [selectedLanguage];
+
+    for (const lang of langsToCheck) {
+      const enr = enrollments.find((e) => e.languageCode === lang && e.isActive !== false);
+      const rec = findRecommendedCourseForLanguage(coursesData, {
+        languageCode: lang,
+        targetFramework: enr?.targetFramework ?? null,
+        levelHint: enr?.targetLevel ?? null,
+      });
+      if (rec) ids.add(rec.course.id);
+    }
+    return ids;
+  }, [coursesData, selectedLanguage, enrollments]);
 
   const hasActiveFilters =
     selectedFramework !== "all" ||
@@ -166,7 +187,7 @@ export default function CoursesPage() {
           { label: "Khóa học", href: "/courses" },
           { label: "Nhập môn từ số 0", href: "/beginner" },
           { label: "Lộ trình tổng quan", href: "/learn", preserveLang: false },
-          { label: "Học hôm nay (15p)", href: "/learning-loop" },
+          { label: "Học hôm nay (20p)", href: "/learning-loop" },
         ]}
       />
 
@@ -213,9 +234,30 @@ export default function CoursesPage() {
         <PersistenceStatusBanner status={progressStatus} onRetry={() => void retryProgress()} compact />
       )}
 
-      {/* Quick Resume Active Course Banner (Authenticated learners with real in-progress course) */}
-      {!loadingCatalog && mostRecentActiveCourse && (
-        <CourseResumeBanner item={mostRecentActiveCourse} />
+      {/* Active In-Progress Courses Section (Supports up to 2 bilingual tracks per PRD §11) */}
+      {!loadingCatalog && activeInProgressCourses.length > 0 && (
+        <section
+          aria-label="Khóa học đang học"
+          data-testid="courses-active-section"
+          className="space-y-3"
+        >
+          <div className="flex items-center justify-between px-0.5">
+            <h3 className="text-xs font-extrabold uppercase tracking-wider text-muted-foreground">
+              Khóa học đang học ({activeInProgressCourses.length})
+            </h3>
+          </div>
+          <div
+            className={
+              activeInProgressCourses.length > 1
+                ? "grid grid-cols-1 xl:grid-cols-2 gap-4"
+                : "grid grid-cols-1 gap-4"
+            }
+          >
+            {activeInProgressCourses.map((activeItem) => (
+              <CourseResumeBanner key={activeItem.course.id} item={activeItem} />
+            ))}
+          </div>
+        </section>
       )}
 
       {/* Multi-axis Filter Toolbar */}
@@ -303,6 +345,7 @@ export default function CoursesPage() {
               item={item}
               hasProgressTracking={hasProgressTracking}
               userIsPro={userIsPro}
+              isRecommendedForUser={recommendedCourseIds.has(item.course.id)}
             />
           ))}
         </div>

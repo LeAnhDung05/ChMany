@@ -7,7 +7,7 @@ import { GuidedStepShell } from "../GuidedStepShell";
 import { AudioPronounceButton } from "@/components/ui/audio-pronounce-button";
 import { Button } from "@/components/ui/button";
 import { playSpeech, prefetchSpeech, isSpeechSupported } from "@/lib/speech";
-import { Volume2, CheckCircle2, Eye, EyeOff, Headphones } from "lucide-react";
+import { Volume2, CheckCircle2, Eye, EyeOff, Headphones, AlertTriangle, Gauge } from "lucide-react";
 import { useStudyPreferencesStore } from "@/stores/study-preferences-store";
 
 interface ListenStepProps {
@@ -38,6 +38,8 @@ export function ListenStep({
   const [confirmedManual, setConfirmedManual] = useState(false);
   const [showTranslations, setShowTranslations] = useState(true);
   const [blindTranscript, setBlindTranscript] = useState(false);
+  const [slowMode, setSlowMode] = useState(false);
+  const [ttsErrorVi, setTtsErrorVi] = useState<string | null>(null);
   const [revealedLineIds, setRevealedLineIds] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
@@ -73,7 +75,11 @@ export function ListenStep({
   };
 
   const handlePlayAll = () => {
+    setTtsErrorVi(null);
     if (!speechAvailable || lines.length === 0) {
+      setTtsErrorVi(
+        "Trình duyệt hiện chưa hỗ trợ phát âm tự động. Bạn có thể đọc trực tiếp transcript kèm phiên âm bên dưới để tiếp tục."
+      );
       setConfirmedManual(true);
       return;
     }
@@ -87,10 +93,11 @@ export function ListenStep({
       )
       .join(". ");
 
+    const playbackRate = slowMode ? 0.72 : 0.92;
     const started = playSpeech(
       fullText,
       languageCode,
-      0.9,
+      playbackRate,
       () => {
         setIsPlayingAll(false);
         setPlayedIds(new Set(lines.map((l) => l.id)));
@@ -101,9 +108,12 @@ export function ListenStep({
     );
     if (!started) {
       setIsPlayingAll(false);
+      setTtsErrorVi(
+        "Chưa thể phát âm thanh lúc này. Bạn có thể bấm thử lại hoặc đọc transcript trực tiếp để không gián đoạn phiên học."
+      );
       setConfirmedManual(true);
+      return;
     }
-    // Mark played immediately so browser TTS callback quirks never lock the step
     setPlayedIds(new Set(lines.map((l) => l.id)));
   };
 
@@ -138,6 +148,20 @@ export function ListenStep({
           </Button>
 
           <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              data-testid="listen-slow-toggle"
+              onClick={() => setSlowMode((prev) => !prev)}
+              className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${
+                slowMode
+                  ? "border-primary bg-accent text-primary"
+                  : "border-border bg-card text-muted-foreground hover:text-foreground"
+              }`}
+            >
+              <Gauge className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{slowMode ? "Nghe chậm 0.75x (Đang bật)" : "Nghe chậm 0.75x"}</span>
+            </button>
+
             <button
               type="button"
               onClick={() => {
@@ -178,6 +202,28 @@ export function ListenStep({
         {!speechAvailable && (
           <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
             Trình duyệt hiện tại không hỗ trợ đọc giọng nói tự động. Bạn vẫn có thể đọc nhẩm đoạn mẫu bên dưới và tiếp tục mà không bị khóa bước.
+          </div>
+        )}
+
+        {ttsErrorVi && speechAvailable && (
+          <div
+            role="status"
+            data-testid="listen-tts-fallback-banner"
+            className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900 flex flex-wrap items-center justify-between gap-2"
+          >
+            <div className="flex items-start gap-2">
+              <AlertTriangle className="h-4 w-4 text-amber-700 shrink-0 mt-0.5" aria-hidden="true" />
+              <span>{ttsErrorVi}</span>
+            </div>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={handlePlayAll}
+              className="h-7 text-xs font-semibold"
+            >
+              Thử phát lại
+            </Button>
           </div>
         )}
 

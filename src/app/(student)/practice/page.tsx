@@ -1,11 +1,16 @@
 "use client";
 
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { BookOpenCheck, ListChecks } from "lucide-react";
 import { usePracticeCenter } from "@/hooks/use-practice-center";
 import { useMistakeNotebookStore } from "@/stores/mistake-notebook-store";
+import { buildLearnerAnalyticsReport } from "@/lib/analytics/learner-analytics-engine";
+import { studentDataReadiness } from "@/config/student-data-readiness";
+import type { SkillPracticeLogRecord } from "@/app/api/skills/practice-log/route";
 import { WorkspaceHubTabs } from "@/components/layout/WorkspaceHubTabs";
+import { QuickLearningModeBar } from "@/components/dashboard/QuickLearningModeBar";
+import { SkillTrainingGrid } from "@/components/dashboard/SkillTrainingGrid";
 import { PracticeHeaderBanner } from "@/components/practice/PracticeHeaderBanner";
 import { PracticeSetupWorkspace } from "@/components/practice/PracticeSetupWorkspace";
 import { PracticeSessionRunner } from "@/components/practice/PracticeSessionRunner";
@@ -19,6 +24,47 @@ function PracticeCenterContent() {
   const { mistakes, savedPhrases, hydrateFromStorage } = useMistakeNotebookStore();
   const [activeView, setActiveView] = useState<"hub" | "mistakes">(
     searchParams.get("view") === "mistakes" ? "mistakes" : "hub"
+  );
+  const [skillLogs, setSkillLogs] = useState<SkillPracticeLogRecord[]>([]);
+  const [isLoadingSkillLogs, setIsLoadingSkillLogs] = useState(false);
+
+  useEffect(() => {
+    let active = true;
+    if (!vm.user || !studentDataReadiness.durablePersistence) {
+      setSkillLogs([]);
+      setIsLoadingSkillLogs(false);
+      return;
+    }
+    setIsLoadingSkillLogs(true);
+    fetch(`/api/skills/practice-log?lang=${vm.activeLanguage}`, {
+      credentials: "include",
+      cache: "no-store",
+    })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((json: { logs?: SkillPracticeLogRecord[] } | null) => {
+        if (!active) return;
+        setSkillLogs(Array.isArray(json?.logs) ? json.logs : []);
+      })
+      .catch(() => {
+        if (active) setSkillLogs([]);
+      })
+      .finally(() => {
+        if (active) setIsLoadingSkillLogs(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [vm.user, vm.activeLanguage]);
+
+  const skillAnalytics = useMemo(
+    () =>
+      buildLearnerAnalyticsReport({
+        language: vm.activeLanguage,
+        summary: null,
+        skillLogs,
+        dueSrsCount: 0,
+      }),
+    [vm.activeLanguage, skillLogs]
   );
 
   useEffect(() => {
@@ -57,6 +103,10 @@ function PracticeCenterContent() {
         analytics={vm.analytics}
         isAuthenticated={Boolean(vm.user)}
       />
+
+      {vm.phase === "setup" && (
+        <QuickLearningModeBar activeLanguage={vm.activeLanguage} dueSrsWords={0} />
+      )}
 
       {vm.phase === "setup" && (
         <div className="flex flex-wrap items-center gap-2">
@@ -136,6 +186,22 @@ function PracticeCenterContent() {
           startingSession={vm.startingSession}
           startError={vm.startError}
           onStartSession={(override) => void vm.startSession(override)}
+        />
+      )}
+
+      {vm.phase === "setup" && activeView === "hub" && (
+        <SkillTrainingGrid
+          activeLanguage={vm.activeLanguage}
+          currentLevel={
+            vm.selectedLevel !== "all"
+              ? vm.selectedLevel
+              : vm.activeLanguage === "de"
+                ? "A1"
+                : "HSK 1"
+          }
+          skillMetrics={skillAnalytics.skillMetrics}
+          weakestSkill={skillAnalytics.weakestSkill}
+          isLoading={isLoadingSkillLogs}
         />
       )}
 

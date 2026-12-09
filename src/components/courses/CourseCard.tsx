@@ -10,6 +10,7 @@ import {
   Layers,
   Lock,
   PlayCircle,
+  Sparkles,
 } from "lucide-react";
 import type { CourseExplorerItem } from "@/lib/courses/course-explorer-selectors";
 import { Badge } from "@/components/ui/badge";
@@ -21,12 +22,14 @@ interface CourseCardProps {
   item: CourseExplorerItem;
   hasProgressTracking: boolean;
   userIsPro: boolean;
+  isRecommendedForUser?: boolean;
 }
 
 export function CourseCard({
   item,
   hasProgressTracking,
   userIsPro,
+  isRecommendedForUser = false,
 }: CourseCardProps) {
   const {
     course,
@@ -109,6 +112,17 @@ export function CourseCard({
               <Badge className="bg-amber-600 text-white font-bold text-[10px] px-2 py-0.5 gap-1">
                 <Crown className="h-3 w-3" aria-hidden="true" />
                 <span>Pro</span>
+              </Badge>
+            )}
+
+            {isRecommendedForUser && (
+              <Badge
+                variant="outline"
+                data-testid="course-recommended-badge"
+                className="border-primary/40 bg-accent text-primary font-bold text-[10px] px-2 py-0.5 gap-1"
+              >
+                <Sparkles className="h-3 w-3" aria-hidden="true" />
+                <span>Đề xuất lộ trình</span>
               </Badge>
             )}
           </div>

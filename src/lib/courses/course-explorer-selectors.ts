@@ -316,14 +316,99 @@ export function findMostRecentActiveCourse(
   items: CourseExplorerItem[],
   language: CourseLanguageFilter
 ): CourseExplorerItem | null {
+  return findActiveInProgressCourses(items, language, 1)[0] ?? null;
+}
+
+/**
+ * Returns real in-progress courses sorted by most recent activity (supports up to 2 bilingual tracks).
+ */
+export function findActiveInProgressCourses(
+  items: CourseExplorerItem[],
+  language: CourseLanguageFilter,
+  maxCount = 2
+): CourseExplorerItem[] {
   const candidates = items.filter(
     (item) =>
       item.progressState === "in_progress" &&
       item.nextLesson !== null &&
       (language === "all" || item.course.languageCode === language)
   );
-  if (candidates.length === 0) return null;
-  return [...candidates].sort((a, b) => b.lastActivityAtMs - a.lastActivityAtMs)[0];
+  if (candidates.length === 0) return [];
+  const sorted = [...candidates].sort((a, b) => b.lastActivityAtMs - a.lastActivityAtMs);
+
+  // When viewing all languages, prefer representing both German and Chinese if both have active progress
+  if (language === "all" && maxCount >= 2) {
+    const picked: CourseExplorerItem[] = [];
+    const seenLangs = new Set<LanguageCode>();
+    for (const item of sorted) {
+      if (!seenLangs.has(item.course.languageCode)) {
+        picked.push(item);
+        seenLangs.add(item.course.languageCode);
+        if (picked.length >= maxCount) return picked;
+      }
+    }
+    for (const item of sorted) {
+      if (!picked.includes(item)) {
+        picked.push(item);
+        if (picked.length >= maxCount) break;
+      }
+    }
+    return picked;
+  }
+
+  return sorted.slice(0, maxCount);
+}
+
+/**
+ * Deterministically recommends the best next published course for a language based on
+ * the learner's active enrollment (framework + level) and current progress.
+ */
+export function findRecommendedCourseForLanguage(
+  items: CourseExplorerItem[],
+  params: {
+    languageCode: LanguageCode;
+    targetFramework?: string | null;
+    levelHint?: string | null;
+  }
+): CourseExplorerItem | null {
+  const published = items.filter(
+    (item) =>
+      item.course.languageCode === params.languageCode &&
+      item.course.isPublished &&
+      item.nextLesson !== null
+  );
+  if (published.length === 0) return null;
+
+  // 1. Active in-progress course takes highest priority
+  const active = findMostRecentActiveCourse(published, params.languageCode);
+  if (active) return active;
+
+  const fw = params.targetFramework?.trim().toLowerCase() ?? "";
+  const lv = params.levelHint?.trim().toLowerCase() ?? "";
+
+  const matchesFw = (item: CourseExplorerItem) =>
+    Boolean(fw) && (item.course.frameworkId ?? "").toLowerCase() === fw;
+  const matchesLv = (item: CourseExplorerItem) =>
+    Boolean(lv) &&
+    ((item.course.levelCode ?? "").toLowerCase().includes(lv) ||
+      lv.includes((item.course.levelCode ?? "").toLowerCase()));
+
+  const notCompleted = published.filter((i) => i.progressState !== "completed");
+  const pool = notCompleted.length > 0 ? notCompleted : published;
+
+  if (fw && lv) {
+    const exact = pool.find((i) => matchesFw(i) && matchesLv(i));
+    if (exact) return exact;
+  }
+  if (lv) {
+    const byLv = pool.find((i) => matchesLv(i));
+    if (byLv) return byLv;
+  }
+  if (fw) {
+    const byFw = pool.find((i) => matchesFw(i));
+    if (byFw) return byFw;
+  }
+  return pool[0];
 }
 
 /**

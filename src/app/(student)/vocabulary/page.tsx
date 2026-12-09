@@ -1,11 +1,13 @@
 "use client";
 
-import { Suspense } from "react";
+import { Suspense, useMemo } from "react";
 import { useVocabularySrs } from "@/hooks/use-vocabulary-srs";
+import { selectDailyVocabulary } from "@/lib/dashboard/dashboard-selectors";
 import { PersistenceStatusBanner } from "@/components/shared/PersistenceStatusBanner";
 import { VocabularyDetailDialog } from "@/components/vocabulary/VocabularyDetailDialog";
 import { WorkspaceHubTabs } from "@/components/layout/WorkspaceHubTabs";
 import { VocabularyHeaderBar } from "@/components/vocabulary/VocabularyHeaderBar";
+import { DailyVocabularyCard } from "@/components/dashboard/DailyVocabularyCard";
 import {
   SrsFlashcardSession,
   SrsFlashcardSkeleton,
@@ -18,6 +20,10 @@ import { BookOpen, BrainCircuit } from "lucide-react";
 
 function VocabularySrsContent() {
   const vm = useVocabularySrs();
+  const dailySpotlightItems = useMemo(
+    () => selectDailyVocabulary(vm.items),
+    [vm.items]
+  );
 
   return (
     <div className="space-y-6 pb-10">
@@ -187,6 +193,15 @@ function VocabularySrsContent() {
           />
         </TabsContent>
       </Tabs>
+
+      {/* Daily Vocabulary Spotlight (Relocated from Dashboard 2.0) */}
+      <DailyVocabularyCard
+        activeLanguage={vm.activeLanguage}
+        items={dailySpotlightItems}
+        bookmarkedIds={vm.bookmarkedIds}
+        isLoading={vm.isLoading}
+        onToggleBookmark={(id) => void vm.toggleBookmark(id)}
+      />
 
       {/* Rich Word Detail Modal */}
       <VocabularyDetailDialog

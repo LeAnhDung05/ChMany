@@ -9,7 +9,9 @@ import {
   computeScopedCatalogCounts,
   extractAvailableLevels,
   filterCourseExplorerItems,
+  findActiveInProgressCourses,
   findMostRecentActiveCourse,
+  findRecommendedCourseForLanguage,
 } from "@/lib/courses/course-explorer-selectors";
 
 const sampleCourses: Course[] = [
@@ -288,5 +290,45 @@ describe("ChMany Course Explorer 2.0 selectors & integrity", () => {
         expect(content, `${file} must not contain ${bad}`).not.toContain(bad);
       }
     }
+  });
+
+  it("returns up to 2 active bilingual in-progress courses and recommends course matching enrollment level", () => {
+    const items = buildCourseExplorerItems({
+      courses: sampleCourses,
+      units: sampleUnits,
+      lessons: sampleLessons,
+      progressDetails: [
+        makeProgress({
+          lessonId: "l_de_1",
+          lessonSlug: "l_de_1",
+          isCompleted: false,
+          status: "in_progress",
+          completionPercent: 40,
+          lastAccessedAt: "2026-12-09T10:00:00Z",
+        }),
+        makeProgress({
+          lessonId: "l_zh_1",
+          lessonSlug: "l_zh_1",
+          isCompleted: false,
+          status: "in_progress",
+          completionPercent: 30,
+          lastAccessedAt: "2026-12-08T10:00:00Z",
+        }),
+      ],
+    });
+
+    const bothActive = findActiveInProgressCourses(items, "all", 2);
+    expect(bothActive.map((i) => i.course.languageCode)).toEqual(["de", "zh"]);
+
+    const recB1 = findRecommendedCourseForLanguage(
+      buildCourseExplorerItems({
+        courses: sampleCourses,
+        units: sampleUnits,
+        lessons: sampleLessons,
+        progressDetails: [],
+      }),
+      { languageCode: "de", targetFramework: "cefr", levelHint: "B1" }
+    );
+    expect(recB1?.course.id).toBe("course_de_b1_pro");
   });
 });

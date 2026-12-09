@@ -8,12 +8,15 @@ import { cn } from "@/lib/utils";
 import {
   LayoutDashboard,
   BookOpen,
+  Compass,
   Sparkles,
   MessageSquare,
   BrainCircuit,
   Zap,
+  Gamepad2,
   Award,
   BarChart3,
+  User,
   type LucideIcon,
   ChevronDown,
 } from "lucide-react";
@@ -21,21 +24,27 @@ import {
 const ICON_MAP: Record<string, LucideIcon> = {
   LayoutDashboard,
   BookOpen,
+  Compass,
   Sparkles,
   MessageSquare,
   BrainCircuit,
   Zap,
+  Gamepad2,
   Award,
   BarChart3,
+  User,
 };
 
 export const STUDENT_NAV_GROUPS = [
-  { title: "HỌC & THỰC CHIẾN", hrefs: ["/dashboard", "/learning-loop", "/courses", "/roleplay"] },
-  { title: "LUYỆN & ĐÁNH GIÁ", hrefs: ["/vocabulary", "/practice", "/exams", "/analytics"] },
+  { title: "HÔM NAY", hrefs: ["/dashboard", "/learning-loop"] },
+  { title: "LỘ TRÌNH", hrefs: ["/courses", "/beginner"] },
+  { title: "LUYỆN TẬP", hrefs: ["/vocabulary", "/practice", "/roleplay", "/gamezone"] },
+  { title: "ĐÁNH GIÁ", hrefs: ["/exams", "/analytics"] },
+  { title: "TÀI KHOẢN", hrefs: ["/profile"] },
 ] as const;
 
 export const ROUTE_ALIASES: Record<string, string[]> = {
-  "/courses": ["/lessons", "/beginner", "/learn"],
+  "/courses": ["/lessons", "/learn", "/study-plan"],
   "/vocabulary": ["/tools"],
   "/practice": [
     "/listening",
@@ -46,10 +55,9 @@ export const ROUTE_ALIASES: Record<string, string[]> = {
     "/shadowing",
     "/stories",
     "/speed-quiz",
-    "/gamezone",
   ],
   "/exams": ["/exam-attempts", "/exam-history"],
-  "/analytics": ["/progress", "/study-plan", "/leaderboard", "/profile"],
+  "/analytics": ["/progress", "/leaderboard"],
 };
 
 export function isStudentNavItemActive(pathname: string, href: string) {

@@ -349,6 +349,32 @@ export const browserLearningClient = {
     });
   },
 
+  async saveStudyPlan(payload: {
+    languageCode: LanguageCode;
+    targetFramework: string;
+    currentLevel: string;
+    targetLevel: string;
+    dailyMinutes: number;
+    learningPurpose: "communication" | "study_abroad" | "exam_prep" | "work" | "travel";
+    targetDate?: string | null;
+    showOnLeaderboard?: boolean;
+  }): Promise<{
+    success: boolean;
+    plan: {
+      languageCode: LanguageCode;
+      targetFramework: string;
+      currentLevel: string;
+      targetLevel: string;
+      dailyMinutes: number;
+      learningPurpose: string;
+    };
+  }> {
+    return apiJson("/api/study-plan", {
+      method: "POST",
+      body: JSON.stringify(payload),
+    });
+  },
+
   async getTodayLearningPlan(language?: LanguageCode): Promise<TodayLearningPlanResponse> {
     const query = language ? `?language=${encodeURIComponent(language)}` : "";
     return apiJson(`/api/learning-loop/today${query}`);

@@ -1,16 +1,19 @@
 "use client";
 
-import { Suspense } from "react";
+import { Suspense, useMemo } from "react";
 import { useAnalyticsHub } from "@/hooks/use-analytics-hub";
+import { computeWeeklyActivity } from "@/lib/dashboard/dashboard-selectors";
 import { PersistenceStatusBanner } from "@/components/shared/PersistenceStatusBanner";
 import { WorkspaceHubTabs } from "@/components/layout/WorkspaceHubTabs";
 import { AnalyticsHeaderBanner } from "@/components/analytics/AnalyticsHeaderBanner";
+import { WeeklyActivityChart } from "@/components/dashboard/WeeklyActivityChart";
 import { LearnerAnalyticsPanel } from "@/components/analytics/LearnerAnalyticsPanel";
 import { GradedExamSkillsCard } from "@/components/analytics/GradedExamSkillsCard";
 import { ExamScoreTrendCard } from "@/components/analytics/ExamScoreTrendCard";
 
 function AnalyticsHubContent() {
   const vm = useAnalyticsHub();
+  const weeklyActivity = useMemo(() => computeWeeklyActivity(vm.summary), [vm.summary]);
 
   return (
     <div className="space-y-6 pb-10">
@@ -37,6 +40,13 @@ function AnalyticsHubContent() {
         examOverview={vm.examOverview}
         currentStreak={vm.summary?.streak?.currentStreak ?? 0}
         totalXp={vm.summary?.totalXp ?? 0}
+      />
+
+      {/* 7-Day Persisted Learning Activity (Relocated from Dashboard 2.0) */}
+      <WeeklyActivityChart
+        activeLanguage={vm.activeLanguage}
+        weeklyActivity={weeklyActivity}
+        isLoading={vm.isLoading}
       />
 
       {/* Unified 4-Skill Readiness & Personalized Next-Step Recommendations */}

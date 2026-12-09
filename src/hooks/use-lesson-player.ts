@@ -104,6 +104,30 @@ export function useLessonPlayer({
 
   const requestCounterRef = useRef(0);
   const partialSaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pendingPartialSyncRef = useRef<{
+    lessonId: string;
+    completionPercent: number;
+    lastBlockIndex: number;
+  } | null>(null);
+
+  const flushPendingPartialSync = useCallback(() => {
+    const pending = pendingPartialSyncRef.current;
+    if (!pending) return;
+    pendingPartialSyncRef.current = null;
+    if (partialSaveTimerRef.current) {
+      clearTimeout(partialSaveTimerRef.current);
+      partialSaveTimerRef.current = null;
+    }
+    void browserLearningClient
+      .saveLessonProgress(pending.lessonId, {
+        isCompleted: false,
+        completionPercent: pending.completionPercent,
+        lastBlockIndex: pending.lastBlockIndex,
+      })
+      .catch((err) => {
+        setPersistenceStatus(classifyPersistenceError(err));
+      });
+  }, []);
 
   const load = useCallback(async () => {
     const reqId = ++requestCounterRef.current;
@@ -185,48 +209,67 @@ export function useLessonPlayer({
 
   useEffect(() => {
     void load();
-    return () => {
-      if (partialSaveTimerRef.current) {
-        clearTimeout(partialSaveTimerRef.current);
+    const handleVisibility = () => {
+      if (document.visibilityState === "hidden") {
+        flushPendingPartialSync();
       }
     };
-  }, [load]);
+    window.addEventListener("visibilitychange", handleVisibility);
+    return () => {
+      window.removeEventListener("visibilitychange", handleVisibility);
+      flushPendingPartialSync();
+    };
+  }, [load, flushPendingPartialSync]);
 
   const schedulePartialProgressSync = useCallback(
-    (nextMap: Record<string, boolean>, blocks: Lesson["blocks"]) => {
+    (nextMap: Record<string, boolean>, blocks: Lesson["blocks"], explicitBlockIndex?: number) => {
       if (!user || !studentDataReadiness.durablePersistence || isCompleted) return;
       const list = blocks ?? [];
       if (list.length === 0) return;
 
       let doneCount = 0;
-      let highestIdx = 0;
+      let highestIdx = explicitBlockIndex ?? 0;
       list.forEach((b, idx) => {
         if (nextMap[b.id]) {
           doneCount += 1;
-          highestIdx = idx;
+          if (idx > highestIdx) highestIdx = idx;
         }
       });
 
-      const pct = Math.min(99, Math.round((doneCount / list.length) * 100));
+      const pct = Math.min(
+        99,
+        Math.max(
+          Math.round((doneCount / list.length) * 100),
+          explicitBlockIndex !== undefined && explicitBlockIndex > 0
+            ? Math.round(((explicitBlockIndex + 1) / list.length) * 100)
+            : 0
+        )
+      );
       if (pct <= 0) return;
+
+      pendingPartialSyncRef.current = {
+        lessonId,
+        completionPercent: pct,
+        lastBlockIndex: highestIdx,
+      };
 
       if (partialSaveTimerRef.current) {
         clearTimeout(partialSaveTimerRef.current);
       }
 
       partialSaveTimerRef.current = setTimeout(() => {
-        void browserLearningClient
-          .saveLessonProgress(lessonId, {
-            isCompleted: false,
-            completionPercent: pct,
-            lastBlockIndex: highestIdx,
-          })
-          .catch(() => {
-            // Silent background sync failure; explicit completion/note saves surface banners
-          });
-      }, 900);
+        flushPendingPartialSync();
+      }, 400);
     },
-    [user, isCompleted, lessonId]
+    [user, isCompleted, lessonId, flushPendingPartialSync]
+  );
+
+  const syncFocusStep = useCallback(
+    (blockIndex: number) => {
+      if (outcome?.status !== "ready") return;
+      schedulePartialProgressSync(completedBlockIds, outcome.lesson.blocks, blockIndex);
+    },
+    [outcome, completedBlockIds, schedulePartialProgressSync]
   );
 
   const markBlockCompleted = useCallback(
@@ -397,6 +440,7 @@ export function useLessonPlayer({
     reload: load,
     markBlockCompleted,
     toggleBlockCompleted,
+    syncFocusStep,
     handleSaveNotes,
     handleMarkCompleted,
     handleClaimMasteryXp,

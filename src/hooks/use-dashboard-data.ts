@@ -17,6 +17,7 @@ import {
   type PersistenceStatusInfo,
 } from "@/components/shared/PersistenceStatusBanner";
 import {
+  computeBilingualProgressBreakdown,
   computeDashboardStats,
   computeWeeklyActivity,
   findMostRecentLanguageProgress,
@@ -33,9 +34,13 @@ interface UseDashboardDataParams {
 }
 
 export function useDashboardData({ user, activeLanguage }: UseDashboardDataParams) {
+  const secondaryLanguage: LanguageCode = activeLanguage === "de" ? "zh" : "de";
   const [courses, setCourses] = useState<Course[]>([]);
+  const [secondaryCourses, setSecondaryCourses] = useState<Course[]>([]);
   const [activeCourseDetail, setActiveCourseDetail] = useState<CourseDetail | null>(null);
+  const [secondaryCourseDetail, setSecondaryCourseDetail] = useState<CourseDetail | null>(null);
   const [directLesson, setDirectLesson] = useState<DirectLessonLookup | null>(null);
+  const [secondaryDirectLesson, setSecondaryDirectLesson] = useState<DirectLessonLookup | null>(null);
   const [summary, setSummary] = useState<LearningSummaryResponse | null>(null);
   const [srsQueue, setSrsQueue] = useState<VocabularyReview[]>([]);
   const [dailyVocab, setDailyVocab] = useState<VocabularyItem[]>([]);
@@ -146,19 +151,22 @@ export function useDashboardData({ user, activeLanguage }: UseDashboardDataParam
 
     const catalogPromise = Promise.all([
       browserCatalogClient.getCourses(activeLanguage),
+      browserCatalogClient.getCourses(secondaryLanguage).catch(() => [] as Course[]),
       browserCatalogClient.getVocabulary({
         language: activeLanguage,
         frameworkId: activeLanguage === "de" ? "cefr" : "hsk_legacy",
       }),
     ])
-      .then(([loadedCourses, vocabPool]) => ({
+      .then(([loadedCourses, loadedSecondaryCourses, vocabPool]) => ({
         ok: true as const,
         loadedCourses,
+        loadedSecondaryCourses,
         vocabPool,
       }))
       .catch(() => ({
         ok: false as const,
         loadedCourses: [] as Course[],
+        loadedSecondaryCourses: [] as Course[],
         vocabPool: [] as VocabularyItem[],
       }));
 
@@ -202,6 +210,7 @@ export function useDashboardData({ user, activeLanguage }: UseDashboardDataParam
       setCatalogError("Chưa thể tải danh mục khóa học và từ vựng. Vui lòng thử lại.");
     }
     setCourses(catalogResult.loadedCourses);
+    setSecondaryCourses(catalogResult.loadedSecondaryCourses);
     setDailyVocab(selectDailyVocabulary(catalogResult.vocabPool));
 
     let resolvedSummary: LearningSummaryResponse | null = null;
@@ -274,13 +283,42 @@ export function useDashboardData({ user, activeLanguage }: UseDashboardDataParam
         : Promise.resolve(null),
     ]);
 
+    // Hydrate secondary language continue track honestly (for bilingual Continue Learning Zone 3)
+    const loadedSecCourses = catalogResult.loadedSecondaryCourses;
+    const secCourseIds = new Set(loadedSecCourses.map((c) => c.id));
+    const secProgress = findMostRecentLanguageProgress(
+      resolvedSummary?.lessonProgressDetails ?? [],
+      secondaryLanguage,
+      secCourseIds
+    );
+    const secPreferredCourseId =
+      (secProgress.inProgress?.courseId && secCourseIds.has(secProgress.inProgress.courseId)
+        ? secProgress.inProgress.courseId
+        : null) ??
+      (secProgress.latestCompleted?.courseId && secCourseIds.has(secProgress.latestCompleted.courseId)
+        ? secProgress.latestCompleted.courseId
+        : null) ??
+      null;
+
+    const [secCourseDetailRes, secDirectLessonRes] = await Promise.all([
+      secPreferredCourseId
+        ? browserCatalogClient.getCourseById(secPreferredCourseId).catch(() => null)
+        : Promise.resolve(null),
+      secProgress.inProgress &&
+      (!secProgress.inProgress.courseId || !secCourseIds.has(secProgress.inProgress.courseId))
+        ? browserCatalogClient.getLessonById(secProgress.inProgress.lessonId).catch(() => null)
+        : Promise.resolve(null),
+    ]);
+
     if (requestId !== requestCounterRef.current) return;
 
     setActiveCourseDetail(courseDetailRes);
     setDirectLesson(directLessonRes);
+    setSecondaryCourseDetail(secCourseDetailRes);
+    setSecondaryDirectLesson(secDirectLessonRes);
     setIsLoadingCatalog(false);
     setIsLoadingLearning(false);
-  }, [user, activeLanguage, loadChallenges, loadSkillLogs]);
+  }, [user, activeLanguage, secondaryLanguage, loadChallenges, loadSkillLogs]);
 
   useEffect(() => {
     void loadAll();
@@ -385,6 +423,39 @@ export function useDashboardData({ user, activeLanguage }: UseDashboardDataParam
     directLesson,
   ]);
 
+  const secondaryContinueTarget = useMemo(() => {
+    if (isLoadingCatalog || isLoadingLearning) return null;
+    return selectContinueLearningTarget({
+      activeLanguage: secondaryLanguage,
+      courses: secondaryCourses,
+      activeCourseDetail: secondaryCourseDetail,
+      lessonProgressDetails: summary?.lessonProgressDetails ?? [],
+      lessonProgressMap: summary?.lessonProgress ?? {},
+      directLesson: secondaryDirectLesson,
+    });
+  }, [
+    isLoadingCatalog,
+    isLoadingLearning,
+    secondaryLanguage,
+    secondaryCourses,
+    secondaryCourseDetail,
+    summary,
+    secondaryDirectLesson,
+  ]);
+
+  const bilingualBreakdown = useMemo(() => {
+    const deCourseIds = new Set(
+      (activeLanguage === "de" ? courses : secondaryCourses).map((c) => c.id)
+    );
+    const zhCourseIds = new Set(
+      (activeLanguage === "zh" ? courses : secondaryCourses).map((c) => c.id)
+    );
+    return computeBilingualProgressBreakdown(summary, {
+      de: deCourseIds,
+      zh: zhCourseIds,
+    });
+  }, [summary, activeLanguage, courses, secondaryCourses]);
+
   const stats = useMemo(
     () =>
       computeDashboardStats({
@@ -414,6 +485,8 @@ export function useDashboardData({ user, activeLanguage }: UseDashboardDataParam
 
   return {
     courses,
+    secondaryCourses,
+    secondaryLanguage,
     summary,
     srsQueue,
     dailyVocab,
@@ -424,6 +497,8 @@ export function useDashboardData({ user, activeLanguage }: UseDashboardDataParam
     savingGoal,
     claimingId,
     continueTarget,
+    secondaryContinueTarget,
+    bilingualBreakdown,
     stats,
     weeklyActivity,
     analyticsReport,

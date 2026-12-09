@@ -6,7 +6,11 @@ import {
   resolveSharedDailyGoalMinutes,
 } from "./profile-enrollments";
 import { recommendDailyLanguage, resolveLocalDateAndWeekday } from "./language-rotation";
-import { resolveTodayLearningContent, type LessonProgressDetailLite } from "./content-resolver";
+import {
+  resolveTodayLearningContent,
+  selectCourseForLearnerLevel,
+  type LessonProgressDetailLite,
+} from "./content-resolver";
 import { mapGuidedSessionRow } from "./session-schema";
 import {
   GUIDED_SESSIONS_SCHEMA_WARNING_VI,
@@ -52,7 +56,7 @@ export async function buildTodayLearningPlan(params: {
       supabase.from("profiles").select("timezone").eq("id", userId).maybeSingle(),
       supabase
         .from("user_language_enrollments")
-        .select("language_code, target_level, is_active")
+        .select("language_code, target_framework, target_level, is_active")
         .eq("user_id", userId)
         .eq("is_active", true),
       supabase
@@ -62,7 +66,7 @@ export async function buildTodayLearningPlan(params: {
         .maybeSingle(),
       supabase
         .from("study_plans")
-        .select("language_code, current_level, daily_minutes")
+        .select("language_code, target_framework, current_level, target_level, daily_minutes")
         .eq("user_id", userId),
       supabase
         .from("beginner_step_progress")
@@ -195,17 +199,56 @@ export async function buildTodayLearningPlan(params: {
     }
   }
 
+  const selectedEnrollmentRow =
+    !enrollmentsRes.error && Array.isArray(enrollmentsRes.data)
+      ? enrollmentsRes.data.find((e) => e.language_code === selectedLanguage)
+      : undefined;
+  const effectiveCurrentLevel =
+    typeof selectedPlanRow?.current_level === "string"
+      ? selectedPlanRow.current_level
+      : null;
+  const effectiveFramework =
+    typeof selectedPlanRow?.target_framework === "string"
+      ? selectedPlanRow.target_framework
+      : typeof selectedEnrollmentRow?.target_framework === "string"
+        ? selectedEnrollmentRow.target_framework
+        : null;
+
   const courses = await repository.getCourses(selectedLanguage);
-  const primaryCourse = courses[0];
+  const primaryCourse = selectCourseForLearnerLevel(courses, {
+    languageCode: selectedLanguage,
+    targetFramework: effectiveFramework,
+    currentLevel: effectiveCurrentLevel,
+  });
   const courseDetail = primaryCourse ? await repository.getCourseById(primaryCourse.id) : null;
   const courseLessons = courseDetail?.units.flatMap((u) => u.lessons ?? []) ?? [];
 
+  // If the learner has an in-progress lesson in another course of the same language, include it so resume works accurately
+  const langMarker = selectedLanguage === "de" ? "_de_" : "_zh_";
+  const inProgressDetail = lessonProgressDetails.find(
+    (d) =>
+      !d.isCompleted &&
+      d.completionPercent > 0 &&
+      (d.lessonSlug ?? d.lessonId).includes(langMarker)
+  );
+  if (
+    inProgressDetail &&
+    !courseLessons.some(
+      (l) => l.id === inProgressDetail.lessonId || l.id === inProgressDetail.lessonSlug
+    )
+  ) {
+    const resumed = await repository.getLessonById(
+      inProgressDetail.lessonSlug ?? inProgressDetail.lessonId
+    );
+    if (resumed) {
+      courseLessons.unshift(resumed);
+    }
+  }
+
   const content = resolveTodayLearningContent({
     languageCode: selectedLanguage,
-    currentLevel:
-      typeof selectedPlanRow?.current_level === "string"
-        ? selectedPlanRow.current_level
-        : null,
+    currentLevel: effectiveCurrentLevel,
+    targetFramework: effectiveFramework,
     completedBeginnerStepIds: completedBeginnerByLang[selectedLanguage],
     completedLessonIds,
     lessonProgressDetails,

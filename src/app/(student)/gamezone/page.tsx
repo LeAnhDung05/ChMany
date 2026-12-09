@@ -1,9 +1,13 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { useAuthStore } from "@/stores/auth-store";
 import { useRouteLanguage } from "@/hooks/use-route-language";
+import { browserLearningClient } from "@/lib/db/browser-learning-client";
+import type { DailyChallengeItem } from "@/lib/dashboard/dashboard-selectors";
+import { DailyChallenges } from "@/components/dashboard/DailyChallenges";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
@@ -40,10 +44,57 @@ const GAME_BANNER_GRADIENTS: Record<string, string> = {
 };
 
 export default function GameZoneLobbyPage() {
+  const { user } = useAuthStore();
   const { activeLanguage, setActiveLanguage } = useRouteLanguage();
   const searchParams = useSearchParams();
   const [games, setGames] = useState<GameDefinition[]>([]);
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
+  const [challenges, setChallenges] = useState<DailyChallengeItem[]>([]);
+  const [isLoadingChallenges, setIsLoadingChallenges] = useState(true);
+  const [challengesError, setChallengesError] = useState<string | null>(null);
+  const [claimingId, setClaimingId] = useState<string | null>(null);
+
+  const loadChallenges = useCallback(async () => {
+    setIsLoadingChallenges(true);
+    setChallengesError(null);
+    try {
+      const res = await fetch("/api/gamezone/daily-challenge", {
+        credentials: "include",
+        cache: "no-store",
+      });
+      if (!res.ok) throw new Error("Không thể tải thử thách hôm nay.");
+      const json = (await res.json()) as { challenges?: DailyChallengeItem[] } | null;
+      setChallenges(Array.isArray(json?.challenges) ? json.challenges : []);
+    } catch {
+      setChallenges([]);
+      setChallengesError("Chưa tải được danh sách thử thách hôm nay. Vui lòng thử lại.");
+    } finally {
+      setIsLoadingChallenges(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    void loadChallenges();
+  }, [loadChallenges]);
+
+  const handleClaimChallenge = async (challenge: DailyChallengeItem) => {
+    if (!user || !challenge.isCompleted || challenge.isClaimed) return;
+    setClaimingId(challenge.id);
+    try {
+      const todayKey = new Date().toISOString().slice(0, 10);
+      await browserLearningClient.awardPracticeXp({
+        amount: challenge.rewardXp,
+        source: "daily_challenge",
+        descriptionVi: `Thưởng nhiệm vụ ngày (${challenge.id}): ${challenge.titleVi}`,
+        idempotencyKey: `daily_challenge:${user.id}:${todayKey}:${challenge.id}`,
+      });
+      setChallenges((prev) =>
+        prev.map((c) => (c.id === challenge.id ? { ...c, isClaimed: true } : c))
+      );
+    } finally {
+      setClaimingId(null);
+    }
+  };
 
   useEffect(() => {
     async function loadData() {
@@ -334,6 +385,18 @@ export default function GameZoneLobbyPage() {
           </Card>
         ))}
       </div>
+
+      {/* DAILY CHALLENGES (Relocated from Dashboard 2.0) */}
+      <DailyChallenges
+        activeLanguage={activeLanguage}
+        challenges={challenges}
+        claimingId={claimingId}
+        canClaim={Boolean(user)}
+        isLoading={isLoadingChallenges}
+        errorMessage={challengesError}
+        onClaim={(ch) => void handleClaimChallenge(ch)}
+        onRetry={() => void loadChallenges()}
+      />
     </div>
   );
 }

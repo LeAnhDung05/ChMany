@@ -655,3 +655,55 @@ export function computeGuidedMissionSummary(
     sessionState: resolvedCount > 0 || inProgressStep !== null ? "in_progress" : "not_started",
   };
 }
+
+export interface LanguageProgressBreakdown {
+  languageCode: LanguageCode;
+  completedLessons: number;
+  inProgressLessons: number;
+  studiedWords: number;
+  masteredWords: number;
+  hasAnyActivity: boolean;
+}
+
+/**
+ * Computes strictly isolated per-language (DE vs ZH) progress stats from real persisted summary data.
+ * German progress never increments Chinese progress and vice versa (ChMany 2.0 PRD §9 & §12).
+ */
+export function computeBilingualProgressBreakdown(
+  summary: LearningSummaryResponse | null,
+  courseIdsByLang?: Partial<Record<LanguageCode, ReadonlySet<string>>>
+): Record<LanguageCode, LanguageProgressBreakdown> {
+  const details = summary?.lessonProgressDetails ?? [];
+  const reviews = summary?.srsReviews ?? [];
+
+  const computeForLang = (lang: LanguageCode): LanguageProgressBreakdown => {
+    const courseIds = courseIdsByLang?.[lang] ?? new Set<string>();
+    const scopedDetails = details.filter((d) => matchesLanguageProgress(d, lang, courseIds));
+    const completedLessons = scopedDetails.filter((d) => d.isCompleted).length;
+    const inProgressLessons = scopedDetails.filter(
+      (d) => !d.isCompleted && (d.completionPercent > 0 || d.status === "in_progress")
+    ).length;
+
+    const scopedReviews = reviews.filter((r) => {
+      const reviewLang =
+        r.vocabulary?.languageCode ?? inferRecordLanguage(r.vocabularyId);
+      return reviewLang === lang;
+    });
+    const studiedWords = scopedReviews.length;
+    const masteredWords = scopedReviews.filter((r) => r.status === "mastered").length;
+
+    return {
+      languageCode: lang,
+      completedLessons,
+      inProgressLessons,
+      studiedWords,
+      masteredWords,
+      hasAnyActivity: completedLessons > 0 || inProgressLessons > 0 || studiedWords > 0,
+    };
+  };
+
+  return {
+    de: computeForLang("de"),
+    zh: computeForLang("zh"),
+  };
+}
