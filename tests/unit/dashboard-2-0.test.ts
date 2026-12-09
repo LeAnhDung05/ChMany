@@ -530,16 +530,19 @@ describe("ChMany Dashboard 2.0 domain selectors & integrity", () => {
       }
     });
 
-    it("enforces Decision 2: Dashboard keeps strictly 5 zones and relocates secondary widgets to dedicated pages", () => {
+    it("enforces Decision 2: Dashboard puts Progress Overview first (without Welcome banner) and relocates secondary widgets", () => {
       const dashboardSrc = fs.readFileSync(
         path.resolve(process.cwd(), "src/app/(student)/dashboard/page.tsx"),
         "utf8"
       );
-      expect(dashboardSrc).toContain("DashboardHeader");
+      expect(dashboardSrc).not.toContain("DashboardHeader");
+      expect(dashboardSrc).toContain("LearningOverview");
       expect(dashboardSrc).toContain("TodaysLearningMission");
       expect(dashboardSrc).toContain("ContinueLearningCard");
       expect(dashboardSrc).toContain("ReviewCenterCard");
-      expect(dashboardSrc).toContain("LearningOverview");
+      expect(dashboardSrc.indexOf("dashboard-zone-progress")).toBeLessThan(
+        dashboardSrc.indexOf("dashboard-zone-mission")
+      );
 
       // Relocated widgets and collapsible accordion must NOT remain on Dashboard
       expect(dashboardSrc).not.toContain("QuickLearningModeBar");
