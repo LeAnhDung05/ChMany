@@ -99,6 +99,10 @@
 }
 
 /* Specific optimization for Chinese characters (HSK & TOCFL) */
+:root {
+  --font-noto-sans-sc: "Noto Sans SC", "Noto Sans TC";
+}
+
 :lang(zh),
 [lang="zh"],
 .font-chinese,

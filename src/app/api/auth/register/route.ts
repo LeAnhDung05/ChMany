@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured, authUnavailableMessage, getSiteUrl } from "@/lib/supabase/config";
 import { getProfileForAuthUser, getUserEnrollments } from "@/lib/auth/server-auth";
 import { enforceRateLimitAsync } from "@/lib/security/rate-limit";
+import { validatePasswordSecurity } from "@/lib/security/password-policy";
 import {
   CURRENT_PRIVACY_VERSION,
   CURRENT_TERMS_VERSION,
@@ -56,6 +57,20 @@ export async function POST(request: NextRequest) {
       { status: 400 }
     );
   }
+
+  const passwordCheck = await validatePasswordSecurity(parsed.data.password, {
+    email: parsed.data.email,
+  });
+  if (!passwordCheck.allowed) {
+    return NextResponse.json(
+      {
+        error: passwordCheck.error || "Mật khẩu chưa đạt yêu cầu bảo mật.",
+        code: passwordCheck.code || "WEAK_PASSWORD",
+      },
+      { status: 400 }
+    );
+  }
+
   if (!isSupabaseConfigured()) {
     return NextResponse.json({ error: authUnavailableMessage }, { status: 503 });
   }
