@@ -8,6 +8,7 @@ import { getAuthenticatedUser, getUserEnrollments } from "@/lib/auth/server-auth
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { studentDataReadiness } from "@/config/student-data-readiness";
+import { DATA_PROTECTION_LEGAL_BASIS } from "@/lib/legal/versions";
 
 export async function GET(request: NextRequest) {
   if (!shouldUseInMemoryRepository() && !studentDataReadiness.durablePersistence) {
@@ -30,9 +31,24 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    const enrollments = isSupabaseConfigured()
-      ? await getUserEnrollments(createClient(), authUser.id).catch(() => [])
-      : [];
+    const supabase = isSupabaseConfigured() && !shouldUseInMemoryRepository() ? createClient() : null;
+    const loadLegalConsents = async () => {
+      if (!supabase) return [];
+      try {
+        const res = await supabase
+          .from("user_legal_consents")
+          .select("terms_version, privacy_version, accepted_at, consent_method")
+          .eq("user_id", authUser.id)
+          .order("accepted_at", { ascending: false });
+        return res.error ? [] : (res.data ?? []);
+      } catch {
+        return [];
+      }
+    };
+    const [enrollments, legalConsents] = await Promise.all([
+      supabase ? getUserEnrollments(supabase, authUser.id).catch(() => []) : Promise.resolve([]),
+      loadLegalConsents(),
+    ]);
 
     const source = shouldUseInMemoryRepository() ? repository : createRequestLearningAdapter();
     const [
@@ -50,25 +66,32 @@ export async function GET(request: NextRequest) {
       source.getUserStreak(authUser.id),
       source.getUserLessonProgressDetails(authUser.id),
       source.getAllSrsReviews(authUser.id),
-      source.getSrsReviewHistory(authUser.id, 200),
+      source.getAllSrsReviewHistory(authUser.id),
       source.getVocabularyBookmarks(authUser.id),
       source.getExamAttemptsByUserId(authUser.id),
       source.getExamResultsByUserId(authUser.id),
-      source.getXpTransactions(authUser.id, 100),
+      source.getAllXpTransactions(authUser.id),
     ]);
 
     const exportBundle = {
-      schemaVersion: "1.0",
-      complianceStandard: "Nghị định 13/2023/NĐ-CP về Bảo vệ dữ liệu cá nhân (Điều 9)",
+      schemaVersion: "1.1",
+      complianceStandard: DATA_PROTECTION_LEGAL_BASIS,
       exportedAt: new Date().toISOString(),
+      paginationGuarantee: "complete_untruncated",
+      retentionExclusionsVi: [
+        "Nhật ký bảo mật hệ thống nội bộ và bản ghi chứng từ giao dịch kế toán bắt buộc lưu giữ theo quy định pháp luật về thuế/kế toán (nếu có) không bị xóa tự động và được quản lý tách biệt.",
+        "Bản ghi âm luyện nói được xử lý cục bộ trên trình duyệt và không lưu trữ vĩnh viễn trên máy chủ.",
+      ],
       profile: authUser,
       enrollments,
+      legalConsents,
       learningSummary: {
         totalXp,
         streak,
         completedLessonsCount: lessonProgressDetails.filter((d) => d.isCompleted).length,
         totalSrsCards: srsReviews.length,
         totalSrsReviewsLogged: srsHistory.length,
+        totalXpTransactionsLogged: xpTransactions.length,
         totalBookmarks: bookmarks.filter((b) => b.isBookmarked).length,
         totalExamsCompleted: examResults.length,
       },

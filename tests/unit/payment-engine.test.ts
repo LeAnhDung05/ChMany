@@ -255,5 +255,107 @@ describe("Commercial Payment Engine (PayOS / VietQR Napas)", () => {
       else process.env.PAYMENT_WEBHOOK_SECRET = previousWebhookSecret;
     }
   });
+
+  it("rejects unsupported payment methods like vnpay and momo instead of silently returning VietQR (CQ-03)", async () => {
+    await expect(
+      paymentService.createSubscriptionOrder(testUserId, {
+        tier: "pro",
+        billingCycle: "lifetime",
+        paymentMethod: "vnpay" as never,
+      })
+    ).rejects.toThrow(/chưa được tích hợp/i);
+
+    await expect(
+      paymentService.createSubscriptionOrder(testUserId, {
+        tier: "pro",
+        billingCycle: "lifetime",
+        paymentMethod: "momo" as never,
+      })
+    ).rejects.toThrow(/chưa được tích hợp/i);
+  });
+
+  it("marks order activation_failed when Pro activation throws and recovers cleanly on webhook retry (CQ-02)", async () => {
+    const userId = "user_activation_retry_test";
+    const created = await paymentService.createSubscriptionOrder(userId, {
+      tier: "pro",
+      billingCycle: "lifetime",
+      paymentMethod: "vietqr_payos",
+    });
+
+    const payload = {
+      code: "00",
+      desc: "Success",
+      data: {
+        orderCode: created.order.orderCode,
+        amount: 259000,
+        description: created.order.paymentMemo,
+        reference: "TX_RETRY_RECOVERY_01",
+      },
+    };
+
+    const upgradeSpy = vi
+      .spyOn(repository, "upgradeUserSubscription")
+      .mockRejectedValueOnce(new Error("Simulated transient DB failure"));
+
+    try {
+      // First webhook delivery fails during Pro activation -> MUST NOT mark order completed
+      const failedAttempt = await paymentService.processPaymentWebhook(payload);
+      expect(failedAttempt.success).toBe(false);
+      expect(failedAttempt.error).toBe("ACTIVATION_FAILED");
+
+      const midOrder = await paymentService.getOrder(created.order.orderCode);
+      expect(midOrder?.status).toBe("activation_failed");
+
+      // Second webhook retry succeeds -> activates Pro and completes order
+      const recoveredAttempt = await paymentService.processPaymentWebhook(payload);
+      expect(recoveredAttempt.success).toBe(true);
+      expect(recoveredAttempt.order?.status).toBe("completed");
+
+      const profile = await repository.getProfile(userId);
+      expect(profile?.isPremium).toBe(true);
+      expect(profile?.billingCycle).toBe("lifetime");
+
+      const txs = (await repository.listPaymentTransactions()).filter(
+        (t) => t.orderCode === created.order.orderCode
+      );
+      expect(txs).toHaveLength(1);
+    } finally {
+      upgradeSpy.mockRestore();
+    }
+  });
+
+  it("prevents duplicate activations and duplicate transactions under concurrent webhook deliveries (CQ-02)", async () => {
+    const userId = "user_concurrent_webhook_test";
+    const created = await paymentService.createSubscriptionOrder(userId, {
+      tier: "pro",
+      billingCycle: "lifetime",
+      paymentMethod: "vietqr_payos",
+    });
+
+    const payload = {
+      code: "00",
+      desc: "Success",
+      data: {
+        orderCode: created.order.orderCode,
+        amount: 259000,
+        description: created.order.paymentMemo,
+        reference: "TX_CONCURRENT_01",
+      },
+    };
+
+    const [r1, r2] = await Promise.all([
+      paymentService.processPaymentWebhook(payload),
+      paymentService.processPaymentWebhook(payload),
+    ]);
+
+    expect(r1.success || r2.success).toBe(true);
+    const finalOrder = await paymentService.getOrder(created.order.orderCode);
+    expect(finalOrder?.status).toBe("completed");
+
+    const txs = (await repository.listPaymentTransactions()).filter(
+      (t) => t.orderCode === created.order.orderCode
+    );
+    expect(txs).toHaveLength(1);
+  });
 });
 

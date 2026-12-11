@@ -32,7 +32,7 @@ describe("Production Readiness Suite (Groups A, C, D)", () => {
   });
 
   it("exposes /api/health with subsystem status and 259k lifetime price without secrets", async () => {
-    const res = await getHealth();
+    const res = await getHealth(new NextRequest("http://localhost:3000/api/health"));
     const json = await res.json();
     expect(json.timestamp).toBeDefined();
     expect(json.subsystems.payment.lifetimePriceVnd).toBe(259000);

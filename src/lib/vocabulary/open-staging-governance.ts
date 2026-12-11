@@ -90,9 +90,9 @@ export function isValidLevelForLanguage(languageCode: LanguageCode, levelCode: s
 }
 
 /**
- * Server-authoritative gate enforcing linguistic quality, level validity,
- * language separation, and commercial/ShareAlike license compliance before
- * any staging vocabulary item can enter `vocabulary_items`.
+ * Server-authoritative gate enforcing human editorial verification, linguistic
+ * quality, level validity, language separation, and commercial/ShareAlike license
+ * compliance before any staging vocabulary item can enter `vocabulary_items`.
  */
 export function evaluateStagingPublishGate(
   src: VocabularyStagingItem,
@@ -107,6 +107,23 @@ export function evaluateStagingPublishGate(
     return {
       allowed: false,
       reason: "Mục từ đã bị đánh dấu từ chối hoặc lỗi OCR — không thể xuất bản.",
+    };
+  }
+
+  // Enforce explicit 2-step human editorial approval before publishing
+  if (src.verificationStatus !== "verified" && src.verificationStatus !== "published") {
+    return {
+      allowed: false,
+      reason:
+        "Mục từ phải được biên tập viên xác nhận Đã thẩm định (verified) trước khi xuất bản vào kho chính thức.",
+    };
+  }
+
+  if (src.translationStatus !== "human_reviewed" && src.translationStatus !== "approved") {
+    return {
+      allowed: false,
+      reason:
+        "Bản dịch tiếng Việt phải được biên tập viên soát duyệt (human_reviewed hoặc approved). Không cho phép xuất bản trực tiếp bản dịch máy hoặc bản chờ dịch.",
     };
   }
 
@@ -161,9 +178,17 @@ export function evaluateStagingPublishGate(
     };
   }
 
+  if (src.languageCode === "de" && partOfSpeech === "noun" && !dePlural) {
+    return {
+      allowed: false,
+      reason:
+        "Danh từ tiếng Đức bắt buộc phải có dạng số nhiều (hoặc ghi rõ '(không có số nhiều)') trước khi xuất bản.",
+    };
+  }
+
   const zhPinyin = (edits.zhPinyin ?? src.zhPinyin ?? "").trim() || undefined;
   const zhTraditional =
-    (edits.zhTraditional ?? src.zhTraditional ?? src.word ?? "").trim() || undefined;
+    (edits.zhTraditional ?? src.zhTraditional ?? "").trim() || undefined;
 
   if (src.languageCode === "zh" && !zhPinyin) {
     return {
@@ -172,9 +197,33 @@ export function evaluateStagingPublishGate(
     };
   }
 
+  if (src.languageCode === "zh" && !zhTraditional) {
+    return {
+      allowed: false,
+      reason: "Từ tiếng Trung bắt buộc phải có dạng Chữ Phồn thể đã được kiểm tra trước khi xuất bản.",
+    };
+  }
+
+  if (src.languageCode === "zh" && zhTraditional) {
+    const archaicWarning = detectChineseTraditionalVariantWarning(src.word, zhTraditional);
+    if (archaicWarning) {
+      return {
+        allowed: false,
+        reason: `Chữ Phồn thể chứa dị thể cổ '${archaicWarning.char}' — hãy chuẩn hóa sang '${archaicWarning.suggestedTraditional}' trước khi xuất bản.`,
+      };
+    }
+  }
+
   const exampleSentence = (edits.exampleSentence ?? src.exampleSentence ?? "").trim() || undefined;
   const exampleSentenceVi =
     (edits.exampleSentenceVi ?? src.exampleSentenceVi ?? "").trim() || undefined;
+
+  if ((exampleSentence && !exampleSentenceVi) || (!exampleSentence && exampleSentenceVi)) {
+    return {
+      allowed: false,
+      reason: "Câu ví dụ và bản dịch tiếng Việt phải được điền đầy đủ cả hai trường.",
+    };
+  }
 
   const slug = `vocab_${src.languageCode}_${src.id}`;
   const mergedItem: VocabularyItem = {

@@ -82,20 +82,50 @@ jobs:
         run: pnpm build
 
       - name: Verify E2E scripts syntax
-        run: node --check tests/e2e/onboarding-2-0.mjs && node --check tests/e2e/critical-journeys.mjs && node --check tests/e2e/guided-learning-loop.mjs
+        run: node --check tests/e2e/onboarding-2-0.mjs && node --check tests/e2e/critical-journeys.mjs && node --check tests/e2e/guided-learning-loop.mjs && node --check tests/e2e/dashboard-2-0.mjs
 
-      - name: Run Playwright E2E gates (isolated local server, no production DB)
+      - name: Run guest & auth-gate E2E suite (isolated server, no production DB)
         env:
           E2E_BASE_URL: http://127.0.0.1:3005
         run: |
           pnpm start -p 3005 -H 127.0.0.1 &
           SERVER_PID=$!
           trap "kill $SERVER_PID || true" EXIT
+          READY=0
           for i in $(seq 1 30); do
-            if curl -sf http://127.0.0.1:3005/api/health > /dev/null; then
+            if curl -sf "http://127.0.0.1:3005/api/health?mode=live" > /dev/null; then
+              READY=1
               break
             fi
             sleep 1
           done
+          if [ "$READY" -ne 1 ]; then
+            echo "Next.js E2E server failed to become live on port 3005"
+            exit 1
+          fi
           pnpm test:e2e
+
+      - name: Run authenticated Learning Loop & Onboarding 2.0 E2E suites (isolated local mock auth)
+        env:
+          E2E_BASE_URL: http://127.0.0.1:3006
+          E2E_MOCK_AUTH_PORT: 3999
+          SUPABASE_URL: http://127.0.0.1:3999
+          SUPABASE_ANON_KEY: e2e-mock-supabase-anon-key-local-ci-only
+        run: |
+          pnpm start -p 3006 -H 127.0.0.1 &
+          SERVER_PID=$!
+          trap "kill $SERVER_PID || true" EXIT
+          READY=0
+          for i in $(seq 1 30); do
+            if curl -sf "http://127.0.0.1:3006/api/health?mode=live" > /dev/null; then
+              READY=1
+              break
+            fi
+            sleep 1
+          done
+          if [ "$READY" -ne 1 ]; then
+            echo "Next.js authenticated E2E server failed to become live on port 3006"
+            exit 1
+          fi
           pnpm test:e2e:learning-loop
+          pnpm test:e2e:onboarding

@@ -1,5 +1,13 @@
-export type PaymentMethod = "vietqr_payos" | "vnpay" | "momo" | "bank_transfer";
-export type OrderStatus = "pending" | "completed" | "failed" | "cancelled" | "refunded";
+export const SUPPORTED_PAYMENT_METHODS = ["vietqr_payos", "bank_transfer"] as const;
+export type PaymentMethod = (typeof SUPPORTED_PAYMENT_METHODS)[number];
+export type OrderStatus =
+  | "pending"
+  | "processing"
+  | "activation_failed"
+  | "completed"
+  | "failed"
+  | "cancelled"
+  | "refunded";
 
 export interface BankAccountInfo {
   bankId: string;

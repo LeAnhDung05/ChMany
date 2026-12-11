@@ -11,9 +11,35 @@
  *   E2E_BASE_URL=http://127.0.0.1:3005 node tests/e2e/onboarding-2-0.mjs
  */
 import assert from "node:assert/strict";
+import http from "node:http";
 import { chromium } from "playwright";
 
 const BASE_URL = process.env.E2E_BASE_URL || "http://127.0.0.1:3005";
+const MOCK_AUTH_PORT = Number(process.env.E2E_MOCK_AUTH_PORT || 0);
+
+function startMockSupabaseAuthServer(port) {
+  if (!port) return null;
+  const server = http.createServer((req, res) => {
+    if (req.url?.startsWith("/auth/v1/user")) {
+      res.writeHead(200, { "Content-Type": "application/json" });
+      res.end(
+        JSON.stringify({
+          id: "e2e-onboarding-user",
+          aud: "authenticated",
+          role: "authenticated",
+          email: "bilingual@chmany.edu.vn",
+          user_metadata: { full_name: "Học viên Song Ngữ" },
+        })
+      );
+      return;
+    }
+    res.writeHead(200, { "Content-Type": "application/json" });
+    res.end("[]");
+  });
+  return new Promise((resolve) => {
+    server.listen(port, "127.0.0.1", () => resolve(server));
+  });
+}
 
 async function launchBrowser() {
   try {
@@ -24,18 +50,56 @@ async function launchBrowser() {
 }
 
 async function run() {
+  const mockAuthServer = await startMockSupabaseAuthServer(MOCK_AUTH_PORT);
   const browser = await launchBrowser();
   const context = await browser.newContext();
+
+  const baseHost = new URL(BASE_URL).hostname;
+  const dummyJwt =
+    "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9." +
+    Buffer.from(
+      JSON.stringify({
+        sub: "e2e-onboarding-user",
+        aud: "authenticated",
+        role: "authenticated",
+        email: "bilingual@chmany.edu.vn",
+        exp: Math.floor(Date.now() / 1000) + 7200,
+      })
+    ).toString("base64url") +
+    ".e2e_mock_signature";
+  const cookieValue =
+    "base64-" +
+    Buffer.from(
+      JSON.stringify({
+        access_token: dummyJwt,
+        refresh_token: "e2e-mock-refresh-token",
+        token_type: "bearer",
+        expires_in: 7200,
+        expires_at: Math.floor(Date.now() / 1000) + 7200,
+        user: { id: "e2e-onboarding-user", email: "bilingual@chmany.edu.vn" },
+      })
+    ).toString("base64url");
+  await context.addCookies([
+    {
+      name: "sb-127-auth-token",
+      value: cookieValue,
+      domain: baseHost,
+      path: "/",
+    },
+  ]);
+
   const page = await context.newPage();
 
   const capturedProfilePatches = [];
   const capturedStudyPlans = [];
 
+  try {
   await page.route("**/api/auth/me", async (route) => {
     await route.fulfill({
       status: 200,
       contentType: "application/json",
       body: JSON.stringify({
+        authenticated: true,
         user: {
           id: "e2e-onboarding-user",
           email: "bilingual@chmany.edu.vn",
@@ -77,7 +141,8 @@ async function run() {
     await route.continue();
   });
 
-  await page.goto(`${BASE_URL}/onboarding`, { waitUntil: "networkidle" });
+  await page.goto(`${BASE_URL}/onboarding`, { waitUntil: "domcontentloaded" });
+  await page.getByTestId("onboarding-lang-both").waitFor({ state: "visible", timeout: 15000 });
 
   // Step 1: Select both languages + TOCFL + Traditional script
   await page.getByTestId("onboarding-lang-both").click();
@@ -129,7 +194,12 @@ async function run() {
   }
 
   console.log("PASS: Onboarding 2.0 bilingual independent placement & routing E2E");
-  await browser.close();
+  } finally {
+    await browser.close();
+    if (mockAuthServer) {
+      mockAuthServer.close();
+    }
+  }
 }
 
 run().catch((err) => {

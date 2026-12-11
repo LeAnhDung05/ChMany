@@ -34,7 +34,7 @@ describe("In-Process Route Health, Guest Trial & Auth Gate Integration", () => {
   });
 
   it("reports healthy status from /api/health", async () => {
-    const res = await getHealth();
+    const res = await getHealth(new NextRequest("http://localhost:3000/api/health"));
     expect([200, 503]).toContain(res.status);
     const json = await res.json();
     expect(typeof json.status).toBe("string");

@@ -42,8 +42,10 @@ export function formatVnd(amount: number): string {
 }
 
 /**
- * Check whether a user has active Pro / VIP privileges
- * Super admins, admins, and teachers automatically receive Pro privileges
+ * Check whether a user has active Pro / VIP privileges.
+ * Super admins, admins, and teachers automatically receive Pro privileges.
+ * Timed plans (monthly / yearly) MUST satisfy `subscriptionExpiresAt > now`,
+ * even if the legacy `isPremium` flag is still `true` in the database.
  */
 export function isUserPro(user?: Profile | null): boolean {
   if (!user) return false;
@@ -54,18 +56,36 @@ export function isUserPro(user?: Profile | null): boolean {
   ) {
     return true;
   }
-  if (user.isPremium === true) return true;
+
+  // Enforce expiration authoritatively for all non-lifetime accounts before trusting isPremium
+  if (user.billingCycle !== "lifetime" && user.subscriptionExpiresAt) {
+    const expiresMs = new Date(user.subscriptionExpiresAt).getTime();
+    if (!Number.isFinite(expiresMs) || expiresMs <= Date.now()) {
+      return false;
+    }
+  }
+
   if (user.subscriptionTier === "pro" || user.subscriptionTier === "vip") {
     if (user.billingCycle === "lifetime") {
-      return true;
+      return user.isPremium !== false;
     }
-    // Check expiration date if specified
-    if (user.subscriptionExpiresAt) {
-      return new Date(user.subscriptionExpiresAt).getTime() > Date.now();
+    if (user.billingCycle === "monthly" || user.billingCycle === "yearly") {
+      // Timed billing cycles require an explicit valid future expiration timestamp
+      if (!user.subscriptionExpiresAt) {
+        return false;
+      }
+      const expiresMs = new Date(user.subscriptionExpiresAt).getTime();
+      return Number.isFinite(expiresMs) && expiresMs > Date.now();
     }
-    return true;
+    return user.isPremium !== false;
   }
-  return false;
+
+  if (user.subscriptionTier === "free") {
+    return false;
+  }
+
+  // Legacy profile mock without subscriptionTier (expiry already checked above)
+  return user.isPremium === true;
 }
 
 /**
@@ -76,7 +96,7 @@ export function isUserLifetimePro(user?: Profile | null): boolean {
   return (
     (user.subscriptionTier === "pro" || user.subscriptionTier === "vip") &&
     user.billingCycle === "lifetime" &&
-    (user.isPremium !== false || !user.subscriptionExpiresAt)
+    user.isPremium !== false
   );
 }
 

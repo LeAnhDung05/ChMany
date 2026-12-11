@@ -4,14 +4,13 @@ import { paymentService } from "@/services/payment/payment-service";
 import { getEffectivePaymentConfig } from "@/lib/settings/platform-settings";
 import { enforceRateLimitAsync } from "@/lib/security/rate-limit";
 import { isUserLifetimePro } from "@/lib/subscription";
+import { SUPPORTED_PAYMENT_METHODS } from "@/types";
 import { z } from "zod";
 
 const CreateOrderSchema = z.object({
   tier: z.enum(["pro", "vip"]).default("pro"),
   billingCycle: z.enum(["monthly", "yearly", "lifetime"]).default("lifetime"),
-  paymentMethod: z
-    .enum(["vietqr_payos", "vnpay", "momo", "bank_transfer"])
-    .default("vietqr_payos"),
+  paymentMethod: z.enum(SUPPORTED_PAYMENT_METHODS).default("vietqr_payos"),
 });
 
 export async function POST(request: NextRequest) {

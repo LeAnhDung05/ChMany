@@ -22,12 +22,42 @@ interface AuthState {
     password: string;
     role?: "student" | "teacher";
     language?: "de" | "zh";
+    termsAccepted: boolean;
+    termsVersion?: string;
+    privacyVersion?: string;
   }) => Promise<Profile | null>;
   logout: () => Promise<void>;
   checkAuth: (options?: { force?: boolean }) => Promise<void>;
 }
 
 let inFlightAuthCheck: Promise<void> | null = null;
+
+const safeBrowserStorage = {
+  getItem: (name: string): string | null => {
+    if (typeof window === "undefined") return null;
+    try {
+      return window.localStorage.getItem(name);
+    } catch {
+      return null;
+    }
+  },
+  setItem: (name: string, value: string): void => {
+    if (typeof window === "undefined") return;
+    try {
+      window.localStorage.setItem(name, value);
+    } catch {
+      // Ignore storage quota/privacy mode errors
+    }
+  },
+  removeItem: (name: string): void => {
+    if (typeof window === "undefined") return;
+    try {
+      window.localStorage.removeItem(name);
+    } catch {
+      // Ignore storage removal errors
+    }
+  },
+};
 
 export const useAuthStore = create<AuthState>()(
   persist(
@@ -179,7 +209,7 @@ export const useAuthStore = create<AuthState>()(
     }),
     {
       name: "chmany-auth-session",
-      storage: createJSONStorage(() => localStorage),
+      storage: createJSONStorage(() => safeBrowserStorage),
       partialize: (state) => ({ activeLanguage: state.activeLanguage }),
     }
   )

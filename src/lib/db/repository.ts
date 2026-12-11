@@ -198,6 +198,21 @@ class ChManyRepository {
   private subscriptionOrders: Map<number, SubscriptionOrder> = new Map();
   private paymentTransactions: PaymentTransaction[] = [];
   private issueReports: ContentIssueReport[] = [];
+  private accountDeletionRequests: Array<{
+    id: string;
+    userId: string | null;
+    userEmail: string;
+    reason: string;
+    status: "pending" | "in_review" | "completed" | "cancelled";
+    adminNote?: string;
+    requestedAt: string;
+    processedAt?: string;
+    processedBy?: string;
+    targetUserIdHash?: string;
+    authUserDeleted: boolean;
+    legalBasis: string;
+    executionSummary?: Record<string, unknown>;
+  }> = [];
 
   // AI Learning Research Engine State
   private contentSources: ContentSource[] = [...INITIAL_RESEARCH_SOURCES];
@@ -389,6 +404,10 @@ class ChManyRepository {
   }
 
   async savePaymentTransaction(tx: PaymentTransaction): Promise<PaymentTransaction> {
+    const existing = this.paymentTransactions.find((item) => item.orderId === tx.orderId);
+    if (existing) {
+      return { ...existing };
+    }
     this.paymentTransactions.push({ ...tx });
     return { ...tx };
   }
@@ -1518,6 +1537,16 @@ class ChManyRepository {
       .reverse();
   }
 
+  async getAllXpTransactions(userId: string): Promise<XpTransaction[]> {
+    if (!shouldUseInMemoryRepository()) {
+      return this.getServerAdapter().getAllXpTransactions(userId);
+    }
+    return this.xpTransactions
+      .filter((t) => t.userId === userId)
+      .slice()
+      .reverse();
+  }
+
   async updateLessonProgress(
     userId: string,
     lessonId: string,
@@ -1618,6 +1647,162 @@ class ChManyRepository {
       return this.getServerAdapter().getSrsReviewHistory(userId, limit);
     }
     return (this.srsHistory.get(userId) ?? []).slice(0, limit);
+  }
+
+  async getAllSrsReviewHistory(userId: string): Promise<SrsHistoryEntry[]> {
+    if (!shouldUseInMemoryRepository()) {
+      return this.getServerAdapter().getAllSrsReviewHistory(userId);
+    }
+    return [...(this.srsHistory.get(userId) ?? [])];
+  }
+
+  // Account Deletion Requests & Complete Data Erasure (CR-03 In-Memory Mirror for Acceptance Testing)
+  createAccountDeletionRequest(params: {
+    userId: string;
+    userEmail: string;
+    reason: string;
+    legalBasis: string;
+  }) {
+    const existing = this.accountDeletionRequests.find(
+      (r) => r.userId === params.userId && r.status === "pending"
+    );
+    if (existing) {
+      return { request: { ...existing }, alreadySubmitted: true };
+    }
+    const created = {
+      id: `del_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+      userId: params.userId,
+      userEmail: params.userEmail,
+      reason: params.reason,
+      status: "pending" as const,
+      requestedAt: new Date().toISOString(),
+      authUserDeleted: false,
+      legalBasis: params.legalBasis,
+    };
+    this.accountDeletionRequests.unshift(created);
+    return { request: { ...created }, alreadySubmitted: false };
+  }
+
+  listAccountDeletionRequests(filter?: { userId?: string; status?: string }) {
+    return this.accountDeletionRequests
+      .filter((r) => {
+        if (filter?.userId && r.userId !== filter.userId) return false;
+        if (filter?.status && r.status !== filter.status) return false;
+        return true;
+      })
+      .map((r) => ({ ...r }));
+  }
+
+  getAccountDeletionRequestById(requestId: string) {
+    const found = this.accountDeletionRequests.find((r) => r.id === requestId);
+    return found ? { ...found } : null;
+  }
+
+  updateAccountDeletionRequest(
+    requestId: string,
+    patch: Partial<{
+      userId: string | null;
+      userEmail: string;
+      reason: string;
+      status: "pending" | "in_review" | "completed" | "cancelled";
+      adminNote: string;
+      processedAt: string;
+      processedBy: string;
+      targetUserIdHash: string;
+      authUserDeleted: boolean;
+      executionSummary: Record<string, unknown>;
+    }>
+  ) {
+    const idx = this.accountDeletionRequests.findIndex((r) => r.id === requestId);
+    if (idx === -1) return null;
+    this.accountDeletionRequests[idx] = {
+      ...this.accountDeletionRequests[idx],
+      ...patch,
+    };
+    return { ...this.accountDeletionRequests[idx] };
+  }
+
+  purgeUserDataInMemory(userId: string): {
+    profileDeleted: boolean;
+    enrollmentsDeleted: number;
+    lessonProgressDeleted: number;
+    srsReviewsDeleted: number;
+    srsHistoryDeleted: number;
+    bookmarksDeleted: number;
+    xpTransactionsDeleted: number;
+    examAttemptsDeleted: number;
+    examResultsDeleted: number;
+  } {
+    const profileDeleted = this.profiles.delete(userId);
+    const enrollmentsDeleted = (this.enrollments.get(userId) ?? []).length;
+    this.enrollments.delete(userId);
+    this.streaks.delete(userId);
+    this.bookmarkedResourceMap.delete(userId);
+
+    let lessonProgressDeleted = 0;
+    const prefix = `${userId}_`;
+    for (const k of Array.from(this.lessonProgress.keys())) {
+      if (k.startsWith(prefix)) {
+        this.lessonProgress.delete(k);
+        lessonProgressDeleted++;
+      }
+    }
+    for (const k of Array.from(this.lessonProgressDetails.keys())) {
+      if (k.startsWith(prefix)) this.lessonProgressDetails.delete(k);
+    }
+
+    let srsReviewsDeleted = 0;
+    for (const k of Array.from(this.srsReviews.keys())) {
+      if (k.startsWith(prefix)) {
+        this.srsReviews.delete(k);
+        srsReviewsDeleted++;
+      }
+    }
+    const srsHistoryDeleted = (this.srsHistory.get(userId) ?? []).length;
+    this.srsHistory.delete(userId);
+
+    let bookmarksDeleted = 0;
+    for (const k of Array.from(this.vocabularyBookmarks.keys())) {
+      if (k.startsWith(prefix)) {
+        this.vocabularyBookmarks.delete(k);
+        bookmarksDeleted++;
+      }
+    }
+
+    const beforeXp = this.xpTransactions.length;
+    this.xpTransactions = this.xpTransactions.filter((t) => t.userId !== userId);
+    const xpTransactionsDeleted = beforeXp - this.xpTransactions.length;
+
+    let examAttemptsDeleted = 0;
+    for (const [k, a] of Array.from(this.attempts.entries())) {
+      if (a.userId === userId) {
+        this.attempts.delete(k);
+        examAttemptsDeleted++;
+      }
+    }
+
+    let examResultsDeleted = 0;
+    for (const [k, r] of Array.from(this.results.entries())) {
+      if (r.userId === userId) {
+        this.results.delete(k);
+        examResultsDeleted++;
+      }
+    }
+
+    this.writingSubmissions = this.writingSubmissions.filter((w) => w.userId !== userId);
+    this.speakingSubmissions = this.speakingSubmissions.filter((s) => s.userId !== userId);
+
+    return {
+      profileDeleted,
+      enrollmentsDeleted,
+      lessonProgressDeleted,
+      srsReviewsDeleted,
+      srsHistoryDeleted,
+      bookmarksDeleted,
+      xpTransactionsDeleted,
+      examAttemptsDeleted,
+      examResultsDeleted,
+    };
   }
 
   async getAllSrsReviews(userId: string, language?: LanguageCode): Promise<VocabularyReview[]> {

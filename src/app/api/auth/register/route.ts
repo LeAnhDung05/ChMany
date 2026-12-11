@@ -4,6 +4,11 @@ import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured, authUnavailableMessage, getSiteUrl } from "@/lib/supabase/config";
 import { getProfileForAuthUser, getUserEnrollments } from "@/lib/auth/server-auth";
 import { enforceRateLimitAsync } from "@/lib/security/rate-limit";
+import {
+  CURRENT_PRIVACY_VERSION,
+  CURRENT_TERMS_VERSION,
+  hashIdentifierForAudit,
+} from "@/lib/legal/versions";
 
 const RegisterSchema = z.object({
   fullName: z.string().trim().min(2, "Họ và tên tối thiểu 2 ký tự").max(100),
@@ -11,6 +16,9 @@ const RegisterSchema = z.object({
   password: z.string().min(8, "Mật khẩu phải chứa ít nhất 8 ký tự").max(128),
   role: z.string().optional().default("student"),
   language: z.enum(["de", "zh"]).default("de"),
+  termsAccepted: z.boolean().optional(),
+  termsVersion: z.string().trim().max(40).optional(),
+  privacyVersion: z.string().trim().max(40).optional(),
 });
 
 export async function POST(request: NextRequest) {
@@ -38,9 +46,29 @@ export async function POST(request: NextRequest) {
       { status: 403 }
     );
   }
+  if (parsed.data.termsAccepted !== true) {
+    return NextResponse.json(
+      {
+        error: "Bạn cần đồng ý với Điều khoản sử dụng và Chính sách bảo mật trước khi đăng ký.",
+        code: "TERMS_NOT_ACCEPTED",
+      },
+      { status: 400 }
+    );
+  }
   if (!isSupabaseConfigured()) {
     return NextResponse.json({ error: authUnavailableMessage }, { status: 503 });
   }
+
+  const termsAcceptedAt = new Date().toISOString();
+  const termsVersion = parsed.data.termsVersion || CURRENT_TERMS_VERSION;
+  const privacyVersion = parsed.data.privacyVersion || CURRENT_PRIVACY_VERSION;
+  const rawIp =
+    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+    request.headers.get("x-real-ip") ||
+    null;
+  const consentIpHash = hashIdentifierForAudit(rawIp);
+  const consentUserAgent = (request.headers.get("user-agent") || "").slice(0, 200) || null;
+
   try {
     const supabase = createClient();
     const { data: existingSession } = await supabase.auth.getUser();
@@ -59,6 +87,11 @@ export async function POST(request: NextRequest) {
         data: {
           full_name: parsed.data.fullName,
           language: parsed.data.language,
+          terms_version: termsVersion,
+          privacy_version: privacyVersion,
+          terms_accepted_at: termsAcceptedAt,
+          consent_ip_hash: consentIpHash,
+          consent_user_agent: consentUserAgent,
         },
       },
     });
@@ -70,12 +103,19 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    const consentRecorded = {
+      termsVersion,
+      privacyVersion,
+      acceptedAt: termsAcceptedAt,
+    };
+
     if (!data.session || !data.user.email_confirmed_at) {
       if (data.session) await supabase.auth.signOut();
       return NextResponse.json(
         {
           success: true,
           requiresEmailVerification: true,
+          consentRecorded,
           message: "Hãy mở email xác minh để kích hoạt tài khoản trước khi đăng nhập.",
         },
         { status: 202 }
@@ -90,7 +130,10 @@ export async function POST(request: NextRequest) {
       );
     }
     const enrollments = await getUserEnrollments(supabase, user.id);
-    return NextResponse.json({ success: true, user, enrollments }, { status: 201 });
+    return NextResponse.json(
+      { success: true, user, enrollments, consentRecorded },
+      { status: 201 }
+    );
   } catch {
     return NextResponse.json({ error: authUnavailableMessage }, { status: 503 });
   }

@@ -146,6 +146,42 @@ describe("Subscription System & Content Gating Audit", () => {
       expect(isUserPro(expiredProStudent)).toBe(false);
     });
 
+    it("revokes Pro access for expired monthly/yearly plans even when legacy isPremium is still true (CQ-01)", () => {
+      const expiredWithLegacyFlagMonthly: Profile = {
+        ...proStudent,
+        isPremium: true,
+        subscriptionTier: "pro",
+        billingCycle: "monthly",
+        subscriptionExpiresAt: new Date(Date.now() - 60_000).toISOString(),
+      };
+      const expiredWithLegacyFlagYearly: Profile = {
+        ...proStudent,
+        isPremium: true,
+        subscriptionTier: "pro",
+        billingCycle: "yearly",
+        subscriptionExpiresAt: new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString(),
+      };
+      const monthlyMissingExpiry: Profile = {
+        ...proStudent,
+        isPremium: true,
+        subscriptionTier: "pro",
+        billingCycle: "monthly",
+        subscriptionExpiresAt: undefined,
+      };
+      const staleFreeWithFlag: Profile = {
+        ...freeStudent,
+        isPremium: true,
+        subscriptionTier: "free",
+      };
+
+      expect(isUserPro(expiredWithLegacyFlagMonthly)).toBe(false);
+      expect(isUserPro(expiredWithLegacyFlagYearly)).toBe(false);
+      expect(isUserPro(monthlyMissingExpiry)).toBe(false);
+      expect(isUserPro(staleFreeWithFlag)).toBe(false);
+      expect(canAccessCourse(proCourse, expiredWithLegacyFlagMonthly)).toBe(false);
+      expect(canAccessExam(proExam, expiredWithLegacyFlagYearly)).toBe(false);
+    });
+
     it("automatically grants pro privileges to teachers, admins, and super_admins", () => {
       expect(isUserPro(adminUser)).toBe(true);
       expect(

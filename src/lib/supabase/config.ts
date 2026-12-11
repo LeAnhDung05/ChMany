@@ -5,19 +5,20 @@
  */
 
 export function getSupabaseUrl(): string | undefined {
-  return (process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL)?.trim();
+  return (process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL)?.trim();
 }
 
 /**
  * Resolves Supabase Publishable / Anon Key.
- * Checks both legacy (NEXT_PUBLIC_SUPABASE_ANON_KEY) and modern (NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY).
+ * Checks runtime server overrides first (so local/CI E2E can inject an isolated mock auth server
+ * without rebuilding), then public legacy/modern keys.
  */
 export function getSupabaseAnonKey(): string | undefined {
   return (
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
-    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ||
     process.env.SUPABASE_ANON_KEY ||
-    process.env.SUPABASE_PUBLISHABLE_KEY
+    process.env.SUPABASE_PUBLISHABLE_KEY ||
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
   )?.trim();
 }
 

@@ -842,38 +842,94 @@ export class SupabaseLearningAdapter {
     }));
   }
 
+  /**
+   * Paginated full history export for CR-04 data portability (never truncates at 200 rows).
+   */
+  async getAllSrsReviewHistory(userId: string): Promise<SrsHistoryEntry[]> {
+    await assertAuthenticatedSession(this.client, userId);
+
+    const PAGE_SIZE = 1000;
+    const all: SrsHistoryEntry[] = [];
+    let offset = 0;
+
+    while (true) {
+      const { data, error } = await this.client
+        .from("vocabulary_review_history")
+        .select("*")
+        .eq("user_id", userId)
+        .order("reviewed_at", { ascending: false })
+        .range(offset, offset + PAGE_SIZE - 1);
+
+      if (error) throw mapSupabaseError(error);
+      const batch = data ?? [];
+      for (const row of batch) {
+        all.push({
+          id: String(row.id),
+          vocabularyId: String(row.vocabulary_id),
+          vocabularySlug: (row.vocabulary_slug as string | null) ?? null,
+          languageCode: (row.language_code as string | null) ?? null,
+          rating: Number(row.rating),
+          previousStatus: (row.previous_status as string | null) ?? null,
+          newStatus: String(row.new_status),
+          previousIntervalDays: Number(row.previous_interval_days ?? 0),
+          newIntervalDays: Number(row.new_interval_days),
+          previousEaseFactor:
+            row.previous_ease_factor !== null ? Number(row.previous_ease_factor) : null,
+          newEaseFactor: Number(row.new_ease_factor),
+          idempotencyKey: (row.idempotency_key as string | null) ?? null,
+          reviewedAt: String(row.reviewed_at),
+        });
+      }
+      if (batch.length < PAGE_SIZE) break;
+      offset += PAGE_SIZE;
+    }
+
+    return all;
+  }
+
   async getAllSrsReviews(userId: string, language?: LanguageCode): Promise<VocabularyReview[]> {
     await assertAuthenticatedSession(this.client, userId);
 
-    let query = this.client
-      .from("vocabulary_reviews")
-      .select("*")
-      .eq("user_id", userId)
-      .order("updated_at", { ascending: false });
+    const PAGE_SIZE = 1000;
+    const all: VocabularyReview[] = [];
+    let offset = 0;
 
-    if (language) {
-      query = query.eq("language_code", language);
+    while (true) {
+      let query = this.client
+        .from("vocabulary_reviews")
+        .select("*")
+        .eq("user_id", userId)
+        .order("updated_at", { ascending: false })
+        .range(offset, offset + PAGE_SIZE - 1);
+
+      if (language) {
+        query = query.eq("language_code", language);
+      }
+
+      const { data, error } = await query;
+      if (error) throw mapSupabaseError(error);
+      const batch = data ?? [];
+      for (const row of batch) {
+        const vUuid = String(row.vocabulary_id);
+        const vSlug = (row.vocabulary_slug as string | null) ?? null;
+        all.push({
+          id: String(row.id),
+          userId: String(row.user_id),
+          vocabularyId: vSlug ?? vUuid,
+          repetitionCount: Number(row.repetition_count ?? 0),
+          intervalDays: Number(row.interval_days ?? 0),
+          easeFactor: Number(row.ease_factor ?? 2.5),
+          nextReviewAt: String(row.next_review_at),
+          lastReviewedAt: (row.last_reviewed_at as string | undefined) ?? undefined,
+          status: (row.status as VocabularyReview["status"]) ?? "new",
+          vocabulary: this.findCatalogVocab(vSlug ?? vUuid, vUuid),
+        });
+      }
+      if (batch.length < PAGE_SIZE) break;
+      offset += PAGE_SIZE;
     }
 
-    const { data, error } = await query;
-    if (error) throw mapSupabaseError(error);
-
-    return (data ?? []).map((row) => {
-      const vUuid = String(row.vocabulary_id);
-      const vSlug = (row.vocabulary_slug as string | null) ?? null;
-      return {
-        id: String(row.id),
-        userId: String(row.user_id),
-        vocabularyId: vSlug ?? vUuid,
-        repetitionCount: Number(row.repetition_count ?? 0),
-        intervalDays: Number(row.interval_days ?? 0),
-        easeFactor: Number(row.ease_factor ?? 2.5),
-        nextReviewAt: String(row.next_review_at),
-        lastReviewedAt: (row.last_reviewed_at as string | undefined) ?? undefined,
-        status: (row.status as VocabularyReview["status"]) ?? "new",
-        vocabulary: this.findCatalogVocab(vSlug ?? vUuid, vUuid),
-      };
-    });
+    return all;
   }
 
   async getVocabularyBookmarks(userId: string, language?: LanguageCode): Promise<VocabularyBookmarkRecord[]> {
@@ -1662,5 +1718,42 @@ export class SupabaseLearningAdapter {
       descriptionVi: String(row.description_vi ?? ""),
       createdAt: String(row.created_at),
     }));
+  }
+
+  /**
+   * Paginated full XP transaction export for CR-04 data portability (never truncates at 100 rows).
+   */
+  async getAllXpTransactions(userId: string): Promise<XpTransaction[]> {
+    await assertAuthenticatedSession(this.client, userId);
+
+    const PAGE_SIZE = 1000;
+    const all: XpTransaction[] = [];
+    let offset = 0;
+
+    while (true) {
+      const { data, error } = await this.client
+        .from("xp_transactions")
+        .select("id, user_id, amount, source, description_vi, created_at")
+        .eq("user_id", userId)
+        .order("created_at", { ascending: false })
+        .range(offset, offset + PAGE_SIZE - 1);
+
+      if (error) throw mapSupabaseError(error);
+      const batch = data ?? [];
+      for (const row of batch) {
+        all.push({
+          id: String(row.id),
+          userId: String(row.user_id),
+          amount: Number(row.amount),
+          source: String(row.source),
+          descriptionVi: String(row.description_vi ?? ""),
+          createdAt: String(row.created_at),
+        });
+      }
+      if (batch.length < PAGE_SIZE) break;
+      offset += PAGE_SIZE;
+    }
+
+    return all;
   }
 }

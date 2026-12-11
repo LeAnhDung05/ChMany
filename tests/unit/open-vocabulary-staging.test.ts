@@ -52,38 +52,98 @@ const SAMPLE_ZH_HEARMANDARIN: VocabularyStagingItem = {
 };
 
 describe("Open Vocabulary Pipeline & Staging Publish Governance", () => {
-  it("blocks German CC BY-SA frequency records until ShareAlike ack, CEFR level, article, and Vietnamese meaning are provided", () => {
-    const blockedShareAlike = evaluateStagingPublishGate(SAMPLE_DE_SHIBERU, {
+  it("blocks unreviewed and machine-translated records even when all lexical fields are supplied (LC-01)", () => {
+    // 1. needs_review + pending must be blocked
+    const blockedNeedsReview = evaluateStagingPublishGate(SAMPLE_DE_SHIBERU, {
       translationVi: "Căn hộ",
       levelCode: "A1",
       deArticle: "die",
+      dePlural: "die Wohnungen",
+      acknowledgeShareAlike: true,
+    });
+    expect(blockedNeedsReview.allowed).toBe(false);
+    expect(blockedNeedsReview.reason).toMatch(/verified/i);
+
+    // 2. verified + machine_translated must still be blocked until human_reviewed
+    const blockedMachineTranslated = evaluateStagingPublishGate(
+      {
+        ...SAMPLE_ZH_HEARMANDARIN,
+        verificationStatus: "verified",
+        translationStatus: "machine_translated",
+        zhTraditional: "和",
+      },
+      {
+        translationVi: "và; cùng với",
+      }
+    );
+    expect(blockedMachineTranslated.allowed).toBe(false);
+    expect(blockedMachineTranslated.reason).toMatch(/human_reviewed|dịch máy/i);
+  });
+
+  it("blocks German CC BY-SA frequency records until verified, human_reviewed, ShareAlike ack, CEFR level, article, and plural are provided", () => {
+    const reviewedGerman: VocabularyStagingItem = {
+      ...SAMPLE_DE_SHIBERU,
+      verificationStatus: "verified",
+      translationStatus: "human_reviewed",
+    };
+
+    const blockedShareAlike = evaluateStagingPublishGate(reviewedGerman, {
+      translationVi: "Căn hộ",
+      levelCode: "A1",
+      deArticle: "die",
+      dePlural: "die Wohnungen",
     });
     expect(blockedShareAlike.allowed).toBe(false);
     expect(blockedShareAlike.reason).toMatch(/ShareAlike/i);
 
-    const blockedUnassigned = evaluateStagingPublishGate(SAMPLE_DE_SHIBERU, {
+    const blockedUnassigned = evaluateStagingPublishGate(reviewedGerman, {
       translationVi: "Căn hộ",
       levelCode: "UNASSIGNED",
       deArticle: "die",
+      dePlural: "die Wohnungen",
       acknowledgeShareAlike: true,
     });
     expect(blockedUnassigned.allowed).toBe(false);
     expect(blockedUnassigned.reason).toMatch(/CEFR/i);
 
-    const blockedArticle = evaluateStagingPublishGate(SAMPLE_DE_SHIBERU, {
+    const blockedArticle = evaluateStagingPublishGate(reviewedGerman, {
       translationVi: "Căn hộ",
       levelCode: "A1",
       deArticle: "",
+      dePlural: "die Wohnungen",
       acknowledgeShareAlike: true,
     });
     expect(blockedArticle.allowed).toBe(false);
     expect(blockedArticle.reason).toMatch(/quán từ/i);
 
-    const approved = evaluateStagingPublishGate(SAMPLE_DE_SHIBERU, {
+    const blockedPlural = evaluateStagingPublishGate(reviewedGerman, {
+      translationVi: "Căn hộ",
+      levelCode: "A1",
+      deArticle: "die",
+      dePlural: "",
+      acknowledgeShareAlike: true,
+    });
+    expect(blockedPlural.allowed).toBe(false);
+    expect(blockedPlural.reason).toMatch(/số nhiều/i);
+
+    const blockedHalfExample = evaluateStagingPublishGate(reviewedGerman, {
       translationVi: "Căn hộ",
       levelCode: "A1",
       deArticle: "die",
       dePlural: "die Wohnungen",
+      exampleSentence: "Die Wohnung ist hell.",
+      acknowledgeShareAlike: true,
+    });
+    expect(blockedHalfExample.allowed).toBe(false);
+    expect(blockedHalfExample.reason).toMatch(/ví dụ/i);
+
+    const approved = evaluateStagingPublishGate(reviewedGerman, {
+      translationVi: "Căn hộ",
+      levelCode: "A1",
+      deArticle: "die",
+      dePlural: "die Wohnungen",
+      exampleSentence: "Die Wohnung ist hell.",
+      exampleSentenceVi: "Căn hộ này sáng sủa.",
       acknowledgeShareAlike: true,
     });
     expect(approved.allowed).toBe(true);
@@ -92,7 +152,7 @@ describe("Open Vocabulary Pipeline & Staging Publish Governance", () => {
     expect(approved.mergedItem?.dePlural).toBe("die Wohnungen");
   });
 
-  it("allows Chinese CC BY 4.0 HSK 3.0 entries once Vietnamese meaning is reviewed and detects archaic traditional variants", () => {
+  it("blocks archaic Chinese traditional variants and allows publish once human-reviewed and standardized", () => {
     const variantWarning = detectChineseTraditionalVariantWarning(
       SAMPLE_ZH_HEARMANDARIN.word,
       SAMPLE_ZH_HEARMANDARIN.zhTraditional
@@ -100,12 +160,25 @@ describe("Open Vocabulary Pipeline & Staging Publish Governance", () => {
     expect(variantWarning).not.toBeNull();
     expect(variantWarning?.suggestedTraditional).toBe("和");
 
-    const blockedPlaceholder = evaluateStagingPublishGate(SAMPLE_ZH_HEARMANDARIN, {
+    const reviewedChinese: VocabularyStagingItem = {
+      ...SAMPLE_ZH_HEARMANDARIN,
+      verificationStatus: "verified",
+      translationStatus: "human_reviewed",
+    };
+
+    const blockedArchaic = evaluateStagingPublishGate(reviewedChinese, {
+      translationVi: "và; cùng với",
+    });
+    expect(blockedArchaic.allowed).toBe(false);
+    expect(blockedArchaic.reason).toMatch(/dị thể cổ/i);
+
+    const blockedPlaceholder = evaluateStagingPublishGate(reviewedChinese, {
       translationVi: "Chưa dịch",
+      zhTraditional: "和",
     });
     expect(blockedPlaceholder.allowed).toBe(false);
 
-    const approved = evaluateStagingPublishGate(SAMPLE_ZH_HEARMANDARIN, {
+    const approved = evaluateStagingPublishGate(reviewedChinese, {
       translationVi: "và; cùng với",
       zhTraditional: variantWarning?.suggestedTraditional,
     });

@@ -29,6 +29,15 @@ if (supabaseHost && !supabaseHost.endsWith(".supabase.co")) {
 const isDevelopment =
   process.env.NODE_ENV === "development" && !process.env.VERCEL;
 
+const customSupabaseHttps =
+  supabaseHost && !supabaseHost.endsWith(".supabase.co")
+    ? ` https://${supabaseHost}`
+    : "";
+const customSupabaseWss =
+  supabaseHost && !supabaseHost.endsWith(".supabase.co")
+    ? ` wss://${supabaseHost}`
+    : "";
+
 const cspDirectives = [
   "default-src 'self'",
   isDevelopment
@@ -36,9 +45,9 @@ const cspDirectives = [
     : "script-src 'self' 'unsafe-inline'",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' data: https://fonts.gstatic.com",
-  "img-src 'self' data: blob: https://*.supabase.co https://img.vietqr.io",
-  "media-src 'self' blob: data: https://*.supabase.co",
-  "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://generativelanguage.googleapis.com",
+  `img-src 'self' data: blob: https://*.supabase.co${customSupabaseHttps} https://img.vietqr.io`,
+  `media-src 'self' blob: data: https://*.supabase.co${customSupabaseHttps}`,
+  `connect-src 'self' https://*.supabase.co wss://*.supabase.co${customSupabaseHttps}${customSupabaseWss} https://generativelanguage.googleapis.com`,
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",

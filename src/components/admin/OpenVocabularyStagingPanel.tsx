@@ -1094,6 +1094,18 @@ export function OpenVocabularyStagingPanel({
             )}
             </div>
 
+            {/* HUMAN REVIEW PREREQUISITE BANNER */}
+            {selectedItem.verificationStatus !== "verified" &&
+              selectedItem.verificationStatus !== "published" && (
+                <div className="rounded-xl border border-indigo-200 bg-indigo-50/70 p-3 text-xs text-indigo-950 flex items-start gap-2">
+                  <Sparkles className="h-4 w-4 text-indigo-700 shrink-0 mt-0.5" />
+                  <span>
+                    <strong>Quy trình 2 bước bắt buộc:</strong> Hãy kiểm tra nghĩa tiếng Việt, cấp độ và bấm{" "}
+                    <strong>&ldquo;Lưu bản soát (Verified)&rdquo;</strong> trước khi xuất bản chính thức vào kho học viên.
+                  </span>
+                </div>
+              )}
+
             {/* STICKY ACTION BAR */}
             <div className="flex flex-wrap items-center justify-between gap-2 px-6 py-3.5 border-t border-[#E6E0D6] shrink-0 bg-[#FCFBF8]">
               <Button
@@ -1126,9 +1138,21 @@ export function OpenVocabularyStagingPanel({
                   type="button"
                   size="sm"
                   data-testid="staging-publish-now-btn"
-                  disabled={saving}
+                  disabled={
+                    saving ||
+                    (selectedItem.verificationStatus !== "verified" &&
+                      selectedItem.verificationStatus !== "published") ||
+                    (selectedItem.translationStatus !== "human_reviewed" &&
+                      selectedItem.translationStatus !== "approved")
+                  }
+                  title={
+                    selectedItem.verificationStatus !== "verified" &&
+                    selectedItem.verificationStatus !== "published"
+                      ? "Cần bấm 'Lưu bản soát (Verified)' trước khi xuất bản."
+                      : undefined
+                  }
                   onClick={handlePublishItem}
-                  className="text-xs gap-1 bg-[#2F665D] hover:bg-[#26524A] text-white"
+                  className="text-xs gap-1 bg-[#2F665D] hover:bg-[#26524A] text-white disabled:opacity-50"
                 >
                   <Send className="h-3.5 w-3.5" />
                   <span>Duyệt &amp; Xuất bản</span>

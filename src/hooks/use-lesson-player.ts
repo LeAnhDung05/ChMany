@@ -14,6 +14,15 @@ import {
   type LessonLoadOutcome,
   type SiblingLessonRef,
 } from "@/lib/lessons/lesson-player-selectors";
+import {
+  calculateSyncRetryDelayMs,
+  clearQueuedLessonProgress,
+  getQueuedLessonProgress,
+  MAX_AUTO_SYNC_RETRIES,
+  mergePendingLessonProgress,
+  saveQueuedLessonProgress,
+  type PendingLessonProgressEntry,
+} from "@/lib/lessons/lesson-progress-queue";
 
 interface UseLessonPlayerParams {
   lessonId: string;
@@ -104,28 +113,83 @@ export function useLessonPlayer({
 
   const requestCounterRef = useRef(0);
   const partialSaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const pendingPartialSyncRef = useRef<{
-    lessonId: string;
-    completionPercent: number;
-    lastBlockIndex: number;
-  } | null>(null);
+  const retryTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const syncInFlightRef = useRef(false);
+  const pendingPartialSyncRef = useRef<PendingLessonProgressEntry | null>(null);
 
   const flushPendingPartialSync = useCallback(() => {
     const pending = pendingPartialSyncRef.current;
-    if (!pending) return;
-    pendingPartialSyncRef.current = null;
+    if (!pending || syncInFlightRef.current) return;
+
     if (partialSaveTimerRef.current) {
       clearTimeout(partialSaveTimerRef.current);
       partialSaveTimerRef.current = null;
     }
+    if (retryTimerRef.current) {
+      clearTimeout(retryTimerRef.current);
+      retryTimerRef.current = null;
+    }
+
+    syncInFlightRef.current = true;
+    const snapshotToSend: PendingLessonProgressEntry = { ...pending };
+
     void browserLearningClient
-      .saveLessonProgress(pending.lessonId, {
+      .saveLessonProgress(snapshotToSend.lessonId, {
         isCompleted: false,
-        completionPercent: pending.completionPercent,
-        lastBlockIndex: pending.lastBlockIndex,
+        completionPercent: snapshotToSend.completionPercent,
+        lastBlockIndex: snapshotToSend.lastBlockIndex,
+      })
+      .then(() => {
+        syncInFlightRef.current = false;
+        const currentPending = pendingPartialSyncRef.current;
+        // Clear pending snapshot only if no newer progress arrived while request was in flight
+        if (
+          currentPending &&
+          currentPending.lessonId === snapshotToSend.lessonId &&
+          currentPending.completionPercent <= snapshotToSend.completionPercent &&
+          currentPending.lastBlockIndex <= snapshotToSend.lastBlockIndex
+        ) {
+          pendingPartialSyncRef.current = null;
+          clearQueuedLessonProgress(snapshotToSend.lessonId);
+          setPersistenceStatus({
+            state: "saved",
+            message: "Đã đồng bộ tiến độ học dở lên máy chủ.",
+            updatedAt: new Date().toISOString(),
+          });
+        } else if (currentPending) {
+          // Newer snapshot arrived during in-flight save — flush it next
+          flushPendingPartialSync();
+        }
       })
       .catch((err) => {
-        setPersistenceStatus(classifyPersistenceError(err));
+        syncInFlightRef.current = false;
+        const nextAttempt = snapshotToSend.attemptCount + 1;
+        const retained = mergePendingLessonProgress(pendingPartialSyncRef.current, {
+          lessonId: snapshotToSend.lessonId,
+          completionPercent: snapshotToSend.completionPercent,
+          lastBlockIndex: snapshotToSend.lastBlockIndex,
+          attemptCount: nextAttempt,
+        });
+        pendingPartialSyncRef.current = retained;
+        saveQueuedLessonProgress(retained);
+
+        const classified = classifyPersistenceError(err);
+        if (nextAttempt <= MAX_AUTO_SYNC_RETRIES) {
+          const delayMs = calculateSyncRetryDelayMs(nextAttempt);
+          setPersistenceStatus({
+            ...classified,
+            message: `${classified.message || "Chưa thể đồng bộ tiến độ bài học."} Đã lưu tạm cục bộ và sẽ tự thử lại (${nextAttempt}/${MAX_AUTO_SYNC_RETRIES})...`,
+          });
+          retryTimerRef.current = setTimeout(() => {
+            flushPendingPartialSync();
+          }, delayMs);
+        } else {
+          setPersistenceStatus({
+            ...classified,
+            message:
+              "Tiến độ học dở đã được giữ an toàn trong bộ nhớ cục bộ và sẽ tự đồng bộ lại khi kết nối ổn định.",
+          });
+        }
       });
   }, []);
 
@@ -169,9 +233,36 @@ export function useLessonPlayer({
         if (reqId !== requestCounterRef.current) return;
 
         setIsCompleted(Boolean(detail?.isCompleted));
-        const restored = hydrateCompletedBlocksFromProgress(lessonBlocks, detail);
+        const queuedOffline = getQueuedLessonProgress(lessonId);
+        const mergedDetail =
+          queuedOffline && !detail?.isCompleted
+            ? {
+                ...(detail ?? {
+                  lessonId,
+                  isCompleted: false,
+                  completionPercent: 0,
+                  lastBlockIndex: 0,
+                }),
+                completionPercent: Math.max(
+                  detail?.completionPercent ?? 0,
+                  queuedOffline.completionPercent
+                ),
+                lastBlockIndex: Math.max(
+                  detail?.lastBlockIndex ?? 0,
+                  queuedOffline.lastBlockIndex
+                ),
+              }
+            : detail;
+        const restored = hydrateCompletedBlocksFromProgress(lessonBlocks, mergedDetail);
         setCompletedBlockIds(restored.completedMap);
         setInitialFocusIndex(restored.initialFocusIndex);
+
+        if (queuedOffline && !detail?.isCompleted) {
+          pendingPartialSyncRef.current = { ...queuedOffline, attemptCount: 0 };
+          flushPendingPartialSync();
+        } else if (detail?.isCompleted) {
+          clearQueuedLessonProgress(lessonId);
+        }
 
         if (detail?.notesText) {
           setNotes(detail.notesText);
@@ -205,7 +296,7 @@ export function useLessonPlayer({
         setNotes("");
       }
     }
-  }, [lessonId, user, onSyncLanguage]);
+  }, [lessonId, user, onSyncLanguage, flushPendingPartialSync]);
 
   useEffect(() => {
     void load();
@@ -214,12 +305,25 @@ export function useLessonPlayer({
         flushPendingPartialSync();
       }
     };
+    const handleOnline = () => {
+      const queued = pendingPartialSyncRef.current ?? getQueuedLessonProgress(lessonId);
+      if (queued) {
+        pendingPartialSyncRef.current = { ...queued, attemptCount: 0 };
+        flushPendingPartialSync();
+      }
+    };
     window.addEventListener("visibilitychange", handleVisibility);
+    window.addEventListener("online", handleOnline);
     return () => {
       window.removeEventListener("visibilitychange", handleVisibility);
+      window.removeEventListener("online", handleOnline);
+      if (retryTimerRef.current) {
+        clearTimeout(retryTimerRef.current);
+        retryTimerRef.current = null;
+      }
       flushPendingPartialSync();
     };
-  }, [load, flushPendingPartialSync]);
+  }, [load, flushPendingPartialSync, lessonId]);
 
   const schedulePartialProgressSync = useCallback(
     (nextMap: Record<string, boolean>, blocks: Lesson["blocks"], explicitBlockIndex?: number) => {
@@ -247,11 +351,14 @@ export function useLessonPlayer({
       );
       if (pct <= 0) return;
 
-      pendingPartialSyncRef.current = {
+      const merged = mergePendingLessonProgress(pendingPartialSyncRef.current, {
         lessonId,
         completionPercent: pct,
         lastBlockIndex: highestIdx,
-      };
+        attemptCount: 0,
+      });
+      pendingPartialSyncRef.current = merged;
+      saveQueuedLessonProgress(merged);
 
       if (partialSaveTimerRef.current) {
         clearTimeout(partialSaveTimerRef.current);
@@ -343,7 +450,13 @@ export function useLessonPlayer({
 
     if (partialSaveTimerRef.current) {
       clearTimeout(partialSaveTimerRef.current);
+      partialSaveTimerRef.current = null;
     }
+    if (retryTimerRef.current) {
+      clearTimeout(retryTimerRef.current);
+      retryTimerRef.current = null;
+    }
+    pendingPartialSyncRef.current = null;
 
     setIsMarkingComplete(true);
     setPersistenceStatus({
@@ -360,6 +473,7 @@ export function useLessonPlayer({
       });
 
       setIsCompleted(true);
+      clearQueuedLessonProgress(activeLesson.id);
       const allDone: Record<string, boolean> = {};
       for (const b of activeLesson.blocks ?? []) allDone[b.id] = true;
       setCompletedBlockIds(allDone);

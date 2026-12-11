@@ -345,7 +345,7 @@ async function run() {
 
   try {
     // 1. P1-01: Dashboard first load honors server rotation ("zh"), NOT stale Zustand ("de")
-    await page.goto(`${BASE_URL}/dashboard`, { waitUntil: "networkidle" });
+    await page.goto(`${BASE_URL}/dashboard`, { waitUntil: "domcontentloaded" });
     await page.waitForSelector("text=Hôm nay học 20 phút", { timeout: 10000 });
     assert.ok(todayApiRequests.length >= 1, "Expected /api/learning-loop/today to be called");
     assert.equal(
@@ -407,11 +407,11 @@ async function run() {
     );
 
     // 4. Complete Step 1 -> full browser reload -> resumes directly at Step 2 with Step 1 completed
-    await page.locator("button", { hasText: "Tôi đã xem, sang bước Nghe" }).first().click();
+    await page.locator("button", { hasText: /sang bước Nghe/i }).first().click();
     await page.waitForSelector("text=Bước 2/5: Nghe", { timeout: 10000 });
     assert.equal(activeSession.steps.learn.status, "completed");
 
-    await page.reload({ waitUntil: "networkidle" });
+    await page.reload({ waitUntil: "domcontentloaded" });
     await page.waitForSelector("text=Bước 2/5: Nghe", { timeout: 10000 });
     const step2Current = page.locator('button[aria-current="step"]', { hasText: "Nghe" });
     assert.equal(await step2Current.count(), 1, "Expected reload to resume directly on Step 2 (Nghe)");

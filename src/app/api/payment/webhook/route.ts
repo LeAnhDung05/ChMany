@@ -30,7 +30,12 @@ export async function POST(request: NextRequest) {
     const result = await paymentService.processPaymentWebhook(rawBody, signature);
 
     if (!result.success) {
-      const status = result.error === "INVALID_SIGNATURE" ? 401 : 400;
+      const status =
+        result.error === "INVALID_SIGNATURE"
+          ? 401
+          : result.error === "ACTIVATION_FAILED" || result.error === "PAYMENTS_DISABLED"
+            ? 503
+            : 400;
       return NextResponse.json(
         { code: "01", desc: result.message, error: result.error },
         { status }

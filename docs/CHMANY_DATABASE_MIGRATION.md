@@ -1,53 +1,42 @@
-# CHMANY — TÀI LIỆU MIGRATION CƠ SỞ DỮ LIỆU (CẬP NHẬT 02/12/2026)
+# CHMANY — BẢNG ĐỐI SOÁT DATABASE MIGRATIONS (`001` → `033`)
 
-> **Migrations đã áp dụng trên Production:** `001` → `019` (bao gồm `013_persistent_learning_data.sql`, `014_seed_learning_catalog.sql`, `015_security_rls_atomic_rpcs_and_indexes.sql`, `016_chmany_learning_ecosystem.sql`, `017_production_readiness_persistence.sql`, `018_platform_runtime_settings.sql`, `019_distributed_rate_limit.sql`).  
-> **Project Supabase Cloud Production:** `nxmxpzmeunsmxfgyxdkn` (`ap-southeast-1`, `https://nxmxpzmeunsmxfgyxdkn.supabase.co`).  
-> **Trạng thái xác minh trực tiếp (02/12/2026):** **ĐÃ ÁP DỤNG HOÀN TẤT 100% TRÊN SUPABASE CLOUD** *(xác nhận qua `supabase_mcp:list_migrations` và truy vấn SQL trực tiếp trên Production).*
-
----
-
-## 1. LỊCH SỬ MIGRATION ĐÃ XÁC MINH TRÊN SUPABASE CLOUD (`nxmxpzmeunsmxfgyxdkn`)
-
-| Version trên Cloud | Tên Migration | Phạm vi chính | Trạng thái |
-| :--- | :--- | :--- | :---: |
-| `20261201122913` | `001_initial_schema` | Core tables (`profiles`, `courses`, `lessons`, `vocabulary_items`, `examinations`, `examination_attempts`) | **APPLIED** |
-| `20261201123138` | `002_005_core_engines_and_rls` | RLS policies, triggers, GameZone & AI research tables | **APPLIED** |
-| `20261201123246` | `006_012_payments_support_auth_catalog_vocab` | Payments, support reports, `public` schema grants, central vocabulary provenance | **APPLIED** |
-| `20261201123409` | `013_015_016_017_persistence_security_ecosystem` | Slug-to-UUID indexes, `vocabulary_review_history`, `user_vocabulary_bookmarks`, atomic RPCs, `guard_*` triggers, ecosystem tables | **APPLIED** |
-| `20261201135237` | `018_platform_runtime_settings` | Bảng `public.platform_settings` lưu cấu hình runtime AI & Payment (RLS strict) | **APPLIED** |
-| `019` (02/12/2026) | `019_distributed_rate_limit` | Bảng `public.rate_limit_buckets` + atomic RPC `public.consume_rate_limit` (CM-007) | **APPLIED** |
+> **Project Supabase Cloud Production:** `nxmxpzmeunsmxfgyxdkn` (`ap-southeast-1`, PostgreSQL `17.12`, trạng thái `ACTIVE_HEALTHY`)  
+> **Website Production:** `https://chmany.vercel.app` (Vercel Project `prj_PFYtBsB8obM7C419cOg5wOU56kza`)  
+> **Cập nhật đối soát trực tiếp:** **10/12/2026** *(xác minh trực tiếp qua `supabase_mcp:list_migrations` và truy vấn SQL kiểm định bảng, cột, constraint và dữ liệu live).*
 
 ---
 
-## 2. XÁC MINH SCHEMA, RPC & DỮ LIỆU SEED TRỰC TIẾP (02/12/2026)
+## 1. Bảng đối soát Migrations GitHub ↔ Supabase Production
 
-Truy vấn trực tiếp trên `nxmxpzmeunsmxfgyxdkn`:
-- **Tổng số bảng `public`:** `80` bảng (bao gồm `public.rate_limit_buckets`).
-- **Atomic RPCs & Security Triggers đang hoạt động (`11` functions):**
-  - `award_xp_and_update_streak`
-  - `complete_lesson_progress`
-  - `consume_rate_limit` *(CM-007 distributed atomic rate limit)*
-  - `get_user_total_xp`
-  - `guard_exam_attempt_student_columns`
-  - `guard_profiles_sensitive_columns`
-  - `handle_auth_user_created`
-  - `is_admin`, `is_content_editor`, `is_teacher`
-  - `merge_exam_attempt_answers`
-- **Dữ liệu Catalog đang chạy live trên PostgreSQL Cloud:**
-  - **Courses:** `18` khóa học Đức & Trung
-  - **Lessons:** `61` bài học (`364` lesson blocks trong seed `014`)
-  - **Published Vocabulary (`is_published = true`):** **`1.442`** mục từ đã kiểm định (**`811` Tiếng Đức CEFR A1–B2** + **`631` Tiếng Trung HSK 3.0 / HSK Legacy / TOCFL**):
-    - `de_missing_plural = 0`, `de_missing_ipa = 0`
-    - `zh_missing_trad = 0`, `zh_missing_pinyin = 0`, `zh_missing_zhuyin = 0`, `zh_broken_pos = 0`
-    - `missing_example = 0`, `missing_example_vi = 0`
-    - **`40`** chữ đa âm tiếng Trung (`多音字`) đã bổ sung `additional_meanings` kèm Pinyin + Zhuyin + ví dụ ngữ cảnh (CM-005).
-  - **Platform Runtime Settings:** `2` cấu hình live (`ai`, `payment`).
-  - **Dữ liệu học viên thực tế:** `2` tài khoản trong `auth.users` / `profiles` và `2` bản ghi `lesson_progress`.
+| Migration File (GitHub) | Cloud Version / Tên áp dụng | Phạm vi chính | Trạng thái trên Production | Bằng chứng xác minh |
+| :--- | :--- | :--- | :---: | :--- |
+| `001_initial_schema.sql` | `20261201122913` · `001_initial_schema` | Core tables (`profiles`, `courses`, `lessons`, `vocabulary_items`, `examinations`, `examination_attempts`) | **APPLIED** | Đã xác minh trên `schema_migrations` |
+| `002` – `005` | `20261201123138` · `002_005_core_engines_and_rls` | RLS hardening, AI research, curriculum intelligence, GameZone engine | **APPLIED** | Đã xác minh trên `schema_migrations` |
+| `006` – `012` | `20261201123246` · `006_012_payments_support_auth_catalog_vocab` | Payment tables, support reports, Auth provisioning trigger, public grants, central vocabulary provenance | **APPLIED** | Đã xác minh trên `schema_migrations` |
+| `013` – `017` | `20261201123409` · `013_015_016_017_persistence_security_ecosystem` | Persistent learning data, catalog seed (`014`), atomic RPCs & triggers (`015`), ecosystem (`016`), deletion & bookmarks (`017`) | **APPLIED** | Đã xác minh bảng & RPCs live |
+| `018_platform_runtime_settings.sql` | `20261201135237` · `018_platform_runtime_settings` | Bảng `public.platform_settings` (AI & Payment runtime settings) | **APPLIED** | `GET /api/health` xác nhận `source: "database"` |
+| `019_distributed_rate_limit.sql` | `20261202024153` · `019_distributed_rate_limit` | `public.rate_limit_buckets` + RPC `public.consume_rate_limit` | **APPLIED** | `GET /api/health` xác nhận `rateLimitBackend: "supabase_postgres"` |
+| `020_guided_learning_loop.sql` | `20261202132902` · `guided_learning_loop` | `public.guided_learning_sessions` + RPC `complete_guided_learning_session` | **APPLIED** | Bảng tồn tại, đang có `5` phiên thực tế |
+| `021_phase1_vocab_grammar_enrichment.sql` | `20261202142702` · `phase1_vocab_grammar_enrichment` | Mở rộng metadata từ vựng/ngữ pháp Phase 1 | **APPLIED** | Đã xác minh trên `schema_migrations` |
+| `022_seed_phase1_vocabulary_items.sql` | Seeded trực tiếp (idempotent) | 200 từ DE B2 + ZH HSK 3–4 + TOCFL Band B (`voc_*_p1_*`) | **VERIFIED LIVE** | Truy vấn live: `200/200` từ `voc_*_p1_*` có mặt (`1.744` từ xuất bản) |
+| `023_phase2_curriculum_and_lookup.sql` | `20261204035138` · `phase2_curriculum_and_lookup` | Metadata topic/skill + bảng `public.user_dictionary_history` | **APPLIED** | Bảng `user_dictionary_history` hoạt động (`1` bản ghi) |
+| `024_seed_phase2_curriculum.sql` | Seeded trực tiếp (idempotent) | 4 units + 12 lessons (`*_p2_*`) + 108 lesson blocks | **VERIFIED LIVE** | Truy vấn live: `12/12` bài `*_p2_*` có mặt (`73` bài học, `472` blocks) |
+| `025_phase3_exams_and_skill_analytics.sql` | `20261204125701` · `phase3_exams_and_skill_analytics` | Exam skill columns & analytics schema | **APPLIED** | Constraint `examination_attempts_selected_skill_check` hoạt động |
+| `026_seed_phase3_examinations.sql` | `20261204130015` · `seed_phase3_examinations` | Seed đề thi Goethe, telc, HSK, TOCFL mở rộng | **APPLIED** | Truy vấn live: `20` đề thi `examinations` xuất bản |
+| `027_phase4_cms_versioning_and_governance.sql` | `20261204132454` · `phase4_cms_versioning_and_governance` | CMS editorial versioning & governance | **APPLIED** | Đã xác minh trên `schema_migrations` |
+| `028_p0_security_hardening.sql` | `20261207034448` · `p0_security_hardening` + `20261207034701` | Ẩn `correct_answer`, khóa `award_xp`, `guard_*` BEFORE INSERT/UPDATE, payment unique indexes | **APPLIED** | Đã xác minh trên `schema_migrations` |
+| `029_p2_performance_rls_optimization.sql` | `20261207051313` → `20261207053159` (9 phần) | 69 FK indexes + tối ưu hóa RLS policies | **APPLIED** | Đã xác minh trên `schema_migrations` |
+| `030_seed_grammar_topics.sql` | `20261207053529` & `20261207053651` (`part1`, `part2`) | Seed chuyên đề ngữ pháp Đức & Trung | **APPLIED** | Truy vấn live: `48` chủ đề `grammar_topics` |
+| `031_fix_exam_attempts_status_check.sql` | `20261207092146` · `fix_exam_attempts_status_check` | Khôi phục trạng thái `expired`, `timed_out` cho `examination_attempts` | **APPLIED** | Đã xác minh `pg_constraint` live |
+| `032_open_vocabulary_rights_and_enrichment.sql` | `20261208061617` · `open_vocabulary_rights_and_enrichment` | Cột bản quyền mở `external_source_key`, `translation_status`, 2 nguồn mở (`CC BY` / `CC BY-SA`) | **APPLIED** | Cột tồn tại; `2` nguồn mở; `691` bản ghi staging (`needs_review` + `machine_translated`) |
+| `033_commercial_integrity_and_compliance.sql` | `20261210152043` · `commercial_integrity_and_compliance` | Atomic payment RPC `complete_subscription_order_atomic`, bảng `user_legal_consents`, trigger cập nhật consent, và `ON DELETE SET NULL` + proof cho `account_deletion_requests` | **APPLIED & VERIFIED** | Đã xác minh trực tiếp `pg_proc`, `user_legal_consents`, 3 cột consent trên `profiles`, và FK `ON DELETE SET NULL` |
 
 ---
 
-## 3. LƯU Ý BẢO TRÌ & ĐỒNG BỘ SEED
+## 2. Số liệu kiểm định trực tiếp trên Supabase Production (10/12/2026)
 
-Khi cập nhật kho từ vựng trong `content/data/published_vocabulary_seed.json`:
-1. Chạy `npx tsx scripts/data-engine/generate_learning_catalog_sql.ts` để tái tạo `supabase/migrations/014_seed_learning_catalog.sql`.
-2. Đồng bộ thay đổi lên Supabase Cloud bằng SQL idempotent (`ON CONFLICT (id) DO UPDATE`) và kiểm tra lại bằng truy vấn kiểm định 0 thiếu trường trước khi deploy Vercel Production.
+- **Published Vocabulary (`public.vocabulary_items`):** `1.744` mục từ (`972` Tiếng Đức + `772` Tiếng Trung).
+- **Open Staging (`public.vocabulary_staging_items`):** `691` mục từ (`198` DE `cc_by_sa` + `493` ZH `cc_by`), toàn bộ ở trạng thái `needs_review` + `machine_translated` và bị chặn xuất bản bởi server publish gate cho đến khi biên tập viên thẩm định (`verified` + `human_reviewed`).
+- **Curriculum Catalog:** `18` khóa học, `73` bài học, `472` lesson blocks, `48` chuyên đề ngữ pháp, `20` đề thi thử.
+- **Commercial & Accounts:** `3` tài khoản người dùng thật (0 tài khoản demo `lingualab.edu.vn`), `0` đơn hàng thanh toán, `0` yêu cầu xóa tài khoản. Cổng thanh toán đang ở trạng thái tắt an toàn (`unconfigured`).
+- **Lưu ý bảo mật cần bật thêm trên Dashboard:** Bật **Leaked Password Protection** trong Supabase Auth Settings (cảnh báo `auth_leaked_password_protection`).

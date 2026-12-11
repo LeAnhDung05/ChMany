@@ -4,6 +4,7 @@ import { useEffect, useState, Suspense } from "react";
 import Link from "next/link";
 import { siteConfig } from "@/config/site";
 import { useAuthStore } from "@/stores/auth-store";
+import { CURRENT_PRIVACY_VERSION, CURRENT_TERMS_VERSION } from "@/lib/legal/versions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";
@@ -108,6 +109,9 @@ function RegisterForm() {
         password,
         role: "student",
         language: primaryLanguage,
+        termsAccepted: agreeTerms,
+        termsVersion: CURRENT_TERMS_VERSION,
+        privacyVersion: CURRENT_PRIVACY_VERSION,
       });
 
       if (!registeredUser) {

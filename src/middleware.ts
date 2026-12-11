@@ -6,6 +6,20 @@ import { isPublicGuestLearningPath } from "@/lib/auth/public-learning-routes";
 
 const IS_DEV = process.env.NODE_ENV === "development" && !process.env.VERCEL;
 
+const CUSTOM_SUPABASE_HOST = (() => {
+  try {
+    const raw = process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.SUPABASE_URL;
+    if (!raw) return null;
+    const host = new URL(raw).hostname;
+    return host && !host.endsWith(".supabase.co") ? host : null;
+  } catch {
+    return null;
+  }
+})();
+
+const CUSTOM_SUPABASE_HTTPS = CUSTOM_SUPABASE_HOST ? ` https://${CUSTOM_SUPABASE_HOST}` : "";
+const CUSTOM_SUPABASE_WSS = CUSTOM_SUPABASE_HOST ? ` wss://${CUSTOM_SUPABASE_HOST}` : "";
+
 const CSP_HEADER = [
   "default-src 'self'",
   IS_DEV
@@ -13,9 +27,9 @@ const CSP_HEADER = [
     : "script-src 'self' 'unsafe-inline'",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "font-src 'self' data: https://fonts.gstatic.com",
-  "img-src 'self' data: blob: https://*.supabase.co https://img.vietqr.io",
-  "media-src 'self' blob: data: https://*.supabase.co",
-  "connect-src 'self' https://*.supabase.co wss://*.supabase.co https://generativelanguage.googleapis.com",
+  `img-src 'self' data: blob: https://*.supabase.co${CUSTOM_SUPABASE_HTTPS} https://img.vietqr.io`,
+  `media-src 'self' blob: data: https://*.supabase.co${CUSTOM_SUPABASE_HTTPS}`,
+  `connect-src 'self' https://*.supabase.co wss://*.supabase.co${CUSTOM_SUPABASE_HTTPS}${CUSTOM_SUPABASE_WSS} https://generativelanguage.googleapis.com`,
   "frame-ancestors 'none'",
   "base-uri 'self'",
   "form-action 'self'",
@@ -84,6 +98,9 @@ function isStudentLearningPath(path: string): boolean {
 }
 
 function getAllowedRolesForProtectedPath(path: string): string[] | null {
+  if (path.startsWith("/api/admin/privacy/")) {
+    return ["admin", "super_admin"];
+  }
   if (path.startsWith("/api/admin/support/")) {
     return ["admin", "super_admin", "teacher", "content_editor"];
   }
