@@ -1,19 +1,19 @@
 # ChMany Content Management & Learning Integration Architecture
 
-**Document Version:** 1.0.0  
-**Effective Date:** 2026-11-09  
-**System:** LinguaLab / ChMany Multi-Language Learning Platform  
+**Document Version:** 2.0.0  
+**Effective Date:** 2026-12-11  
+**System:** ChMany Multi-Language Learning Platform  
 **Target Environments:** Local Preview, Development, Staging, Production  
 
 ---
 
 ## 1. Executive Architecture Summary
 
-LinguaLab (ChMany) is engineered as a high-integrity, server-authoritative **modular monolith** on Next.js 14 App Router (TypeScript), Tailwind CSS, and Supabase (PostgreSQL with Row Level Security). 
+ChMany is engineered as a high-integrity, server-authoritative **modular monolith** on Next.js 14 App Router (TypeScript), Tailwind CSS, Zustand, Zod, and Supabase (PostgreSQL 17 with Row Level Security). 
 
 The platform supports **two completely decoupled language learning systems**:
-1. **German Framework**: Governed strictly by the Common European Framework of Reference for Languages (**CEFR A1–C2**).
-2. **Chinese Framework**: Governed strictly by **HSK 3.0 (Levels 1–9)**, historical **HSK Legacy 2.0 (Levels 1–6)**, and Taiwan’s Test of Chinese as a Foreign Language (**TOCFL Band A–C / Levels 1–6**).
+1. **German Framework**: Governed strictly by the Common European Framework of Reference for Languages (**CEFR**; published catalog A1–B2, C1–C2 roadmap).
+2. **Chinese Framework**: Governed strictly by **HSK 2.0 / HSK 3.0** (published catalog HSK 1–4; HSK 3.0 levels 3–9 expanding via verified staging) and Taiwan’s Test of Chinese as a Foreign Language (**TOCFL Band A–B** published; Band C roadmap).
 
 Under no circumstances are German and Chinese question banks, vocabulary stores, grammar topics, or evaluation rubrics confounded or intermixed.
 
@@ -60,7 +60,7 @@ To prevent divergent reads where one component reads static TypeScript arrays, a
 1. **Repository Mediation**: All frontend routes and services interact solely through `repository` (`src/lib/db/repository.ts`).
 2. **Environment Priority**:
    - **Local Preview / Offline**: In-memory repository loaded from validated canonical files (`content/wave-1/curriculum.json` and seed sets).
-   - **Staging / Production**: When `NEXT_PUBLIC_SUPABASE_URL` and keys are provided, `syncToSupabase` safely persists approved state, while SQL migrations (`001` through `011`) define authoritative RLS and schemas.
+   - **Staging / Production**: When `NEXT_PUBLIC_SUPABASE_URL` and keys are provided, PostgreSQL on Supabase (migrations `001` through `034`) is the authoritative Single Source of Truth for learner progress, commercial records, AI quotas, and published catalog content. Static seed files serve only for offline preview/test initialization and fallback.
    - **No Secret Key in Frontend**: Secret service keys are restricted exclusively to server-side Node runtime contexts.
 
 ---

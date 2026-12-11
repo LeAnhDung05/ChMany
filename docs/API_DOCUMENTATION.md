@@ -1,6 +1,6 @@
-# API Documentation - LinguaLab
+# API Documentation - ChMany
 
-All endpoints are built using Next.js Route Handlers (`/api/*`) and secured with JWT session authentication and role-based authorization.
+All endpoints are built using Next.js 14 Route Handlers (`/api/*`) and secured with Supabase Auth session validation, role-based authorization (RBAC), Zod schema validation, distributed rate limiting (with fail-closed protection on sensitive auth/payment/privacy routes), and tiered daily AI quotas.
 
 ---
 
@@ -52,10 +52,23 @@ All endpoints are built using Next.js Route Handlers (`/api/*`) and secured with
 
 ---
 
-## 4. AI Evaluation Endpoints
+## 4. AI Evaluation, Tutor & Quota Endpoints
+
+### `GET /api/ai/quota`
+- **Description:** Returns the authenticated learner's current daily AI quota usage and remaining allowance across `tutor`, `writing_eval`, `speaking_eval`, and `roleplay` (tier-aware: `free` vs `pro` vs `staff`).
+- **Response:** `200 OK` `{ "success": true, "tier": "free", "usageDate": "YYYY-MM-DD", "resetAt": "...", "features": { ... } }`
+
+### `POST /api/ai/tutor`
+- **Description:** Grounded Vietnamese AI Tutor chat and sentence checker using live published Supabase catalog RAG (strictly isolated by `language`: `de` or `zh`). Enforces per-account daily quota (`X-AI-Quota-*` headers; HTTP `429 AI_DAILY_QUOTA_EXCEEDED` when exhausted).
 
 ### `POST /api/ai/evaluate-writing`
-- **Description:** Submits student German/Chinese writing for rubric scoring and diagnostic feedback.
+- **Description:** Submits student German/Chinese writing for rubric scoring and diagnostic feedback (learning estimate only, not an official Goethe/HSK/TOCFL certificate score). Enforces daily AI quota and logs usage/provider telemetry.
 - **Payload:** `{ "prompt": "...", "content": "...", "language": "de", "targetLevel": "B1" }`
-- **Response:** `200 OK` `{ "estimatedBand": "B1", "taskAchievementScore": 8, "grammarNotes": [...], "suggestionsVi": "..." }`
+- **Response:** `200 OK` `{ "estimatedBand": "B1", "overallScore": 78, "taskAchievement": 8, "feedbackVi": "...", "corrections": [...] }`
+
+### `POST /api/ai/evaluate-speaking`
+- **Description:** Evaluates spoken transcript or audio payload via Gemini with Vietnamese diagnostic feedback and enforces daily AI quota.
+
+### `POST /api/ai/roleplay`
+- **Description:** Interactive scenario-based German/Chinese conversation practice with daily AI quota enforcement and latency telemetry.
 

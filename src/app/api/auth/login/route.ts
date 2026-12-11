@@ -15,6 +15,7 @@ export async function POST(request: NextRequest) {
     namespace: "auth:login:ip",
     limit: 20,
     windowMs: 5 * 60 * 1000,
+    failClosed: true,
   });
   if (ipLimited) return ipLimited;
 
@@ -30,7 +31,7 @@ export async function POST(request: NextRequest) {
   const normalizedEmail = parsed.data.email.trim().toLowerCase();
   const emailLimited = await enforceRateLimitAsync(
     request,
-    { namespace: "auth:login:email", limit: 10, windowMs: 15 * 60 * 1000 },
+    { namespace: "auth:login:email", limit: 10, windowMs: 15 * 60 * 1000, failClosed: true },
     normalizedEmail
   );
   if (emailLimited) return emailLimited;

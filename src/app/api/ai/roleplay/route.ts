@@ -3,6 +3,11 @@ import { z } from "zod";
 import { metric } from "@vercel/functions";
 import { getAuthenticatedUser } from "@/lib/auth/server-auth";
 import { enforceRateLimitAsync } from "@/lib/security/rate-limit";
+import {
+  enforceAiDailyQuota,
+  recordAiUsageEvent,
+  resolveAiQuotaTier,
+} from "@/lib/ai/ai-quota";
 import { runRoleplayTurn } from "@/services/ai/roleplay-service";
 import { siteConfig } from "@/config/site";
 
@@ -40,6 +45,10 @@ export async function POST(req: NextRequest) {
   let metricLanguage = "unknown";
   let metricOutcome = "error";
   let metricProvider = "unknown";
+  let trackingUserId: string | null = null;
+  let trackingLanguage: "de" | "zh" | undefined;
+  let trackingTier: "free" | "pro" | "staff" = "free";
+  let trackingInputChars = 0;
 
   try {
     const authUser = await getAuthenticatedUser(req);
@@ -50,6 +59,9 @@ export async function POST(req: NextRequest) {
         { status: 401 }
       );
     }
+
+    trackingUserId = authUser.id;
+    trackingTier = resolveAiQuotaTier(authUser);
 
     const rateLimited = await enforceRateLimitAsync(
       req,
@@ -76,12 +88,52 @@ export async function POST(req: NextRequest) {
     }
 
     metricLanguage = parsed.data.language;
+    trackingLanguage = parsed.data.language;
+    trackingInputChars =
+      parsed.data.userMessage.length +
+      parsed.data.history.reduce((sum, item) => sum + item.content.length, 0);
+
+    const quotaCheck = await enforceAiDailyQuota(authUser, "roleplay", {
+      languageCode: parsed.data.language,
+    });
+    if (quotaCheck.response) {
+      metricOutcome = "quota_exceeded";
+      return quotaCheck.response;
+    }
+
     const data = await runRoleplayTurn(parsed.data);
     metricProvider = data.provider;
     metricOutcome = "success";
 
-    return NextResponse.json({ success: true, data });
+    await recordAiUsageEvent({
+      userId: authUser.id,
+      feature: "roleplay",
+      languageCode: parsed.data.language,
+      tier: quotaCheck.quota.tier,
+      provider: data.provider,
+      status: "success",
+      estimatedInputChars: trackingInputChars,
+      estimatedOutputChars: JSON.stringify(data).length,
+      latencyMs: performance.now() - startedAt,
+    });
+
+    return NextResponse.json(
+      { success: true, data },
+      { headers: quotaCheck.headers }
+    );
   } catch (error: unknown) {
+    if (trackingUserId) {
+      await recordAiUsageEvent({
+        userId: trackingUserId,
+        feature: "roleplay",
+        languageCode: trackingLanguage,
+        tier: trackingTier,
+        provider: metricProvider,
+        status: "provider_error",
+        estimatedInputChars: trackingInputChars,
+        latencyMs: performance.now() - startedAt,
+      });
+    }
     console.error("AI Roleplay API Error:", error);
     return NextResponse.json(
       { error: "Không thể xử lý lượt hội thoại lúc này. Vui lòng thử lại." },

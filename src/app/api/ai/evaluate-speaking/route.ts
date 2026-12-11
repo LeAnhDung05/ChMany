@@ -3,6 +3,11 @@ import { z } from "zod";
 import { aiService } from "@/services/ai/ai-service";
 import { getAuthenticatedUser } from "@/lib/auth/server-auth";
 import { enforceRateLimitAsync } from "@/lib/security/rate-limit";
+import {
+  enforceAiDailyQuota,
+  recordAiUsageEvent,
+  resolveAiQuotaTier,
+} from "@/lib/ai/ai-quota";
 
 export const maxDuration = 60;
 
@@ -29,6 +34,8 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
+  const startedAt = performance.now();
+
   const status = await aiService.getProviderStatusAsync();
   if (!status.speakingAvailable) {
     return NextResponse.json(
@@ -71,10 +78,45 @@ export async function POST(request: NextRequest) {
     );
   }
 
+  const tier = resolveAiQuotaTier(authUser);
+  const inputChars =
+    parsed.data.prompt.length +
+    (parsed.data.transcript?.length ?? 0) +
+    Math.min(50_000, Math.round((parsed.data.audioBase64?.length ?? 0) / 16));
+
+  const quotaCheck = await enforceAiDailyQuota(authUser, "speaking_eval", {
+    languageCode: parsed.data.language,
+  });
+  if (quotaCheck.response) return quotaCheck.response;
+
   try {
     const result = await aiService.evaluateSpeaking(parsed.data);
-    return NextResponse.json(result);
+
+    await recordAiUsageEvent({
+      userId: authUser.id,
+      feature: "speaking_eval",
+      languageCode: parsed.data.language,
+      tier: quotaCheck.quota.tier,
+      provider: result.provider || "gemini",
+      status: "success",
+      estimatedInputChars: inputChars,
+      estimatedOutputChars: JSON.stringify(result).length,
+      latencyMs: performance.now() - startedAt,
+    });
+
+    return NextResponse.json(result, { headers: quotaCheck.headers });
   } catch (error: unknown) {
+    await recordAiUsageEvent({
+      userId: authUser.id,
+      feature: "speaking_eval",
+      languageCode: parsed.data.language,
+      tier,
+      provider: "gemini",
+      status: "provider_error",
+      estimatedInputChars: inputChars,
+      latencyMs: performance.now() - startedAt,
+    });
+
     return NextResponse.json(
       {
         error:

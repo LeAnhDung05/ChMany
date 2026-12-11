@@ -8,6 +8,7 @@ export async function POST(request: NextRequest) {
     namespace: "payment:webhook",
     limit: 120,
     windowMs: 60 * 1000,
+    failClosed: true,
   });
   if (rateLimited) return rateLimited;
 

@@ -13,6 +13,7 @@ export async function POST(request: NextRequest) {
     namespace: "auth:resend-verification",
     limit: 5,
     windowMs: 15 * 60 * 1000,
+    failClosed: true,
   });
   if (limited) return limited;
 

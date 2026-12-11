@@ -1,6 +1,6 @@
-# Database Schema Specification - LinguaLab
+# Database Schema Specification - ChMany
 
-All tables are designed for PostgreSQL 15+ running on Supabase with UUID primary keys, timestamps, and Row Level Security (RLS) enabled.
+All tables are designed for PostgreSQL 17 running on Supabase with UUID primary keys, timestamps, atomic SECURITY DEFINER RPCs (`service_role`-only), and Row Level Security (RLS) enabled. See `docs/CHMANY_DATABASE_MIGRATION.md` for the live reconciliation matrix (`001` → `034`).
 
 ---
 

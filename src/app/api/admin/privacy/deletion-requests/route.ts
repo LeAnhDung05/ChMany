@@ -84,7 +84,12 @@ export async function POST(request: NextRequest) {
 
   const rateLimited = await enforceRateLimitAsync(
     request,
-    { namespace: "admin:privacy:execute-deletion", limit: 20, windowMs: 10 * 60_000 },
+    {
+      namespace: "admin:privacy:execute-deletion",
+      limit: 20,
+      windowMs: 10 * 60_000,
+      failClosed: true,
+    },
     auth.user.id
   );
   if (rateLimited) return rateLimited;

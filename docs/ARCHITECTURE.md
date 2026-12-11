@@ -1,15 +1,15 @@
-# Technical Architecture Specification - LinguaLab
+# Technical Architecture Specification - ChMany
 
 ## 1. System Overview & Technology Stack
 
-LinguaLab is engineered as a clean, modular monolithic web application utilizing Next.js (App Router) on the frontend/BFF and Supabase (PostgreSQL 15+, Auth, Storage, Row Level Security) as the backend database and identity provider.
+ChMany is engineered as a clean, modular monolithic web application utilizing Next.js 14 (App Router) on the frontend/BFF and Supabase (PostgreSQL 17, Auth, Storage, Row Level Security) as the backend database and identity provider.
 
 ```
 +---------------------------------------------------------------------------------+
 |                                CLIENT BROWSER                                   |
-|  - Next.js 14 App Router UI (React 18, TypeScript, Tailwind CSS, shadcn/ui)     |
-|  - Zustand (Client State: Audio Player, Exam Drawer, Flashcard Deck)            |
-|  - React Hook Form + Zod (Form Validation)                                      |
+|  - Next.js 14 App Router UI (React 18, TypeScript, Tailwind CSS, Radix/shadcn)  |
+|  - Zustand (Client State: Auth, Audio Player, Exam Drawer, Flashcard Deck)      |
+|  - Controlled React State + Zod (Schema & Payload Validation)                   |
 +---------------------------------------------------------------------------------+
                                        |
                                 HTTP / HTTPS / WSS
@@ -17,11 +17,11 @@ LinguaLab is engineered as a clean, modular monolithic web application utilizing
 +---------------------------------------------------------------------------------+
 |                        NEXT.JS SERVER / BFF (Node.js)                           |
 |  +---------------------------------------------------------------------------+  |
-|  | Route Handlers & Server Actions                                          |  |
-|  | - Auth session validation & Role Authorization (RBAC)                     |  |
+|  | Route Handlers & Middleware                                               |  |
+|  | - Auth session validation, RBAC, & Distributed Fail-Closed Rate Limiting  |  |
 |  | - Server-authoritative Exam Engine & Deterministic Scoring Service        |  |
-|  | - Spaced Repetition (SM-2) Scheduling Engine                              |  |
-|  | - AI Evaluation Layer (Provider-agnostic interface with Mock/Gemini/OpenAI)| |
+|  | - Guided Learning Loop (5-step) & Spaced Repetition (SM-2) Engine         |  |
+|  | - AI Layer (Gemini/OpenAI + Daily Tiered Quota + Live Published RAG)      |  |
 |  +---------------------------------------------------------------------------+  |
 +---------------------------------------------------------------------------------+
                                        |
@@ -29,10 +29,10 @@ LinguaLab is engineered as a clean, modular monolithic web application utilizing
                                        |
 +---------------------------------------------------------------------------------+
 |                             SUPABASE BACKEND                                    |
-|  - PostgreSQL 15 Database (Normalized Schema, Triggers, Views, Functions)       |
-|  - Supabase Auth (JWT, OAuth, Email/Password, RBAC metadata)                    |
-|  - Supabase Storage (Audio files, Images, PDFs, User speaking uploads)          |
-|  - Row Level Security (RLS) Policies on every table                             |
+|  - PostgreSQL 17 Database (Normalized Schema, Triggers, Atomic RPCs, Views)     |
+|  - Supabase Auth (JWT, Email/Password, RBAC user_roles)                         |
+|  - Supabase Storage (Hardened chmany-assets bucket: MIME & 15 MB limits)        |
+|  - Row Level Security (RLS) Policies on every learner & commercial table        |
 +---------------------------------------------------------------------------------+
 ```
 

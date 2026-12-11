@@ -1,8 +1,8 @@
-# CHMANY — BẢNG ĐỐI SOÁT DATABASE MIGRATIONS (`001` → `033`)
+# CHMANY — BẢNG ĐỐI SOÁT DATABASE MIGRATIONS (`001` → `034`)
 
 > **Project Supabase Cloud Production:** `nxmxpzmeunsmxfgyxdkn` (`ap-southeast-1`, PostgreSQL `17.12`, trạng thái `ACTIVE_HEALTHY`)  
 > **Website Production:** `https://chmany.vercel.app` (Vercel Project `prj_PFYtBsB8obM7C419cOg5wOU56kza`)  
-> **Cập nhật đối soát trực tiếp:** **10/12/2026** *(xác minh trực tiếp qua `supabase_mcp:list_migrations` và truy vấn SQL kiểm định bảng, cột, constraint và dữ liệu live).*
+> **Cập nhật đối soát trực tiếp:** **11/12/2026** *(xác minh trực tiếp qua `supabase_mcp:list_migrations` và truy vấn SQL kiểm định bảng, cột, constraint, Storage bucket và dữ liệu live).*
 
 ---
 
@@ -30,13 +30,15 @@
 | `031_fix_exam_attempts_status_check.sql` | `20261207092146` · `fix_exam_attempts_status_check` | Khôi phục trạng thái `expired`, `timed_out` cho `examination_attempts` | **APPLIED** | Đã xác minh `pg_constraint` live |
 | `032_open_vocabulary_rights_and_enrichment.sql` | `20261208061617` · `open_vocabulary_rights_and_enrichment` | Cột bản quyền mở `external_source_key`, `translation_status`, 2 nguồn mở (`CC BY` / `CC BY-SA`) | **APPLIED** | Cột tồn tại; `2` nguồn mở; `691` bản ghi staging (`needs_review` + `machine_translated`) |
 | `033_commercial_integrity_and_compliance.sql` | `20261210152043` · `commercial_integrity_and_compliance` | Atomic payment RPC `complete_subscription_order_atomic`, bảng `user_legal_consents`, trigger cập nhật consent, và `ON DELETE SET NULL` + proof cho `account_deletion_requests` | **APPLIED & VERIFIED** | Đã xác minh trực tiếp `pg_proc`, `user_legal_consents`, 3 cột consent trên `profiles`, và FK `ON DELETE SET NULL` |
+| `034_storage_and_ai_quota_hardening.sql` | `20261211043005` · `storage_and_ai_quota_hardening` | Siết `storage.buckets` (`chmany-assets`: 15 MB + allowlist MIME, chặn SVG/HTML/script), bảng `ai_daily_quota_usage` & `ai_user_usage_logs` (RLS), RPC nguyên tử `consume_ai_daily_quota` & `record_ai_usage_event` (`service_role`-only) | **APPLIED & VERIFIED** | Đã xác minh trực tiếp `storage.buckets`, 2 bảng + 2 RLS policy, và 2 RPC trên Supabase Production (11/12/2026) |
 
 ---
 
-## 2. Số liệu kiểm định trực tiếp trên Supabase Production (10/12/2026)
+## 2. Số liệu kiểm định trực tiếp trên Supabase Production (11/12/2026)
 
-- **Published Vocabulary (`public.vocabulary_items`):** `1.744` mục từ (`972` Tiếng Đức + `772` Tiếng Trung).
+- **Vocabulary (`public.vocabulary_items`):** `1.744` tổng bản ghi, trong đó `1.642` mục từ đang bật `is_published = true` (`911` Tiếng Đức + `731` Tiếng Trung).
 - **Open Staging (`public.vocabulary_staging_items`):** `691` mục từ (`198` DE `cc_by_sa` + `493` ZH `cc_by`), toàn bộ ở trạng thái `needs_review` + `machine_translated` và bị chặn xuất bản bởi server publish gate cho đến khi biên tập viên thẩm định (`verified` + `human_reviewed`).
-- **Curriculum Catalog:** `18` khóa học, `73` bài học, `472` lesson blocks, `48` chuyên đề ngữ pháp, `20` đề thi thử.
+- **Curriculum Catalog:** `18` khóa học, `73` bài học (`58` bài `is_published = true`), `472` lesson blocks, `48` chuyên đề ngữ pháp (`is_published = true`), `20` đề thi thử.
+- **Storage Hardening (`storage.buckets`):** Bucket `chmany-assets` đã áp giới hạn `15.728.640` bytes (15 MB) và 11 MIME types audio/ảnh an toàn.
 - **Commercial & Accounts:** `3` tài khoản người dùng thật (0 tài khoản demo `lingualab.edu.vn`), `0` đơn hàng thanh toán, `0` yêu cầu xóa tài khoản. Cổng thanh toán đang ở trạng thái tắt an toàn (`unconfigured`).
 - **Lưu ý bảo mật cần bật thêm trên Dashboard:** Bật **Leaked Password Protection** trong Supabase Auth Settings (cảnh báo `auth_leaked_password_protection`).

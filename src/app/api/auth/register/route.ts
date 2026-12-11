@@ -26,6 +26,7 @@ export async function POST(request: NextRequest) {
     namespace: "auth:register",
     limit: 8,
     windowMs: 15 * 60 * 1000,
+    failClosed: true,
   });
   if (limited) return limited;
 

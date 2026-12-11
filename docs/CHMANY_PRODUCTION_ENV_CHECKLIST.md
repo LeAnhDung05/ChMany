@@ -2,7 +2,7 @@
 
 > **Hệ thống Production:** `https://chmany.vercel.app` (Vercel Project `wearefarmers/chmany`, ID: `prj_PFYtBsB8obM7C419cOg5wOU56kza`)  
 > **Project Supabase Cloud:** `nxmxpzmeunsmxfgyxdkn` (`ap-southeast-1`, `https://nxmxpzmeunsmxfgyxdkn.supabase.co`)  
-> **Cập nhật sau đối soát trực tiếp:** **10/12/2026**
+> **Cập nhật sau đối soát trực tiếp:** **11/12/2026**
 
 ---
 
@@ -28,6 +28,9 @@
 
 - [x] **Migrations `001` → `032`:** Đã xác minh áp dụng trực tiếp trên Supabase Cloud (`nxmxpzmeunsmxfgyxdkn`). Xem chi tiết tại `docs/CHMANY_DATABASE_MIGRATION.md`.
 - [x] **Migration `033_commercial_integrity_and_compliance.sql`:** Bổ sung RPC thanh toán nguyên tử `complete_subscription_order_atomic`, bảng `user_legal_consents`, trigger lưu bằng chứng đồng ý điều khoản và `ON DELETE SET NULL` cho bằng chứng xóa tài khoản.
+- [x] **Migration `034_storage_and_ai_quota_hardening.sql` (`20261211043005`):** Siết giới hạn dung lượng (15 MB) & allowlist MIME trực tiếp trên `storage.buckets` (`chmany-assets`); bổ sung bảng/RPC hạn mức AI hằng ngày theo gói (`ai_daily_quota_usage`, `ai_user_usage_logs`, `consume_ai_daily_quota`, `record_ai_usage_event`).
+- [x] **Rate-Limit Fail-Closed (`CM-03`):** Các route auth, thanh toán và xóa tài khoản trả `503 RATE_LIMIT_UNAVAILABLE` (fail-closed + structured log) nếu backend phân tán gặp sự cố trên Production thay vì fallback âm thầm sang bộ nhớ cục bộ.
+- [x] **AI Tutor Live Published RAG:** Truy xuất ngữ cảnh RAG từ dữ liệu `published` thực tế trên Supabase (TTL cache 5 phút, tách biệt tuyệt đối Đức – Trung, fallback an toàn).
 - [x] **Health Check (`PS-02`):** Tách `/api/health?mode=live` (liveness 200 nhanh) và `/api/health` (readiness có probe kết nối DB + schema thực tế).
 - [x] **CSP Consistency:** Đồng bộ custom Supabase hostname giữa `next.config.js` và `src/middleware.ts`.
 - [x] **No Demo Accounts in Prod (`CR-05`):** Đã kiểm tra `auth.users` live — không có tài khoản `lingualab.edu.vn` hay mật khẩu mặc định.

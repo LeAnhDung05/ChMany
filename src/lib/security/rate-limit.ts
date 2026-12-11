@@ -1,11 +1,17 @@
 import { NextRequest, NextResponse } from "next/server";
+import { getSupabaseSecretKey, getSupabaseUrl } from "@/lib/supabase/config";
+import { logger } from "@/lib/observability/logger";
 
 interface BucketEntry {
   timestamps: number[];
   resetAt: number;
 }
 
-export type RateLimitBackend = "upstash_redis" | "supabase_postgres" | "memory";
+export type RateLimitBackend =
+  | "upstash_redis"
+  | "supabase_postgres"
+  | "memory"
+  | "unavailable";
 
 export interface RateLimitConfig {
   /** Logical bucket namespace, e.g. "auth:login" or "ai:tutor" */
@@ -14,6 +20,13 @@ export interface RateLimitConfig {
   limit: number;
   /** Sliding window duration in milliseconds */
   windowMs: number;
+  /**
+   * When true, sensitive production endpoints (auth, payment, privacy erasure)
+   * fail closed (HTTP 503 RATE_LIMIT_UNAVAILABLE) instead of silently falling
+   * back to per-instance in-memory counters when distributed backends fail or
+   * are missing in Vercel Production.
+   */
+  failClosed?: boolean;
 }
 
 export interface RateLimitResult {
@@ -23,9 +36,11 @@ export interface RateLimitResult {
   resetAt: number;
   retryAfterSeconds: number;
   backend?: RateLimitBackend;
+  degraded?: boolean;
 }
 
 const MAX_STORE_KEYS = 10_000;
+const FAIL_CLOSED_RETRY_SECONDS = 30;
 const buckets = new Map<string, BucketEntry>();
 
 function getUpstashConfig(): { url: string; token: string } | null {
@@ -40,15 +55,19 @@ function getUpstashConfig(): { url: string; token: string } | null {
 }
 
 function getSupabaseAdminRestConfig(): { url: string; serviceKey: string } | null {
-  const url =
-    process.env.NEXT_PUBLIC_SUPABASE_URL?.trim() ||
-    process.env.SUPABASE_URL?.trim();
-  const serviceKey =
-    process.env.SUPABASE_SECRET_KEY?.trim() ||
-    process.env.SUPABASE_SERVICE_ROLE_KEY?.trim();
+  const url = getSupabaseUrl();
+  const serviceKey = getSupabaseSecretKey();
   if (!url || !serviceKey) return null;
   if (url.includes("placeholder") || serviceKey.includes("placeholder")) return null;
   return { url, serviceKey };
+}
+
+function isProductionFailClosedEnvironment(distributedConfigured: boolean): boolean {
+  if (process.env.NODE_ENV !== "production") return false;
+  if (distributedConfigured) return true;
+  if (process.env.VERCEL_ENV === "production") return true;
+  if (process.env.CHMANY_RATE_LIMIT_STRICT === "true") return true;
+  return false;
 }
 
 export function getDistributedRateLimitBackend(): RateLimitBackend {
@@ -130,7 +149,9 @@ export function checkRateLimit(
  * Distributed rate limit check:
  *   Tier 1: Upstash Redis REST pipeline (UPSTASH_REDIS_REST_* or KV_REST_API_*)
  *   Tier 2: Supabase PostgreSQL atomic RPC (public.consume_rate_limit)
- *   Tier 3: Local sliding-window memory fallback (dev / offline / transient network error)
+ *   Tier 3: Fail-closed (HTTP 503) for `failClosed: true` routes in Production when
+ *           distributed backends fail or are missing on Vercel Production; otherwise
+ *           local sliding-window memory fallback with structured warning logs.
  */
 export async function checkRateLimitAsync(
   identifier: string,
@@ -138,9 +159,12 @@ export async function checkRateLimitAsync(
   now: number = Date.now()
 ): Promise<RateLimitResult> {
   const key = `chmany:rl:${config.namespace}:${identifier}`;
+  const upstash = getUpstashConfig();
+  const supabaseRest = getSupabaseAdminRestConfig();
+  const distributedConfigured = Boolean(upstash || supabaseRest);
+  const failureReasons: string[] = [];
 
   // Tier 1: Upstash Redis REST
-  const upstash = getUpstashConfig();
   if (upstash) {
     try {
       const res = await fetch(`${upstash.url.replace(/\/+$/, "")}/pipeline`, {
@@ -183,13 +207,15 @@ export async function checkRateLimitAsync(
           backend: "upstash_redis",
         };
       }
-    } catch {
-      // Fall through to next tier
+      failureReasons.push(`upstash_http_${res.status}`);
+    } catch (err) {
+      failureReasons.push(
+        `upstash_error:${err instanceof Error ? err.name : "unknown"}`
+      );
     }
   }
 
   // Tier 2: Supabase PostgreSQL atomic RPC (shared across all Vercel Serverless instances)
-  const supabaseRest = getSupabaseAdminRestConfig();
   if (supabaseRest) {
     try {
       const res = await fetch(
@@ -232,17 +258,69 @@ export async function checkRateLimitAsync(
             backend: "supabase_postgres",
           };
         }
+        failureReasons.push("supabase_invalid_rpc_payload");
+      } else {
+        failureReasons.push(`supabase_http_${res.status}`);
       }
-    } catch {
-      // Fall through to Tier 3 memory fallback
+    } catch (err) {
+      failureReasons.push(
+        `supabase_error:${err instanceof Error ? err.name : "unknown"}`
+      );
     }
   }
 
+  // Fail-closed guard for sensitive production endpoints (CM-03)
+  if (config.failClosed && isProductionFailClosedEnvironment(distributedConfigured)) {
+    logger.error("rate_limit.fail_closed", undefined, {
+      namespace: config.namespace,
+      distributedConfigured,
+      reasons: failureReasons.length > 0 ? failureReasons : ["distributed_backend_unconfigured"],
+      vercelEnv: process.env.VERCEL_ENV ?? null,
+    });
+    return {
+      allowed: false,
+      limit: config.limit,
+      remaining: 0,
+      resetAt: now + FAIL_CLOSED_RETRY_SECONDS * 1000,
+      retryAfterSeconds: FAIL_CLOSED_RETRY_SECONDS,
+      backend: "unavailable",
+      degraded: true,
+    };
+  }
+
+  // Emit structured warning when production degrades from a configured distributed backend
+  const wasDegraded = distributedConfigured && failureReasons.length > 0;
+  if (wasDegraded && process.env.NODE_ENV !== "test") {
+    logger.warn("rate_limit.memory_fallback", {
+      namespace: config.namespace,
+      reasons: failureReasons,
+      failClosed: Boolean(config.failClosed),
+    });
+  }
+
   // Tier 3: In-memory sliding-window fallback
-  return checkRateLimit(identifier, config, now);
+  const fallback = checkRateLimit(identifier, config, now);
+  return wasDegraded ? { ...fallback, degraded: true } : fallback;
 }
 
 function buildRateLimitedResponse(result: RateLimitResult): NextResponse {
+  if (result.backend === "unavailable" && result.degraded) {
+    return NextResponse.json(
+      {
+        error:
+          "Hệ thống bảo vệ lưu lượng tạm thời gián đoạn. Vui lòng thử lại sau ít giây.",
+        code: "RATE_LIMIT_UNAVAILABLE",
+        retryAfterSeconds: result.retryAfterSeconds,
+      },
+      {
+        status: 503,
+        headers: {
+          "Retry-After": String(result.retryAfterSeconds),
+        },
+      }
+    );
+  }
+
   return NextResponse.json(
     {
       error: "Bạn thao tác quá nhanh. Vui lòng thử lại sau ít phút.",

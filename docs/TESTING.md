@@ -1,8 +1,8 @@
-# Testing Strategy & Quality Assurance - LinguaLab
+# Testing Strategy & Quality Assurance - ChMany
 
 ## 1. Testing Hierarchy
 
-LinguaLab enforces a three-tiered testing methodology:
+ChMany enforces a three-tiered testing methodology (Vitest unit/integration + Playwright E2E + CI workflow gates):
 
 ```
           / \

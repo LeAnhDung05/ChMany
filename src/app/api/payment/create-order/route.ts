@@ -32,6 +32,7 @@ export async function POST(request: NextRequest) {
     namespace: "payment:create-order",
     limit: 10,
     windowMs: 10 * 60 * 1000,
+    failClosed: true,
   });
   if (rateLimited) return rateLimited;
 

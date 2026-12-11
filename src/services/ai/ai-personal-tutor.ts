@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { LanguageCode, Lesson, VocabularyItem } from "@/types";
+import { GrammarTopic, LanguageCode, Lesson, VocabularyItem } from "@/types";
 import {
   SEED_COURSES,
   SEED_GRAMMAR,
@@ -11,6 +11,9 @@ import { ALL_CENTRAL_PUBLISHED_VOCABULARY } from "@/lib/db/central-vocabulary-da
 import { siteConfig } from "@/config/site";
 import { getEffectiveAIConfig } from "@/lib/settings/platform-settings";
 import { callGeminiWithFallback } from "@/services/ai/gemini-client";
+import { createAdminClient, hasAdminSecretConfigured } from "@/lib/supabase/admin";
+import { shouldUseInMemoryRepository } from "@/lib/db/repository";
+import { logger } from "@/lib/observability/logger";
 
 export interface TutorMessage {
   role: "user" | "assistant";
@@ -34,6 +37,7 @@ export interface GroundedCitation {
 
 export interface TutorResponse {
   provider: "gemini" | "grounded_chmany_rag";
+  ragSource?: "supabase_published" | "static_fallback";
   reply: string;
   citations: GroundedCitation[];
   suggestedFollowUps: string[];
@@ -54,7 +58,24 @@ export interface SentenceCorrectionResponse {
   verificationMode?: "ai" | "rule_based";
 }
 
+export interface PublishedTutorCorpus {
+  source: "supabase_published" | "static_fallback";
+  grammar: GrammarTopic[];
+  vocabulary: VocabularyItem[];
+  lessons: Lesson[];
+  loadedAt: number;
+}
+
+export type PublishedCorpusLoader = (
+  language: LanguageCode
+) => Promise<{
+  grammar: GrammarTopic[];
+  vocabulary: VocabularyItem[];
+  lessons: Lesson[];
+} | null>;
+
 const DEFAULT_GEMINI_MODEL = "gemini-4-hydrogen";
+const CORPUS_CACHE_TTL_MS = 5 * 60 * 1000;
 
 // Build deterministic lesson -> language lookup to enforce strict DE / ZH separation
 const COURSE_LANGUAGE_BY_ID = new Map<string, LanguageCode>(
@@ -67,6 +88,9 @@ for (const u of SEED_UNITS) {
 }
 
 function getLessonLanguage(lesson: Lesson): LanguageCode | null {
+  if (lesson.languageCode === "de" || lesson.languageCode === "zh") {
+    return lesson.languageCode;
+  }
   const unitLang = UNIT_LANGUAGE_BY_ID.get(lesson.unitId);
   if (unitLang) return unitLang;
   const idLower = lesson.id.toLowerCase();
@@ -75,8 +99,8 @@ function getLessonLanguage(lesson: Lesson): LanguageCode | null {
   return null;
 }
 
-// Merge SEED_VOCABULARY and CENTRAL_PUBLISHED_VOCABULARY once for grounded RAG lookup
-const MERGED_PUBLISHED_VOCABULARY: VocabularyItem[] = (() => {
+// Merge SEED_VOCABULARY and CENTRAL_PUBLISHED_VOCABULARY once for offline/static fallback
+const STATIC_PUBLISHED_VOCABULARY: VocabularyItem[] = (() => {
   const map = new Map<string, VocabularyItem>();
   for (const item of SEED_VOCABULARY) {
     map.set(`${item.languageCode}:${item.word.trim().toLowerCase()}`, item);
@@ -89,6 +113,266 @@ const MERGED_PUBLISHED_VOCABULARY: VocabularyItem[] = (() => {
   }
   return Array.from(map.values());
 })();
+
+const STATIC_CORPUS_BY_LANG: Record<LanguageCode, Omit<PublishedTutorCorpus, "loadedAt">> = {
+  de: {
+    source: "static_fallback",
+    grammar: SEED_GRAMMAR.filter((g) => g.languageCode === "de"),
+    vocabulary: STATIC_PUBLISHED_VOCABULARY.filter((v) => v.languageCode === "de"),
+    lessons: SEED_LESSONS.filter((l) => getLessonLanguage(l) === "de"),
+  },
+  zh: {
+    source: "static_fallback",
+    grammar: SEED_GRAMMAR.filter((g) => g.languageCode === "zh"),
+    vocabulary: STATIC_PUBLISHED_VOCABULARY.filter((v) => v.languageCode === "zh"),
+    lessons: SEED_LESSONS.filter((l) => getLessonLanguage(l) === "zh"),
+  },
+};
+
+const corpusCache = new Map<LanguageCode, PublishedTutorCorpus>();
+let customPublishedCorpusLoader: PublishedCorpusLoader | null = null;
+
+export function setPublishedCorpusLoaderForTesting(
+  loader: PublishedCorpusLoader | null
+): void {
+  customPublishedCorpusLoader = loader;
+  corpusCache.clear();
+}
+
+export function clearPublishedTutorCorpusCache(): void {
+  corpusCache.clear();
+}
+
+function normalizeExamples(
+  raw: unknown
+): Array<{ source: string; translationVi: string; note?: string }> {
+  if (!Array.isArray(raw)) return [];
+  const out: Array<{ source: string; translationVi: string; note?: string }> = [];
+  for (const item of raw) {
+    if (!item || typeof item !== "object") continue;
+    const rec = item as Record<string, unknown>;
+    const source =
+      typeof rec.source === "string"
+        ? rec.source
+        : typeof rec.de === "string"
+          ? rec.de
+          : typeof rec.zh === "string"
+            ? rec.zh
+            : "";
+    const translationVi =
+      typeof rec.translationVi === "string"
+        ? rec.translationVi
+        : typeof rec.translation_vi === "string"
+          ? rec.translation_vi
+          : typeof rec.vi === "string"
+            ? rec.vi
+            : "";
+    if (source.trim() || translationVi.trim()) {
+      out.push({
+        source: source.trim(),
+        translationVi: translationVi.trim(),
+        note: typeof rec.note === "string" ? rec.note : undefined,
+      });
+    }
+  }
+  return out;
+}
+
+async function fetchLivePublishedCorpusFromSupabase(
+  language: LanguageCode
+): Promise<{
+  grammar: GrammarTopic[];
+  vocabulary: VocabularyItem[];
+  lessons: Lesson[];
+} | null> {
+  if (customPublishedCorpusLoader) {
+    return customPublishedCorpusLoader(language);
+  }
+  if (process.env.NODE_ENV === "test") return null;
+  if (shouldUseInMemoryRepository() || !hasAdminSecretConfigured()) return null;
+
+  const admin = createAdminClient();
+  const [grammarRes, vocabRes, lessonsRes] = await Promise.all([
+    admin
+      .from("grammar_topics")
+      .select(
+        "id, language_code, level_code, title_vi, summary_vi, rule_explanation_vi, examples, exceptions_vi, formula, common_errors_vi, order_index"
+      )
+      .eq("language_code", language)
+      .eq("is_published", true)
+      .order("order_index", { ascending: true })
+      .limit(500),
+    admin
+      .from("vocabulary_items")
+      .select(
+        "id, language_code, level_code, word, translation_vi, pronunciation, part_of_speech, topic, de_article, de_plural, zh_simplified, zh_traditional, zh_pinyin, zh_zhuyin, example_sentence, example_translation_vi"
+      )
+      .eq("language_code", language)
+      .eq("is_published", true)
+      .limit(2000),
+    admin
+      .from("lessons")
+      .select(
+        "id, unit_id, language_code, level_code, title_vi, review_summary_vi, estimated_minutes, order_index, is_published"
+      )
+      .eq("language_code", language)
+      .eq("is_published", true)
+      .order("order_index", { ascending: true })
+      .limit(500),
+  ]);
+
+  if (grammarRes.error && vocabRes.error && lessonsRes.error) {
+    throw new Error(
+      `Supabase RAG query failed: ${grammarRes.error.message || vocabRes.error.message || lessonsRes.error.message}`
+    );
+  }
+
+  const grammar: GrammarTopic[] = (grammarRes.data ?? [])
+    .filter((row) => row.language_code === language)
+    .map((row) => ({
+      id: String(row.id),
+      languageCode: language,
+      levelCode: String(row.level_code ?? (language === "de" ? "A1" : "HSK 1")),
+      titleVi: String(row.title_vi ?? ""),
+      summaryVi: String(row.summary_vi ?? ""),
+      ruleExplanationVi: String(row.rule_explanation_vi ?? ""),
+      examples: normalizeExamples(row.examples),
+      exceptionsVi: row.exceptions_vi ? String(row.exceptions_vi) : undefined,
+      formula: row.formula ? String(row.formula) : undefined,
+      commonErrorsVi: row.common_errors_vi ? String(row.common_errors_vi) : undefined,
+      orderIndex: Number(row.order_index ?? 0),
+    }));
+
+  const vocabulary: VocabularyItem[] = (vocabRes.data ?? [])
+    .filter((row) => row.language_code === language)
+    .map((row) => {
+      const rawArticle = row.de_article ? String(row.de_article).trim().toLowerCase() : "";
+      const deArticle =
+        rawArticle === "der" || rawArticle === "die" || rawArticle === "das"
+          ? rawArticle
+          : undefined;
+      return {
+        id: String(row.id),
+        languageCode: language,
+        levelCode: String(row.level_code ?? (language === "de" ? "A1" : "HSK 1")),
+        word: String(row.word ?? ""),
+        translationVi: String(row.translation_vi ?? ""),
+        pronunciation: row.pronunciation ? String(row.pronunciation) : undefined,
+        partOfSpeech: row.part_of_speech ? String(row.part_of_speech) : undefined,
+        topic: row.topic ? String(row.topic) : undefined,
+        deArticle,
+        dePlural: row.de_plural ? String(row.de_plural) : undefined,
+        zhSimplified: row.zh_simplified ? String(row.zh_simplified) : undefined,
+        zhTraditional: row.zh_traditional ? String(row.zh_traditional) : undefined,
+        zhPinyin: row.zh_pinyin ? String(row.zh_pinyin) : undefined,
+        zhZhuyin: row.zh_zhuyin ? String(row.zh_zhuyin) : undefined,
+        exampleSentence: row.example_sentence ? String(row.example_sentence) : undefined,
+        exampleTranslationVi: row.example_translation_vi
+          ? String(row.example_translation_vi)
+          : undefined,
+        isPublished: true,
+      };
+    });
+
+  const lessons: Lesson[] = (lessonsRes.data ?? [])
+    .filter((row) => row.language_code === language)
+    .map((row) => ({
+      id: String(row.id),
+      unitId: String(row.unit_id ?? ""),
+      languageCode: language,
+      levelCode: row.level_code ? String(row.level_code) : undefined,
+      titleVi: String(row.title_vi ?? ""),
+      reviewSummaryVi: row.review_summary_vi ? String(row.review_summary_vi) : undefined,
+      estimatedMinutes: Number(row.estimated_minutes ?? 15),
+      orderIndex: Number(row.order_index ?? 0),
+      isPublished: true,
+    }));
+
+  if (grammar.length === 0 && vocabulary.length === 0 && lessons.length === 0) {
+    return null;
+  }
+
+  return { grammar, vocabulary, lessons };
+}
+
+function mergeCorpusWithLivePrecedence(
+  language: LanguageCode,
+  live: {
+    grammar: GrammarTopic[];
+    vocabulary: VocabularyItem[];
+    lessons: Lesson[];
+  }
+): PublishedTutorCorpus {
+  const staticBase = STATIC_CORPUS_BY_LANG[language];
+
+  // Enforce strict language isolation even on injected/live records
+  const grammarMap = new Map<string, GrammarTopic>();
+  for (const g of live.grammar) {
+    if (g.languageCode !== language) continue;
+    grammarMap.set(g.titleVi.trim().toLowerCase() || g.id, g);
+  }
+  for (const g of staticBase.grammar) {
+    const key = g.titleVi.trim().toLowerCase() || g.id;
+    if (!grammarMap.has(key)) grammarMap.set(key, g);
+  }
+
+  const vocabMap = new Map<string, VocabularyItem>();
+  for (const v of live.vocabulary) {
+    if (v.languageCode !== language) continue;
+    vocabMap.set(v.word.trim().toLowerCase() || v.id, v);
+  }
+  for (const v of staticBase.vocabulary) {
+    const key = v.word.trim().toLowerCase() || v.id;
+    if (!vocabMap.has(key)) vocabMap.set(key, v);
+  }
+
+  const lessonMap = new Map<string, Lesson>();
+  for (const l of live.lessons) {
+    if (getLessonLanguage(l) !== language) continue;
+    lessonMap.set(l.id, l);
+  }
+  for (const l of staticBase.lessons) {
+    if (!lessonMap.has(l.id)) lessonMap.set(l.id, l);
+  }
+
+  return {
+    source: "supabase_published",
+    grammar: Array.from(grammarMap.values()),
+    vocabulary: Array.from(vocabMap.values()),
+    lessons: Array.from(lessonMap.values()),
+    loadedAt: Date.now(),
+  };
+}
+
+async function getPublishedTutorCorpus(
+  language: LanguageCode
+): Promise<PublishedTutorCorpus> {
+  const cached = corpusCache.get(language);
+  if (cached && Date.now() - cached.loadedAt < CORPUS_CACHE_TTL_MS) {
+    return cached;
+  }
+
+  try {
+    const live = await fetchLivePublishedCorpusFromSupabase(language);
+    if (live) {
+      const merged = mergeCorpusWithLivePrecedence(language, live);
+      corpusCache.set(language, merged);
+      return merged;
+    }
+  } catch (err) {
+    logger.warn("ai_tutor.live_rag_fallback", {
+      language,
+      errorMessage: err instanceof Error ? err.message : String(err),
+    });
+  }
+
+  const fallback: PublishedTutorCorpus = {
+    ...STATIC_CORPUS_BY_LANG[language],
+    loadedAt: Date.now(),
+  };
+  corpusCache.set(language, fallback);
+  return fallback;
+}
 
 const VIETNAMESE_DIACRITIC_REGEX =
   /[ăâđêôơưàáảãạằắẳẵặầấẩẫậèéẻẽẹềếểễệìíỉĩịòóỏõọồốổỗộờớởỡợùúủũụừứửữựỳýỷỹỵ]/i;
@@ -106,9 +390,15 @@ const SentenceCorrectionSchema = z
 
 export class AIPersonalTutorService {
   /**
-   * Search approved educational content for RAG retrieval context with strict language separation.
+   * Search live published Supabase educational content (with cached TTL & safe
+   * static fallback) for RAG retrieval context with strict DE / ZH separation.
    */
-  private retrieveGroundedContext(language: LanguageCode, query: string, lessonId?: string) {
+  private async retrieveGroundedContext(
+    language: LanguageCode,
+    query: string,
+    lessonId?: string
+  ) {
+    const corpus = await getPublishedTutorCorpus(language);
     const qLower = query.toLowerCase();
     const stopWords = new Set([
       "trong",
@@ -150,35 +440,57 @@ export class AIPersonalTutorService {
     };
 
     // 1. Matched Grammar Topics (strictly filtered by language)
-    const matchedGrammar = SEED_GRAMMAR.filter((g) => g.languageCode === language)
+    const scoredGrammar = corpus.grammar
+      .filter((g) => g.languageCode === language)
       .map((g) => {
-        const text = `${g.titleVi} ${g.summaryVi || ""} ${g.ruleExplanationVi}`;
+        const text = `${g.titleVi} ${g.summaryVi || ""} ${g.ruleExplanationVi} ${g.formula || ""} ${g.commonErrorsVi || ""}`;
         return { g, score: scoreText(text) };
       })
       .filter((item) => item.score > 0)
       .sort((a, b) => b.score - a.score)
-      .map((item) => item.g)
       .slice(0, 3);
+    const matchedGrammar = scoredGrammar.map((item) => item.g);
+    const topGrammarScore = scoredGrammar[0]?.score ?? 0;
 
-    // 2. Matched Vocabulary Items (strictly filtered by language, includes published central deck)
-    const matchedVocab = MERGED_PUBLISHED_VOCABULARY.filter((v) => v.languageCode === language)
+    // 2. Matched Vocabulary Items (strictly filtered by language, live published CMS wins)
+    const scoredVocab = corpus.vocabulary
+      .filter((v) => v.languageCode === language)
       .map((v) => {
-        const text = `${v.word} ${v.translationVi} ${v.deArticle || ""} ${v.zhPinyin || ""} ${v.zhTraditional || ""}`;
-        return { v, score: scoreText(text) };
+        const text = `${v.word} ${v.translationVi} ${v.deArticle || ""} ${v.zhPinyin || ""} ${v.zhTraditional || ""} ${v.zhZhuyin || ""}`;
+        let score = scoreText(text);
+        const wordLower = v.word.trim().toLowerCase();
+        if (wordLower.length >= 2 && qLower.includes(wordLower)) {
+          score += 6;
+        }
+        return { v, score };
       })
       .filter((item) => item.score > 0)
       .sort((a, b) => b.score - a.score)
-      .map((item) => item.v)
       .slice(0, 4);
+    const matchedVocab = scoredVocab.map((item) => item.v);
+    const topVocabScore = scoredVocab[0]?.score ?? 0;
 
     // 3. Current or related lessons (STRICTLY filtered by target language!)
-    const matchedLessons = SEED_LESSONS.filter((l) => {
-      const lessonLang = getLessonLanguage(l);
-      if (lessonLang !== language) return false;
-      return l.id === lessonId || scoreText(l.titleVi) > 0;
-    }).slice(0, 2);
+    const matchedLessons = corpus.lessons
+      .filter((l) => getLessonLanguage(l) === language)
+      .map((l) => {
+        const baseScore = scoreText(`${l.titleVi} ${l.reviewSummaryVi || ""}`);
+        const exactBonus = l.id === lessonId ? 50 : 0;
+        return { l, score: baseScore + exactBonus };
+      })
+      .filter((item) => item.score > 0)
+      .sort((a, b) => b.score - a.score)
+      .map((item) => item.l)
+      .slice(0, 2);
 
-    return { matchedGrammar, matchedVocab, matchedLessons };
+    return {
+      ragSource: corpus.source,
+      matchedGrammar,
+      matchedVocab,
+      matchedLessons,
+      topGrammarScore,
+      topVocabScore,
+    };
   }
 
   /**
@@ -186,11 +498,14 @@ export class AIPersonalTutorService {
    */
   async chatWithTutor(req: TutorRequest): Promise<TutorResponse> {
     const { language, currentLevel, userQuery, lessonId, history } = req;
-    const { matchedGrammar, matchedVocab, matchedLessons } = this.retrieveGroundedContext(
-      language,
-      userQuery,
-      lessonId
-    );
+    const {
+      ragSource,
+      matchedGrammar,
+      matchedVocab,
+      matchedLessons,
+      topGrammarScore,
+      topVocabScore,
+    } = await this.retrieveGroundedContext(language, userQuery, lessonId);
 
     const citations: GroundedCitation[] = [];
 
@@ -228,7 +543,7 @@ export class AIPersonalTutorService {
         const isGerman = language === "de";
         const model = aiConfig.geminiModel || DEFAULT_GEMINI_MODEL;
         const contextSummary = `
-Tài liệu giáo trình ${siteConfig.name} đã duyệt (${isGerman ? "Tiếng Đức - CEFR" : "Tiếng Trung - HSK/TOCFL"}):
+Tài liệu giáo trình ${siteConfig.name} đã xuất bản (${isGerman ? "Tiếng Đức - CEFR" : "Tiếng Trung - HSK/TOCFL"} · nguồn ${ragSource === "supabase_published" ? "CMS Published" : "Catalog nền tảng"}):
 Ngữ pháp liên quan: ${matchedGrammar.map((g) => `${g.titleVi}: ${g.ruleExplanationVi}`).join("\n") || "Chưa có mục trùng khớp trực tiếp"}
 Từ vựng liên quan: ${matchedVocab.map((v) => `${v.word} - ${v.translationVi} (${v.deArticle || v.zhPinyin || ""})`).join(", ") || "Chưa có mục trùng khớp trực tiếp"}
 Bài học liên quan: ${matchedLessons.map((l) => l.titleVi).join(", ") || "Chưa có bài học liên quan"}
@@ -237,7 +552,7 @@ Bài học liên quan: ${matchedLessons.map((l) => l.titleVi).join(", ") || "Ch�
         const systemPrompt = `Bạn là Trợ Lý Gia Sư AI ${siteConfig.name} chuyên giảng dạy ${isGerman ? "Tiếng Đức (CEFR)" : "Tiếng Trung (HSK/TOCFL)"}.
 Nhiệm vụ: Giải thích ngữ pháp, từ vựng, sửa câu và hướng dẫn học viên bằng TIẾNG VIỆT chuẩn mực, sư phạm, thân thiện và chính xác.
 Tuyệt đối không trộn lẫn kiến thức tiếng Đức và tiếng Trung.
-Ưu tiên bám sát dữ liệu giáo trình ${siteConfig.name} đã cung cấp:
+Ưu tiên bám sát dữ liệu giáo trình ${siteConfig.name} đã xuất bản ở trên:
 ${contextSummary}
 Nếu trả lời dựa trên bài học ${siteConfig.name}, hãy nêu rõ tên bài học để học viên tham khảo. Không bịa đặt quy tắc ngôn ngữ. Trình độ học viên hiện tại: ${currentLevel}.`;
 
@@ -279,6 +594,7 @@ Nếu trả lời dựa trên bài học ${siteConfig.name}, hãy nêu rõ tên 
           if (text) {
             return {
               provider: "gemini",
+              ragSource,
               reply: text,
               citations,
               suggestedFollowUps: isGerman
@@ -305,7 +621,11 @@ Nếu trả lời dựa trên bài học ${siteConfig.name}, hãy nêu rõ tên 
     let reply = "";
     const followUps: string[] = [];
 
-    if (matchedGrammar.length > 0) {
+    const preferVocabOverGrammar =
+      matchedVocab.length > 0 &&
+      (matchedGrammar.length === 0 || topVocabScore > topGrammarScore);
+
+    if (!preferVocabOverGrammar && matchedGrammar.length > 0) {
       const g = matchedGrammar[0];
       reply = `Chào bạn! Về chủ đề **"${g.titleVi}"** trong chương trình ${isGerman ? "tiếng Đức" : "tiếng Trung"} ${g.levelCode}:
 
@@ -347,6 +667,7 @@ Trong tiếng Hán, cấu trúc cơ bản thường là **Chủ ngữ + Trạng 
 
     return {
       provider: "grounded_chmany_rag",
+      ragSource,
       reply,
       citations,
       suggestedFollowUps: followUps,

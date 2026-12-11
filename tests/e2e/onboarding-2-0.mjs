@@ -194,6 +194,23 @@ async function run() {
   }
 
   console.log("PASS: Onboarding 2.0 bilingual independent placement & routing E2E");
+
+  // Scenario 2: 1-click Quick-Start on Step 1 jumps straight into Guided Learning
+  capturedProfilePatches.length = 0;
+  capturedStudyPlans.length = 0;
+  await page.goto(`${BASE_URL}/onboarding`, { waitUntil: "domcontentloaded" });
+  await page.getByTestId("onboarding-quick-start-btn").waitFor({ state: "visible", timeout: 15000 });
+  await page.getByTestId("onboarding-lang-zh").click();
+  await page.getByTestId("onboarding-quick-start-btn").click();
+  await page.waitForURL(
+    (url) => url.pathname === "/learning-loop" && url.searchParams.get("lang") === "zh",
+    { timeout: 10000 }
+  );
+  if (capturedProfilePatches.length > 0) {
+    assert.equal(capturedProfilePatches[0].enrollments.length, 1);
+    assert.equal(capturedProfilePatches[0].enrollments[0].languageCode, "zh");
+  }
+  console.log("PASS: Onboarding 2.0 1-click Quick-Start E2E");
   } finally {
     await browser.close();
     if (mockAuthServer) {

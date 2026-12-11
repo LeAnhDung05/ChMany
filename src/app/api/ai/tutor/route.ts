@@ -3,6 +3,11 @@ import { z } from "zod";
 import { aiPersonalTutorService } from "@/services/ai/ai-personal-tutor";
 import { getAuthenticatedUser } from "@/lib/auth/server-auth";
 import { enforceRateLimitAsync } from "@/lib/security/rate-limit";
+import {
+  enforceAiDailyQuota,
+  recordAiUsageEvent,
+  resolveAiQuotaTier,
+} from "@/lib/ai/ai-quota";
 import { siteConfig } from "@/config/site";
 
 export const maxDuration = 60;
@@ -28,6 +33,12 @@ const TutorRequestSchema = z
   .strict();
 
 export async function POST(req: NextRequest) {
+  const startedAt = performance.now();
+  let trackingUserId: string | null = null;
+  let trackingLanguage: "de" | "zh" | undefined;
+  let trackingTier: "free" | "pro" | "staff" = "free";
+  let trackingInputChars = 0;
+
   try {
     const authUser = await getAuthenticatedUser(req);
     if (!authUser) {
@@ -36,6 +47,9 @@ export async function POST(req: NextRequest) {
         { status: 401 }
       );
     }
+
+    trackingUserId = authUser.id;
+    trackingTier = resolveAiQuotaTier(authUser);
 
     const rateLimited = await enforceRateLimitAsync(
       req,
@@ -59,22 +73,55 @@ export async function POST(req: NextRequest) {
     }
 
     const { mode, language, currentLevel, lessonId, userQuery, sentence, history } = parsed.data;
+    trackingLanguage = language;
 
     if (mode === "sentence_correction") {
       if (!sentence) {
         return NextResponse.json({ error: "Thiếu câu văn cần phân tích sửa lỗi." }, { status: 400 });
       }
+      trackingInputChars = sentence.length;
+
+      const quotaCheck = await enforceAiDailyQuota(authUser, "tutor", {
+        languageCode: language,
+      });
+      if (quotaCheck.response) return quotaCheck.response;
+
       const correction = await aiPersonalTutorService.correctSentence({
         language,
         level: currentLevel,
         sentence,
       });
-      return NextResponse.json({ success: true, data: correction });
+
+      await recordAiUsageEvent({
+        userId: authUser.id,
+        feature: "tutor",
+        languageCode: language,
+        tier: quotaCheck.quota.tier,
+        provider: correction.verificationMode === "ai" ? "gemini" : "rule_based",
+        status: "success",
+        estimatedInputChars: trackingInputChars,
+        estimatedOutputChars:
+          correction.detailedAnalysisVi.length + correction.suggested.length,
+        latencyMs: performance.now() - startedAt,
+      });
+
+      return NextResponse.json(
+        { success: true, data: correction },
+        { headers: quotaCheck.headers }
+      );
     }
 
     if (!userQuery) {
       return NextResponse.json({ error: "Thiếu nội dung câu hỏi cho Trợ lý AI." }, { status: 400 });
     }
+
+    const historyChars = (history ?? []).reduce((sum, item) => sum + item.content.length, 0);
+    trackingInputChars = userQuery.length + historyChars;
+
+    const quotaCheck = await enforceAiDailyQuota(authUser, "tutor", {
+      languageCode: language,
+    });
+    if (quotaCheck.response) return quotaCheck.response;
 
     const response = await aiPersonalTutorService.chatWithTutor({
       language,
@@ -84,8 +131,35 @@ export async function POST(req: NextRequest) {
       history,
     });
 
-    return NextResponse.json({ success: true, data: response });
+    await recordAiUsageEvent({
+      userId: authUser.id,
+      feature: "tutor",
+      languageCode: language,
+      tier: quotaCheck.quota.tier,
+      provider: response.provider,
+      status: "success",
+      estimatedInputChars: trackingInputChars,
+      estimatedOutputChars: response.reply.length,
+      latencyMs: performance.now() - startedAt,
+    });
+
+    return NextResponse.json(
+      { success: true, data: response },
+      { headers: quotaCheck.headers }
+    );
   } catch (error: unknown) {
+    if (trackingUserId) {
+      await recordAiUsageEvent({
+        userId: trackingUserId,
+        feature: "tutor",
+        languageCode: trackingLanguage,
+        tier: trackingTier,
+        provider: "tutor_service",
+        status: "provider_error",
+        estimatedInputChars: trackingInputChars,
+        latencyMs: performance.now() - startedAt,
+      });
+    }
     console.error("AI Tutor API Error:", error);
     return NextResponse.json(
       { error: `Đã xảy ra sự cố khi trao đổi với Trợ lý AI ${siteConfig.name}.` },

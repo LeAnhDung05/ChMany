@@ -1,14 +1,14 @@
-# Product Requirements Document (PRD) - LinguaLab
+# Product Requirements Document (PRD) - ChMany
 
-**Version:** 1.0.0  
-**Status:** Approved for Implementation  
-**Product Owner:** EdTech & Senior Engineering Team  
+**Version:** 2.0.0  
+**Status:** Active Production Platform (Continuous Hardening)  
+**Product Owner:** ChMany EdTech & Engineering Team  
 
 ---
 
 ## 1. Executive Summary & Vision
 
-**LinguaLab** is a unified, high-performance multilingual education and examination platform specifically engineered for Vietnamese learners mastering **German** (CEFR A1–C2) and **Mandarin Chinese** (HSK 1–9 and TOCFL 1–6). 
+**ChMany** is a unified multilingual education and examination platform specifically engineered for Vietnamese learners mastering **German** (published catalog: CEFR A1–B2; C1–C2 roadmap) and **Mandarin Chinese** (published catalog: HSK 1–4 and TOCFL Band A–B; higher HSK 3.0 / TOCFL Band C tracks expanding via verified staging). 
 
 The platform delivers a cohesive single-account experience hosting two completely isolated, authoritative language ecosystems. Learners engage through structured learning paths, spaced-repetition vocabulary drills, interactive grammar modules, comprehensive four-skill exercises (Listening, Reading, Writing, Speaking), and authentic mock examinations mirroring Goethe-Zertifikat, telc, ÖSD, TestDaF, HSK, and TOCFL standards.
 
