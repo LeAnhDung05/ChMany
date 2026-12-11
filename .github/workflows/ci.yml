@@ -79,6 +79,9 @@ jobs:
         run: pnpm exec playwright install --with-deps chromium
 
       - name: Build app for E2E test server
+        env:
+          NEXT_PUBLIC_SUPABASE_URL: http://127.0.0.1:3999
+          NEXT_PUBLIC_SUPABASE_ANON_KEY: e2e-mock-supabase-anon-key-local-ci-only
         run: pnpm build
 
       - name: Verify E2E scripts syntax
