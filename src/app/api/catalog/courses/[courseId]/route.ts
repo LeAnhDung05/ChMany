@@ -19,7 +19,10 @@ export async function GET(
 
   const [localDetail, dbOverlay] = await Promise.all([
     repository.getCourseById(params.courseId),
-    fetchSupabaseCourseCatalogOverlay({ includeUnpublished: isStaff }),
+    fetchSupabaseCourseCatalogOverlay({
+      includeUnpublished: isStaff,
+      includeBlocks: isStaff,
+    }),
   ]);
 
   const dbCourse = dbOverlay?.courses.find((c) => c.id === params.courseId);
@@ -59,8 +62,15 @@ export async function GET(
 
   const totalLessons = unitsWithLessons.reduce((acc, u) => acc + u.lessons.length, 0);
 
-  return NextResponse.json({
-    course: { ...course, totalLessons: totalLessons || course.totalLessons },
-    units: unitsWithLessons,
-  });
+  return NextResponse.json(
+    {
+      course: { ...course, totalLessons: totalLessons || course.totalLessons },
+      units: unitsWithLessons,
+    },
+    {
+      headers: isStaff
+        ? { "Cache-Control": "private, no-store, max-age=0" }
+        : { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300" },
+    }
+  );
 }

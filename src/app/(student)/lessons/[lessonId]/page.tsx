@@ -8,7 +8,7 @@ import { useMistakeNotebookStore } from "@/stores/mistake-notebook-store";
 import { PUBLIC_TRIAL_LESSON_IDS } from "@/lib/auth/public-learning-routes";
 import { useAuthStore } from "@/stores/auth-store";
 import { useLessonPlayer } from "@/hooks/use-lesson-player";
-import { playSpeech, prefetchSpeech, stopSpeech } from "@/lib/speech";
+import { playSpeech, prefetchSpeech, prefetchSpeechBatch, stopSpeech } from "@/lib/speech";
 import type { LessonBlock } from "@/types";
 import {
   buildMasteryQuizItems,
@@ -153,6 +153,39 @@ export default function LessonDetailPage() {
       }),
     [visibleBlocks, completedBlockIds, isCompleted]
   );
+
+  // Pre-warm audio for the currently active Focus block (vocab words / dialogue lines)
+  // so clicking play responds immediately without waiting for cold synthesis
+  useEffect(() => {
+    if (shortMode || visibleBlocks.length === 0) return;
+    const activeBlock =
+      studyMode === "focus"
+        ? visibleBlocks[Math.min(focusIndex, visibleBlocks.length - 1)]
+        : visibleBlocks.find(
+            (b) => b.blockType === "vocabulary_spotlight" || b.blockType === "dialogue"
+          );
+    if (!activeBlock) return;
+
+    const phrases: string[] = [];
+    if (activeBlock.blockType === "vocabulary_spotlight") {
+      const words = Array.isArray(activeBlock.content?.words)
+        ? (activeBlock.content.words as Array<{ word?: string; example?: string }>)
+        : [];
+      for (const w of words.slice(0, 4)) {
+        if (w.word) phrases.push(w.word);
+      }
+    } else if (activeBlock.blockType === "dialogue") {
+      const lines = Array.isArray(activeBlock.content?.lines)
+        ? (activeBlock.content.lines as DialogueLineItem[])
+        : [];
+      for (const line of lines.slice(0, 3)) {
+        if (line.text) phrases.push(line.text);
+      }
+    }
+    if (phrases.length > 0) {
+      prefetchSpeechBatch(phrases, lessonLanguage);
+    }
+  }, [shortMode, studyMode, focusIndex, visibleBlocks, lessonLanguage]);
 
   // Keyboard navigation in Focus Mode (ArrowLeft / ArrowRight)
   useEffect(() => {

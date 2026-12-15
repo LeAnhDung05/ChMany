@@ -131,8 +131,13 @@ export async function middleware(request: NextRequest) {
   const isProtectedStudentPage = isStudentLearningPath(path);
   let response = NextResponse.next({ request });
 
+  const isNonAdminApi = path.startsWith("/api/") && !requiredRoles;
+  // Non-admin API routes perform their own server-authoritative auth/RBAC checks;
+  // skipping duplicate supabase.auth.getUser() in middleware avoids a ~350ms extra RTT on every API call.
   const shouldRefreshSession =
-    Boolean(requiredRoles) || isProtectedStudentPage || hasSupabaseAuthCookie(request);
+    Boolean(requiredRoles) ||
+    isProtectedStudentPage ||
+    (!isNonAdminApi && hasSupabaseAuthCookie(request));
 
   if (!shouldRefreshSession) {
     return addSecurityHeaders(response);

@@ -1,5 +1,6 @@
 "use client";
 
+import { useMemo } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -95,8 +96,14 @@ export function VocabularyDictionaryPanel({
 }: VocabularyDictionaryPanelProps) {
   const isGerman = activeLanguage === "de";
 
-  const bookmarkedInScope = items.filter((item) => bookmarkedIds.has(item.id)).length;
-  const masteredInScope = items.filter((item) => masteredIds.has(item.id)).length;
+  const bookmarkedInScope = useMemo(
+    () => items.filter((item) => bookmarkedIds.has(item.id)).length,
+    [items, bookmarkedIds]
+  );
+  const masteredInScope = useMemo(
+    () => items.filter((item) => masteredIds.has(item.id)).length,
+    [items, masteredIds]
+  );
 
   const collectionPills: Array<{ id: DictionaryCollectionFilter; label: string }> = [
     { id: "all", label: `Tất cả (${items.length})` },

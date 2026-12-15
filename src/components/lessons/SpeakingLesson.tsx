@@ -7,7 +7,7 @@ import { useAuthStore } from "@/stores/auth-store";
 import { useSceneReviewStore } from "@/stores/scene-review-store";
 import { useMistakeNotebookStore } from "@/stores/mistake-notebook-store";
 import { AudioPronounceButton } from "@/components/ui/audio-pronounce-button";
-import { stopSpeech } from "@/lib/speech";
+import { prefetchSpeechBatch, stopSpeech } from "@/lib/speech";
 import type { LanguageCode } from "@/types";
 import { Classmate } from "./Classmate";
 
@@ -40,11 +40,24 @@ function ScenePlayer({ language, contentRef, traditional = false, review, onCont
   useEffect(() => setScript(traditional || (language === "zh" && user?.preferredChineseScript === "traditional")), [traditional, language, user?.preferredChineseScript]);
   useEffect(() => () => stopSpeech(), [step, language]);
   const scene = sceneFor(language, contentRef, script);
+  const reverse = Boolean(review && step >= 2 && scene?.id === "zh_b01_initials");
+  const transfer = Boolean(review && step >= 2 && scene?.id === "de_b01_alphabet");
+  const question = scene
+    ? reverse ? "你好！" : transfer ? "Willkommen im Club! Wie heißt du?" : scene.question
+    : "";
+  const answer = scene ? (reverse ? scene.question : scene.answer) : "";
+
+  // Proactively pre-warm visible trial phrases so clicking "Nghe" starts in 0ms
+  useEffect(() => {
+    if (!scene) return;
+    const phrases = [question, answer];
+    if (scene.id === "de_b01_alphabet") phrases.push("Ich heiße");
+    prefetchSpeechBatch(phrases, language, {
+      variant: script ? "taiwan" : "standard",
+    });
+  }, [scene, question, answer, language, script]);
+
   if (!scene) return null;
-  const reverse = review && step >= 2 && scene.id === "zh_b01_initials";
-  const transfer = review && step >= 2 && scene.id === "de_b01_alphabet";
-  const question = reverse ? "你好！" : transfer ? "Willkommen im Club! Wie heißt du?" : scene.question;
-  const answer = reverse ? scene.question : scene.answer;
   const correct = pick === scene.correct;
   const showHelp = step !== 2 || hint || reveal;
   const stages = ["Xem mẫu", "Thử trả lời", "Tự nói", "Đã luyện xong"];

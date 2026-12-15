@@ -64,12 +64,19 @@ export async function GET(request: NextRequest) {
 
   const stats = includeStats ? computeVocabularyInventoryStats(publishedOnly) : undefined;
 
+  const publicCacheHeaders = {
+    "Cache-Control": "public, s-maxage=120, stale-while-revalidate=600",
+  };
+
   if (all) {
-    return NextResponse.json({
-      items: publishedOnly,
-      total: publishedOnly.length,
-      ...(stats ? { stats } : {}),
-    });
+    return NextResponse.json(
+      {
+        items: publishedOnly,
+        total: publishedOnly.length,
+        ...(stats ? { stats } : {}),
+      },
+      { headers: publicCacheHeaders }
+    );
   }
 
   const parsedPage = Number.parseInt(searchParams.get("page") || "1", 10);
@@ -81,12 +88,15 @@ export async function GET(request: NextRequest) {
       : 60;
   const start = (page - 1) * pageSize;
 
-  return NextResponse.json({
-    items: publishedOnly.slice(start, start + pageSize),
-    total: publishedOnly.length,
-    page,
-    pageSize,
-    totalPages: Math.ceil(publishedOnly.length / pageSize),
-    ...(stats ? { stats } : {}),
-  });
+  return NextResponse.json(
+    {
+      items: publishedOnly.slice(start, start + pageSize),
+      total: publishedOnly.length,
+      page,
+      pageSize,
+      totalPages: Math.ceil(publishedOnly.length / pageSize),
+      ...(stats ? { stats } : {}),
+    },
+    { headers: publicCacheHeaders }
+  );
 }

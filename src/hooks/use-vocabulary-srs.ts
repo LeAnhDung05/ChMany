@@ -195,16 +195,17 @@ export function useVocabularySrs() {
       setSrsQueue([]);
       try {
         const frameworkId = activeLanguage === "de" ? "cefr" : selectedFramework;
-        const allVocab = await browserCatalogClient.getVocabulary({
+        const vocabPromise = browserCatalogClient.getVocabulary({
           language: activeLanguage,
           frameworkId,
           level: selectedLevelCode || undefined,
-          search: debouncedSearch,
         });
 
+        let allVocab: VocabularyItem[] = [];
         let queue: VocabularyReview[] = [];
         if (user) {
-          const [fetchedQueue, bookmarks] = await Promise.all([
+          const [fetchedVocab, fetchedQueue, bookmarks] = await Promise.all([
+            vocabPromise,
             browserLearningClient.getSrsQueue(
               activeLanguage,
               frameworkId,
@@ -212,6 +213,7 @@ export function useVocabularySrs() {
             ),
             browserLearningClient.getVocabularyBookmarks(activeLanguage).catch(() => []),
           ]);
+          allVocab = fetchedVocab;
           queue = fetchedQueue;
           if (isCurrent) {
             setBookmarkedIds(
@@ -222,6 +224,7 @@ export function useVocabularySrs() {
             );
           }
         } else {
+          allVocab = await vocabPromise;
           // Guest demo cards from real catalog so visitors can try SRS immediately
           queue = allVocab.slice(0, 8).map((vocab) => ({
             id: `guest_rev_${vocab.id}`,
@@ -269,7 +272,7 @@ export function useVocabularySrs() {
     return () => {
       isCurrent = false;
     };
-  }, [user, activeLanguage, debouncedSearch, selectedFramework, selectedLevelCode, reloadNonce]);
+  }, [user, activeLanguage, selectedFramework, selectedLevelCode, reloadNonce]);
 
   const currentReview = srsQueue[currentIndex];
 
@@ -566,18 +569,36 @@ export function useVocabularySrs() {
 
   const inventoryStats = useMemo(() => computeVocabularyInventoryStats(items), [items]);
 
-  const filteredItems = useMemo(
-    () =>
-      filterDictionaryItems(items, {
-        topic: selectedTopic,
-        difficulty: selectedDifficulty,
-        partOfSpeech: selectedPos,
-        collectionFilter,
-        bookmarkedIds,
-        masteredIds,
-      }),
-    [items, selectedTopic, selectedDifficulty, selectedPos, collectionFilter, bookmarkedIds, masteredIds]
-  );
+  const filteredItems = useMemo(() => {
+    const base = filterDictionaryItems(items, {
+      topic: selectedTopic,
+      difficulty: selectedDifficulty,
+      partOfSpeech: selectedPos,
+      collectionFilter,
+      bookmarkedIds,
+      masteredIds,
+    });
+    const q = debouncedSearch.trim().toLowerCase();
+    if (!q) return base;
+    return base.filter(
+      (item) =>
+        item.word.toLowerCase().includes(q) ||
+        Boolean(item.lemma?.toLowerCase().includes(q)) ||
+        item.translationVi.toLowerCase().includes(q) ||
+        Boolean(item.zhPinyin?.toLowerCase().includes(q)) ||
+        Boolean(item.zhTraditional?.includes(debouncedSearch.trim())) ||
+        Boolean(item.zhSimplified?.includes(debouncedSearch.trim()))
+    );
+  }, [
+    items,
+    debouncedSearch,
+    selectedTopic,
+    selectedDifficulty,
+    selectedPos,
+    collectionFilter,
+    bookmarkedIds,
+    masteredIds,
+  ]);
 
   const levelOptions = useMemo(
     () => getVocabularyLevelOptions(activeLanguage, selectedFramework),

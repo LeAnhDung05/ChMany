@@ -52,6 +52,21 @@ interface DbBlockRow {
   order_index: number | null;
 }
 
+export interface SupabaseCatalogOverlay {
+  courses: Course[];
+  units: CourseUnit[];
+  lessons: Lesson[];
+}
+
+const OVERLAY_CACHE_TTL_MS = 60_000;
+const overlayCache = new Map<string, { value: SupabaseCatalogOverlay | null; expiresAt: number }>();
+const overlayInFlight = new Map<string, Promise<SupabaseCatalogOverlay | null>>();
+
+export function invalidateSupabaseCatalogOverlayCache(): void {
+  overlayCache.clear();
+  overlayInFlight.clear();
+}
+
 /**
  * Supabase-backed catalog bridge for Section IV (Content Management).
  * Merges published (or admin-requested draft) courses/units/lessons/blocks stored
@@ -62,13 +77,24 @@ interface DbBlockRow {
 export async function fetchSupabaseCourseCatalogOverlay(params?: {
   language?: LanguageCode;
   includeUnpublished?: boolean;
-}): Promise<{
-  courses: Course[];
-  units: CourseUnit[];
-  lessons: Lesson[];
-} | null> {
+  includeBlocks?: boolean;
+}): Promise<SupabaseCatalogOverlay | null> {
   if (!isSupabaseConfigured()) return null;
 
+  const includeUnpublished = Boolean(params?.includeUnpublished);
+  const includeBlocks = params?.includeBlocks !== false;
+  const cacheKey = `${params?.language ?? "all"}|${includeBlocks ? "blocks" : "noblocks"}`;
+
+  if (!includeUnpublished) {
+    const cached = overlayCache.get(cacheKey);
+    if (cached && cached.expiresAt > Date.now()) {
+      return cached.value;
+    }
+    const existing = overlayInFlight.get(cacheKey);
+    if (existing) return existing;
+  }
+
+  const runFetch = async (): Promise<SupabaseCatalogOverlay | null> => {
   try {
     const supabase = createClient();
 
@@ -176,7 +202,7 @@ export async function fetchSupabaseCourseCatalogOverlay(params?: {
     const lessonUuids = typedLessons.map((l) => l.id);
     const blocksByLessonUuid = new Map<string, LessonBlock[]>();
 
-    if (lessonUuids.length > 0) {
+    if (includeBlocks && lessonUuids.length > 0) {
       const { data: blockRows } = await supabase
         .from("lesson_blocks")
         .select("id, lesson_id, block_type, content, order_index")
@@ -226,6 +252,26 @@ export async function fetchSupabaseCourseCatalogOverlay(params?: {
   } catch {
     return null;
   }
+  };
+
+  if (includeUnpublished) {
+    return runFetch();
+  }
+
+  const promise = runFetch()
+    .then((result) => {
+      overlayCache.set(cacheKey, {
+        value: result,
+        expiresAt: Date.now() + OVERLAY_CACHE_TTL_MS,
+      });
+      return result;
+    })
+    .finally(() => {
+      overlayInFlight.delete(cacheKey);
+    });
+
+  overlayInFlight.set(cacheKey, promise);
+  return promise;
 }
 
 /**

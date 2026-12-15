@@ -9,6 +9,7 @@ import type { LanguageCode } from "@/types";
 import type { GuidedLearnItem } from "@/lib/learning-loop/step-content-builder";
 import { GuidedStepShell } from "../GuidedStepShell";
 import { AudioPronounceButton } from "@/components/ui/audio-pronounce-button";
+import { prefetchSpeechBatch } from "@/lib/speech";
 import { QuickSaveToSrsButton } from "@/components/shared/QuickSaveToSrsButton";
 import { useStudyPreferencesStore } from "@/stores/study-preferences-store";
 import { Badge } from "@/components/ui/badge";
@@ -65,6 +66,22 @@ export function LearnStep({
   useEffect(() => {
     hydrateFromStorage();
   }, [hydrateFromStorage]);
+
+  // Proactively pre-warm visible vocabulary chunk audio so clicks start instantaneously
+  useEffect(() => {
+    if (visibleItems.length === 0) return;
+    const variant = !isGerman && chineseScript === "traditional" ? "taiwan" : "standard";
+    const phrases = visibleItems
+      .map((item) =>
+        !isGerman && chineseScript === "traditional" && item.traditional
+          ? item.traditional
+          : item.text
+      )
+      .filter(Boolean);
+    if (phrases.length > 0) {
+      prefetchSpeechBatch(phrases, languageCode, { variant });
+    }
+  }, [visibleItems, isGerman, chineseScript, languageCode]);
 
   return (
     <GuidedStepShell

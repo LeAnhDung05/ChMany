@@ -50,12 +50,19 @@ export async function GET(request: NextRequest) {
     lang === "de" ? l.frameworkId === "cefr" : l.frameworkId === "hsk_3_0" || l.frameworkId === "tocfl"
   );
 
-  return NextResponse.json({
-    levels,
-    courses,
-    units,
-    lessons,
-    exams: sanitizedExams,
-    wave1Levels,
-  });
+  return NextResponse.json(
+    {
+      levels,
+      courses,
+      units,
+      lessons,
+      exams: sanitizedExams,
+      wave1Levels,
+    },
+    {
+      headers: {
+        "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300",
+      },
+    }
+  );
 }

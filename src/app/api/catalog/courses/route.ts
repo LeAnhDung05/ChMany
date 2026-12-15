@@ -30,7 +30,11 @@ export async function GET(request: NextRequest) {
 
   const [rawLocalCourses, dbOverlay] = await Promise.all([
     repository.getCourses(lang),
-    fetchSupabaseCourseCatalogOverlay({ language: lang, includeUnpublished }),
+    fetchSupabaseCourseCatalogOverlay({
+      language: lang,
+      includeUnpublished,
+      includeBlocks: includeUnpublished,
+    }),
   ]);
 
   const mergedCourses = mergeCatalogCollections(rawLocalCourses, dbOverlay?.courses);
@@ -60,21 +64,31 @@ export async function GET(request: NextRequest) {
     };
   });
 
+  const cacheHeaders = includeUnpublished
+    ? { "Cache-Control": "private, no-store, max-age=0" }
+    : { "Cache-Control": "public, s-maxage=60, stale-while-revalidate=300" };
+
   if (withStructure) {
     // Strip full lesson blocks from syllabus list responses so paid lesson content stays gated
     const sanitizedLessons = includeUnpublished
       ? lessons
       : lessons.map((lesson) => ({ ...lesson, blocks: [] }));
-    return NextResponse.json({
-      courses: enrichedCourses,
-      units,
-      lessons: sanitizedLessons,
-      catalogSource: dbOverlay ? "supabase_merged" : "local_verified",
-    });
+    return NextResponse.json(
+      {
+        courses: enrichedCourses,
+        units,
+        lessons: sanitizedLessons,
+        catalogSource: dbOverlay ? "supabase_merged" : "local_verified",
+      },
+      { headers: cacheHeaders }
+    );
   }
 
-  return NextResponse.json({
-    courses: enrichedCourses,
-    catalogSource: dbOverlay ? "supabase_merged" : "local_verified",
-  });
+  return NextResponse.json(
+    {
+      courses: enrichedCourses,
+      catalogSource: dbOverlay ? "supabase_merged" : "local_verified",
+    },
+    { headers: cacheHeaders }
+  );
 }

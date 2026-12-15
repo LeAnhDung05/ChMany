@@ -30,7 +30,7 @@ export function useCourseExplorer(user: Profile | null) {
     setLoadingCatalog(true);
     setCatalogError(null);
     try {
-      const payload = await browserCatalogClient.getCoursesWithStructure(undefined, true);
+      const payload = await browserCatalogClient.getCoursesWithStructure(undefined, false);
       if (reqId !== requestCounterRef.current) return;
       setCourses(payload.courses ?? []);
       setUnits(payload.units ?? []);

@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import dynamic from "next/dynamic";
 import { useRouteLanguage } from "@/hooks/use-route-language";
 import {
   convertPinyinNumbersToMarks,
@@ -11,13 +12,40 @@ import {
 } from "@/lib/tools/language-tools";
 import { CHINESE_CORE_RADICALS } from "@/lib/chinese/radicals-and-connectors";
 import { WorkspaceHubTabs } from "@/components/layout/WorkspaceHubTabs";
-import { SemanticDictionaryPanel } from "@/components/tools/SemanticDictionaryPanel";
-import { ChineseRadicalsAndWritingPanel } from "@/components/tools/ChineseRadicalsAndWritingPanel";
-import { ChineseConnectorLabPanel } from "@/components/tools/ChineseConnectorLabPanel";
-import { GermanVerbPrepositionLabPanel } from "@/components/tools/GermanVerbPrepositionLabPanel";
-import { GermanExamAndDachPanel } from "@/components/tools/GermanExamAndDachPanel";
 import { QuickSaveToSrsButton } from "@/components/shared/QuickSaveToSrsButton";
 import { AudioPronounceButton } from "@/components/ui/audio-pronounce-button";
+
+const PanelLoadingFallback = () => (
+  <div className="h-48 rounded-2xl border border-border bg-card/60 animate-pulse" />
+);
+
+const SemanticDictionaryPanel = dynamic(
+  () => import("@/components/tools/SemanticDictionaryPanel").then((m) => m.SemanticDictionaryPanel),
+  { loading: PanelLoadingFallback }
+);
+const ChineseRadicalsAndWritingPanel = dynamic(
+  () =>
+    import("@/components/tools/ChineseRadicalsAndWritingPanel").then(
+      (m) => m.ChineseRadicalsAndWritingPanel
+    ),
+  { loading: PanelLoadingFallback }
+);
+const ChineseConnectorLabPanel = dynamic(
+  () =>
+    import("@/components/tools/ChineseConnectorLabPanel").then((m) => m.ChineseConnectorLabPanel),
+  { loading: PanelLoadingFallback }
+);
+const GermanVerbPrepositionLabPanel = dynamic(
+  () =>
+    import("@/components/tools/GermanVerbPrepositionLabPanel").then(
+      (m) => m.GermanVerbPrepositionLabPanel
+    ),
+  { loading: PanelLoadingFallback }
+);
+const GermanExamAndDachPanel = dynamic(
+  () => import("@/components/tools/GermanExamAndDachPanel").then((m) => m.GermanExamAndDachPanel),
+  { loading: PanelLoadingFallback }
+);
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Badge } from "@/components/ui/badge";

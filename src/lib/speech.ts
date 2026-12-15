@@ -74,7 +74,8 @@ const TTS_BROWSER_CACHE_NAME = "chmany-tts-v1";
 const STORAGE_BUCKET = "chmany-assets";
 const CACHE_PREFIX = "tts-cache/v1";
 const MAX_CLIENT_AUDIO_CACHE_SIZE = 150;
-const MAX_CONCURRENT_PREFETCHES = 2;
+const MAX_CONCURRENT_PREFETCHES = 3;
+const MAX_PREFETCH_QUEUE_SIZE = 12;
 
 // 1-sample silent PCM WAV used to unlock the reusable HTMLAudioElement synchronously inside click handlers
 const SILENT_WAV_DATA_URI =
@@ -110,6 +111,18 @@ export function resolvePreferredGeminiVoice(
 const clientAudioCache = new Map<string, string>();
 // Deduplicates concurrent prefetch & play requests for the exact same audio phrase
 const inFlightAudioRequests = new Map<string, Promise<string | null>>();
+
+interface QueuedPrefetchTask {
+  cacheKey: string;
+  cleanedText: string;
+  language: "de" | "zh";
+  variant: "standard" | "taiwan";
+  voiceName: GeminiVoiceName;
+  gender: VoiceGenderPreference;
+}
+
+const prefetchQueue: QueuedPrefetchTask[] = [];
+const queuedPrefetchKeys = new Set<string>();
 
 let sharedAudioElement: HTMLAudioElement | null = null;
 let sharedAudioUnlocked = false;
@@ -199,6 +212,8 @@ export function clearClientAudioCache(): void {
   }
   clientAudioCache.clear();
   inFlightAudioRequests.clear();
+  prefetchQueue.length = 0;
+  queuedPrefetchKeys.clear();
   ttsApiAuthCooldownUntil = 0;
 }
 
@@ -260,7 +275,7 @@ async function fetchFromDirectCdn(cachePath: string): Promise<Blob | null> {
   const publicUrl = `${supabaseUrl}/storage/v1/object/public/${STORAGE_BUCKET}/${cachePath}`;
   try {
     const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
-    const timeoutId = controller ? setTimeout(() => controller.abort(), 1800) : null;
+    const timeoutId = controller ? setTimeout(() => controller.abort(), 1100) : null;
     try {
       const res = await fetch(publicUrl, {
         method: "GET",
@@ -720,27 +735,25 @@ async function resolveGeminiAudioSrc(params: {
         }
       }
 
-      // Fallback when server returned a storage-cache audioUrl without base64
+      // When server returns a storage-cache audioUrl without base64, return audioUrl IMMEDIATELY
+      // so <audio> starts streaming right away instead of blocking on a full second JS blob download.
+      // Warm persistent Browser Cache Storage asynchronously in the background.
       if (data.audioUrl) {
-        try {
-          const audioRes = await fetch(data.audioUrl, { mode: "cors", cache: "force-cache" });
-          if (audioRes.ok) {
-            const blob = await audioRes.blob();
-            if (blob.size > 44) {
-              if (cachePath) {
-                void writeToBrowserCacheStorage(cachePath, blob, blob.type || mimeType);
-              }
-              const src = blobToPlayableSrc(blob);
-              if (src) {
-                storeClientAudioCacheEntry(cacheKey, src);
-                return src;
-              }
-            }
-          }
-        } catch {
-          // Fall back to direct audioUrl
-        }
         storeClientAudioCacheEntry(cacheKey, data.audioUrl);
+        if (cachePath) {
+          void fetch(data.audioUrl, { mode: "cors", cache: "force-cache" })
+            .then((audioRes) => (audioRes.ok ? audioRes.blob() : null))
+            .then((blob) => {
+              if (blob && blob.size > 44) {
+                void writeToBrowserCacheStorage(cachePath, blob, blob.type || mimeType);
+                const src = blobToPlayableSrc(blob);
+                if (src) storeClientAudioCacheEntry(cacheKey, src);
+              }
+            })
+            .catch(() => {
+              // Background warm-up failure never blocks live playback
+            });
+        }
         return data.audioUrl;
       }
 
@@ -756,9 +769,33 @@ async function resolveGeminiAudioSrc(params: {
   return task;
 }
 
+function drainPrefetchQueue(): void {
+  while (activePrefetchCount < MAX_CONCURRENT_PREFETCHES && prefetchQueue.length > 0) {
+    const next = prefetchQueue.shift();
+    if (!next) break;
+    queuedPrefetchKeys.delete(next.cacheKey);
+    if (clientAudioCache.has(next.cacheKey) || inFlightAudioRequests.has(next.cacheKey)) {
+      continue;
+    }
+
+    activePrefetchCount += 1;
+    void resolveGeminiAudioSrc({
+      cleanedText: next.cleanedText,
+      language: next.language,
+      variant: next.variant,
+      voiceName: next.voiceName,
+      gender: next.gender,
+      isPrefetch: true,
+    }).finally(() => {
+      activePrefetchCount = Math.max(0, activePrefetchCount - 1);
+      drainPrefetchQueue();
+    });
+  }
+}
+
 /**
- * Silently pre-warms Kore (DE) / Aoede (ZH) audio in the background (on hover, focus,
- * active flashcard, or next dialogue line) so clicking play responds in <10ms.
+ * Silently pre-warms Kore (DE) / Aoede (ZH) audio in the background (on mount, hover, focus,
+ * active flashcard, or next dialogue line) using a bounded FIFO queue so clicking play responds in 0ms.
  */
 export function prefetchSpeech(
   text: string,
@@ -778,24 +815,48 @@ export function prefetchSpeech(
   const voiceName = resolvePreferredGeminiVoice(language, prefs, options?.geminiVoice);
   const cacheKey = buildAudioCacheKey(cleaned, language, variant, voiceName);
 
-  if (clientAudioCache.has(cacheKey) || inFlightAudioRequests.has(cacheKey)) {
-    return;
-  }
-  if (activePrefetchCount >= MAX_CONCURRENT_PREFETCHES) {
+  if (
+    clientAudioCache.has(cacheKey) ||
+    inFlightAudioRequests.has(cacheKey) ||
+    queuedPrefetchKeys.has(cacheKey)
+  ) {
     return;
   }
 
-  activePrefetchCount += 1;
-  void resolveGeminiAudioSrc({
+  if (prefetchQueue.length >= MAX_PREFETCH_QUEUE_SIZE) {
+    const dropped = prefetchQueue.shift();
+    if (dropped) queuedPrefetchKeys.delete(dropped.cacheKey);
+  }
+
+  queuedPrefetchKeys.add(cacheKey);
+  prefetchQueue.push({
+    cacheKey,
     cleanedText: cleaned,
     language,
     variant,
     voiceName,
     gender,
-    isPrefetch: true,
-  }).finally(() => {
-    activePrefetchCount = Math.max(0, activePrefetchCount - 1);
   });
+  drainPrefetchQueue();
+}
+
+/**
+ * Pre-warms a short list of visible phrases (e.g. active lesson block or dialogue lines)
+ * cleanly without flooding network concurrency.
+ */
+export function prefetchSpeechBatch(
+  phrases: readonly string[],
+  language: "de" | "zh" = "de",
+  options?: Partial<SpeechOptions>
+): void {
+  const unique = new Set<string>();
+  for (const phrase of phrases) {
+    const trimmed = phrase?.trim();
+    if (!trimmed || unique.has(trimmed)) continue;
+    unique.add(trimmed);
+    prefetchSpeech(trimmed, language, options);
+    if (unique.size >= 6) break;
+  }
 }
 
 function playAudioSrc(

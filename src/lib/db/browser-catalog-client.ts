@@ -31,15 +31,54 @@ export interface LearnCatalogPayload {
   wave1Levels: ProficiencyLevel[];
 }
 
-async function fetchJson<T>(url: string): Promise<T> {
-  const res = await fetch(url, { cache: "no-store" });
-  if (!res.ok) {
-    const errBody = await res.json().catch(() => ({}));
-    throw new Error(
-      typeof errBody?.error === "string" ? errBody.error : `Catalog request failed (${res.status})`
-    );
+const CLIENT_CATALOG_TTL_MS = 120_000;
+const clientCatalogCache = new Map<string, { data: unknown; expiresAt: number }>();
+const clientCatalogInFlight = new Map<string, Promise<unknown>>();
+
+export function clearBrowserCatalogCache(): void {
+  clientCatalogCache.clear();
+  clientCatalogInFlight.clear();
+}
+
+async function fetchJson<T>(url: string, options?: { bypassCache?: boolean }): Promise<T> {
+  const useCache = !options?.bypassCache;
+  if (useCache) {
+    const cached = clientCatalogCache.get(url);
+    if (cached && cached.expiresAt > Date.now()) {
+      return cached.data as T;
+    }
+    const existing = clientCatalogInFlight.get(url);
+    if (existing) {
+      return existing as Promise<T>;
+    }
   }
-  return (await res.json()) as T;
+
+  const request = (async (): Promise<T> => {
+    const res = await fetch(url, { cache: useCache ? "default" : "no-store" });
+    if (!res.ok) {
+      const errBody = await res.json().catch(() => ({}));
+      throw new Error(
+        typeof errBody?.error === "string" ? errBody.error : `Catalog request failed (${res.status})`
+      );
+    }
+    const data = (await res.json()) as T;
+    if (useCache) {
+      clientCatalogCache.set(url, {
+        data,
+        expiresAt: Date.now() + CLIENT_CATALOG_TTL_MS,
+      });
+    }
+    return data;
+  })().finally(() => {
+    if (useCache) {
+      clientCatalogInFlight.delete(url);
+    }
+  });
+
+  if (useCache) {
+    clientCatalogInFlight.set(url, request);
+  }
+  return request;
 }
 
 export const browserCatalogClient = {
@@ -48,18 +87,22 @@ export const browserCatalogClient = {
     if (language) params.set("lang", language);
     if (includeUnpublished) params.set("includeUnpublished", "true");
     const q = params.toString() ? `?${params.toString()}` : "";
-    const data = await fetchJson<{ courses: Course[] }>(`/api/catalog/courses${q}`);
+    const data = await fetchJson<{ courses: Course[] }>(`/api/catalog/courses${q}`, {
+      bypassCache: includeUnpublished,
+    });
     return data.courses ?? [];
   },
 
   async getCoursesWithStructure(
     language?: LanguageCode,
-    includeUnpublished = true
+    includeUnpublished = false
   ): Promise<CoursesWithStructure> {
     const params = new URLSearchParams({ withStructure: "true" });
     if (language) params.set("lang", language);
     if (includeUnpublished) params.set("includeUnpublished", "true");
-    return fetchJson<CoursesWithStructure>(`/api/catalog/courses?${params.toString()}`);
+    return fetchJson<CoursesWithStructure>(`/api/catalog/courses?${params.toString()}`, {
+      bypassCache: includeUnpublished,
+    });
   },
 
   async getCourseById(courseId: string): Promise<CourseDetail | null> {

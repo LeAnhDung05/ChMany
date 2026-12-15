@@ -78,7 +78,7 @@ export const VIETNAM_POPULAR_BANKS = [
 
 const PAYMENT_KEY = "payment_config";
 const AI_KEY = "ai_config";
-const CACHE_TTL_MS = 15_000;
+const CACHE_TTL_MS = 5 * 60 * 1000;
 
 interface CacheEntry<T> {
   value: T;

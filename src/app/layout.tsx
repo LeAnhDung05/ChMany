@@ -38,12 +38,25 @@ export const metadata: Metadata = {
   },
 };
 
+const SUPABASE_PRECONNECT_ORIGIN = (() => {
+  try {
+    const raw = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
+    if (!raw || raw.includes("placeholder") || raw.includes("your-project")) return null;
+    return new URL(raw).origin;
+  } catch {
+    return null;
+  }
+})();
+
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="vi" className={`scroll-smooth ${beVietnamPro.variable} ${inter.variable}`}>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        {SUPABASE_PRECONNECT_ORIGIN && (
+          <link rel="preconnect" href={SUPABASE_PRECONNECT_ORIGIN} crossOrigin="anonymous" />
+        )}
         {/* Load CJK fonts via stylesheet instead of next/font/google to avoid Next.js 14 regex crash on extensionless CJK font URLs */}
         {/* eslint-disable-next-line @next/next/no-page-custom-font */}
         <link

@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { authorizeRoute } from "@/lib/auth/server-auth";
 import { repository } from "@/lib/db/repository";
+import { invalidateSupabaseCatalogOverlayCache } from "@/lib/db/supabase-catalog-bridge";
 import { hasAdminSecretConfigured } from "@/lib/supabase/admin";
 import {
   persistCmsEntityToSupabase,
@@ -218,6 +219,13 @@ async function persistAndVersionCmsMutation(params: {
   const id = String(params.entity.id ?? "");
   const validationReport = validateCmsEntity(params.entityType, params.entity, catalog, id);
   const dbPersist = await persistCmsEntityToSupabase(params.entityType, params.entity);
+  if (
+    params.entityType === "course" ||
+    params.entityType === "unit" ||
+    params.entityType === "lesson"
+  ) {
+    invalidateSupabaseCatalogOverlayCache();
+  }
   const lang: LanguageCode = params.entity.languageCode === "zh" ? "zh" : "de";
   const status = (params.entity.editorialStatus as ContentEditorialStatus | undefined) ??
     (params.entity.isPublished === false ? "draft" : "published");
