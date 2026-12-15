@@ -107,6 +107,7 @@ jobs:
             exit 1
           fi
           pnpm test:e2e
+          pnpm test:e2e:beginner
 
       - name: Run authenticated Learning Loop & Onboarding 2.0 E2E suites (isolated local mock auth)
         env:
@@ -132,3 +133,4 @@ jobs:
           fi
           pnpm test:e2e:learning-loop
           pnpm test:e2e:onboarding
+          pnpm test:e2e:dashboard

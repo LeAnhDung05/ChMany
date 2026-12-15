@@ -12,10 +12,12 @@ import { Badge } from "@/components/ui/badge";
 import { RotateCcw, CheckCircle2, Sparkles } from "lucide-react";
 
 interface RecallStepProps {
+  minutes: number;
   languageCode: LanguageCode;
   chineseScript: "simplified" | "traditional";
   titleVi: string;
   srsQueue: VocabularyReview[];
+  previouslyReviewed?: number;
   fallbackCards: GuidedRecallFallbackCard[];
   isSaving: boolean;
   onRateSrs: (vocabularyId: string, rating: ReviewRating) => Promise<boolean>;
@@ -24,10 +26,12 @@ interface RecallStepProps {
 }
 
 export function RecallStep({
+  minutes,
   languageCode,
   chineseScript,
   titleVi,
   srsQueue,
+  previouslyReviewed = 0,
   fallbackCards,
   isSaving,
   onRateSrs,
@@ -42,7 +46,7 @@ export function RecallStep({
   }, [hydrateFromStorage]);
 
   // Prioritize recent missed questions from Practice into fallback Recall cards
-  const prioritizedFallbackCards = useMemo(() => {
+  const fallbackPool = useMemo(() => {
     const recentLangMistakes = mistakes
       .filter((m) => m.languageCode === languageCode)
       .slice(0, 2)
@@ -59,7 +63,10 @@ export function RecallStep({
     return [...recentLangMistakes, ...dedupedFallback];
   }, [mistakes, languageCode, fallbackCards]);
 
-  const hasRealSrs = srsQueue.length > 0;
+  // Freeze the deck while answers update the notebook, so the next card cannot be skipped.
+  const [frozenDeck, setFrozenDeck] = useState<GuidedRecallFallbackCard[] | null>(null);
+  const prioritizedFallbackCards = frozenDeck ?? fallbackPool.slice(0, Math.max(2, minutes + 1));
+  const hasRealSrs = srsQueue.length > 0 || previouslyReviewed > 0;
   const totalCards = hasRealSrs ? srsQueue.length : prioritizedFallbackCards.length;
 
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -127,7 +134,16 @@ export function RecallStep({
     }
   };
 
-  const handleFallbackNext = () => {
+  const handleFallbackNext = (recalled: boolean) => {
+    if (!currentFallback) return;
+    setFrozenDeck(prioritizedFallbackCards);
+    const notebook = useMistakeNotebookStore.getState();
+    if (!recalled) {
+      notebook.recordMistake({ languageCode, prompt: currentFallback.promptFront,
+        correctAnswer: currentFallback.answerVi, explanationVi: currentFallback.example, source: "learning_loop" });
+    } else if (isMistakeCard) {
+      notebook.recordCorrectRecall(currentFallback.id.slice("mistake_recall_".length));
+    }
     const nextDone = completedCount + 1;
     setCompletedCount(nextDone);
     setIsFlipped(false);
@@ -142,12 +158,12 @@ export function RecallStep({
       stepTitleVi={titleVi}
       stepSubtitleVi={
         hasRealSrs
-          ? "Ôn nhanh thẻ SRS đến hạn và đánh giá mức độ nhớ để thuật toán SM-2 xếp lịch chuẩn."
-          : "Chưa có thẻ SRS đến hạn — nhớ lại chủ động các từ vừa học trong phiên này."
+          ? "Thử nhớ trước khi lật thẻ. Câu trả lời của bạn quyết định lần ôn tiếp theo."
+          : "Tự trả lời rồi lật thẻ. Lưu câu bạn chưa nhớ vào sổ ôn tập."
       }
-      estimatedMinutes={3}
-      primaryLabel="Hoàn tất phiên học 20 phút"
-      primaryDisabled={!isDoneCards && completedCount === 0}
+      estimatedMinutes={minutes}
+      primaryLabel="Hoàn tất phiên học"
+      primaryDisabled={!isDoneCards}
       isSaving={isSaving || ratingBusy}
       onPrimary={onFinishSession}
       onBack={onBack}
@@ -156,10 +172,10 @@ export function RecallStep({
         <div className="rounded-xl border border-emerald-200 bg-emerald-50/70 p-6 text-center space-y-2">
           <CheckCircle2 className="h-9 w-9 text-emerald-600 mx-auto" />
           <p className="text-sm font-bold text-emerald-950">
-            Bạn đã hoàn tất phần Nhớ lại ({completedCount}/{totalCards} thẻ)!
+            Bạn đã hoàn tất phần Nhớ lại ({previouslyReviewed + completedCount}/{previouslyReviewed + totalCards} thẻ)!
           </p>
           <p className="text-xs text-emerald-800">
-            Bấm <strong>Hoàn tất phiên học 20 phút</strong> bên dưới để lưu tổng kết và nhận XP.
+            Bấm <strong>Hoàn tất phiên học</strong> bên dưới để lưu tổng kết và nhận XP.
           </p>
         </div>
       ) : (
@@ -167,10 +183,10 @@ export function RecallStep({
           <div className="flex items-center justify-between text-xs text-slate-600">
             <Badge variant="outline" className="text-[11px] gap-1">
               <Sparkles className="h-3 w-3 text-primary" />
-              <span>{hasRealSrs ? "Thẻ SRS đến hạn" : "Active Recall tại chỗ"}</span>
+              <span>{hasRealSrs ? "Thẻ đến hạn" : "Tự kiểm tra"}</span>
             </Badge>
             <span>
-              Thẻ <strong>{currentIndex + 1}/{totalCards}</strong>
+              Thẻ <strong>{previouslyReviewed + currentIndex + 1}/{previouslyReviewed + totalCards}</strong>
             </span>
           </div>
 
@@ -195,21 +211,21 @@ export function RecallStep({
               >
                 {frontWord}
               </span>
-              <div onClick={(e) => e.stopPropagation()}>
+              {!isMistakeCard && <div onClick={(e) => e.stopPropagation()}>
                 <AudioPronounceButton
                   text={frontWord}
                   language={languageCode}
                   variant={!isGerman && chineseScript === "traditional" ? "taiwan" : "standard"}
                   size="sm"
                 />
-              </div>
+              </div>}
             </div>
 
             {!isFlipped ? (
               <div className="pt-2 space-y-2">
-                <p className="text-xs text-slate-500 flex items-center justify-center gap-1">
+                <p className="text-xs text-muted-foreground flex items-center justify-center gap-1">
                   <RotateCcw className="h-3.5 w-3.5" />
-                  <span>Tự nhớ nghĩa tiếng Việt rồi bấm để kiểm tra đáp án</span>
+                  <span>Thử trả lời trước khi lật thẻ</span>
                 </p>
                 <Button
                   type="button"
@@ -285,17 +301,17 @@ export function RecallStep({
                 <Button
                   type="button"
                   variant="outline"
-                  onClick={handleFallbackNext}
+                  onClick={() => handleFallbackNext(false)}
                   className="text-xs font-semibold border-amber-300 text-amber-800 hover:bg-amber-50"
                 >
-                  Cần xem lại sau
+                  Lưu để ôn lại
                 </Button>
                 <Button
                   type="button"
-                  onClick={handleFallbackNext}
+                  onClick={() => handleFallbackNext(true)}
                   className="text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white"
                 >
-                  Đã nhớ chắc ✓
+                  Mình tự nhớ được
                 </Button>
               </div>
             )

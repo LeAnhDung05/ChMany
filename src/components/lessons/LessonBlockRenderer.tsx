@@ -1,5 +1,7 @@
 "use client";
 
+import { studyChoices } from "@/lib/learning/choices";
+
 import {
   BookOpen,
   Check,
@@ -90,6 +92,13 @@ export function LessonBlockRenderer({
           Phần {blockIndex + 1} / {totalBlocks} · {getBlockTypeLabelVi(block.blockType)}
         </span>
 
+        {block.blockType === "exercise_embed" ? (
+          <span role="status" className="text-xs font-semibold text-foreground">
+            {quizSubmitted
+              ? quizAnswer === block.content.correctAnswer ? "Đã làm đúng" : "Cần thử lại"
+              : isBlockDone ? "Đã làm" : "Chọn một đáp án"}
+          </span>
+        ) : (
         <button
           type="button"
           aria-pressed={isBlockDone}
@@ -104,8 +113,9 @@ export function LessonBlockRenderer({
             className={`h-3 w-3 ${isBlockDone ? "text-emerald-600" : "text-slate-400"}`}
             aria-hidden="true"
           />
-          <span>{isBlockDone ? "Đã nắm vững" : "Đánh dấu đã hiểu"}</span>
+          <span>{isBlockDone ? "Đã xem" : "Đánh dấu đã hiểu"}</span>
         </button>
+        )}
       </div>
 
       {/* 1. RICH TEXT */}
@@ -511,7 +521,7 @@ export function LessonBlockRenderer({
             </p>
 
             <div className="space-y-2">
-              {block.content.options?.map((opt: string, optIdx: number) => {
+              {studyChoices(block.id, block.content.options ?? []).map((opt: string, optIdx: number) => {
                 const isSelected = quizAnswer === opt;
                 const isCorrect = opt === block.content.correctAnswer;
 

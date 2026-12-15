@@ -648,8 +648,8 @@ export const SEED_LESSONS_CORE: Lesson[] = [
           lines: [
             { speaker: "Lý Lôi (李雷)", text: "你好！(Nǐ hǎo!)", translationVi: "Xin chào!" },
             { speaker: "Hàn Mai Mai (韩梅梅)", text: "你好！很高兴认识你。(Nǐ hǎo! Hěn gāoxìng rènshí nǐ.)", translationVi: "Xin chào! Rất vui được quen biết bạn." },
-            { speaker: "Lý Lôi (李雷)", text: "你学习汉语吗？(Nǐ xuéxí hànyǔ ma?)", translationVi: "Bạn có học tiếng Trung không?" },
-            { speaker: "Hàn Mai Mai (韩梅梅)", text: "是的，我正在学习HSK 1。(Shì de, wǒ zhèngzài xuéxí HSK 1.)", translationVi: "Đúng vậy, tôi đang học HSK 1." },
+            { speaker: "Lý Lôi (李雷)", text: "你叫什么名字？(Nǐ jiào shénme míngzi?)", translationVi: "Bạn tên là gì?" },
+            { speaker: "Hàn Mai Mai (韩梅梅)", text: "我叫韩梅梅。(Wǒ jiào Hán Méiméi.)", translationVi: "Mình tên là Hàn Mai Mai." },
           ],
         },
       },

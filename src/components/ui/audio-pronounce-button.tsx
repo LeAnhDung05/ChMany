@@ -27,6 +27,7 @@ interface AudioPronounceButtonProps {
   className?: string;
   size?: "xs" | "sm" | "md";
   label?: string;
+  onPlayed?: () => void;
 }
 
 export function AudioPronounceButton({
@@ -39,7 +40,9 @@ export function AudioPronounceButton({
   className = "",
   size = "sm",
   label,
+  onPlayed,
 }: AudioPronounceButtonProps) {
+  const [unavailable, setUnavailable] = useState(false);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isLoadingAudio, setIsLoadingAudio] = useState(false);
   const [prefs, setPrefs] = useState<AudioPreferences>(getAudioPreferences());
@@ -109,7 +112,8 @@ export function AudioPronounceButton({
       setIsPlaying(true);
     }
 
-    playSpeech(
+    setUnavailable(false);
+    const started = playSpeech(
       text,
       language,
       currentSpeed,
@@ -122,16 +126,23 @@ export function AudioPronounceButton({
         voiceEngine: currentEngine,
         gender: currentGender,
         geminiVoice: currentGeminiVoice,
+        onEnd: onPlayed,
         onStart: () => {
           setIsLoadingAudio(false);
           setIsPlaying(true);
         },
         onError: () => {
+          setUnavailable(true);
           setIsPlaying(false);
           setIsLoadingAudio(false);
         },
       }
     );
+    if (!started) {
+      setUnavailable(true);
+      setIsPlaying(false);
+      setIsLoadingAudio(false);
+    }
   };
 
   const handleSelectGeminiVoice = (voiceName: GeminiVoiceName, gender: "female" | "male") => {
@@ -186,7 +197,7 @@ export function AudioPronounceButton({
       : `Giọng thiết bị (${prefs.gender === "male" ? "nam" : "nữ"})`;
 
   return (
-    <div className={`relative inline-flex items-center gap-1 ${className}`} ref={menuRef}>
+    <div className={`relative inline-flex flex-wrap items-center gap-1 ${className}`} ref={menuRef}>
       {/* Main Pronounce Button */}
       <button
         type="button"
@@ -245,6 +256,7 @@ export function AudioPronounceButton({
         </button>
       )}
 
+      {unavailable && <span role="status" className="max-w-32 whitespace-normal text-xs text-muted-foreground">Chưa phát được âm thanh. Bạn có thể đọc theo chữ.</span>}
       {/* Voice Tuning Button (Popover Trigger) */}
       {showVoiceSettings && (
         <button

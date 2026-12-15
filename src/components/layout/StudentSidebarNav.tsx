@@ -36,11 +36,10 @@ const ICON_MAP: Record<string, LucideIcon> = {
 };
 
 export const STUDENT_NAV_GROUPS = [
-  { title: "HÔM NAY", hrefs: ["/dashboard", "/learning-loop"] },
-  { title: "LỘ TRÌNH", hrefs: ["/courses", "/beginner"] },
-  { title: "LUYỆN TẬP", hrefs: ["/vocabulary", "/practice", "/roleplay", "/gamezone"] },
-  { title: "ĐÁNH GIÁ", hrefs: ["/exams", "/analytics"] },
-  { title: "TÀI KHOẢN", hrefs: ["/profile"] },
+  { title: "Hôm nay", icon: LayoutDashboard, hrefs: ["/dashboard", "/learning-loop"] },
+  { title: "Lộ trình", icon: BookOpen, hrefs: ["/courses", "/beginner"] },
+  { title: "Luyện tập", icon: BrainCircuit, hrefs: ["/practice", "/vocabulary", "/roleplay", "/gamezone", "/exams"] },
+  { title: "Cá nhân", icon: User, hrefs: ["/profile", "/analytics"] },
 ] as const;
 
 export const ROUTE_ALIASES: Record<string, string[]> = {
@@ -68,74 +67,35 @@ export function isStudentNavItemActive(pathname: string, href: string) {
 
 export function StudentSidebarNav({ collapsed = false }: { collapsed?: boolean }) {
   const pathname = usePathname() || "/";
-  const [closedGroups, setClosedGroups] = useState<Record<string, boolean>>({});
-  const navByHref = new Map(siteConfig.nav.student.map((item) => [item.href, item]));
+  const [open, setOpen] = useState<string>();
+  const nav = siteConfig.nav.student;
 
   return (
-    <nav aria-label="Điều hướng học tập" className="space-y-3">
-      {STUDENT_NAV_GROUPS.map((group, groupIndex) => {
-        const isOpen = collapsed || !(closedGroups[group.title] ?? false);
+    <nav aria-label="Điều hướng học tập" className="space-y-2">
+      {STUDENT_NAV_GROUPS.map(({ title, icon: Icon, hrefs }) => {
+        const active = hrefs.some(href => isStudentNavItemActive(pathname, href));
+        const expanded = open === title && !collapsed;
         return (
-          <section key={group.title} className={cn(groupIndex > 0 && "border-t border-border/70 pt-3")}>
-            {!collapsed && (
-              <button
-                type="button"
-                aria-expanded={isOpen}
-                onClick={() => setClosedGroups((state) => ({ ...state, [group.title]: isOpen ? true : false }))}
-                className="mb-1.5 flex w-full items-center justify-between rounded-xl px-3 py-1 text-[10px] font-bold tracking-[0.14em] text-muted-foreground/80 hover:text-foreground"
-              >
-                <span>{group.title}</span>
-                <ChevronDown className={cn("h-3.5 w-3.5 transition-transform", !isOpen && "-rotate-90")} />
-              </button>
-            )}
-            {isOpen && (
-              <ul className="space-y-0.5">
-                {group.hrefs.map((href) => {
-                  const item = navByHref.get(href);
-                  if (!item) return null;
-                  const Icon = ICON_MAP[item.icon] ?? BookOpen;
-                  const active = isStudentNavItemActive(pathname, href);
-                  return (
-                    <li key={href}>
-                      <Link
-                        href={href}
-                        title={collapsed ? item.title : undefined}
-                        aria-label={collapsed ? item.title : undefined}
-                        aria-current={active ? "page" : undefined}
-                        className={cn(
-                          "group flex min-h-9 items-center rounded-2xl text-[13px] transition-colors",
-                          collapsed ? "justify-center px-2 py-2" : "gap-2.5 px-3 py-2",
-                          active
-                            ? "bg-accent font-semibold text-primary"
-                            : "text-muted-foreground hover:bg-muted/80 hover:text-foreground"
-                        )}
-                      >
-                        <span
-                          className={cn(
-                            "flex h-6 w-6 shrink-0 items-center justify-center rounded-lg transition-colors",
-                            active
-                              ? "bg-primary/15 text-primary"
-                              : "text-muted-foreground/80 group-hover:text-foreground"
-                          )}
-                        >
-                          <Icon className="h-3.5 w-3.5" />
-                        </span>
-                        <span className={cn("min-w-0 flex-1 truncate", collapsed && "sr-only")}>
-                          {item.title}
-                        </span>
-                        {active && !collapsed && (
-                          <span
-                            aria-hidden="true"
-                            className="h-1.5 w-1.5 shrink-0 rounded-full bg-primary"
-                          />
-                        )}
-                      </Link>
-                    </li>
-                  );
-                })}
-              </ul>
-            )}
-          </section>
+          <div key={title}>
+            <div className={cn("flex items-center rounded-2xl", active ? "bg-accent text-primary" : "text-muted-foreground hover:bg-muted")}>
+              <Link href={hrefs[0]} title={title} aria-current={active ? "location" : undefined}
+                className={cn("flex min-h-12 flex-1 items-center gap-3 text-sm font-semibold", collapsed ? "justify-center" : "px-3")}>
+                <Icon size={18}/><span className={collapsed ? "sr-only" : ""}>{title}</span>
+              </Link>
+              {!collapsed && <button type="button" aria-label={"Mục khác trong " + title} aria-expanded={expanded}
+                onClick={() => setOpen(expanded ? undefined : title)} className="rounded-xl p-3 hover:bg-muted">
+                <ChevronDown className={cn("h-4 w-4", expanded && "rotate-180")}/>
+              </button>}
+            </div>
+            {expanded && hrefs.slice(1).map(href => {
+              const item = nav.find(n => n.href === href);
+              if (!item) return null;
+              const ItemIcon = ICON_MAP[item.icon] ?? BookOpen;
+              return <Link href={href} key={href} aria-current={isStudentNavItemActive(pathname, href) ? "page" : undefined}
+                className="ml-4 flex min-h-11 items-center gap-2 rounded-lg px-3 text-sm hover:bg-muted aria-[current=page]:text-primary">
+                <ItemIcon size={15}/>{item.title}</Link>;
+            })}
+          </div>
         );
       })}
     </nav>

@@ -7,6 +7,8 @@ import { authorizeRoute } from "@/lib/auth/server-auth";
 import { createAdminClient, hasAdminSecretConfigured } from "@/lib/supabase/admin";
 import { repository, shouldUseInMemoryRepository } from "@/lib/db/repository";
 import { toCatalogUuid } from "@/lib/db/slug-uuid";
+import { parseEnrichments } from "@/lib/vocabulary/enrichment";
+import { explicitReview, parseReviewQueue, withLegacyReview, readGlossReviews } from "@/lib/vocabulary/review-queue";
 import { evaluateStagingPublishGate } from "@/lib/vocabulary/open-staging-governance";
 import type { VocabularyItem, VocabularyStagingItem, VocabularyVerificationStatus } from "@/types";
 
@@ -18,6 +20,7 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 const PatchStagingReviewSchema = z
   .object({
     id: z.string().trim().min(1).max(160),
+    pronunciationIpa: z.string().trim().max(160).optional(),
     translationVi: z.string().trim().max(400).optional(),
     levelCode: z.string().trim().max(40).optional(),
     partOfSpeech: z.string().trim().max(60).optional(),
@@ -109,6 +112,7 @@ interface RawOpenRecord {
 }
 
 interface ReviewOverlay {
+  pronunciationIpa?: string;
   translationVi?: string;
   levelCode?: string;
   partOfSpeech?: string;
@@ -205,7 +209,7 @@ const OPEN_BASE = path.resolve(process.cwd(), "content/data/open-vocabulary");
 const OVERLAY_PATH = path.join(OPEN_BASE, "reports/editorial-reviews.json");
 
 let cachedLegacyRecords: VocabularyStagingItem[] | null = null;
-let cachedLegacyMtimeMs = 0;
+let cachedLegacyFingerprint = "";
 
 let cachedOpenRecords: VocabularyStagingItem[] | null = null;
 let cachedOpenFingerprint = "";
@@ -286,25 +290,31 @@ function mapSupabaseStagingRow(row: SupabaseStagingRow): VocabularyStagingItem {
   };
 }
 
-function loadReviewOverlays(): Record<string, ReviewOverlay> {
+function loadReviewOverlays(strict = false): Record<string, ReviewOverlay> {
   try {
     if (!fs.existsSync(OVERLAY_PATH)) return {};
     const parsed = JSON.parse(fs.readFileSync(OVERLAY_PATH, "utf-8"));
-    return parsed && typeof parsed === "object" ? (parsed as Record<string, ReviewOverlay>) : {};
-  } catch {
+    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) return parsed;
+    if (strict) throw new Error("Dữ liệu kiểm duyệt không hợp lệ.");
+    return {};
+  } catch (error) {
+    if (strict) throw error;
     return {};
   }
 }
 
-function saveReviewOverlay(id: string, patch: ReviewOverlay): void {
+function saveReviewOverlay(id: string, patch: ReviewOverlay): boolean {
+  const temporary = OVERLAY_PATH + "." + process.pid + ".tmp";
   try {
     fs.mkdirSync(path.dirname(OVERLAY_PATH), { recursive: true });
-    const current = loadReviewOverlays();
+    const current = loadReviewOverlays(true);
     current[id] = { ...(current[id] || {}), ...patch };
-    fs.writeFileSync(OVERLAY_PATH, JSON.stringify(current, null, 2) + "\n", "utf-8");
+    fs.writeFileSync(temporary, JSON.stringify(current, null, 2) + "\n", "utf-8");
+    fs.renameSync(temporary, OVERLAY_PATH);
     cachedOpenFingerprint = "";
+    return true;
   } catch {
-    // Read-only filesystem in serverless prod; Supabase persistence handles state there.
+    return false;
   }
 }
 
@@ -331,23 +341,20 @@ function loadJsonlMap(filePath: string): Map<string, Partial<RawOpenRecord>> {
 function loadLegacyStagingRecords(): VocabularyStagingItem[] {
   const stagingPath = path.resolve(process.cwd(), "content/data/staging_vocabulary_records.json");
   if (!fs.existsSync(stagingPath)) return [];
-  const stat = fs.statSync(stagingPath);
-  if (cachedLegacyRecords && stat.mtimeMs === cachedLegacyMtimeMs) {
-    return cachedLegacyRecords;
-  }
+  const queuePath = path.resolve(process.cwd(), "content/data/vocabulary_review_queue.jsonl");
+  const enrichmentPaths = [
+    path.resolve(process.cwd(), "content/data/legacy-enrichment/de.jsonl"),
+    path.resolve(process.cwd(), "content/data/legacy-enrichment/zh.jsonl"),
+  ];
+  const fingerprint = [stagingPath, queuePath, ...enrichmentPaths].map(safeMtime).join("|");
+  if (cachedLegacyRecords && fingerprint === cachedLegacyFingerprint) return cachedLegacyRecords;
+  const drafts = parseEnrichments(enrichmentPaths.map(file => fs.readFileSync(file, "utf-8")).join("\n"));
+  const suggestions = parseReviewQueue(fs.existsSync(queuePath) ? fs.readFileSync(queuePath, "utf-8") : "");
   const parsed = JSON.parse(fs.readFileSync(stagingPath, "utf-8")) as VocabularyStagingItem[];
   cachedLegacyRecords = Array.isArray(parsed)
-    ? parsed.map((item) => ({
-        ...item,
-        stagingPool: "legacy_staging",
-        sourceLicenseCategory: item.sourceLicenseCategory || "educational_reference",
-        commercialUseAllowed: item.commercialUseAllowed ?? false,
-        shareAlikeRequired: item.shareAlikeRequired ?? false,
-        translationStatus:
-          item.translationStatus || (item.translationVi?.trim() ? "human_reviewed" : "pending"),
-      }))
+    ? parsed.map(item => withLegacyReview({ ...item, enrichment: drafts.get(item.id) }, suggestions.get(item.id)))
     : [];
-  cachedLegacyMtimeMs = stat.mtimeMs;
+  cachedLegacyFingerprint = fingerprint;
   return cachedLegacyRecords;
 }
 
@@ -357,13 +364,15 @@ function loadOpenVocabularyRecords(): VocabularyStagingItem[] {
   const deTransPath = path.join(OPEN_BASE, "translations/de.jsonl");
   const zhTransPath = path.join(OPEN_BASE, "translations/zh.jsonl");
 
-  const fp = [dePath, zhPath, deTransPath, zhTransPath, OVERLAY_PATH]
+  const glossPath = path.join(OPEN_BASE, "gloss-review.jsonl");
+  const fp = [glossPath, dePath, zhPath, deTransPath, zhTransPath, OVERLAY_PATH]
     .map(safeMtime)
     .join("|");
   if (cachedOpenRecords && fp === cachedOpenFingerprint) {
     return cachedOpenRecords;
   }
 
+  const glosses = readGlossReviews(fs.existsSync(glossPath) ? fs.readFileSync(glossPath, "utf-8") : "");
   const deTranslations = loadJsonlMap(deTransPath);
   const zhTranslations = loadJsonlMap(zhTransPath);
   const overlays = loadReviewOverlays();
@@ -389,8 +398,11 @@ function loadOpenVocabularyRecords(): VocabularyStagingItem[] {
           ov?.translationStatus ??
           (tr?.translationVi ? "machine_translated" : raw.translationStatus ?? "pending");
 
+        const gloss = glosses.get(raw.id);
         result.push({
           id: raw.id,
+          glossReview: gloss && gloss.word === raw.word && gloss.original === translationVi && translationStatus === "machine_translated"
+            ? { suggested: gloss.suggested } : undefined,
           stagingPool: "open_vocabulary",
           sourceDocId: raw.sourceDocId,
           externalSourceKey: raw.externalSourceKey,
@@ -406,7 +418,7 @@ function loadOpenVocabularyRecords(): VocabularyStagingItem[] {
           topic: ov?.topic ?? tr?.topic ?? raw.topic ?? undefined,
           deArticle: ov?.deArticle ?? tr?.deArticle ?? raw.deArticle ?? undefined,
           dePlural: ov?.dePlural ?? tr?.dePlural ?? raw.dePlural ?? undefined,
-          pronunciationIpa: tr?.pronunciationIpa ?? raw.pronunciationIpa ?? undefined,
+          pronunciationIpa: ov?.pronunciationIpa ?? tr?.pronunciationIpa ?? raw.pronunciationIpa ?? undefined,
           zhSimplified: raw.zhSimplified ?? undefined,
           zhTraditional: ov?.zhTraditional ?? raw.zhTraditional ?? undefined,
           zhPinyin: ov?.zhPinyin ?? raw.zhPinyin ?? undefined,
@@ -522,13 +534,7 @@ function applyOverlayToLegacy(records: VocabularyStagingItem[]): VocabularyStagi
   return records.map((item) => {
     const ov = overlays[item.id];
     if (!ov) return item;
-    return {
-      ...item,
-      ...ov,
-      translationVi: ov.translationVi ?? item.translationVi,
-      levelCode: ov.levelCode ?? item.levelCode,
-      verificationStatus: ov.verificationStatus ?? item.verificationStatus,
-    };
+    return withLegacyReview({ ...item, ...ov }, item.reviewSuggestion);
   });
 }
 
@@ -797,7 +803,15 @@ export async function GET(req: NextRequest) {
 
     const { records, openRecords } = loadAllLocalStagingRecords(sourcePool);
 
+    const group = searchParams.get("reviewGroup");
     let filtered = records;
+    const stage = searchParams.get("enrichment");
+    if (sourcePool === "legacy_staging" && stage && stage !== "all") {
+      filtered = filtered.filter(r => r.enrichment?.stage === stage);
+    }
+    if (sourcePool === "legacy_staging" && group && group !== "all") {
+      filtered = filtered.filter(r => r.reviewSuggestion?.group === group);
+    }
     if (lang && lang !== "all") {
       filtered = filtered.filter((r) => r.languageCode === lang);
     }
@@ -817,6 +831,12 @@ export async function GET(req: NextRequest) {
       filtered = filtered.filter(
         (r) =>
           r.word.toLowerCase().includes(search) ||
+          r.enrichment?.proposal?.toLowerCase().includes(search) ||
+          r.enrichment?.pinyin?.toLowerCase().includes(search) ||
+          r.enrichment?.vi?.toLowerCase().includes(search) ||
+          r.enrichment?.traditional?.includes(search) ||
+          r.reviewSuggestion?.vi?.toLowerCase().includes(search) ||
+          r.reviewSuggestion?.pinyin?.toLowerCase().includes(search) ||
           (r.translationVi && r.translationVi.toLowerCase().includes(search)) ||
           (r.sourceGlossEn && r.sourceGlossEn.toLowerCase().includes(search)) ||
           (r.zhPinyin && r.zhPinyin.toLowerCase().includes(search)) ||
@@ -877,6 +897,9 @@ export async function PATCH(req: NextRequest) {
   const data = parsed.data;
   const now = new Date().toISOString();
   const reviewer = auth.user.email || auth.user.id;
+  if (!explicitReview(data)) {
+    return NextResponse.json({ error: "Cần nhập nghĩa tiếng Việt và xác nhận đã soát bản dịch." }, { status: 422 });
+  }
 
   // 1. Direct Supabase staging row update when UUID matches live DB
   if (!shouldUseInMemoryRepository() && hasAdminSecretConfigured() && UUID_RE.test(data.id)) {
@@ -891,8 +914,10 @@ export async function PATCH(req: NextRequest) {
       const existing = mapSupabaseStagingRow(existingRow as SupabaseStagingRow);
       const nextTranslationStatus =
         data.translationStatus ??
-        (data.translationVi?.trim() ? "human_reviewed" : existing.translationStatus ?? "pending");
+        (data.translationVi !== undefined ? "pending" : existing.translationStatus ?? "pending");
       const updatePayload = {
+        ...(existing.languageCode === "de" && data.pronunciationIpa !== undefined
+          ? { pronunciation_ipa: data.pronunciationIpa || null } : {}),
         ...(data.translationVi !== undefined ? { translation_vi: data.translationVi } : {}),
         ...(data.levelCode !== undefined ? { level_code: data.levelCode } : {}),
         ...(data.partOfSpeech !== undefined ? { part_of_speech: data.partOfSpeech || null } : {}),
@@ -962,6 +987,8 @@ export async function PATCH(req: NextRequest) {
   }
 
   const overlayPatch: ReviewOverlay = {
+    ...(existing.languageCode === "de" && data.pronunciationIpa !== undefined
+      ? { pronunciationIpa: data.pronunciationIpa } : {}),
     ...(data.translationVi !== undefined ? { translationVi: data.translationVi } : {}),
     ...(data.levelCode !== undefined ? { levelCode: data.levelCode } : {}),
     ...(data.partOfSpeech !== undefined ? { partOfSpeech: data.partOfSpeech } : {}),
@@ -982,15 +1009,19 @@ export async function PATCH(req: NextRequest) {
       : {}),
     ...(data.translationStatus !== undefined
       ? { translationStatus: data.translationStatus }
-      : data.translationVi?.trim()
-        ? { translationStatus: "human_reviewed" }
+      : data.translationVi !== undefined
+        ? { translationStatus: "pending" }
         : {}),
     ...(data.reviewNotes !== undefined ? { reviewNotes: data.reviewNotes } : {}),
     reviewedBy: reviewer,
     reviewedAt: now,
   };
 
-  saveReviewOverlay(data.id, overlayPatch);
+  if (!saveReviewOverlay(data.id, overlayPatch)) {
+    return NextResponse.json({
+      error: "Chưa lưu được bản duyệt. Hãy giữ nội dung đang sửa và kiểm tra quyền ghi kho dữ liệu.",
+    }, { status: 503 });
+  }
 
   try {
     metric("admin.vocabulary_staging.review", 1, {
@@ -1011,7 +1042,9 @@ export async function PATCH(req: NextRequest) {
 
   return NextResponse.json({
     success: true,
-    item: updatedItem,
+    item: existing.stagingPool === "legacy_staging"
+      ? withLegacyReview(updatedItem, existing.reviewSuggestion)
+      : updatedItem,
     message: "Đã lưu kiểm duyệt cho mục từ trong kho Staging.",
   });
 }
@@ -1090,7 +1123,6 @@ export async function POST(req: NextRequest) {
 
   const now = new Date().toISOString();
   const reviewer = auth.user.email || auth.user.id;
-
   if (shouldUseInMemoryRepository()) {
     for (const { src, item } of publishable) {
       await repository.addVocabularyItem(item);

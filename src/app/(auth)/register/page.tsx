@@ -362,7 +362,7 @@ function RegisterForm() {
               <form onSubmit={(e) => void handleRegister(e)}>
                 <fieldset
                   disabled={!authAvailable || isSubmitting}
-                  className="space-y-4 disabled:opacity-60"
+                  className="min-w-0 space-y-4 disabled:opacity-60"
                 >
                   {/* Full Name */}
                   <div>

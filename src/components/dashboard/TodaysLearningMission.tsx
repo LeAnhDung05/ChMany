@@ -16,7 +16,6 @@ interface TodaysLearningMissionProps {
   fallbackTitle?: string | null;
   fallbackFreeHref?: string | null;
   fallbackMinutes: number;
-  fallbackSrsDue: number;
   onSelectLanguage: (lang: LanguageCode) => void;
   onRetry: () => void;
 }
@@ -30,26 +29,12 @@ export function TodaysLearningMission({
   fallbackTitle,
   fallbackFreeHref,
   fallbackMinutes,
-  fallbackSrsDue,
   onSelectLanguage,
   onRetry,
 }: TodaysLearningMissionProps) {
   return (
     <section aria-labelledby="dashboard-mission-heading" className="space-y-2.5">
-      <div className="flex flex-wrap items-baseline justify-between gap-2 px-0.5">
-        <div>
-          <h2
-            id="dashboard-mission-heading"
-            className="text-sm font-bold text-slate-900 tracking-tight"
-          >
-            Nhiệm vụ học hôm nay
-          </h2>
-          <p className="text-xs text-slate-500">
-            Phiên học 5 bước có hướng dẫn — tách biệt với lộ trình tự học khóa học bên dưới.
-          </p>
-        </div>
-      </div>
-
+      <h1 id="dashboard-mission-heading" className="sr-only">Nhiệm vụ học hôm nay</h1>
       {persistenceStatus.state !== "idle" && persistenceStatus.state !== "syncing" && (
         <PersistenceStatusBanner status={persistenceStatus} onRetry={onRetry} compact />
       )}
@@ -71,7 +56,6 @@ export function TodaysLearningMission({
         fallbackTitle={fallbackTitle}
         fallbackFreeHref={fallbackFreeHref}
         fallbackMinutes={fallbackMinutes}
-        fallbackSrsDue={fallbackSrsDue}
         onSelectLanguage={onSelectLanguage}
       />
     </section>

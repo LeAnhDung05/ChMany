@@ -116,6 +116,7 @@ export function resolveTodayLearningContent(params: {
   targetFramework?: string | null;
   completedBeginnerStepIds: string[];
   completedLessonIds: Set<string>;
+  practicedLessonIds?: ReadonlySet<string>;
   lessonProgressDetails: LessonProgressDetailLite[];
   courses: Course[];
   courseLessons: Lesson[];
@@ -181,7 +182,8 @@ export function resolveTodayLearningContent(params: {
       )
     : undefined;
 
-  const nextUncompletedLesson = courseLessons.find((l) => !completedLessonIds.has(l.id));
+  const remaining = courseLessons.filter(l => !completedLessonIds.has(l.id));
+  const nextUncompletedLesson = remaining.find(l => !params.practicedLessonIds?.has(l.id)) ?? remaining[0];
   const targetLesson = resumedLesson ?? nextUncompletedLesson ?? courseLessons[0];
 
   const fallbackRef = languageCode === "de" ? "lesson_de_hello" : "lesson_zh_pinyin";

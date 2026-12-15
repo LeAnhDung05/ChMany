@@ -92,12 +92,12 @@ export function LessonFooterBar({
 
         {nextLesson ? (
           <Link
-            href={`/lessons/${nextLesson.id}`}
+            href={user ? `/lessons/${nextLesson.id}` : `/login?next=${encodeURIComponent(`/lessons/${nextLesson.id}`)}`}
             className={buttonVariants({
               className: "h-10 px-4 gap-1.5 text-xs font-bold",
             })}
           >
-            <span>Bài kế tiếp</span>
+            <span>{user ? "Bài kế tiếp" : "Đăng nhập để học tiếp"}</span>
             <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         ) : (

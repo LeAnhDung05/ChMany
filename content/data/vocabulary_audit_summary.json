@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-02T02:35:00.000Z",
+  "generatedAt": "2026-12-15T02:30:00.000Z",
   "germanPdf": {
     "source": "ChMany German CEFR A1-B1 Curated Lexicon (Duden Reference Standard)",
     "sourceTitle": "ChMany German CEFR A1-B1 Curated Lexicon",
@@ -46,10 +46,10 @@
       "1": 314,
       "2": 195
     },
-    "unclassifiedCount": 0,
+    "unclassifiedCount": 1075,
     "duplicateWordCount": 43,
-    "entriesMissingPinyin": 0,
-    "entriesMissingVietnameseMeaning": 0
+    "entriesMissingPinyin": 798,
+    "entriesMissingVietnameseMeaning": 8515
   },
   "chineseTocfl": {
     "source": "ChMany Original Taiwanese Mandarin TOCFL Band A Lexicon",

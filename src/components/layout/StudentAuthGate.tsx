@@ -76,7 +76,7 @@ export function StudentAuthGate({ children }: { children: React.ReactNode }) {
               <div className="flex items-center gap-2">
                 <Sparkles className="h-3.5 w-3.5 text-primary shrink-0" />
                 <span>
-                  Bạn đang xem chế độ <strong>Học thử &amp; Khám phá</strong> — đăng ký miễn phí để lưu tiến độ, ôn tập từ vựng SRS và làm đề thi thử.
+                  Bạn đang học thử. Đăng nhập để lưu tiến độ và học bài tiếp theo.
                 </span>
               </div>
               <div className="flex items-center gap-2">

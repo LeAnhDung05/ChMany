@@ -1,8 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { useParams } from "next/navigation";
+import { SpeakingLesson } from "@/components/lessons/SpeakingLesson";
+import { useParams, useSearchParams } from "next/navigation";
 import { ArrowLeft, ArrowRight, Focus, Sparkles } from "lucide-react";
+import { useMistakeNotebookStore } from "@/stores/mistake-notebook-store";
+import { PUBLIC_TRIAL_LESSON_IDS } from "@/lib/auth/public-learning-routes";
 import { useAuthStore } from "@/stores/auth-store";
 import { useLessonPlayer } from "@/hooks/use-lesson-player";
 import { playSpeech, prefetchSpeech, stopSpeech } from "@/lib/speech";
@@ -32,8 +35,11 @@ import { LessonToolSidebar } from "@/components/lessons/LessonToolSidebar";
 import { LessonFooterBar } from "@/components/lessons/LessonFooterBar";
 
 export default function LessonDetailPage() {
+  const query = useSearchParams();
+  const [full, setFull] = useState<boolean>();
   const params = useParams();
   const lessonId = String(params.lessonId ?? "");
+  const trial = PUBLIC_TRIAL_LESSON_IDS.has(lessonId);
   const { user, activeLanguage, setActiveLanguage } = useAuthStore();
 
   const {
@@ -63,6 +69,8 @@ export default function LessonDetailPage() {
     onSyncLanguage: setActiveLanguage,
   });
 
+  const shortMode = trial && !(full ?? (query.get("mode") === "full" || isCompleted || initialFocusIndex > 0));
+
   // UI Studio State — defaults to "focus" (step-by-step bite-sized cards per ChMany 2.0)
   const [studyMode, setStudyMode] = useState<StudyMode>("focus");
   const [focusIndex, setFocusIndex] = useState(0);
@@ -82,6 +90,7 @@ export default function LessonDetailPage() {
 
   // Reset per-lesson UI state when navigating between lessons
   useEffect(() => {
+    setFull(undefined);
     setStudyMode("focus");
     setFocusIndex(0);
     setSelectedRoleSpeaker("all");
@@ -147,7 +156,7 @@ export default function LessonDetailPage() {
 
   // Keyboard navigation in Focus Mode (ArrowLeft / ArrowRight)
   useEffect(() => {
-    if (studyMode !== "focus" || visibleBlocks.length === 0) return;
+    if (shortMode || studyMode !== "focus" || visibleBlocks.length === 0) return;
 
     const handleKeyDown = (e: KeyboardEvent) => {
       const target = e.target as HTMLElement | null;
@@ -168,7 +177,7 @@ export default function LessonDetailPage() {
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [studyMode, visibleBlocks.length]);
+  }, [shortMode, studyMode, visibleBlocks.length]);
 
   const handlePlayFullDialogue = useCallback(
     (blockId: string, lines: DialogueLineItem[]) => {
@@ -236,9 +245,23 @@ export default function LessonDetailPage() {
     (blockId: string, option: string) => {
       setQuizAnswers((prev) => ({ ...prev, [blockId]: option }));
       setQuizSubmitted((prev) => ({ ...prev, [blockId]: true }));
-      markBlockCompleted(blockId, true);
+      const exercise = visibleBlocks.find((b) => b.id === blockId && b.blockType === "exercise_embed");
+      if (!exercise) return;
+      const answer = exercise.content.correctAnswer;
+      const prompt = exercise.content.prompt || exercise.content.question;
+      const correct = answer === option;
+      markBlockCompleted(blockId, correct);
+      if (!correct && typeof answer === "string" && typeof prompt === "string") {
+        const notebook = useMistakeNotebookStore.getState();
+        notebook.hydrateFromStorage();
+        notebook.recordMistake({
+          languageCode: lessonLanguage, prompt, correctAnswer: answer,
+          userWrongAnswer: option, explanationVi: exercise.content.explanationVi,
+          source: "lesson_drill",
+        });
+      }
     },
-    [markBlockCompleted]
+    [markBlockCompleted, visibleBlocks, lessonLanguage]
   );
 
   const handleSelectOutlineBlock = useCallback(
@@ -330,8 +353,19 @@ export default function LessonDetailPage() {
     />
   );
 
+  if (shortMode) {
+    return (
+      <div className="mx-auto max-w-2xl space-y-3 pb-8">
+        <h1 className="text-base font-bold">{readyLesson.titleVi}</h1>
+        <SpeakingLesson language={lessonLanguage} contentRef={lessonId} traditional={user?.preferredChineseScript === "traditional"} onContinue={() => setFull(true)} />
+        <button type="button" onClick={() => setFull(true)} className="w-full py-3 text-sm font-bold text-primary hover:underline">Bài đầy đủ và công cụ</button>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6 pb-12">
+      {trial && <button type="button" className="font-semibold text-primary" onClick={() => setFull(false)}>← Luyện hội thoại 3 phút</button>}
       <div className="mx-auto grid max-w-[1200px] grid-cols-1 xl:grid-cols-[minmax(0,840px)_320px] gap-6 items-start">
         {/* MAIN READING & INTERACTIVE COLUMN (Optimal 760–840px reading measure) */}
         <div className="space-y-6 min-w-0">
@@ -443,14 +477,14 @@ export default function LessonDetailPage() {
                     size="sm"
                     onClick={() => {
                       const currentBlock = visibleBlocks[safeFocusIndex];
-                      if (currentBlock) markBlockCompleted(currentBlock.id, true);
+                      if (currentBlock && currentBlock.blockType !== "exercise_embed") markBlockCompleted(currentBlock.id, true);
                       const nextIdx = Math.min(visibleBlocks.length - 1, safeFocusIndex + 1);
                       setFocusIndex(nextIdx);
                       syncFocusStep(nextIdx);
                     }}
                     className="gap-1.5 text-xs font-bold"
                   >
-                    <span>Đã hiểu &amp; Qua bước {safeFocusIndex + 2}</span>
+                    <span>Tiếp tục đến phần {safeFocusIndex + 2}</span>
                     <ArrowRight className="h-3.5 w-3.5" />
                   </Button>
                 ) : (
@@ -459,7 +493,7 @@ export default function LessonDetailPage() {
                     size="sm"
                     onClick={() => {
                       const currentBlock = visibleBlocks[safeFocusIndex];
-                      if (currentBlock) markBlockCompleted(currentBlock.id, true);
+                      if (currentBlock && currentBlock.blockType !== "exercise_embed") markBlockCompleted(currentBlock.id, true);
                       setStudyMode("mastery");
                     }}
                     className="gap-1.5 text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white"

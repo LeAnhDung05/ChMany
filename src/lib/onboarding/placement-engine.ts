@@ -70,6 +70,12 @@ export const PLACEMENT_ALGORITHM_VERSION = "chmany_placement_v2.0";
 
 export const GERMAN_GOAL_OPTIONS: OnboardingGoalOption[] = [
   {
+    id: "communication_de",
+    titleVi: "Giao tiếp hằng ngày",
+    descriptionVi: "Chào hỏi, làm quen và thực hành những tình huống thường gặp.",
+    studyPurpose: "communication",
+  },
+  {
     id: "ausbildung",
     titleVi: "Du học nghề (Ausbildung)",
     descriptionVi: "Xây nền tảng A1 → B1 để phỏng vấn và học nghề tại Đức.",

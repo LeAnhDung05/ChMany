@@ -20,7 +20,7 @@ function buildLanguageLockedConflict(existingSession: ReturnType<typeof mapGuide
   const lockedLabel = existingSession.languageCode === "de" ? "Tiếng Đức" : "Tiếng Trung";
   return NextResponse.json(
     {
-      error: `Phiên học 20 phút hôm nay đã bắt đầu với ${lockedLabel}. Mỗi ngày chỉ có 1 phiên Guided chung 20 phút để giữ nhịp học bền vững.`,
+      error: `Phiên hôm nay đã bắt đầu với ${lockedLabel}. Bạn có thể tự học thêm ngôn ngữ khác.`,
       code: "DAILY_SESSION_LANGUAGE_LOCKED",
       languageLocked: true,
       session: existingSession,
@@ -86,9 +86,9 @@ export async function POST(request: NextRequest) {
       });
     }
 
-    const contentType = parsed.data.contentType ?? todayPlan.content.contentType;
-    const contentRef = parsed.data.contentRef ?? todayPlan.content.contentRef;
-    const targetMinutes = parsed.data.targetMinutes ?? todayPlan.targetMinutes;
+    const contentType = todayPlan.content.contentType;
+    const contentRef = todayPlan.content.contentRef;
+    const targetMinutes = todayPlan.targetMinutes;
     const idempotencyKey =
       parsed.data.idempotencyKey ?? `guided:${todayPlan.localDate}`;
     const nowIso = new Date().toISOString();

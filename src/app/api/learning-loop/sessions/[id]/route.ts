@@ -8,6 +8,8 @@ import {
   applyStepUpdate,
   mapGuidedSessionRow,
 } from "@/lib/learning-loop/session-schema";
+import { repository } from "@/lib/db/repository";
+import { buildPayloadFromBeginnerStep, buildPayloadFromLesson, findBeginnerStepById } from "@/lib/learning-loop/step-content-builder";
 import { isValidUuid } from "@/lib/learning-loop/server-today";
 import {
   buildMigration020RequiredResponse,
@@ -107,6 +109,29 @@ export async function PATCH(
           })
         : existingSession.steps;
 
+    if (parsed.data.stepKey === "practice" && parsed.data.stepStatus === "completed") {
+      const { contentType, contentRef, languageCode } = existingSession;
+      const step = contentType === "beginner_step" && findBeginnerStepById(languageCode, contentRef);
+      const lesson = contentType === "lesson" && await repository.getLessonById(contentRef);
+      const unit = step ? buildPayloadFromBeginnerStep(step) : lesson ? buildPayloadFromLesson(lesson, languageCode) : null;
+      if (!unit || (lesson && lesson.languageCode && lesson.languageCode !== languageCode)) {
+        return NextResponse.json({ error: "Không tìm thấy bài luyện đúng ngôn ngữ." }, { status: 422 });
+      }
+      if (!existingSession.steps.practice.result || existingSession.steps.practice.status !== "completed") {
+        const answers = parsed.data.answers ?? {};
+        const firstAnswers = parsed.data.firstAnswers ?? answers;
+        const { questions } = unit.practice;
+        if (!questions.every(q => answers[q.id] === q.correctAnswer && q.options.includes(firstAnswers[q.id]))) {
+          return NextResponse.json({ error: "Hãy hoàn thành và sửa đúng các câu luyện tập." }, { status: 422 });
+        }
+        nextSteps.practice.result = {
+          correct: questions.filter(q => firstAnswers[q.id] === q.correctAnswer).length,
+          total: questions.length,
+        };
+      } else {
+        nextSteps.practice.result = existingSession.steps.practice.result;
+      }
+    }
     const nextElapsed =
       parsed.data.elapsedSeconds !== undefined
         ? Math.max(existingSession.elapsedSeconds, parsed.data.elapsedSeconds)

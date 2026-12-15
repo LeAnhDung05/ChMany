@@ -9,7 +9,7 @@ import type {
   TodayLearningPlanResponse,
   VocabularyReview,
 } from "@/types";
-import { GUIDED_STEP_ORDER } from "@/lib/learning-loop/types";
+import { GUIDED_STEP_ORDER, type GuidedPracticeAnswers } from "@/lib/learning-loop/types";
 import {
   buildPayloadFromBeginnerStep,
   buildPayloadFromLesson,
@@ -22,7 +22,6 @@ import {
   classifyPersistenceError,
   type PersistenceStatusInfo,
 } from "@/components/shared/PersistenceStatusBanner";
-import { getBeginnerSteps } from "@/lib/curriculum/beginner-path";
 
 export interface GuidedCompletionSummary {
   completedCount: number;
@@ -30,9 +29,9 @@ export interface GuidedCompletionSummary {
   isFullCompletion: boolean;
   xpAwarded: number;
   elapsedSeconds: number;
-  practiceCorrect: number;
+  practiceCorrect: number | null;
   practiceTotal: number;
-  srsReviewedCount: number;
+  srsReviewedCount: number | null;
 }
 
 function getFirstUnresolvedStep(session: GuidedLearningSession | null): GuidedStepKey {
@@ -58,7 +57,7 @@ export function useGuidedLearningSession(initialLanguage?: LanguageCode) {
     state: "idle",
   });
   const [completionSummary, setCompletionSummary] = useState<GuidedCompletionSummary | null>(null);
-  const [practiceStats, setPracticeStats] = useState({ correct: 0, total: 0 });
+  const [practiceAnswers, setPracticeAnswers] = useState<GuidedPracticeAnswers>();
   const [srsReviewedCount, setSrsReviewedCount] = useState(0);
 
   const stepEnteredAtRef = useRef<number>(Date.now());
@@ -71,20 +70,18 @@ export function useGuidedLearningSession(initialLanguage?: LanguageCode) {
     ): Promise<GuidedStepPayload> => {
       if (contentType === "beginner_step") {
         const step =
-          findBeginnerStepById(languageCode, contentRef) ??
-          getBeginnerSteps(languageCode)[0];
+          findBeginnerStepById(languageCode, contentRef);
+        if (!step) throw new Error("Không tìm thấy bước học đã lưu.");
         return buildPayloadFromBeginnerStep(step);
       }
 
       const detail = await browserCatalogClient.getLessonById(contentRef);
       const lesson = detail?.lesson ?? null;
-      if (lesson) {
+      if (lesson && (!lesson.languageCode || lesson.languageCode === languageCode)) {
         return buildPayloadFromLesson(lesson, languageCode);
       }
 
-      // Clean fallback if slug wasn't found in catalog
-      const fallbackStep = getBeginnerSteps(languageCode)[0];
-      return buildPayloadFromBeginnerStep(fallbackStep);
+      throw new Error("Chưa thể tải đúng bài học đã lưu. Vui lòng thử lại.");
     },
     []
   );
@@ -119,13 +116,14 @@ export function useGuidedLearningSession(initialLanguage?: LanguageCode) {
             ...plan,
             selectedLanguage: activeSession.languageCode,
             languageLockedForToday: true,
-            lockedLanguageReasonVi: `Phiên 20 phút hôm nay đã cố định với ${
-              activeSession.languageCode === "de" ? "Tiếng Đức" : "Tiếng Trung"
-            } (mỗi ngày 1 phiên Guided chung 20 phút). Bạn vẫn có thể mở trang học tự do của ngôn ngữ còn lại bất cứ lúc nào.`,
+            lockedLanguageReasonVi: `Bạn đang học ${activeSession.languageCode === "de" ? "tiếng Đức" : "tiếng Trung"} hôm nay.`,
             session: activeSession,
           });
         }
         setSession(activeSession);
+        setPracticeAnswers(undefined);
+        const reviewedIds = new Set(plan.sessionReviewedIds);
+        setSrsReviewedCount(reviewedIds.size);
         setElapsedSeconds(activeSession.elapsedSeconds);
         setActiveStep(getFirstUnresolvedStep(activeSession));
         stepEnteredAtRef.current = Date.now();
@@ -142,7 +140,9 @@ export function useGuidedLearningSession(initialLanguage?: LanguageCode) {
         ]);
 
         setPayload(builtPayload);
-        setSrsQueue(queue.slice(0, 5));
+        const budget = Math.min(8, Math.max(2, Math.ceil(activeSession.targetMinutes / 4)));
+        setSrsQueue(queue.filter(card => !reviewedIds.has(card.vocabularyId))
+          .slice(0, Math.max(0, budget - reviewedIds.size)));
 
         if (activeSession.status === "completed") {
           const completedCount = GUIDED_STEP_ORDER.filter(
@@ -155,11 +155,11 @@ export function useGuidedLearningSession(initialLanguage?: LanguageCode) {
             completedCount,
             skippedCount,
             isFullCompletion: completedCount === GUIDED_STEP_ORDER.length,
-            xpAwarded: 0,
+            xpAwarded: activeSession.xpAwarded,
             elapsedSeconds: activeSession.elapsedSeconds,
-            practiceCorrect: 0,
-            practiceTotal: builtPayload.practice.questions.length,
-            srsReviewedCount: 0,
+            practiceCorrect: activeSession.steps.practice.result?.correct ?? null,
+            practiceTotal: activeSession.steps.practice.result?.total ?? 0,
+            srsReviewedCount: plan.sessionReviewedIds ? reviewedIds.size : null,
           });
         }
 
@@ -210,6 +210,7 @@ export function useGuidedLearningSession(initialLanguage?: LanguageCode) {
         const res = await browserLearningClient.updateGuidedSessionStep(session.id, {
           stepKey,
           stepStatus,
+          ...(stepKey === "practice" && stepStatus === "completed" ? practiceAnswers : undefined),
           stepDurationSeconds: stepSeconds,
           elapsedSeconds,
         });
@@ -231,7 +232,7 @@ export function useGuidedLearningSession(initialLanguage?: LanguageCode) {
         setSavingStep(false);
       }
     },
-    [session, elapsedSeconds]
+    [session, elapsedSeconds, practiceAnswers]
   );
 
   const recordSrsCard = useCallback(
@@ -286,8 +287,8 @@ export function useGuidedLearningSession(initialLanguage?: LanguageCode) {
           isFullCompletion: res.completion.isFullCompletion,
           xpAwarded: res.xpAwarded,
           elapsedSeconds: res.session.elapsedSeconds,
-          practiceCorrect: practiceStats.correct,
-          practiceTotal: practiceStats.total || payload?.practice.questions.length || 0,
+          practiceCorrect: res.session.steps.practice.result?.correct ?? null,
+          practiceTotal: res.session.steps.practice.result?.total ?? 0,
           srsReviewedCount,
         });
         setPersistenceStatus({ state: "saved", message: "Đã hoàn thành và lưu phiên học!" });
@@ -297,7 +298,7 @@ export function useGuidedLearningSession(initialLanguage?: LanguageCode) {
         setSavingStep(false);
       }
     },
-    [session, elapsedSeconds, practiceStats, payload, srsReviewedCount]
+    [session, elapsedSeconds, srsReviewedCount]
   );
 
   return {
@@ -313,8 +314,7 @@ export function useGuidedLearningSession(initialLanguage?: LanguageCode) {
     savingStep,
     persistenceStatus,
     completionSummary,
-    practiceStats,
-    setPracticeStats,
+    setPracticeAnswers,
     srsReviewedCount,
     initializeSession,
     goToStep,

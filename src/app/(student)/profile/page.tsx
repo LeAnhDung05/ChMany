@@ -202,6 +202,11 @@ export default function ProfilePage() {
         <p className="mt-1 text-xs text-slate-600">
           Quản lý thông tin tài khoản và cấu hình hệ thống chữ viết hiển thị.
         </p>
+        <nav aria-label="Kết quả cá nhân" className="mt-4 flex flex-wrap gap-4 text-sm font-semibold text-primary">
+          <Link href="/analytics">Tiến độ học</Link>
+          <Link href="/exam-history">Lịch sử thi</Link>
+          <Link href="/leaderboard">Bảng xếp hạng</Link>
+        </nav>
       </div>
 
       <Card className="border-slate-200 shadow-sm">

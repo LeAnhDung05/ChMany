@@ -228,6 +228,9 @@ export interface VocabularyStagingItem {
   reviewedAt?: string;
   publishedVocabularyId?: string;
   // Migration 032 open-vocabulary provenance, licensing & translation workflow
+  glossReview?: { suggested?: string };
+  enrichment?: import("@/lib/vocabulary/enrichment").VocabularyEnrichment;
+  reviewSuggestion?: import("@/lib/vocabulary/review-queue").ReviewSuggestion;
   stagingPool?: "open_vocabulary" | "legacy_staging" | "supabase";
   externalSourceKey?: string;
   sourceRecordId?: string;

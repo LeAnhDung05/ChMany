@@ -1,0 +1,700 @@
+{"id":"de-shiberu-5050d80d22ecd471","word":"der","original":"cái, con, người (mạo từ xác định)","suggested":"mạo từ xác định, dùng với danh từ giống đực ở cách chủ ngữ (ví dụ der Tisch)"}
+{"id":"de-shiberu-856cc99d87343400","word":"und","original":"và"}
+{"id":"de-shiberu-f0abec8675ebc550","word":"sein","original":"là, ở"}
+{"id":"de-shiberu-4c3c3030130a4a1b","word":"ein","original":"một (mạo từ không xác định)"}
+{"id":"de-shiberu-84c92d8abf326bdb","word":"ich","original":"tôi","suggested":"tôi, mình"}
+{"id":"de-shiberu-582967534d0f909d","word":"in","original":"trong, ở trong"}
+{"id":"de-shiberu-ba9d261f6e9cec05","word":"haben","original":"có"}
+{"id":"de-shiberu-6a8cd96a4b778934","word":"nicht","original":"không"}
+{"id":"de-shiberu-35487809a6ee83cc","word":"werden","original":"trở thành, trở nên"}
+{"id":"de-shiberu-c0bc1e08f9743b2d","word":"es","original":"nó"}
+{"id":"de-shiberu-82cefa8283d30fda","word":"zu","original":"đến, tới"}
+{"id":"de-shiberu-78198e7ab262449a","word":"mit","original":"với, bằng"}
+{"id":"de-shiberu-43ce6022b9318e93","word":"von","original":"của, từ"}
+{"id":"de-shiberu-a898df22bfc74a1a","word":"im","original":"trong, ở trong (in + dem)"}
+{"id":"de-shiberu-424c8eda8e3a16a7","word":"auf","original":"trên, lên trên"}
+{"id":"de-shiberu-9bbc28d7306fc593","word":"können","original":"có thể"}
+{"id":"de-shiberu-cd23c4c603b344f6","word":"für","original":"cho, vì"}
+{"id":"de-shiberu-f1b7384743db3616","word":"auch","original":"cũng"}
+{"id":"de-shiberu-64acc9f068122091","word":"aber","original":"nhưng"}
+{"id":"de-shiberu-3436db9d27d75b4c","word":"sich","original":"bản thân, tự (đại từ phản thân)"}
+{"id":"de-shiberu-fff9f2190835c7e6","word":"dies","original":"điều này, đây"}
+{"id":"de-shiberu-999da4de4d657b8e","word":"wir","original":"chúng tôi, chúng ta"}
+{"id":"de-shiberu-f15e811721cd2c91","word":"ihr","original":"các bạn","suggested":"các bạn (chủ ngữ số nhiều, thân mật)"}
+{"id":"de-shiberu-a1d9890884c1b4b9","word":"so","original":"như vậy, quá, thế"}
+{"id":"de-shiberu-752dd02be4dfaa40","word":"Sie","original":"ngài, quý vị (xưng hô trang trọng)","suggested":"ông, bà, anh, chị, quý vị (cách gọi lịch sự)"}
+{"id":"de-shiberu-cc7e4412564ba8a7","word":"er","original":"anh ấy"}
+{"id":"de-shiberu-4a3f1139f614aab2","word":"wie","original":"như thế nào"}
+{"id":"de-shiberu-ea325d761f98c6b7","word":"an","original":"ở, trên (bề mặt)"}
+{"id":"de-shiberu-98970d1a1b801acf","word":"bei","original":"ở, tại, cùng với"}
+{"id":"de-shiberu-4da271bb37e5a8c6","word":"wenn","original":"nếu"}
+{"id":"de-shiberu-d717f800853afcf7","word":"dass","original":"rằng"}
+{"id":"de-shiberu-70f0b8e6e13410a6","word":"sie","original":"cô ấy, họ"}
+{"id":"de-shiberu-601b2c2473811afe","word":"du","original":"bạn"}
+{"id":"de-shiberu-b81d9593a3f6c4f7","word":"oder","original":"hoặc"}
+{"id":"de-shiberu-ee7637bd419d4a00","word":"als","original":"khi (quá khứ)","suggested":"khi (một thời điểm hoặc giai đoạn trong quá khứ), hơn (so sánh)"}
+{"id":"de-shiberu-b63b99f6383ba713","word":"was","original":"cái gì"}
+{"id":"de-shiberu-a665c12561dff12c","word":"noch","original":"vẫn, còn"}
+{"id":"de-shiberu-aa58b21b01d6b8a9","word":"da","original":"ở đây, ở đó"}
+{"id":"de-shiberu-2337c37f0721980b","word":"aus","original":"từ, ra khỏi"}
+{"id":"de-shiberu-d941a36dbe67051b","word":"nach","original":"đến, sau"}
+{"id":"de-shiberu-2146a029ad5e62ec","word":"alle","original":"tất cả"}
+{"id":"de-shiberu-25352d33fff0003d","word":"mein","original":"của tôi"}
+{"id":"de-shiberu-77562953d4c8dc07","word":"gut","original":"tốt"}
+{"id":"de-shiberu-ab6db599234d2636","word":"am","original":"vào (thời điểm), ở bên"}
+{"id":"de-shiberu-06cb6c291501e7d4","word":"dann","original":"sau đó"}
+{"id":"de-shiberu-289c90decf40c8ec","word":"um","original":"vào lúc, quanh"}
+{"id":"de-shiberu-e9b5b78ab02082e0","word":"nur","original":"chỉ"}
+{"id":"de-shiberu-8740c3f7ac25c887","word":"machen","original":"làm"}
+{"id":"de-shiberu-5e6e2b33d6e8ae85","word":"müssen","original":"phải"}
+{"id":"de-shiberu-ed719858ee1b140e","word":"schon","original":"rồi, đã"}
+{"id":"de-shiberu-3702fc1866630796","word":"ja","original":"vâng, có, ừ"}
+{"id":"de-shiberu-48b676e2b107da67","word":"man","original":"người ta","suggested":"người ta, mọi người (chủ ngữ không xác định)"}
+{"id":"de-shiberu-eeccef1ac21b1189","word":"zum","original":"đến, tới, cho (zu + dem)"}
+{"id":"de-shiberu-fb85930a8251d794","word":"geben","original":"cho, đưa"}
+{"id":"de-shiberu-34093e9013c2f638","word":"kein","original":"không, không có","suggested":"không có, không phải là (dùng trước danh từ)"}
+{"id":"de-shiberu-66cf042eb95cec13","word":"mal","original":"lần; thử xem","suggested":"thử, xem nào (làm nhẹ lời đề nghị), lần"}
+{"id":"de-shiberu-b51c854170449c38","word":"über","original":"về, trên, qua"}
+{"id":"de-shiberu-837ceb63da7920ad","word":"gehen","original":"đi"}
+{"id":"de-shiberu-529cbc8f212773f2","word":"hier","original":"ở đây, đây"}
+{"id":"de-shiberu-ed1ad93b89670bc9","word":"Jahr","original":"năm"}
+{"id":"de-shiberu-529f00bc62dff975","word":"kommen","original":"đến, tới"}
+{"id":"de-shiberu-8e695edf2a323252","word":"viel","original":"nhiều"}
+{"id":"de-shiberu-09890dd421f069bd","word":"zur","original":"đến, tới (zu + der)"}
+{"id":"de-shiberu-1f5c80c33075f597","word":"durch","original":"qua, xuyên qua, nhờ vào"}
+{"id":"de-shiberu-d1759198baa0eef6","word":"sollen","original":"nên, phải"}
+{"id":"de-shiberu-929f1ca4b2be58d7","word":"vor","original":"trước, phía trước, cách đây"}
+{"id":"de-shiberu-f1c98ccb91d3bc7f","word":"jetzt","original":"bây giờ, hiện nay"}
+{"id":"de-shiberu-75e6d0fc3c87a18e","word":"wollen","original":"muốn"}
+{"id":"de-shiberu-b1688cbab7e2c8ad","word":"neu","original":"mới"}
+{"id":"de-shiberu-70d97a717bcc53fe","word":"mehr","original":"hơn, thêm, nữa"}
+{"id":"de-shiberu-96147cdbfd6955d7","word":"bis","original":"đến, cho đến"}
+{"id":"de-shiberu-a9bca3265301a6c3","word":"ganz","original":"hoàn toàn, rất, khá"}
+{"id":"de-shiberu-4bfacbaf9dbb4fc4","word":"immer","original":"luôn luôn"}
+{"id":"de-shiberu-b2e07b1cd677c28e","word":"sehen","original":"nhìn, thấy"}
+{"id":"de-shiberu-4333bf9447550cc6","word":"ander","original":"khác","suggested":"khác (thường gặp ở dạng andere, anderer, anderes, anderen)"}
+{"id":"de-shiberu-bb8c8605c55dcc2d","word":"also","original":"vì vậy, thế nên"}
+{"id":"de-shiberu-0007489cd4b0a84b","word":"wieder","original":"lại, một lần nữa"}
+{"id":"de-shiberu-7c12f957e1f56760","word":"sagen","original":"nói, bảo"}
+{"id":"de-shiberu-bed6b6065b4d7611","word":"unser","original":"của chúng tôi, của chúng ta"}
+{"id":"de-shiberu-907114a73986290c","word":"sehr","original":"rất, lắm"}
+{"id":"de-shiberu-b7b39ef221bc71da","word":"erst","original":"mới, chỉ mới"}
+{"id":"de-shiberu-7b39b80f141a2ada","word":"groß","original":"to, lớn"}
+{"id":"de-shiberu-0631a9cb488f2b66","word":"doch","original":"nhưng, tuy nhiên, cơ mà"}
+{"id":"de-shiberu-dd42d5e1f25787ff","word":"jeder","original":"mỗi, mọi"}
+{"id":"de-shiberu-266a2d74b84a28f0","word":"unter","original":"dưới, ở dưới"}
+{"id":"de-shiberu-ed83bb1519d2dd3e","word":"wissen","original":"biết"}
+{"id":"de-shiberu-7466392a9e2f01a7","word":"finden","original":"tìm thấy"}
+{"id":"de-shiberu-6d111b98b316598f","word":"vom","original":"từ, của (rút gọn của von dem)"}
+{"id":"de-shiberu-8cd9e4f678fe0ecd","word":"lassen","original":"để, cho phép"}
+{"id":"de-shiberu-da4c4ad8b5593cb8","word":"mögen","original":"thích, mến"}
+{"id":"de-shiberu-cba3bf6ff960e9d0","word":"weit","original":"xa, rộng"}
+{"id":"de-shiberu-b9373420d1622cd3","word":"etwas","original":"một cái gì đó, chút gì đó"}
+{"id":"de-shiberu-39088faee2f1d10f","word":"denn","original":"bởi vì, vì"}
+{"id":"de-shiberu-92b9907fe97032be","word":"einfach","original":"đơn giản, dễ dàng"}
+{"id":"de-shiberu-066399c5204672ad","word":"stehen","original":"đứng"}
+{"id":"de-shiberu-74f24931f4dcc0e6","word":"Zeit","original":"thời gian, lúc"}
+{"id":"de-shiberu-740fc4991133b152","word":"weil","original":"bởi vì, vì"}
+{"id":"de-shiberu-e9858a5a7dde8deb","word":"damit","original":"để, để mà"}
+{"id":"de-shiberu-1503916a2ab2b0fd","word":"Tag","original":"ngày, ban ngày"}
+{"id":"de-shiberu-c53a0674de4ba784","word":"ohne","original":"không có, thiếu"}
+{"id":"de-shiberu-fb8e20fc2e4c3f24","word":"ab","original":"từ, kể từ"}
+{"id":"de-shiberu-f8f26225fd1d7a1c","word":"wo","original":"ở đâu, nơi nào"}
+{"id":"de-shiberu-5f83a059fb26ed83","word":"beim","original":"tại, ở, khi đang (bei + dem)"}
+{"id":"de-shiberu-4b7da3b65aec30ec","word":"nehmen","original":"lấy, cầm, nhận"}
+{"id":"de-shiberu-89c96ec12b2a3008","word":"vielleicht","original":"có lẽ, có thể"}
+{"id":"de-shiberu-e126893893b45d63","word":"klein","original":"nhỏ, bé"}
+{"id":"de-shiberu-8fb391fb1c42da3a","word":"wirklich","original":"thật sự, thực sự"}
+{"id":"de-shiberu-3cee866e173ffa8e","word":"tun","original":"làm, thực hiện"}
+{"id":"de-shiberu-135e825559810434","word":"euch","original":"các bạn (tân ngữ của ihr)"}
+{"id":"de-shiberu-9dbe3cfc5af797f3","word":"zwei","original":"hai (số 2)"}
+{"id":"de-shiberu-e66f9e6444b4e6b1","word":"nun","original":"bây giờ, hiện nay"}
+{"id":"de-shiberu-ba07fcfc86c2b12e","word":"sowie","original":"cũng như, và cả"}
+{"id":"de-shiberu-fc240afbc771dd72","word":"hoch","original":"cao"}
+{"id":"de-shiberu-b748a919ad3e0a2c","word":"heute","original":"hôm nay"}
+{"id":"de-shiberu-e1e2f4cee6d2d584","word":"liegen","original":"nằm, tọa lạc"}
+{"id":"de-shiberu-bf49dee46b6bf94b","word":"seit","original":"kể từ, từ khi"}
+{"id":"de-shiberu-b9f7335e5cd7d814","word":"wenig","original":"ít, một ít"}
+{"id":"de-shiberu-7f812985703138c5","word":"nichts","original":"không gì cả, không có gì"}
+{"id":"de-shiberu-37464907b09fda64","word":"dein","original":"của bạn (ngôi du)"}
+{"id":"de-shiberu-f5387f9bb6ed7031","word":"Kind","original":"đứa trẻ, trẻ em"}
+{"id":"de-shiberu-bd73b962b4004c24","word":"dabei","original":"trong khi đó, kèm theo đó"}
+{"id":"de-shiberu-08e018769afa8980","word":"denken","original":"nghĩ, suy nghĩ"}
+{"id":"de-shiberu-e797c0013811a1d1","word":"wer","original":"ai, người nào"}
+{"id":"de-shiberu-092e1885c9576d20","word":"gegen","original":"chống lại, phản đối","suggested":"chống lại, về phía, vào khoảng (thời gian)"}
+{"id":"de-shiberu-4d48fba6cf5f7d6a","word":"alt","original":"cũ, già, lớn tuổi"}
+{"id":"de-shiberu-0bd0a852b8dfe843","word":"dürfen","original":"được phép"}
+{"id":"de-shiberu-875b96c687aeed51","word":"welcher","original":"nào, cái nào"}
+{"id":"de-shiberu-dbdbc97d5de3e2fe","word":"ob","original":"liệu, có ... hay không"}
+{"id":"de-shiberu-953ae3742f333d14","word":"richtig","original":"đúng, chính xác"}
+{"id":"de-shiberu-1a028e829b255703","word":"schön","original":"đẹp, hay"}
+{"id":"de-shiberu-d54223d4831a5a31","word":"dazu","original":"về việc đó, thêm vào đó"}
+{"id":"de-shiberu-8e8bb937766852ce","word":"genau","original":"chính xác, tỉ mỉ"}
+{"id":"de-shiberu-eda5a835fd21f514","word":"stellen","original":"đặt, để (theo phương thẳng đứng)"}
+{"id":"de-shiberu-37fe485ef3b1b6b6","word":"Mensch","original":"con người"}
+{"id":"de-shiberu-5ec346d3c3e75a7c","word":"sondern","original":"mà là"}
+{"id":"de-shiberu-fa7c22ec618437bf","word":"selbst","original":"chính mình, tự mình"}
+{"id":"de-shiberu-16a104d33063b4f6","word":"brauchen","original":"cần, cần đến"}
+{"id":"de-shiberu-e407289c4efebae7","word":"bereits","original":"đã, rồi"}
+{"id":"de-shiberu-e85a6413c1bd537b","word":"Fall","original":"trường hợp, vụ việc"}
+{"id":"de-shiberu-fe8552ece02fa7a4","word":"natürlich","original":"tự nhiên, tất nhiên"}
+{"id":"de-shiberu-af6e56aacd8097c3","word":"Deutschland","original":"nước Đức","suggested":"nước Đức (tên riêng, thường dùng không có mạo từ)"}
+{"id":"de-shiberu-95796228d26d9481","word":"gleich","original":"giống nhau, ngang bằng"}
+{"id":"de-shiberu-a67c874c6211ae49","word":"Frau","original":"phụ nữ, người vợ"}
+{"id":"de-shiberu-e45a825b2f9a31d0","word":"Seite","original":"trang (sách), phía, bên"}
+{"id":"de-shiberu-8b6c7cebb1b10cf7","word":"bekommen","original":"nhận được"}
+{"id":"de-shiberu-39c21f5b3b359f1e","word":"dort","original":"ở đó, ở kia"}
+{"id":"de-shiberu-b07d6029c657fff6","word":"zwischen","original":"ở giữa"}
+{"id":"de-shiberu-164a704b9bfca066","word":"bleiben","original":"ở lại, vẫn giữ nguyên"}
+{"id":"de-shiberu-a303a7d1c0ffdb14","word":"gerade","original":"đang, vừa mới"}
+{"id":"de-shiberu-a8b1ce1080ca3888","word":"schnell","original":"nhanh, mau"}
+{"id":"de-shiberu-4221b9b808159cb2","word":"Uhr","original":"đồng hồ; giờ"}
+{"id":"de-shiberu-8e84d80f9f49e523","word":"weiter","original":"tiếp, tiếp tục"}
+{"id":"de-shiberu-65c75b2cbaec9531","word":"Frage","original":"câu hỏi"}
+{"id":"de-shiberu-71f063f406bc3579","word":"hören","original":"nghe"}
+{"id":"de-shiberu-b98ccbb62227b538","word":"spielen","original":"chơi"}
+{"id":"de-shiberu-b974ebb9a9790133","word":"gar","original":"hoàn toàn, chút nào (trong câu phủ định)"}
+{"id":"de-shiberu-399effdb336fc04a","word":"erhalten","original":"nhận được"}
+{"id":"de-shiberu-764dc7965f79cf4b","word":"halten","original":"giữ, cầm"}
+{"id":"de-shiberu-303183b718421431","word":"deutsch","original":"(thuộc về) Đức, tiếng Đức","suggested":"thuộc về Đức (tính từ viết thường), Deutsch là tiếng Đức"}
+{"id":"de-shiberu-2cd353f6bc18f9a1","word":"während","original":"trong suốt, trong khi"}
+{"id":"de-shiberu-6b70e2d592dd1719","word":"drei","original":"ba, số ba"}
+{"id":"de-shiberu-a02b10335a385c04","word":"suchen","original":"tìm kiếm"}
+{"id":"de-shiberu-f634c721db95f0a2","word":"beide","original":"cả hai"}
+{"id":"de-shiberu-81303849049ec307","word":"Leben","original":"cuộc sống, đời sống"}
+{"id":"de-shiberu-d7fd2742573d91ca","word":"verschieden","original":"khác nhau"}
+{"id":"de-shiberu-bd83db1dd4fac7a7","word":"jedoch","original":"tuy nhiên"}
+{"id":"de-shiberu-77c14173f339ab5b","word":"einmal","original":"một lần"}
+{"id":"de-shiberu-7b503b767bbf7fd9","word":"dafür","original":"vì điều đó, để làm việc đó"}
+{"id":"de-shiberu-b6baff9358ddd8f7","word":"Land","original":"đất nước, quốc gia"}
+{"id":"de-shiberu-51dcbe84957689ab","word":"wichtig","original":"quan trọng"}
+{"id":"de-shiberu-91e1f3ff65df78f1","word":"Thema","original":"chủ đề"}
+{"id":"de-shiberu-8686500d6c75cc9b","word":"warum","original":"tại sao"}
+{"id":"de-shiberu-46c96d17bab4baad","word":"zeigen","original":"chỉ, cho thấy"}
+{"id":"de-shiberu-e6fb73e48e634e22","word":"möglich","original":"có thể"}
+{"id":"de-shiberu-640b818d3082bb2d","word":"Teil","original":"phần, một phần"}
+{"id":"de-shiberu-a1c5ae7bcb34bbf4","word":"Problem","original":"vấn đề"}
+{"id":"de-shiberu-2dfff992926eae30","word":"kurz","original":"ngắn"}
+{"id":"de-shiberu-3d0ac364ae2bf7b7","word":"Mann","original":"người đàn ông"}
+{"id":"de-shiberu-684fe0017ea83fe3","word":"Spiel","original":"trò chơi"}
+{"id":"de-shiberu-5cf7d7ec1cb5c221","word":"lang","original":"dài"}
+{"id":"de-shiberu-fdfc3d156a1099de","word":"glauben","original":"tin"}
+{"id":"de-shiberu-c29bfdd55fad9dd0","word":"Leute","original":"mọi người","suggested":"người, mọi người (danh từ số nhiều)"}
+{"id":"de-shiberu-ac904498f2e9f21d","word":"führen","original":"dẫn dắt"}
+{"id":"de-shiberu-51c1cc2dcad075a8","word":"einige","original":"một vài"}
+{"id":"de-shiberu-b5ddc345b514e174","word":"eigen","original":"riêng"}
+{"id":"de-shiberu-375e84034b8ff2d6","word":"Bild","original":"bức tranh"}
+{"id":"de-shiberu-e5bf1f03cacff6ad","word":"ins","original":"vào trong"}
+{"id":"de-shiberu-2279bd134de6291c","word":"Stadt","original":"thành phố"}
+{"id":"de-shiberu-e339011b9533aeab","word":"Welt","original":"thế giới"}
+{"id":"de-shiberu-5935eee70184a0ed","word":"davon","original":"về điều đó"}
+{"id":"de-shiberu-7a34bcd49a153b52","word":"fragen","original":"hỏi"}
+{"id":"de-shiberu-a0d2c0cdd5130cd8","word":"gelten","original":"có hiệu lực"}
+{"id":"de-shiberu-0d561bbc5bf15c63","word":"bringen","original":"mang đến"}
+{"id":"de-shiberu-50976ad58f5da02b","word":"Haus","original":"ngôi nhà"}
+{"id":"de-shiberu-4753d75527a7a385","word":"paar","original":"vài","suggested":"vài (trong ein paar), khác với das Paar là một đôi"}
+{"id":"de-shiberu-fe3a5d0b9c4e7ce0","word":"Weg","original":"con đường"}
+{"id":"de-shiberu-b2253f5de165a720","word":"zusammen","original":"cùng nhau"}
+{"id":"de-shiberu-7e7d8c699ee576ce","word":"stark","original":"mạnh"}
+{"id":"de-shiberu-8a2727c044bcb220","word":"Woche","original":"tuần"}
+{"id":"de-shiberu-19ea4ac2e1a53b12","word":"anders","original":"khác"}
+{"id":"zh-hearmandarin-f54644dc49716b37","word":"爱","original":"yêu"}
+{"id":"zh-hearmandarin-248611dc9284a3fe","word":"八","original":"tám"}
+{"id":"zh-hearmandarin-58d152b48435c63e","word":"爸爸","original":"bố"}
+{"id":"zh-hearmandarin-ecd1adc12924c5ad","word":"吧","original":"nhé"}
+{"id":"zh-hearmandarin-42c2ab7e67e4b56e","word":"白天","original":"ban ngày"}
+{"id":"zh-hearmandarin-167dd68d191c68a8","word":"百","original":"trăm"}
+{"id":"zh-hearmandarin-4916e2d209396d29","word":"半","original":"nửa"}
+{"id":"zh-hearmandarin-fc0725f4ff3a74be","word":"包子","original":"bánh bao"}
+{"id":"zh-hearmandarin-61a20c8f8c2e9882","word":"杯子","original":"cốc"}
+{"id":"zh-hearmandarin-b45713364ad5c63c","word":"本","original":"quyển","suggested":"quyển, cuốn (lượng từ cho sách vở)"}
+{"id":"zh-hearmandarin-79a6d2d162e1e084","word":"边","original":"bên"}
+{"id":"zh-hearmandarin-c7555d7cda5317fa","word":"病","original":"bệnh"}
+{"id":"zh-hearmandarin-600ae5c79475ab84","word":"不","original":"không"}
+{"id":"zh-hearmandarin-f90e32626fd8e1ea","word":"不客气","original":"không có gì"}
+{"id":"zh-hearmandarin-adef41cad47a02b8","word":"不要","original":"đừng"}
+{"id":"zh-hearmandarin-418152c910677599","word":"菜","original":"món ăn"}
+{"id":"zh-hearmandarin-0626f00bf56f0bc6","word":"茶","original":"trà"}
+{"id":"zh-hearmandarin-5318a6232001534b","word":"唱","original":"hát"}
+{"id":"zh-hearmandarin-69fac910625c1a99","word":"超市","original":"siêu thị"}
+{"id":"zh-hearmandarin-b2a379e148380225","word":"车","original":"xe"}
+{"id":"zh-hearmandarin-13331ce8c963bfa6","word":"吃","original":"ăn"}
+{"id":"zh-hearmandarin-7f2a2b09eeb9dcb3","word":"出租车","original":"xe taxi"}
+{"id":"zh-hearmandarin-ef0748112530bf3e","word":"穿","original":"mặc"}
+{"id":"zh-hearmandarin-7a9c044882dd7910","word":"打电话","original":"gọi điện thoại"}
+{"id":"zh-hearmandarin-41f98f2427846148","word":"大","original":"to"}
+{"id":"zh-hearmandarin-de286f65eebff589","word":"大家","original":"mọi người"}
+{"id":"zh-hearmandarin-9518ebc272ff7b03","word":"大学","original":"trường đại học"}
+{"id":"zh-hearmandarin-a26b3203f98ee7e8","word":"大学生","original":"sinh viên đại học"}
+{"id":"zh-hearmandarin-854594e67fcd8f72","word":"到","original":"đến, tới"}
+{"id":"zh-hearmandarin-2016417f567823fc","word":"的","original":"của (trợ từ sở hữu, định ngữ)"}
+{"id":"zh-hearmandarin-e41f0222d3bb30fc","word":"第","original":"thứ (tiền tố chỉ số thứ tự)"}
+{"id":"zh-hearmandarin-5155750a33c37f1e","word":"弟弟","original":"em trai"}
+{"id":"zh-hearmandarin-51d5af31ee7431ec","word":"点","original":"giờ (thời gian)","suggested":"giờ (khi nói giờ đồng hồ)"}
+{"id":"zh-hearmandarin-ecc031cc66d504ac","word":"店","original":"cửa hàng, tiệm"}
+{"id":"zh-hearmandarin-944d92c6f8080061","word":"电话","original":"điện thoại"}
+{"id":"zh-hearmandarin-c1b5836377b59c47","word":"电脑","original":"máy tính"}
+{"id":"zh-hearmandarin-a7a81da2781aba05","word":"电视","original":"ti vi, truyền hình"}
+{"id":"zh-hearmandarin-4d1d2c6e3b6b9252","word":"电影","original":"phim ảnh, bộ phim"}
+{"id":"zh-hearmandarin-89fa47bd1f0eae79","word":"电影院","original":"rạp chiếu phim"}
+{"id":"zh-hearmandarin-6086d1ebd2ca5aae","word":"东西","original":"đồ vật, thứ"}
+{"id":"zh-hearmandarin-c81065700c98b6e5","word":"都","original":"đều, tất cả"}
+{"id":"zh-hearmandarin-0dc8abe7ed9ddbbe","word":"读","original":"đọc"}
+{"id":"zh-hearmandarin-a565bad6848fb6a2","word":"读书","original":"đọc sách, đi học"}
+{"id":"zh-hearmandarin-992a815f998307d0","word":"对","original":"đúng, đối với"}
+{"id":"zh-hearmandarin-12a13b53f275fa45","word":"对不起","original":"xin lỗi"}
+{"id":"zh-hearmandarin-c9024a6486bc782a","word":"多","original":"nhiều"}
+{"id":"zh-hearmandarin-9964eaef98a607bf","word":"多少","original":"bao nhiêu"}
+{"id":"zh-hearmandarin-d5a9ed497ba9f4df","word":"儿子","original":"con trai"}
+{"id":"zh-hearmandarin-d801109e91a0e49a","word":"二","original":"hai (số 2)"}
+{"id":"zh-hearmandarin-1f32364177da265c","word":"饭","original":"cơm, bữa ăn"}
+{"id":"zh-hearmandarin-d78b524d13848c01","word":"饭店","original":"nhà hàng"}
+{"id":"zh-hearmandarin-3d3d7e1b05fbd577","word":"房间","original":"phòng"}
+{"id":"zh-hearmandarin-d685cddf287a88a6","word":"非常","original":"rất"}
+{"id":"zh-hearmandarin-100a5cd6db8b6b6a","word":"飞机","original":"máy bay"}
+{"id":"zh-hearmandarin-d427df5eac4d7703","word":"分","original":"phút","suggested":"phút (khi nói giờ, như 两点十分)"}
+{"id":"zh-hearmandarin-314694f34b1058fc","word":"分钟","original":"phút (khoảng thời gian)"}
+{"id":"zh-hearmandarin-648c3b8ee88d9dd7","word":"高兴","original":"vui vẻ"}
+{"id":"zh-hearmandarin-2c979d0205b26dac","word":"歌","original":"bài hát"}
+{"id":"zh-hearmandarin-3df015db0c85fc52","word":"哥哥","original":"anh trai"}
+{"id":"zh-hearmandarin-1d736c92e38d5824","word":"个","original":"cái (lượng từ phổ biến)","suggested":"lượng từ thông dụng cho người hoặc vật"}
+{"id":"zh-hearmandarin-f5c9632fcd171860","word":"给","original":"cho","suggested":"cho, đưa cho"}
+{"id":"zh-hearmandarin-e6fbc401bc6b2193","word":"公司","original":"công ty"}
+{"id":"zh-hearmandarin-707953af8d27519c","word":"工作","original":"công việc"}
+{"id":"zh-hearmandarin-401bc91b828accbe","word":"狗","original":"con chó"}
+{"id":"zh-hearmandarin-bb9b8036da846cb5","word":"贵","original":"đắt"}
+{"id":"zh-hearmandarin-d60e01dc780ec422","word":"国","original":"nước"}
+{"id":"zh-hearmandarin-587f0c8c8f8ab921","word":"还","original":"vẫn","suggested":"vẫn, còn (đọc hái)"}
+{"id":"zh-hearmandarin-40083f92a16f8959","word":"孩子","original":"trẻ em"}
+{"id":"zh-hearmandarin-549523f3613d9d0c","word":"汉语","original":"tiếng Trung"}
+{"id":"zh-hearmandarin-84aa790f672d2276","word":"汉字","original":"chữ Hán"}
+{"id":"zh-hearmandarin-965238ee8e9d5bac","word":"好","original":"tốt"}
+{"id":"zh-hearmandarin-57510a4d0b92a268","word":"好吃","original":"ngon"}
+{"id":"zh-hearmandarin-a41a36b2f79bbc3e","word":"好看","original":"đẹp"}
+{"id":"zh-hearmandarin-867c7f16a9c8f7f1","word":"好听","original":"hay (âm thanh)"}
+{"id":"zh-hearmandarin-f1bf4cf8b83a368f","word":"好玩儿","original":"vui"}
+{"id":"zh-hearmandarin-d52f66fa164fa6b6","word":"号","original":"ngày (trong tháng), số","suggested":"ngày trong tháng, số hiệu"}
+{"id":"zh-hearmandarin-9835643f6e1ea010","word":"喝","original":"uống"}
+{"id":"zh-hearmandarin-01960e81313e95c1","word":"和","original":"và, với"}
+{"id":"zh-hearmandarin-d87396aa1a16e3e1","word":"很","original":"rất"}
+{"id":"zh-hearmandarin-11651662d9cc2edb","word":"后","original":"sau, phía sau"}
+{"id":"zh-hearmandarin-f25547b119f3792e","word":"回","original":"về, quay về"}
+{"id":"zh-hearmandarin-8c101b8b4e9736b2","word":"会","original":"biết (làm gì), có thể"}
+{"id":"zh-hearmandarin-a0421f5dffc66110","word":"火车","original":"tàu hỏa"}
+{"id":"zh-hearmandarin-d79b48edc9fb74d5","word":"鸡蛋","original":"trứng gà"}
+{"id":"zh-hearmandarin-94fc0487d4690908","word":"几","original":"mấy, vài"}
+{"id":"zh-hearmandarin-6c174cbeddc75685","word":"家","original":"nhà, gia đình","suggested":"nhà, gia đình, lượng từ cho cửa hàng hoặc công ty"}
+{"id":"zh-hearmandarin-47dcb541be71272a","word":"家人","original":"người nhà, thành viên gia đình"}
+{"id":"zh-hearmandarin-542e77d033313cbb","word":"见","original":"gặp, nhìn thấy"}
+{"id":"zh-hearmandarin-8a38ac6c2291c558","word":"件","original":"chiếc, cái, việc (lượng từ)"}
+{"id":"zh-hearmandarin-666201532e04c921","word":"饺子","original":"sủi cảo, bánh chẻo"}
+{"id":"zh-hearmandarin-86dd4c0b192e3898","word":"叫","original":"gọi, tên là"}
+{"id":"zh-hearmandarin-f5bf3a138c6445b9","word":"姐姐","original":"chị gái"}
+{"id":"zh-hearmandarin-84fe036f115c8aa0","word":"今年","original":"năm nay"}
+{"id":"zh-hearmandarin-b60c0e13e37eac51","word":"今天","original":"hôm nay"}
+{"id":"zh-hearmandarin-43d3f008f65e96ce","word":"九","original":"số chín, chín"}
+{"id":"zh-hearmandarin-0fc5090e6f605391","word":"觉得","original":"cảm thấy, cho rằng"}
+{"id":"zh-hearmandarin-c38eeb5d22c4a775","word":"开","original":"mở, lái (xe)"}
+{"id":"zh-hearmandarin-2cd58521097ca518","word":"开车","original":"lái xe"}
+{"id":"zh-hearmandarin-c945f6e75d803f6f","word":"看","original":"nhìn, xem, đọc"}
+{"id":"zh-hearmandarin-ef9164c82c1442e8","word":"看病","original":"khám bệnh","suggested":"đi khám bệnh, khám bệnh cho bệnh nhân (tùy chủ ngữ)"}
+{"id":"zh-hearmandarin-ed9f841240c95f4d","word":"看见","original":"nhìn thấy"}
+{"id":"zh-hearmandarin-21a1886783d6336c","word":"可以","original":"có thể"}
+{"id":"zh-hearmandarin-523eab4a55f7401c","word":"课","original":"bài học"}
+{"id":"zh-hearmandarin-d978b1e76082f8f9","word":"口","original":"miệng","suggested":"miệng, lượng từ đếm người trong gia đình (三口人)"}
+{"id":"zh-hearmandarin-3fd584be5d9467ce","word":"块","original":"miếng; tệ (tiền)"}
+{"id":"zh-hearmandarin-6d319c7448b44582","word":"来","original":"đến"}
+{"id":"zh-hearmandarin-0b75fea8f5e55919","word":"老师","original":"giáo viên"}
+{"id":"zh-hearmandarin-ca7da95bf6899b6d","word":"了","original":"rồi","suggested":"trợ từ chỉ hành động đã hoàn thành hoặc tình huống thay đổi"}
+{"id":"zh-hearmandarin-7f91d0c2228e87c9","word":"冷","original":"lạnh"}
+{"id":"zh-hearmandarin-e8e4e1f0cd9d7228","word":"里","original":"bên trong"}
+{"id":"zh-hearmandarin-49388c1198227901","word":"两","original":"hai"}
+{"id":"zh-hearmandarin-7805f4b96b74fa51","word":"零","original":"không (số 0)"}
+{"id":"zh-hearmandarin-5a4cbd1b3fd39ce3","word":"六","original":"sáu"}
+{"id":"zh-hearmandarin-8ffec9b593c2c6a0","word":"妈妈","original":"mẹ"}
+{"id":"zh-hearmandarin-9a8c00ae0d048131","word":"吗","original":"không (trợ từ nghi vấn)","suggested":"trợ từ cuối câu hỏi có hoặc không"}
+{"id":"zh-hearmandarin-fabd25659beac518","word":"买","original":"mua"}
+{"id":"zh-hearmandarin-ff068cdd3e44745c","word":"卖","original":"bán"}
+{"id":"zh-hearmandarin-446493ae351027d1","word":"忙","original":"bận"}
+{"id":"zh-hearmandarin-7f1d946216a0b66c","word":"猫","original":"con mèo"}
+{"id":"zh-hearmandarin-ac8afd5e2c34e873","word":"没关系","original":"không sao đâu"}
+{"id":"zh-hearmandarin-e7aaf548c90c8c1f","word":"没事","original":"không có việc gì"}
+{"id":"zh-hearmandarin-6afd75281a5ce1b1","word":"没有","original":"không có"}
+{"id":"zh-hearmandarin-828d74ad6b35d906","word":"妹妹","original":"em gái"}
+{"id":"zh-hearmandarin-53ccec55a9c345f9","word":"们","original":"các, chúng (hậu tố số nhiều chỉ người)","suggested":"hậu tố số nhiều cho đại từ và một số danh từ chỉ người"}
+{"id":"zh-hearmandarin-0fe9827813e11cb9","word":"米饭","original":"cơm"}
+{"id":"zh-hearmandarin-3e198ee5a1dd3b55","word":"面包","original":"bánh mì"}
+{"id":"zh-hearmandarin-0b368cbf052e43aa","word":"面条儿","original":"mì sợi"}
+{"id":"zh-hearmandarin-3797f402e60f9d49","word":"明年","original":"năm sau"}
+{"id":"zh-hearmandarin-67d55032df86a468","word":"明天","original":"ngày mai"}
+{"id":"zh-hearmandarin-0c6414e27de9edd6","word":"名字","original":"tên"}
+{"id":"zh-hearmandarin-87103ffc446e566a","word":"哪","original":"nào"}
+{"id":"zh-hearmandarin-b16c9d6957dc06dd","word":"哪个","original":"cái nào"}
+{"id":"zh-hearmandarin-052ac55ec73c7bdf","word":"哪里","original":"đâu"}
+{"id":"zh-hearmandarin-3dd4dc6cc8d29543","word":"哪儿","original":"đâu"}
+{"id":"zh-hearmandarin-ca97954e34fbbb12","word":"哪些","original":"những cái nào"}
+{"id":"zh-hearmandarin-9c69bbb2fde749b5","word":"那","original":"đó"}
+{"id":"zh-hearmandarin-84962ffdf999a55b","word":"那边","original":"bên kia"}
+{"id":"zh-hearmandarin-5ca292078f6579a2","word":"那个","original":"cái đó"}
+{"id":"zh-hearmandarin-2ee02f27cd075fa1","word":"那里","original":"ở đó"}
+{"id":"zh-hearmandarin-8fb775ff62817385","word":"那儿","original":"chỗ kia"}
+{"id":"zh-hearmandarin-31bee82c3e670795","word":"那些","original":"những cái đó"}
+{"id":"zh-hearmandarin-46290ef03fa8fab5","word":"男","original":"nam"}
+{"id":"zh-hearmandarin-86c1bcb6acaea943","word":"男朋友","original":"bạn trai"}
+{"id":"zh-hearmandarin-97c1d97b18a9aedb","word":"呢","original":"thì sao; nhé"}
+{"id":"zh-hearmandarin-805b40af2b3507b1","word":"能","original":"có thể"}
+{"id":"zh-hearmandarin-abf37e85bca100b8","word":"你","original":"bạn"}
+{"id":"zh-hearmandarin-e50a1fac02651f92","word":"你好","original":"xin chào"}
+{"id":"zh-hearmandarin-71340283d884d5d3","word":"你们","original":"các bạn"}
+{"id":"zh-hearmandarin-fb083a1eed845112","word":"年","original":"năm"}
+{"id":"zh-hearmandarin-dee29a6f0a57fcdf","word":"您","original":"ngài; ông; bà (kính ngữ)"}
+{"id":"zh-hearmandarin-02ebc78cc714bdd7","word":"牛奶","original":"sữa bò"}
+{"id":"zh-hearmandarin-2a877e7a261b8fc7","word":"女","original":"nữ"}
+{"id":"zh-hearmandarin-13e83a89a816c07b","word":"女儿","original":"con gái"}
+{"id":"zh-hearmandarin-5667d50cda4e068c","word":"女朋友","original":"bạn gái"}
+{"id":"zh-hearmandarin-270080cd8c053a4f","word":"女士","original":"bà","suggested":"bà, cô (cách gọi phụ nữ lịch sự)"}
+{"id":"zh-hearmandarin-438ee4f6647e1ba3","word":"朋友","original":"bạn bè"}
+{"id":"zh-hearmandarin-77987d6742f1dc01","word":"便宜","original":"rẻ"}
+{"id":"zh-hearmandarin-7b1eb2632cdd3898","word":"漂亮","original":"xinh đẹp"}
+{"id":"zh-hearmandarin-af0302ef38c95525","word":"苹果","original":"táo"}
+{"id":"zh-hearmandarin-3e6e1483cf23f2f5","word":"七","original":"bảy"}
+{"id":"zh-hearmandarin-9a07ea4757232354","word":"起床","original":"thức dậy","suggested":"thức dậy, ra khỏi giường"}
+{"id":"zh-hearmandarin-3ca909bfab94dab6","word":"千","original":"nghìn"}
+{"id":"zh-hearmandarin-1bcc8ee5be1249af","word":"前","original":"trước"}
+{"id":"zh-hearmandarin-fb66b347ad1ff8bb","word":"钱","original":"tiền"}
+{"id":"zh-hearmandarin-c174c840a828092e","word":"请","original":"mời","suggested":"mời, xin, vui lòng"}
+{"id":"zh-hearmandarin-d7d4d6858042ae9c","word":"请问","original":"xin hỏi"}
+{"id":"zh-hearmandarin-7b31d107b00309c7","word":"去","original":"đi"}
+{"id":"zh-hearmandarin-72b3077e0a963e82","word":"去年","original":"năm ngoái"}
+{"id":"zh-hearmandarin-d682406aa9b89685","word":"热","original":"nóng"}
+{"id":"zh-hearmandarin-642954375485af34","word":"人","original":"người"}
+{"id":"zh-hearmandarin-df554048d1f5251a","word":"认识","original":"quen biết"}
+{"id":"zh-hearmandarin-12ce517e4441e358","word":"日","original":"ngày"}
+{"id":"zh-hearmandarin-995c516110fc02f7","word":"三","original":"ba"}
+{"id":"zh-hearmandarin-2869e8bd0f0ecf92","word":"商店","original":"cửa hàng"}
+{"id":"zh-hearmandarin-67031947dd8565ad","word":"上","original":"trên"}
+{"id":"zh-hearmandarin-278691105e943bfe","word":"上班","original":"đi làm"}
+{"id":"zh-hearmandarin-70e7e56230c25a7e","word":"上课","original":"lên lớp"}
+{"id":"zh-hearmandarin-0f99236f83d75703","word":"上午","original":"buổi sáng"}
+{"id":"zh-hearmandarin-8f3df8d90ac27b01","word":"上学","original":"đi học"}
+{"id":"zh-hearmandarin-6fceffb74f2e41ca","word":"少","original":"ít"}
+{"id":"zh-hearmandarin-19a3188b61abbbd8","word":"谁","original":"ai"}
+{"id":"zh-hearmandarin-93305b3f031a4b5a","word":"什么","original":"cái gì"}
+{"id":"zh-hearmandarin-b4a876cbd5b52454","word":"生病","original":"bị ốm"}
+{"id":"zh-hearmandarin-833ea93c7621e967","word":"十","original":"mười"}
+{"id":"zh-hearmandarin-5baec75343292e1d","word":"时候","original":"lúc"}
+{"id":"zh-hearmandarin-e2996d8216b03dfd","word":"时间","original":"thời gian"}
+{"id":"zh-hearmandarin-05d340301712b12d","word":"事","original":"việc"}
+{"id":"zh-hearmandarin-67017e2c81042e83","word":"是","original":"là"}
+{"id":"zh-hearmandarin-6bece9902ed67ff2","word":"手机","original":"điện thoại di động"}
+{"id":"zh-hearmandarin-956e64ba72c664b2","word":"书","original":"sách"}
+{"id":"zh-hearmandarin-ba55ca239e8f93aa","word":"书店","original":"hiệu sách"}
+{"id":"zh-hearmandarin-762a6da801659ff4","word":"水","original":"nước"}
+{"id":"zh-hearmandarin-2c47688196ff4a24","word":"水果","original":"hoa quả"}
+{"id":"zh-hearmandarin-5de7b2d20e1af4bf","word":"睡","original":"ngủ"}
+{"id":"zh-hearmandarin-a8fe84fe9b0adc61","word":"睡觉","original":"đi ngủ"}
+{"id":"zh-hearmandarin-a5348e72731005d0","word":"说","original":"nói"}
+{"id":"zh-hearmandarin-ae58cdc994f102c1","word":"说话","original":"nói chuyện"}
+{"id":"zh-hearmandarin-1ea03bb6c3100e56","word":"四","original":"bốn"}
+{"id":"zh-hearmandarin-8a5376a6af62e22f","word":"岁","original":"tuổi"}
+{"id":"zh-hearmandarin-7c731a14547fd975","word":"他","original":"anh ấy"}
+{"id":"zh-hearmandarin-1cecde3091bf2fce","word":"它","original":"nó"}
+{"id":"zh-hearmandarin-8daad6d8f9c2e1c5","word":"她","original":"cô ấy"}
+{"id":"zh-hearmandarin-7840d20f595447d2","word":"他们","original":"họ"}
+{"id":"zh-hearmandarin-442a9aa9bdf788e0","word":"它们","original":"chúng nó"}
+{"id":"zh-hearmandarin-eeee09a1f056dcc0","word":"她们","original":"các cô ấy"}
+{"id":"zh-hearmandarin-15fe74a8790f4197","word":"太","original":"quá"}
+{"id":"zh-hearmandarin-cd5e4625efbb373e","word":"天","original":"ngày"}
+{"id":"zh-hearmandarin-f6cfb7c729269187","word":"天气","original":"thời tiết"}
+{"id":"zh-hearmandarin-3c875626dcb23993","word":"听","original":"nghe"}
+{"id":"zh-hearmandarin-c2e9594cdcb1c95a","word":"听见","original":"nghe thấy","suggested":"nghe thấy (kết quả của việc nghe)"}
+{"id":"zh-hearmandarin-de041d4484848bf5","word":"同学","original":"bạn học","suggested":"bạn học, học sinh (khi gọi trong lớp)"}
+{"id":"zh-hearmandarin-12cf073d37e7f236","word":"外","original":"bên ngoài"}
+{"id":"zh-hearmandarin-142378764bf229c4","word":"外边","original":"bên ngoài"}
+{"id":"zh-hearmandarin-b7b69a210703215e","word":"玩","original":"chơi"}
+{"id":"zh-hearmandarin-48ffceac34952cd4","word":"晚","original":"muộn"}
+{"id":"zh-hearmandarin-07c7a6bfdc8c851f","word":"晚饭","original":"bữa tối"}
+{"id":"zh-hearmandarin-c943c4a5722ddf57","word":"晚上","original":"buổi tối"}
+{"id":"zh-hearmandarin-0718af1befd8fae2","word":"喂","original":"alo"}
+{"id":"zh-hearmandarin-a2507c7a1b96ad41","word":"问","original":"hỏi"}
+{"id":"zh-hearmandarin-8e5b03cc001d5616","word":"问题","original":"vấn đề","suggested":"câu hỏi, vấn đề"}
+{"id":"zh-hearmandarin-fac42ded1d299c08","word":"我","original":"tôi"}
+{"id":"zh-hearmandarin-da52d176fe565442","word":"我们","original":"chúng tôi"}
+{"id":"zh-hearmandarin-21709c2d81045004","word":"五","original":"năm"}
+{"id":"zh-hearmandarin-fe517017ea5ba936","word":"午饭","original":"bữa trưa"}
+{"id":"zh-hearmandarin-d79ee6f27b0d595e","word":"喜欢","original":"thích"}
+{"id":"zh-hearmandarin-d289b6b8b9f5a467","word":"下","original":"dưới, bên dưới"}
+{"id":"zh-hearmandarin-cf758bd202b59b94","word":"下雨","original":"mưa, trời mưa"}
+{"id":"zh-hearmandarin-c8a4a793ae71a179","word":"下班","original":"tan làm"}
+{"id":"zh-hearmandarin-e958bd3dd948613b","word":"下课","original":"tan học","suggested":"hết tiết, tan lớp"}
+{"id":"zh-hearmandarin-a9d155e8be4d0a7c","word":"下午","original":"buổi chiều"}
+{"id":"zh-hearmandarin-fee5a38bd4aaddf9","word":"先生","original":"ông, ngài"}
+{"id":"zh-hearmandarin-94a01e62914a1b9a","word":"现在","original":"bây giờ"}
+{"id":"zh-hearmandarin-8225e9218372ea3c","word":"想","original":"muốn, nghĩ, nhớ"}
+{"id":"zh-hearmandarin-61590e6a43227756","word":"小","original":"nhỏ, bé"}
+{"id":"zh-hearmandarin-1fa978be53904ffa","word":"小朋友","original":"bạn nhỏ, trẻ em"}
+{"id":"zh-hearmandarin-6b118c73db139103","word":"小时","original":"tiếng, giờ"}
+{"id":"zh-hearmandarin-ecc48bc046859d3d","word":"小学","original":"trường tiểu học"}
+{"id":"zh-hearmandarin-6d88fc108d106b27","word":"小学生","original":"học sinh tiểu học"}
+{"id":"zh-hearmandarin-423413c0b2d330dd","word":"些","original":"vài, một số"}
+{"id":"zh-hearmandarin-3b2f9a13dcfde91f","word":"写","original":"viết"}
+{"id":"zh-hearmandarin-4349c0fe8dc97527","word":"谢谢","original":"cảm ơn"}
+{"id":"zh-hearmandarin-1850a9b58c04253b","word":"新","original":"mới"}
+{"id":"zh-hearmandarin-2aad6b8bb5e43bfa","word":"星期","original":"tuần"}
+{"id":"zh-hearmandarin-1bbd8be24fe5b5d2","word":"星期日","original":"Chủ nhật"}
+{"id":"zh-hearmandarin-131a34327a7b24d6","word":"星期天","original":"Chủ nhật"}
+{"id":"zh-hearmandarin-ec2013a13d78a865","word":"休息","original":"nghỉ ngơi"}
+{"id":"zh-hearmandarin-678786d57fec98ca","word":"学","original":"học"}
+{"id":"zh-hearmandarin-3f60588b48f965bf","word":"学生","original":"học sinh, sinh viên"}
+{"id":"zh-hearmandarin-41d667389c0068b8","word":"学习","original":"học tập"}
+{"id":"zh-hearmandarin-faf087b44e76440b","word":"学校","original":"trường học"}
+{"id":"zh-hearmandarin-0d1d2ecfe392eec9","word":"雪","original":"tuyết"}
+{"id":"zh-hearmandarin-179f7ac6436f707e","word":"要","original":"muốn"}
+{"id":"zh-hearmandarin-06b8a4c5bffe51e4","word":"也","original":"cũng"}
+{"id":"zh-hearmandarin-e29e6752af7679aa","word":"一","original":"một"}
+{"id":"zh-hearmandarin-86674c9c6563e25d","word":"衣服","original":"quần áo"}
+{"id":"zh-hearmandarin-41bff7d022be7ed7","word":"医生","original":"bác sĩ"}
+{"id":"zh-hearmandarin-b07758bfffce985f","word":"医院","original":"bệnh viện"}
+{"id":"zh-hearmandarin-5bdbbf44313bb7ab","word":"一半","original":"một nửa"}
+{"id":"zh-hearmandarin-aef7b8c1519d8229","word":"一下","original":"một chút"}
+{"id":"zh-hearmandarin-155d23005537ed21","word":"椅子","original":"cái ghế"}
+{"id":"zh-hearmandarin-39f3e01a16180bbf","word":"一点儿","original":"một chút"}
+{"id":"zh-hearmandarin-46e6f8641d212841","word":"一些","original":"một vài"}
+{"id":"zh-hearmandarin-0d467f15de9d8f1d","word":"有","original":"có"}
+{"id":"zh-hearmandarin-dfed707e5f42840f","word":"有的","original":"có người","suggested":"một số, có người, có cái"}
+{"id":"zh-hearmandarin-d6300bdf4ae1e667","word":"有点儿","original":"hơi"}
+{"id":"zh-hearmandarin-79281d4129576203","word":"有些","original":"một số"}
+{"id":"zh-hearmandarin-6d3f8b6a2de38a04","word":"雨","original":"mưa"}
+{"id":"zh-hearmandarin-6df636dcb10d40af","word":"元","original":"nhân dân tệ","suggested":"đồng, tệ (đơn vị tiền tệ)"}
+{"id":"zh-hearmandarin-7bab6ab70f28ec2f","word":"月","original":"tháng"}
+{"id":"zh-hearmandarin-a79b6c76baf603c3","word":"再","original":"lại"}
+{"id":"zh-hearmandarin-3a76581353af19f7","word":"在","original":"ở"}
+{"id":"zh-hearmandarin-86989a4858a73319","word":"再见","original":"tạm biệt"}
+{"id":"zh-hearmandarin-b473fc53cced4714","word":"早","original":"sớm"}
+{"id":"zh-hearmandarin-bb0ec0d6b0532c53","word":"早饭","original":"bữa sáng"}
+{"id":"zh-hearmandarin-8a2b02fd52142692","word":"早上","original":"buổi sáng"}
+{"id":"zh-hearmandarin-7d3a2fac1bd7c6ad","word":"怎么","original":"thế nào, như thế nào"}
+{"id":"zh-hearmandarin-23f8faedea201187","word":"怎么样","original":"thế nào, ra sao"}
+{"id":"zh-hearmandarin-227aeb02d5648e73","word":"找","original":"tìm, tìm kiếm"}
+{"id":"zh-hearmandarin-e437083c41e1062c","word":"这","original":"đây, này"}
+{"id":"zh-hearmandarin-dfd1dbc5280fddea","word":"这边","original":"bên này, phía này"}
+{"id":"zh-hearmandarin-29b6380fa78b8235","word":"这个","original":"cái này"}
+{"id":"zh-hearmandarin-ad3c37d0b3d21ae3","word":"这里","original":"ở đây, nơi này"}
+{"id":"zh-hearmandarin-20936b9f7b832842","word":"这儿","original":"ở đây, chỗ này"}
+{"id":"zh-hearmandarin-41620a8c20c30c1b","word":"这些","original":"những cái này"}
+{"id":"zh-hearmandarin-f082b934c31dd888","word":"真","original":"thật, thật sự"}
+{"id":"zh-hearmandarin-e7299cc0b8a9f209","word":"正在","original":"đang"}
+{"id":"zh-hearmandarin-8d95c09049edee81","word":"只","original":"con (lượng từ cho động vật)","suggested":"con (lượng từ, đọc zhī)"}
+{"id":"zh-hearmandarin-c1612841cf3abb22","word":"知道","original":"biết"}
+{"id":"zh-hearmandarin-d6144df1205b6ccc","word":"中国","original":"Trung Quốc"}
+{"id":"zh-hearmandarin-90415d0cbd2d034c","word":"中文","original":"tiếng Trung"}
+{"id":"zh-hearmandarin-37f17f4b76ef8fb2","word":"中午","original":"buổi trưa"}
+{"id":"zh-hearmandarin-81256b8e650c8369","word":"中学","original":"trường trung học"}
+{"id":"zh-hearmandarin-48d5d1dfc656d806","word":"中学生","original":"học sinh trung học"}
+{"id":"zh-hearmandarin-2d4ed2b088f1a7f2","word":"住","original":"sống, ở"}
+{"id":"zh-hearmandarin-0ac9fab044960329","word":"桌子","original":"cái bàn"}
+{"id":"zh-hearmandarin-120196916d129b89","word":"字","original":"chữ, chữ viết"}
+{"id":"zh-hearmandarin-84cb4c08377c0afa","word":"昨天","original":"hôm qua"}
+{"id":"zh-hearmandarin-3713e272f2438acc","word":"坐","original":"ngồi; đi (xe, tàu)"}
+{"id":"zh-hearmandarin-427300caa60acc06","word":"做","original":"làm"}
+{"id":"zh-hearmandarin-fd559fc467a891e5","word":"做饭","original":"nấu ăn"}
+{"id":"zh-hearmandarin-faabbf6ce5eabe5f","word":"啊","original":"à, ôi (trợ từ ngữ khí)"}
+{"id":"zh-hearmandarin-adaaac52621b6bd8","word":"爱好","original":"sở thích"}
+{"id":"zh-hearmandarin-70464bc492437636","word":"白色","original":"màu trắng"}
+{"id":"zh-hearmandarin-f77b645314df35f8","word":"班","original":"lớp học"}
+{"id":"zh-hearmandarin-fd53ad477fca127f","word":"帮","original":"giúp đỡ"}
+{"id":"zh-hearmandarin-03bca5fc1c5398a1","word":"帮忙","original":"giúp đỡ"}
+{"id":"zh-hearmandarin-e8c4711d0a18f0f0","word":"包","original":"cái túi, cặp sách"}
+{"id":"zh-hearmandarin-dad29004b3480cd4","word":"本子","original":"quyển vở, sổ tay"}
+{"id":"zh-hearmandarin-d3bb67134dacf980","word":"比","original":"so với, hơn"}
+{"id":"zh-hearmandarin-373230cf7e784ff0","word":"笔","original":"cái bút"}
+{"id":"zh-hearmandarin-f63ca098ce42ca4a","word":"别","original":"đừng"}
+{"id":"zh-hearmandarin-c63ca07bffca8166","word":"不错","original":"không tệ, khá tốt"}
+{"id":"zh-hearmandarin-2047c3af8cd014c5","word":"不好意思","original":"ngại quá, xin lỗi"}
+{"id":"zh-hearmandarin-bf09f6a09a7c6821","word":"长","original":"dài"}
+{"id":"zh-hearmandarin-09c3d49e83f6645a","word":"车站","original":"bến xe, nhà ga"}
+{"id":"zh-hearmandarin-00f934c525c077ef","word":"出","original":"ra, đi ra"}
+{"id":"zh-hearmandarin-de4d93145342b4eb","word":"出国","original":"ra nước ngoài"}
+{"id":"zh-hearmandarin-922350e40a5e16c2","word":"出来","original":"đi ra, bước ra (về phía người nói)"}
+{"id":"zh-hearmandarin-b43dffb676b81c7c","word":"出门","original":"ra ngoài, ra khỏi nhà"}
+{"id":"zh-hearmandarin-e2734acb5b4cce54","word":"出去","original":"đi ra ngoài (xa người nói)"}
+{"id":"zh-hearmandarin-18e25b0bb3efb12e","word":"床","original":"cái giường"}
+{"id":"zh-hearmandarin-203fe9478c3915a1","word":"词","original":"từ, từ ngữ"}
+{"id":"zh-hearmandarin-6b2214267bfd592d","word":"次","original":"lần (lượng từ)"}
+{"id":"zh-hearmandarin-13383802994c8617","word":"从","original":"từ (thời gian, địa điểm)"}
+{"id":"zh-hearmandarin-1e395854fe89235a","word":"从小","original":"từ nhỏ, từ bé"}
+{"id":"zh-hearmandarin-354688e1cc330a5a","word":"错","original":"sai; nhầm"}
+{"id":"zh-hearmandarin-ae9a05f9d35f6225","word":"打","original":"đánh; chơi (thể thao); gọi (điện thoại)"}
+{"id":"zh-hearmandarin-699b587273e26c08","word":"打车","original":"bắt taxi; đi taxi"}
+{"id":"zh-hearmandarin-02ffbf7b2b83eb3f","word":"打开","original":"mở; bật"}
+{"id":"zh-hearmandarin-8078551c23115232","word":"但","original":"nhưng; tuy nhiên"}
+{"id":"zh-hearmandarin-5dc2ef10ab5107ea","word":"但是","original":"nhưng mà; tuy nhiên"}
+{"id":"zh-hearmandarin-96f22b82f7bf401e","word":"得","original":"trợ từ kết cấu (nối động từ với bổ ngữ)"}
+{"id":"zh-hearmandarin-aefe8eddd8cf8a4c","word":"地","original":"trợ từ kết cấu (dấu hiệu trạng ngữ)"}
+{"id":"zh-hearmandarin-2db24f4e58d24eed","word":"等","original":"đợi; chờ"}
+{"id":"zh-hearmandarin-2a1e959d3ef6cbaa","word":"地铁","original":"tàu điện ngầm"}
+{"id":"zh-hearmandarin-d0706cec59c9bac4","word":"点","original":"gọi (món); chấm; gật (đầu)"}
+{"id":"zh-hearmandarin-8e064772876b953f","word":"懂","original":"hiểu; biết"}
+{"id":"zh-hearmandarin-9c7a490e1f519af4","word":"动","original":"động; di chuyển; cử động"}
+{"id":"zh-hearmandarin-abca2e1d90fbb363","word":"饭馆","original":"nhà hàng; quán ăn"}
+{"id":"zh-hearmandarin-02f4ad871b0acc9a","word":"飞","original":"bay"}
+{"id":"zh-hearmandarin-8cabc1808b482970","word":"高","original":"cao"}
+{"id":"zh-hearmandarin-c38b06b0c3206321","word":"高中","original":"trung học phổ thông; cấp ba"}
+{"id":"zh-hearmandarin-7960c0961d7af050","word":"告诉","original":"nói cho biết; bảo; báo tin"}
+{"id":"zh-hearmandarin-607b0b4f17f319fb","word":"个子","original":"vóc dáng; chiều cao (người)"}
+{"id":"zh-hearmandarin-63061c0cb9baaaf4","word":"跟","original":"cùng; với; theo"}
+{"id":"zh-hearmandarin-c37a87ac87f7a063","word":"公交车","original":"xe buýt"}
+{"id":"zh-hearmandarin-49ab06777f64a2d3","word":"过","original":"qua; vượt qua; trải qua"}
+{"id":"zh-hearmandarin-3f248036cbed839c","word":"过来","original":"lại đây; sang đây; đi tới"}
+{"id":"zh-hearmandarin-1c847287e31a073a","word":"过年","original":"ăn Tết; đón năm mới"}
+{"id":"zh-hearmandarin-dd08bcf524ddcf10","word":"过去","original":"qua đó; đi qua; trôi qua"}
+{"id":"zh-hearmandarin-ef14c012309971a9","word":"过","original":"đã từng"}
+{"id":"zh-hearmandarin-ecaa3466ceea24bb","word":"还是","original":"hay là"}
+{"id":"zh-hearmandarin-f231590056ac5612","word":"黑色","original":"màu đen"}
+{"id":"zh-hearmandarin-52333ed56f359cb7","word":"红茶","original":"hồng trà"}
+{"id":"zh-hearmandarin-2fb8dff13ad53c9f","word":"红色","original":"màu đỏ"}
+{"id":"zh-hearmandarin-3dcb10060ed5dd5e","word":"后面","original":"phía sau"}
+{"id":"zh-hearmandarin-436d4ccfd139ca6a","word":"花","original":"tiêu","suggested":"tiêu (tiền), dành hoặc mất (thời gian)"}
+{"id":"zh-hearmandarin-a8717faa43826ef9","word":"花","original":"hoa"}
+{"id":"zh-hearmandarin-0f3b1d65e7979a9e","word":"画","original":"bức tranh"}
+{"id":"zh-hearmandarin-24d6929fec5db7e5","word":"坏","original":"hỏng"}
+{"id":"zh-hearmandarin-d7397b304751be82","word":"回来","original":"trở về"}
+{"id":"zh-hearmandarin-ea51603c9fa7a36c","word":"回去","original":"quay về"}
+{"id":"zh-hearmandarin-18e68b157acb1148","word":"机场","original":"sân bay"}
+{"id":"zh-hearmandarin-a4b516959eee45ed","word":"机票","original":"vé máy bay"}
+{"id":"zh-hearmandarin-13de7ea00cd6a55b","word":"记得","original":"nhớ"}
+{"id":"zh-hearmandarin-dc731653ae7a6e14","word":"间","original":"căn","suggested":"gian, căn (lượng từ cho phòng)"}
+{"id":"zh-hearmandarin-0ba9bebd052e8cf4","word":"教","original":"dạy","suggested":"dạy (đọc jiāo)"}
+{"id":"zh-hearmandarin-9590804530551ad8","word":"教室","original":"phòng học"}
+{"id":"zh-hearmandarin-373e7d9e105846eb","word":"介绍","original":"giới thiệu"}
+{"id":"zh-hearmandarin-abc53ee1a727c0b9","word":"进","original":"vào"}
+{"id":"zh-hearmandarin-96b9c98f6b3d8571","word":"近","original":"gần"}
+{"id":"zh-hearmandarin-9bc489432d39bafe","word":"进来","original":"bước vào"}
+{"id":"zh-hearmandarin-ffcd323a431f22db","word":"进去","original":"đi vào"}
+{"id":"zh-hearmandarin-34e0856af361e2e7","word":"经常","original":"thường xuyên"}
+{"id":"zh-hearmandarin-5277714dff6cf243","word":"酒店","original":"khách sạn"}
+{"id":"zh-hearmandarin-fd4a4747a8df4303","word":"就","original":"thì; liền; ngay"}
+{"id":"zh-hearmandarin-67a4f30546fe2028","word":"咖啡","original":"cà phê"}
+{"id":"zh-hearmandarin-983d3ee9acaa989e","word":"开始","original":"bắt đầu"}
+{"id":"zh-hearmandarin-c817ebac8b704e73","word":"开学","original":"khai giảng; bắt đầu năm học"}
+{"id":"zh-hearmandarin-1b9d5062c6bb4caf","word":"考","original":"thi"}
+{"id":"zh-hearmandarin-e1addcda2f68abb2","word":"考试","original":"kỳ thi; bài thi"}
+{"id":"zh-hearmandarin-8a8ad6db5bc21215","word":"可能","original":"có lẽ; có thể"}
+{"id":"zh-hearmandarin-ea9e964e4c3c0c60","word":"裤子","original":"quần"}
+{"id":"zh-hearmandarin-07ef28fa5832e2ff","word":"快","original":"nhanh"}
+{"id":"zh-hearmandarin-199136923fda95c7","word":"快乐","original":"vui vẻ"}
+{"id":"zh-hearmandarin-34e5ac4c6bb4655a","word":"快要","original":"sắp"}
+{"id":"zh-hearmandarin-f21f556e19952274","word":"篮球","original":"bóng rổ"}
+{"id":"zh-hearmandarin-d1362c23d8f0cd49","word":"累","original":"mệt"}
+{"id":"zh-hearmandarin-df2bad9705c22e66","word":"离","original":"cách"}
+{"id":"zh-hearmandarin-f0c0f6cc82b60f40","word":"里面","original":"bên trong"}
+{"id":"zh-hearmandarin-793686bc55f6ab38","word":"楼","original":"tầng; tòa nhà"}
+{"id":"zh-hearmandarin-b171cf235da94dee","word":"路","original":"đường; con đường"}
+{"id":"zh-hearmandarin-c407bb040e48664e","word":"路上","original":"trên đường"}
+{"id":"zh-hearmandarin-e9a727b58658b5ff","word":"旅游","original":"du lịch"}
+{"id":"zh-hearmandarin-6800990fff550651","word":"绿茶","original":"trà xanh"}
+{"id":"zh-hearmandarin-c217c0243092bbed","word":"绿色","original":"màu xanh lá cây"}
+{"id":"zh-hearmandarin-22c8d60e670ad9a7","word":"慢","original":"chậm"}
+{"id":"zh-hearmandarin-81a11eb5b0872768","word":"没意思","original":"nhàm chán"}
+{"id":"zh-hearmandarin-39f5b19774842f9e","word":"每","original":"mỗi"}
+{"id":"zh-hearmandarin-d3277212706d13b7","word":"门","original":"cửa"}
+{"id":"zh-hearmandarin-592bf746f8a13bf4","word":"门口","original":"cửa ra vào"}
+{"id":"zh-hearmandarin-127484a04d5a6ffb","word":"门票","original":"vé vào cửa"}
+{"id":"zh-hearmandarin-5a95f57ffd53981c","word":"面","original":"mặt"}
+{"id":"zh-hearmandarin-37acfd0491faae67","word":"名","original":"danh hiệu","suggested":"hạng, vị trí trong bảng xếp hạng (第一名 là hạng nhất)"}
+{"id":"zh-hearmandarin-4ab64a8ec3d4d822","word":"拿","original":"cầm"}
+{"id":"zh-hearmandarin-2e175fe409b71c2d","word":"那么","original":"như vậy"}
+{"id":"zh-hearmandarin-1eefd3299d2c58fc","word":"那样","original":"như thế"}
+{"id":"zh-hearmandarin-cf3b01ab094e2594","word":"奶茶","original":"trà sữa"}
+{"id":"zh-hearmandarin-eca2ff3dcc17a2e8","word":"奶奶","original":"bà nội"}
+{"id":"zh-hearmandarin-8238cb14abc9a0ce","word":"男孩儿","original":"bé trai"}
+{"id":"zh-hearmandarin-93f0af1f8da58e22","word":"鸟","original":"chim"}
+{"id":"zh-hearmandarin-e2e40c42dfadb034","word":"女孩儿","original":"bé gái"}
+{"id":"zh-hearmandarin-af9ccf87e1589574","word":"旁边","original":"bên cạnh"}
+{"id":"zh-hearmandarin-8eb7b30661fbe657","word":"跑","original":"chạy"}
+{"id":"zh-hearmandarin-814bfd6cfa0c28cb","word":"跑步","original":"chạy bộ"}
+{"id":"zh-hearmandarin-c178c3a578994038","word":"票","original":"vé"}
+{"id":"zh-hearmandarin-5505c6c66b770285","word":"妻子","original":"vợ"}
+{"id":"zh-hearmandarin-275969a2f5b3f5bb","word":"起来","original":"đứng dậy","suggested":"dậy, đứng dậy"}
+{"id":"zh-hearmandarin-7266be6677ea8287","word":"前面","original":"phía trước"}
+{"id":"zh-hearmandarin-a71f5c316e29b422","word":"晴","original":"nắng"}
+{"id":"zh-hearmandarin-588c0584fbf4d3eb","word":"球","original":"bóng"}
+{"id":"zh-hearmandarin-83823c8df95f303b","word":"让","original":"để","suggested":"cho phép, để cho"}
+{"id":"zh-hearmandarin-f7716287c7d994ff","word":"肉","original":"thịt"}
+{"id":"zh-hearmandarin-f5c5e8f5089e9234","word":"商场","original":"trung tâm thương mại"}
+{"id":"zh-hearmandarin-5fe69706b54dc0a5","word":"上来","original":"đi lên","suggested":"đi lên về phía người nói"}
+{"id":"zh-hearmandarin-ab1b105c6f5d5f0c","word":"上面","original":"bên trên, phía trên"}
+{"id":"zh-hearmandarin-b497bd4eb9828caf","word":"上去","original":"đi lên","suggested":"đi lên xa người nói"}
+{"id":"zh-hearmandarin-e5cba48990d248a2","word":"上网","original":"lên mạng"}
+{"id":"zh-hearmandarin-c558178824bf6976","word":"身体","original":"cơ thể, sức khỏe"}
+{"id":"zh-hearmandarin-5736fe62a7826251","word":"生日","original":"sinh nhật"}
+{"id":"zh-hearmandarin-a573b0c0a54e7320","word":"时","original":"lúc, khi"}
+{"id":"zh-hearmandarin-533552b7f8cbec62","word":"事情","original":"sự việc, việc"}
+{"id":"zh-hearmandarin-e9ad661672fe6435","word":"手","original":"tay"}
+{"id":"zh-hearmandarin-9d7fc191a171e912","word":"手表","original":"đồng hồ đeo tay"}
+{"id":"zh-hearmandarin-0d3fb742488d841b","word":"书包","original":"cặp sách"}
+{"id":"zh-hearmandarin-a777bf7356c18094","word":"舒服","original":"thoải mái"}
+{"id":"zh-hearmandarin-8dab0c71c520b3ec","word":"送","original":"tặng, biếu"}
+{"id":"zh-hearmandarin-861f888374177356","word":"虽然","original":"tuy, tuy rằng"}
+{"id":"zh-hearmandarin-ac812ee4aaab2af3","word":"所以","original":"cho nên"}
+{"id":"zh-hearmandarin-1f2de2f81038b165","word":"疼","original":"đau"}
+{"id":"zh-hearmandarin-4078c6dcf0749a44","word":"踢","original":"đá"}
+{"id":"zh-hearmandarin-8699e0e8952f2a99","word":"题","original":"câu hỏi, bài tập"}
+{"id":"zh-hearmandarin-445b7da69a2b06a3","word":"条","original":"con, chiếc, cái (lượng từ cho vật dài, mảnh)"}
+{"id":"zh-hearmandarin-8f097165149109c9","word":"跳舞","original":"nhảy múa"}
+{"id":"zh-hearmandarin-d740e13c2d9f2abe","word":"头","original":"đầu"}
+{"id":"zh-hearmandarin-1975d4aed74986ba","word":"外国","original":"nước ngoài"}
+{"id":"zh-hearmandarin-5dff5ba0bee3af9f","word":"外面","original":"bên ngoài"}
+{"id":"zh-hearmandarin-b344e76b6c27971c","word":"完","original":"xong"}
+{"id":"zh-hearmandarin-fadd2b38e7ae421d","word":"万","original":"vạn (10.000)"}
+{"id":"zh-hearmandarin-b0122b4ea4a2af40","word":"往","original":"về phía, hướng tới"}
+{"id":"zh-hearmandarin-16215f4c946c31a2","word":"网上","original":"trên mạng"}
+{"id":"zh-hearmandarin-585d631ec988a6f8","word":"忘","original":"quên"}
+{"id":"zh-hearmandarin-7b508aebc223f455","word":"位","original":"vị (lượng từ chỉ người, trang trọng)","suggested":"vị, người (lượng từ lịch sự để đếm người)"}
+{"id":"zh-hearmandarin-becb0c5daa9fe16b","word":"为什么","original":"tại sao"}
+{"id":"zh-hearmandarin-e464c24b12213a29","word":"希望","original":"hy vọng"}
+{"id":"zh-hearmandarin-b5ea7c8b777deca0","word":"洗","original":"rửa"}
+{"id":"zh-hearmandarin-2bef31946f468229","word":"洗手间","original":"nhà vệ sinh"}
+{"id":"zh-hearmandarin-63f7870c42b57140","word":"下来","original":"đi xuống","suggested":"đi xuống về phía người nói"}
+{"id":"zh-hearmandarin-04f4d53165d7151c","word":"下面","original":"bên dưới"}
+{"id":"zh-hearmandarin-723d77b367da0e06","word":"下去","original":"đi xuống","suggested":"đi xuống xa người nói"}
+{"id":"zh-hearmandarin-eb2695a2872939e7","word":"小孩儿","original":"trẻ con"}
+{"id":"zh-hearmandarin-bfd4220a259fb719","word":"小时候","original":"hồi nhỏ"}
+{"id":"zh-hearmandarin-a123d0b2e9f5ada9","word":"笑","original":"cười"}
+{"id":"zh-hearmandarin-0b2db290012a16d1","word":"姓","original":"họ"}
+{"id":"zh-hearmandarin-ae2a320625331a8c","word":"姓名","original":"họ tên"}
+{"id":"zh-hearmandarin-611e8d71151671a0","word":"颜色","original":"màu sắc"}
+{"id":"zh-hearmandarin-bac8164d18c1618d","word":"眼睛","original":"mắt"}
+{"id":"zh-hearmandarin-cde219e46057eb80","word":"药","original":"thuốc"}
+{"id":"zh-hearmandarin-884da44e133d9950","word":"药店","original":"hiệu thuốc"}
+{"id":"zh-hearmandarin-f212f0626059b550","word":"爷爷","original":"ông nội"}
+{"id":"zh-hearmandarin-78327b3cb2f736f8","word":"一会儿","original":"một lát"}
+{"id":"zh-hearmandarin-55183ead3e7c03e8","word":"已经","original":"đã"}
+{"id":"zh-hearmandarin-6e7c3836af74191d","word":"一起","original":"cùng nhau"}
+{"id":"zh-hearmandarin-ab94538588d3d892","word":"意思","original":"ý nghĩa"}
+{"id":"zh-hearmandarin-e2f802fdeff3b770","word":"阴","original":"âm u"}
+{"id":"zh-hearmandarin-9a7029f22f5ebac7","word":"因为","original":"bởi vì"}
+{"id":"zh-hearmandarin-7e790bd6156260ac","word":"游","original":"bơi"}
+{"id":"zh-hearmandarin-917a88761cb15325","word":"游泳","original":"bơi lội"}
+{"id":"zh-hearmandarin-de6c0477aca01bf3","word":"有意思","original":"thú vị"}
+{"id":"zh-hearmandarin-3c4722f453f8891d","word":"有时","original":"có lúc"}
+{"id":"zh-hearmandarin-96a727d40013615a","word":"右","original":"bên phải"}
+{"id":"zh-hearmandarin-4f8057e72b8b84bd","word":"右边","original":"bên phải"}
+{"id":"zh-hearmandarin-28a9d0d7cbe10e5e","word":"鱼","original":"con cá"}
+{"id":"zh-hearmandarin-54edfa84c3e55fd4","word":"远","original":"xa"}
+{"id":"zh-hearmandarin-ef2290e643d0aaf2","word":"运动","original":"thể thao","suggested":"vận động, hoạt động thể thao"}
+{"id":"zh-hearmandarin-57548a8c798a8367","word":"站","original":"trạm","suggested":"trạm, bến, ga"}
+{"id":"zh-hearmandarin-349fd1ada17da145","word":"丈夫","original":"chồng"}
+{"id":"zh-hearmandarin-d4d94273bd203b2c","word":"这么","original":"như thế này"}
+{"id":"zh-hearmandarin-2a7a4c1aa429c23e","word":"这样","original":"như vậy"}
+{"id":"zh-hearmandarin-01b85d76eee63f0a","word":"着","original":"đang (trợ từ động thái)","suggested":"trợ từ chỉ trạng thái hoặc hành động tiếp diễn"}
+{"id":"zh-hearmandarin-36e9b02a0a211dde","word":"正","original":"thẳng","suggested":"thẳng, ngay ngắn"}
+{"id":"zh-hearmandarin-9fae34587f8cfa40","word":"周","original":"tuần"}
+{"id":"zh-hearmandarin-7600e460f65c9ec7","word":"准备","original":"chuẩn bị"}
+{"id":"zh-hearmandarin-52133dd6a1b239e5","word":"自己","original":"bản thân"}
+{"id":"zh-hearmandarin-1d0e804f258836ef","word":"走","original":"đi"}
+{"id":"zh-hearmandarin-a48f2661493e7811","word":"走路","original":"đi bộ"}
+{"id":"zh-hearmandarin-8d71e80ba53ae0cb","word":"足球","original":"bóng đá"}
+{"id":"zh-hearmandarin-e2653dc246720a8a","word":"最","original":"nhất"}
+{"id":"zh-hearmandarin-86e3aa2e22fbe8cd","word":"左","original":"bên trái"}
+{"id":"zh-hearmandarin-301529f62039ccb7","word":"左边","original":"bên trái"}

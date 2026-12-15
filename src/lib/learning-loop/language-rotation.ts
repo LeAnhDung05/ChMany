@@ -89,7 +89,7 @@ export function recommendDailyLanguage(params: {
       timezone,
       weekday,
       isSundayChoice: false,
-      reasonVi: "Lịch luân phiên Thứ 2 / 4 / 6: Hôm nay ưu tiên Tiếng Đức (20 phút).",
+      reasonVi: "Lịch luân phiên Thứ 2 / 4 / 6: Hôm nay ưu tiên Tiếng Đức.",
     };
   }
 
@@ -100,7 +100,7 @@ export function recommendDailyLanguage(params: {
       timezone,
       weekday,
       isSundayChoice: false,
-      reasonVi: "Lịch luân phiên Thứ 3 / 5 / 7: Hôm nay ưu tiên Tiếng Trung (20 phút).",
+      reasonVi: "Lịch luân phiên Thứ 3 / 5 / 7: Hôm nay ưu tiên Tiếng Trung.",
     };
   }
 

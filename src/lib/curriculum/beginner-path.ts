@@ -78,7 +78,7 @@ export const GERMAN_BEGINNER_STEPS: BeginnerStep[] = [
     stepNumber: 2,
     languageCode: "de",
     titleVi: "Quy tắc phát âm vàng trong tiếng Đức",
-    subtitleVi: "Đọc chuẩn 90% từ mới ngay lần đầu nhìn thấy",
+    subtitleVi: "Nghe và phân biệt các nhóm chữ hay gặp",
     estimatedMinutes: 7,
     summaryVi:
       "Khác với tiếng Anh, tiếng Đức phát âm rất nhất quán theo quy tắc ghép chữ. Chỉ cần nhớ 6 tổ hợp âm dưới đây, bạn có thể đọc chính xác hầu hết từ mới.",
@@ -158,7 +158,7 @@ export const GERMAN_BEGINNER_STEPS: BeginnerStep[] = [
     stepNumber: 4,
     languageCode: "de",
     titleVi: "Đại từ nhân xưng (Personalpronomen)",
-    subtitleVi: "9 đại từ chủ ngữ cốt lõi phải thuộc lòng",
+    subtitleVi: "Chọn đại từ khi nói về mình và người khác",
     estimatedMinutes: 6,
     summaryVi:
       "Mọi câu tiếng Đức đều chia động từ theo đại từ nhân xưng làm chủ ngữ. Đặc biệt lưu ý 3 nghĩa khác nhau của từ 'sie / Sie'.",
@@ -276,7 +276,7 @@ export const GERMAN_BEGINNER_STEPS: BeginnerStep[] = [
     stepNumber: 7,
     languageCode: "de",
     titleVi: "3 Động từ nền tảng: sein, haben, werden",
-    subtitleVi: "Ba trụ cột dùng trong 60% câu giao tiếp",
+    subtitleVi: "Nói mình là ai, có gì và muốn trở thành ai",
     estimatedMinutes: 7,
     summaryVi:
       "Trước khi học hàng trăm động từ khác, bạn cần nắm vững cách chia bất quy tắc của 'sein' (thì/là/ở) và 'haben' (có).",
@@ -679,7 +679,7 @@ export const CHINESE_BEGINNER_STEPS: BeginnerStep[] = [
     stepNumber: 6,
     languageCode: "zh",
     titleVi: "7 Quy tắc bút thuận viết chữ Hán",
-    subtitleVi: "Viết đúng thứ tự nét giúp nhớ chữ nhanh gấp đôi",
+    subtitleVi: "Luyện viết từng nét theo thứ tự",
     estimatedMinutes: 6,
     summaryVi:
       "Mọi chữ Hán dù đơn giản (一, 二, 三) hay phức tạp đều tuân theo 7 quy tắc thứ tự nét (bút thuận) chuẩn mực.",

@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useState } from "react";
 import type { VocabularyStagingItem } from "@/types";
+import { enrichmentLabels, flagLabel } from "@/lib/vocabulary/enrichment";
+import { reviewLabels } from "@/lib/vocabulary/review-queue";
 import { detectChineseTraditionalVariantWarning } from "@/lib/vocabulary/open-staging-governance";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -243,6 +245,8 @@ export function OpenVocabularyStagingPanel({
   const [lang, setLang] = useState<"all" | "de" | "zh">("all");
   const [license, setLicense] = useState<"all" | "cc_by" | "cc_by_sa">("all");
   const [status, setStatus] = useState("all");
+  const [enrichment, setEnrichment] = useState("all");
+  const [reviewGroup, setReviewGroup] = useState("all");
   const [translationStatus, setTranslationStatus] = useState("all");
   const [level, setLevel] = useState("all");
   const [search, setSearch] = useState("");
@@ -262,6 +266,7 @@ export function OpenVocabularyStagingPanel({
   const [editLevelCode, setEditLevelCode] = useState("");
   const [editPartOfSpeech, setEditPartOfSpeech] = useState("");
   const [editDeArticle, setEditDeArticle] = useState<"der" | "die" | "das" | "">("");
+  const [editIpa, setEditIpa] = useState("");
   const [editDePlural, setEditDePlural] = useState("");
   const [editZhTraditional, setEditZhTraditional] = useState("");
   const [editZhPinyin, setEditZhPinyin] = useState("");
@@ -286,6 +291,8 @@ export function OpenVocabularyStagingPanel({
         license,
         status,
         translationStatus,
+        reviewGroup,
+        enrichment,
         level,
         search,
       });
@@ -313,6 +320,8 @@ export function OpenVocabularyStagingPanel({
     license,
     status,
     translationStatus,
+    reviewGroup,
+    enrichment,
     level,
     search,
     onOpenSourcesLoaded,
@@ -329,6 +338,7 @@ export function OpenVocabularyStagingPanel({
     setEditPartOfSpeech(item.partOfSpeech || "");
     setEditDeArticle(item.deArticle || "");
     setEditDePlural(item.dePlural || "");
+    setEditIpa(item.pronunciationIpa || "");
     setEditZhTraditional(item.zhTraditional || item.word || "");
     setEditZhPinyin(item.zhPinyin || "");
     setEditExampleSentence(item.exampleSentence || "");
@@ -352,6 +362,7 @@ export function OpenVocabularyStagingPanel({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           id: selectedItem.id,
+          pronunciationIpa: selectedItem.languageCode === "de" ? editIpa : undefined,
           translationVi: editTranslationVi,
           levelCode: editLevelCode,
           partOfSpeech: editPartOfSpeech,
@@ -499,7 +510,7 @@ export function OpenVocabularyStagingPanel({
             {(
               [
                 { id: "open_vocabulary", label: `Lô Mở (${summary.openTotal.toLocaleString()})` },
-                { id: "legacy_staging", label: `Legacy Cách Ly (${summary.legacyTotal.toLocaleString()})` },
+                { id: "legacy_staging", label: `Kho gốc (${summary.legacyTotal.toLocaleString()})` },
                 { id: "all", label: "Tất cả Staging" },
               ] as const
             ).map((opt) => (
@@ -509,6 +520,8 @@ export function OpenVocabularyStagingPanel({
                 data-testid={`staging-pool-${opt.id}`}
                 onClick={() => {
                   setSourcePool(opt.id);
+                  setEnrichment("all");
+                  setReviewGroup("all");
                   setPage(1);
                 }}
                 className={`rounded-full px-3 py-1.5 text-xs font-bold transition-all ${
@@ -557,6 +570,22 @@ export function OpenVocabularyStagingPanel({
             <option value="de">🇩🇪 Tiếng Đức (CEFR / Tần suất)</option>
           </select>
 
+          {sourcePool === "legacy_staging" && (
+            <select aria-label="Lọc bản bổ sung" value={enrichment}
+              className="h-9 max-w-full rounded-lg border bg-card px-2 text-xs"
+              onChange={e => { setEnrichment(e.target.value); setPage(1); }}>
+              <option value="all">Tất cả bản bổ sung</option>
+              {Object.entries(enrichmentLabels).map(([value,label]) => <option value={value} key={value}>{label}</option>)}
+            </select>
+          )}
+          {sourcePool === "legacy_staging" && (
+            <select aria-label="Lọc kết quả đối soát" value={reviewGroup}
+              className="h-9 max-w-full rounded-lg border bg-card px-2 text-xs"
+              onChange={e => { setReviewGroup(e.target.value); setPage(1); }}>
+              <option value="all">Tất cả kết quả đối soát</option>
+              {Object.entries(reviewLabels).map(([value,label]) => <option value={value} key={value}>{label}</option>)}
+            </select>
+          )}
           <select
             aria-label="Lọc giấy phép staging"
             value={license}
@@ -725,6 +754,9 @@ export function OpenVocabularyStagingPanel({
                               </Badge>
                             )}
                             <span className="text-sm">{item.word}</span>
+                            {item.glossReview && <span className="w-full text-xs font-normal text-primary">{item.glossReview.suggested ? "AI đề xuất sửa nghĩa" : "AI đề xuất giữ nghĩa"}</span>}
+                            {item.enrichment ? <span className="w-full text-xs font-normal text-primary">{enrichmentLabels[item.enrichment.stage]}</span> :
+                item.reviewSuggestion && <span className="w-full text-xs font-normal text-primary">{reviewLabels[item.reviewSuggestion.group]}</span>}
                             {item.zhTraditional && item.zhTraditional !== item.word && (
                               <span
                                 className={`text-[11px] font-normal ${
@@ -873,6 +905,83 @@ export function OpenVocabularyStagingPanel({
                 </div>
               </div>
 
+              {selectedItem.glossReview && (
+                <div className="rounded-xl border bg-card p-3 text-sm">
+                  <strong>Đối chiếu nghĩa bằng AI</strong>
+                  {selectedItem.glossReview.suggested ? <>
+                    <p>{selectedItem.glossReview.suggested}</p>
+                    <Button type="button" size="sm" variant="outline" onClick={() => setEditTranslationVi(selectedItem.glossReview?.suggested ?? editTranslationVi)}>Dùng nghĩa đề xuất</Button>
+                  </> : <p>Đề xuất giữ nghĩa cơ bản. Cần kiểm tra cách dùng trong ví dụ.</p>}
+                </div>
+              )}
+              {selectedItem.enrichment && (
+                <div className="space-y-1.5 rounded-xl border bg-muted/40 p-3 text-sm" data-testid="enrichment-detail">
+                  <strong>{enrichmentLabels[selectedItem.enrichment.stage]}</strong>
+                  {selectedItem.enrichment.catalogId && <p>Đối chiếu kho · {selectedItem.enrichment.catalogId}</p>}
+                  {selectedItem.enrichment.proposal && <>
+                    <p className="font-medium">{[selectedItem.enrichment.proposal, selectedItem.enrichment.traditional,
+                      selectedItem.enrichment.pinyin || selectedItem.enrichment.ipa, selectedItem.enrichment.pos].filter(Boolean).join(" · ")}</p>
+                    <p>{selectedItem.enrichment.vi}</p>
+                    <p>{selectedItem.enrichment.example}</p>
+                    <p className="text-xs text-muted-foreground">{selectedItem.enrichment.examplePinyin}</p>
+                    <p>{selectedItem.enrichment.exampleVi}</p>
+                    <p className="text-xs">{selectedItem.enrichment.exampleSource?.startsWith("hanzidrill")
+                      ? "Ví dụ từ HanziDrill (Yujay, CC BY 4.0), bản dịch cần soát." : selectedItem.enrichment.exampleSource === "catalog"
+                        ? "Ví dụ từ mục có sẵn trong kho." : "Ví dụ do AI soạn, cần soát."}</p>
+                    {selectedItem.languageCode === "zh" && <p className="text-xs">
+                      {selectedItem.enrichment.meaningSource === "cvdict" ? "Nghĩa dựa trên CVDICT của Phong Phan (CC BY-SA 4.0). " : "Nghĩa do AI đề xuất. "}
+                      {selectedItem.enrichment.referenceId && "HSK University 2021 · " + selectedItem.enrichment.referenceId}
+                    </p>}
+                  </>}
+                  {selectedItem.enrichment.flags.length > 0 && <p className="text-xs text-muted-foreground">{selectedItem.enrichment.flags.map(flagLabel).join(" · ")}</p>}
+                  {selectedItem.enrichment.stage === "draft" && <Button type="button" size="sm" variant="outline" onClick={() => {
+                    const d = selectedItem.enrichment;
+                    if (!d) return;
+                    setEditTranslationVi(d.vi ?? "");
+                    setEditExampleSentence(d.example ?? "");
+                    setEditExampleSentenceVi(d.exampleVi ?? "");
+                    if (d.pinyin) setEditZhPinyin(d.pinyin);
+                    if (d.traditional) setEditZhTraditional(d.traditional);
+                    if (d.examplePinyin) setEditZhExamplePinyin(d.examplePinyin);
+                    if (d.ipa) setEditIpa(d.ipa);
+                    if (d.article) setEditDeArticle(d.article);
+                    if (d.plural) setEditDePlural(d.plural);
+                    const pos = d.pos?.split("|")[0];
+                    if (pos && POS_OPTIONS.includes(pos)) setEditPartOfSpeech(pos);
+                    if (d.level && !d.flags.includes("level") && !d.flags.includes("edition")) setEditLevelCode(d.level);
+                    setFeedback(null);
+                  }}>Điền bản nháp để soát</Button>}
+                  <p className="text-xs">Chưa xác nhận quyền xuất bản từ bản quét.</p>
+                </div>
+              )}
+              {!selectedItem.enrichment && selectedItem.reviewSuggestion && (
+                <div className="space-y-2 rounded-xl border bg-card p-3 text-sm">
+                  <strong>{reviewLabels[selectedItem.reviewSuggestion.group]}</strong>
+                  <p>{selectedItem.reviewSuggestion.note}</p>
+                  {selectedItem.reviewSuggestion.related && <p>Mục cần đối chiếu · {selectedItem.reviewSuggestion.related}</p>}
+                  <p>{[selectedItem.reviewSuggestion.proposal, selectedItem.reviewSuggestion.traditional, selectedItem.reviewSuggestion.pinyin,
+                    selectedItem.reviewSuggestion.pos, selectedItem.reviewSuggestion.level && "HSK " + selectedItem.reviewSuggestion.level].filter(Boolean).join(" · ")}</p>
+                  <p>{selectedItem.reviewSuggestion.gloss}</p>
+                  {selectedItem.reviewSuggestion.vi && <>
+                    <p>Gợi ý chưa duyệt · {selectedItem.reviewSuggestion.vi}</p>
+                    {selectedItem.reviewSuggestion.example && <p>{selectedItem.reviewSuggestion.example} — {selectedItem.reviewSuggestion.exampleVi}</p>}
+                    <Button type="button" size="sm" variant="outline" onClick={() => {
+                      const suggestion = selectedItem.reviewSuggestion;
+                      if (!suggestion) return;
+                      if (suggestion.vi) setEditTranslationVi(suggestion.vi);
+                      if (suggestion.pinyin) setEditZhPinyin(suggestion.pinyin);
+                      if (suggestion.traditional) setEditZhTraditional(suggestion.traditional);
+                      if (suggestion.example && !editExampleSentence) setEditExampleSentence(suggestion.example);
+                      if (suggestion.exampleVi && !editExampleSentenceVi) setEditExampleSentenceVi(suggestion.exampleVi);
+                    }}>Điền gợi ý để soát</Button>
+                  </>}
+                  {selectedItem.reviewSuggestion.ref && <p className="text-xs text-muted-foreground">
+                    Đối chiếu với <a href="https://hearmandarin.com/datasets/" className="underline">HearMandarin HSK 3.0</a> · <a href="https://creativecommons.org/licenses/by/4.0/" className="underline">CC BY 4.0</a> · {selectedItem.reviewSuggestion.ref}.
+                    {selectedItem.reviewSuggestion.origin === "direct" ? " Nghĩa tiếng Việt do AI đề xuất trực tiếp từ chữ Hán." : ""}
+                  </p>}
+                  {!selectedItem.commercialUseAllowed && <p>Chưa xác nhận quyền sử dụng nguồn gốc để xuất bản.</p>}
+                </div>
+              )}
               {selectedItem.sourceGlossEn && (
                 <p className="text-xs text-[#1F1D1A]">
                   <strong className="text-[#6F6A61]">Nghĩa tiếng Anh gốc (Source Gloss): </strong>
@@ -968,6 +1077,10 @@ export function OpenVocabularyStagingPanel({
 
               {selectedItem.languageCode === "de" ? (
                 <>
+                  <div className="space-y-1">
+                    <label htmlFor="review-ipa" className="font-bold text-[#1F1D1A]">Phiên âm IPA</label>
+                    <Input id="review-ipa" value={editIpa} onChange={e => setEditIpa(e.target.value)} maxLength={160}/>
+                  </div>
                   <div className="space-y-1">
                     <label className="font-bold text-[#1F1D1A]">Quán từ (der / die / das)</label>
                     <select
@@ -1121,6 +1234,15 @@ export function OpenVocabularyStagingPanel({
               </Button>
 
               <div className="flex flex-wrap items-center gap-2">
+                {selectedItem.enrichment && (
+                  <Button
+                    type="button" variant="outline" size="sm" disabled={saving}
+                    data-testid="staging-save-draft-btn"
+                    onClick={() => handleSaveReview("needs_review", "pending")}
+                  >
+                    Lưu nháp
+                  </Button>
+                )}
                 <Button
                   type="button"
                   variant="outline"

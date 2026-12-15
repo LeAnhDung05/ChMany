@@ -313,6 +313,7 @@ async function run() {
     console.log("PASS: Lesson Player 2.0 Desktop verified (restored 40% progress, 2-column reading + outline sidebar)");
 
     // Answer inline exercise -> auto-marks block completed & schedules partial sync
+    await page.getByTestId("lesson-mode-all").click();
     await page.locator("button", { hasText: "das Wörterbuch" }).first().click();
     await page.waitForSelector("text=Chính xác! Làm tốt lắm.", { timeout: 5000 });
     await page.waitForSelector("text=Tiến độ làm chủ bài học (3/5 phần)", { timeout: 5000 });

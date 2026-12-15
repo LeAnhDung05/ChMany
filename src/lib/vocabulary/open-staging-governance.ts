@@ -42,7 +42,7 @@ const VALID_ZH_LEVELS = new Set([
   "Band C",
 ]);
 
-const PLACEHOLDER_MEANING_RE =
+export const PLACEHOLDER_MEANING_RE =
   /^(?:chưa\s+(?:có\s+nghĩa|dịch)|chờ\s+(?:biên\s+tập|dịch)|todo|tbd|\[)/i;
 
 /**
@@ -55,6 +55,12 @@ export const ARCHAIC_TRADITIONAL_FIXES: Record<string, { standard: string; noteV
   "嵗": { standard: "歲", noteVi: "Dị thể '嵗' — chuẩn Phồn thể hiện đại viết '歲'." },
   "裏": { standard: "裡", noteVi: "Biến thể '裏' — chuẩn Đài Loan ưu tiên dùng '裡'." },
   "麪": { standard: "麵", noteVi: "Biến thể '麪' — chuẩn Phồn thể phổ thông viết '麵'." },
+  "䛐": { standard: "詞", noteVi: "Dị thể cổ '䛐' — chuẩn Phồn thể hiện đại viết '詞'." },
+  "㧱": { standard: "拿", noteVi: "Dị thể cổ '㧱' — chuẩn Phồn thể hiện đại viết '拿'." },
+  "旹": { standard: "時", noteVi: "Dị thể cổ '旹' — chuẩn Phồn thể hiện đại viết '時'." },
+  "咲": { standard: "笑", noteVi: "Dị thể cổ/Nhật '咲' — chuẩn Phồn thể hiện đại viết '笑'." },
+  "葯": { standard: "藥", noteVi: "Biến thể ít dùng '葯' — chuẩn Phồn thể phổ thông viết '藥'." },
+  "㝡": { standard: "最", noteVi: "Dị thể cổ '㝡' — chuẩn Phồn thể hiện đại viết '最'." },
 };
 
 export interface TraditionalVariantWarning {

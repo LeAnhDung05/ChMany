@@ -400,6 +400,8 @@ export const browserLearningClient = {
   async updateGuidedSessionStep(
     sessionId: string,
     payload: {
+      answers?: Record<string, string>;
+      firstAnswers?: Record<string, string>;
       stepKey?: GuidedStepKey;
       stepStatus?: GuidedStepStatus;
       stepDurationSeconds?: number;

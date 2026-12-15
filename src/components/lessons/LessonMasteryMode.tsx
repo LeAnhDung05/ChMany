@@ -1,5 +1,7 @@
 "use client";
 
+import { studyChoices } from "@/lib/learning/choices";
+
 import { useMemo, useState } from "react";
 import {
   ArrowLeft,
@@ -301,7 +303,7 @@ export function LessonMasteryMode({
                   </div>
                   <p className="text-xs sm:text-sm font-bold text-slate-900">{qItem.prompt}</p>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    {qItem.options.map((opt, optIdx) => {
+                    {studyChoices(qItem.id, qItem.options).map((opt, optIdx) => {
                       const isSelected = selectedAns === opt;
                       const isCorrect = opt === qItem.correctAnswer;
                       let btnStyle =

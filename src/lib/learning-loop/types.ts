@@ -16,10 +16,16 @@ export type GuidedContentType = "beginner_step" | "lesson";
 
 export type GuidedSessionStatus = "in_progress" | "completed" | "abandoned";
 
+export interface GuidedPracticeAnswers {
+  answers: Record<string, string>;
+  firstAnswers: Record<string, string>;
+}
+
 export interface GuidedStepState {
   status: GuidedStepStatus;
   completedAt: string | null;
   durationSeconds: number;
+  result?: { correct: number; total: number };
 }
 
 export type GuidedStepsMap = Record<GuidedStepKey, GuidedStepState>;
@@ -78,6 +84,7 @@ export interface TodayLearningPlanResponse {
   rotation: LanguageRotationRecommendation;
   content: ResolvedGuidedContentSummary;
   srsDueCount: number;
+  sessionReviewedIds?: string[];
   session: GuidedLearningSession | null;
   schemaReady?: boolean;
   schemaWarningVi?: string | null;

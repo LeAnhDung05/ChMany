@@ -17,6 +17,7 @@ import {
   Sun,
   Trophy,
 } from "lucide-react";
+import { PUBLIC_TRIAL_LESSON_IDS } from "@/lib/auth/public-learning-routes";
 import { siteConfig } from "@/config/site";
 import { StudentSidebarNav } from "@/components/layout/StudentSidebarNav";
 import { MobileBottomNav } from "@/components/layout/MobileBottomNav";
@@ -138,6 +139,17 @@ export function StudentAppShell({ children }: { children: React.ReactNode }) {
                       pathname.startsWith("/leaderboard")
                     ? { title: "Tiến độ & Kế hoạch", tag: "TIẾN ĐỘ" }
                     : { title: "Không gian học tập", tag: "CHMANY" };
+
+  if (!user && pathname.startsWith("/lessons/") && PUBLIC_TRIAL_LESSON_IDS.has(pathname.split("/")[2])) {
+    return (
+      <div className="chmany-warm-workspace min-h-screen bg-background text-foreground">
+        <div className="mx-auto flex max-w-2xl justify-between px-4 py-4 text-sm font-semibold text-primary">
+          <Link href="/">← Trang chủ</Link><Link href="/courses">Xem các khóa học</Link>
+        </div>
+        <main className="px-3 sm:px-6">{children}</main>
+      </div>
+    );
+  }
 
   return (
     <div className="chmany-warm-workspace min-h-screen bg-background text-foreground">

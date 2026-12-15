@@ -1,5 +1,6 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { LanguageCode } from "@/types";
+import { completedActivities } from "./completed-content";
 import { repository } from "@/lib/db/repository";
 import {
   DEFAULT_DAILY_GOAL_MINUTES,
@@ -95,18 +96,38 @@ export async function buildTodayLearningPlan(params: {
   let session: GuidedLearningSession | null = null;
   let schemaReady = true;
   let schemaWarningVi: string | null = null;
-  const sessionRes = await supabase
+  const [sessionRes, history] = await Promise.all([supabase
     .from("guided_learning_sessions")
     .select("*")
     .eq("user_id", userId)
     .eq("local_date", localDate)
-    .maybeSingle();
+    .maybeSingle(), completedActivities(supabase, userId, localDate)]);
 
   if (sessionRes.error && isGuidedSessionsSchemaMissingError(sessionRes.error)) {
     schemaReady = false;
     schemaWarningVi = GUIDED_SESSIONS_SCHEMA_WARNING_VI;
   } else if (!sessionRes.error && sessionRes.data) {
     session = mapGuidedSessionRow(sessionRes.data as Record<string, unknown>);
+  }
+
+  let sessionReviewedIds: string[] | undefined;
+  if (session) {
+    const prefix = `guided:${session.id}:srs:`;
+    const reviews = await supabase.from("vocabulary_review_history")
+      .select("idempotency_key")
+      .eq("user_id", userId)
+      .eq("language_code", session.languageCode)
+      .like("idempotency_key", prefix + "%");
+    if (!reviews.error && Array.isArray(reviews.data)) {
+      const ids = new Set<string>();
+      for (const row of reviews.data) {
+        const key = row.idempotency_key;
+        if (typeof key === "string" && key.startsWith(prefix) && key.length > prefix.length) {
+          ids.add(key.slice(prefix.length));
+        }
+      }
+      sessionReviewedIds = [...ids];
+    }
   }
 
   const enrolledLanguages: LanguageCode[] = [];
@@ -142,6 +163,10 @@ export async function buildTodayLearningPlan(params: {
     }
   }
 
+  for (const lang of ["de", "zh"] as const) {
+    const prior = [...history[lang].values()].filter(entry => entry.kind === "beginner_step");
+    completedBeginnerByLang[lang] = [...new Set([...completedBeginnerByLang[lang], ...prior.map(entry => entry.ref)])];
+  }
   const rotation = recommendDailyLanguage({
     enrolledLanguages,
     now,
@@ -160,15 +185,13 @@ export async function buildTodayLearningPlan(params: {
     : (requestedLanguage ?? rotation.recommendedLanguage);
 
   const lockedLanguageReasonVi = session
-    ? `Phiên 20 phút hôm nay đã cố định với ${
-        session.languageCode === "de" ? "Tiếng Đức" : "Tiếng Trung"
-      } (mỗi ngày 1 phiên Guided chung 20 phút). Bạn vẫn có thể mở trang học tự do của ngôn ngữ còn lại bất cứ lúc nào.`
+    ? `Hôm nay bạn đang học ${session.languageCode === "de" ? "tiếng Đức" : "tiếng Trung"}. Bạn vẫn có thể tự học ngôn ngữ khác.`
     : null;
 
   const studyPlans = !studyPlansRes.error && Array.isArray(studyPlansRes.data) ? studyPlansRes.data : [];
   const selectedPlanRow = studyPlans.find((p) => p.language_code === selectedLanguage);
 
-  const targetMinutes = resolveSharedDailyGoalMinutes({
+  const targetMinutes = session?.targetMinutes ?? resolveSharedDailyGoalMinutes({
     settingsDailyGoalMinutes:
       !settingsRes.error && settingsRes.data?.daily_goal_minutes != null
         ? Number(settingsRes.data.daily_goal_minutes)
@@ -245,6 +268,9 @@ export async function buildTodayLearningPlan(params: {
     }
   }
 
+  // Do not count a short guided practice as completion of the full lesson.
+  const practiced = history[selectedLanguage];
+
   const content = resolveTodayLearningContent({
     languageCode: selectedLanguage,
     currentLevel: effectiveCurrentLevel,
@@ -254,6 +280,7 @@ export async function buildTodayLearningPlan(params: {
     lessonProgressDetails,
     courses,
     courseLessons,
+    practicedLessonIds: new Set(practiced.keys()),
   });
 
   return {
@@ -267,6 +294,7 @@ export async function buildTodayLearningPlan(params: {
     rotation,
     content,
     srsDueCount: srsDueByLanguage[selectedLanguage],
+    sessionReviewedIds,
     session,
     schemaReady,
     schemaWarningVi,

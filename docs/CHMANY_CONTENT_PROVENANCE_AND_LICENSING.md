@@ -1,6 +1,6 @@
 # ChMany – Content Provenance, Copyright Boundaries & Commercial Release Governance
 
-**Last Updated:** 2026-12-02  
+**Last Updated:** 2026-12-15
 **Audit Reference:** CM-004, CM-006  
 **Scope:** German (CEFR A1–B2) and Chinese (HSK 3.0, HSK Legacy, TOCFL) vocabulary, lessons, readings, and exams.
 
@@ -20,6 +20,24 @@
   - Chinese HSK: `552 + 8,515 + 48 = 9,115`
   - Combined Staging: `1,413 + 8,995 + 85 = 10,493`
 - **Quarantine Guarantee:** All `8,995` `needs_review` / `extracted` rows and `85` `rejected` rows are strictly quarantined inside `content/data/staging_vocabulary_records.json` and blocked at the API layer (`/api/admin/vocabulary/staging`) from auto-publishing without explicit human editorial verification.
+
+---
+
+### Bilingual enrichment, 15 December 2026
+
+The [internal drafts and credits](../content/data/legacy-enrichment/SOURCES.md) cover every pending ID. The 8,954 complete proposals comprise 7,819 draft reviews, 937 proposed OCR corrections requiring a source check and 198 rows matching 115 existing German catalog entries. The stricter comparison includes level and the final proposed meaning. It narrows the initial 199 potential duplicates to 198. Another 41 rows still need the original page to identify the headword. No approval, publication or rights metadata is granted by these files.
+
+Run `python3 scripts/data-engine/audit_enrichment.py` to verify the snapshot against the original records and the published catalog. The admin staging view joins proposals by ID, language and original word. Saving a draft keeps its translation pending.
+
+### Initial review snapshot, 15 December 2026
+
+The non-publishing queue in `content/data/vocabulary_review_queue.jsonl` covers all 8,995 pending IDs. Each ID has one primary action. There are 199 catalog matches, 84 repeated rows, 218 same-form comparisons, 3 rewrites, 1,753 source checks, 3,188 reading or script checks, 1,612 level checks and 1,938 draft reviews. All 8,995 original rows lack examples. All 8,515 pending Chinese rows contain placeholder meanings.
+
+The 6,699 unique-reference matches link to [HearMandarin HSK 3.0](https://hearmandarin.com/datasets/) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). OCR matching ignores tone marks. The suggested Vietnamese glosses in `zh-gloss-suggestions.json` are AI drafts keyed by headword and reference reading. They cover 1,888 distinct headwords across 2,027 rows, including some whose levels or readings still require review. Never infer tone accuracy, human confirmation or a change to source rights from a match.
+
+A separate comparison covers 500 HearMandarin drafts and 200 [Shiberu German Word Frequency List 2026](https://shiberu.app/german-frequency-list) drafts under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The overlay retains the original gloss and proposes edits to 52. It does not certify examples or assign CEFR levels from word frequency. The two inventories can share headwords.
+
+Run `python3 scripts/data-engine/review_queue.py` with both normalized datasets and translation checkpoints present. It generates the internal queue, two UTF-8 CSVs, counts and source notices in `output/vocabulary/`. The committed queue is sufficient to show suggestions for legacy records. Review the source notices before sharing any extracts. No publication or database mutation is part of this command.
 
 ---
 

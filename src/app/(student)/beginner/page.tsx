@@ -1,4 +1,9 @@
 "use client";
+import { useMistakeNotebookStore } from "@/stores/mistake-notebook-store";
+import { SpeakingLesson } from "@/components/lessons/SpeakingLesson";
+
+
+import { studyChoices } from "@/lib/learning/choices";
 
 import { useEffect, useMemo, useState, useCallback } from "react";
 import Link from "next/link";
@@ -53,7 +58,7 @@ export default function BeginnerPathPage() {
   }, [steps]);
 
   // Load real progress from backend API
-  const loadProgress = useCallback(async () => {
+  const loadProgress = useCallback(async (signal: AbortSignal) => {
     if (!user) {
       setProgressMap({});
       return;
@@ -62,13 +67,15 @@ export default function BeginnerPathPage() {
       const res = await fetch(`/api/progress/beginner?language=${activeLanguage}`, {
         credentials: "include",
         cache: "no-store",
+        signal,
       });
-      if (!res.ok) return;
+      if (!res.ok || signal.aborted) return;
       const data = (await res.json()) as { progress?: StepProgressRecord[] };
       const map: Record<string, StepProgressRecord> = {};
       for (const item of data.progress || []) {
         map[item.stepId] = item;
       }
+      if (signal.aborted) return;
       setProgressMap(map);
 
       // Jump automatically to first uncompleted step
@@ -82,7 +89,10 @@ export default function BeginnerPathPage() {
   }, [user, activeLanguage, steps]);
 
   useEffect(() => {
-    void loadProgress();
+    const controller = new AbortController();
+    setProgressMap({});
+    void loadProgress(controller.signal);
+    return () => controller.abort();
   }, [loadProgress]);
 
   const activeStep: BeginnerStep =
@@ -98,6 +108,12 @@ export default function BeginnerPathPage() {
   const allQuizzesAnswered = activeStep.quiz.every((q) => quizSubmitted[q.id]);
 
   const handleSelectOption = (questionId: string, option: string) => {
+    const question = activeStep.quiz.find(q => q.id === questionId);
+    if (question && question.correctAnswer !== option && option !== quizAnswers[questionId]) {
+      useMistakeNotebookStore.getState().recordMistake({ languageCode: activeLanguage,
+        prompt: question.promptVi, correctAnswer: question.correctAnswer, userWrongAnswer: option,
+        explanationVi: question.explanationVi, source: "lesson_drill" });
+    }
     setQuizAnswers((prev) => ({ ...prev, [questionId]: option }));
     setQuizSubmitted((prev) => ({ ...prev, [questionId]: true }));
   };
@@ -120,9 +136,7 @@ export default function BeginnerPathPage() {
           body: JSON.stringify({
             languageCode: activeLanguage,
             stepId: activeStep.id,
-            stepTitleVi: activeStep.titleVi,
-            status: "completed",
-            quizScore: scorePercent,
+            answers: Object.fromEntries(activeStep.quiz.map((q) => [q.id, quizAnswers[q.id]])),
           }),
         });
         if (!res.ok) {
@@ -165,7 +179,7 @@ export default function BeginnerPathPage() {
           <div>
             <div className="inline-flex items-center gap-1.5 rounded-full bg-indigo-50 border border-indigo-200 px-3 py-1 text-[11px] font-bold text-primary mb-2">
               <Compass className="h-3.5 w-3.5" />
-              <span>Start From Zero · Lộ Trình Cho Người Mới Bắt Đầu</span>
+              <span>Lộ trình cho người mới</span>
             </div>
             <h1 className="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
               {isGerman
@@ -174,8 +188,8 @@ export default function BeginnerPathPage() {
             </h1>
             <p className="mt-1 text-xs text-slate-600 max-w-2xl leading-relaxed">
               {isGerman
-                ? "Tự học bài bản từ Bảng chữ cái, Umlaut, Quán từ der/die/das đến chia động từ và hội thoại giao tiếp đầu tiên mà không cần giáo viên."
-                : "Tự học bài bản từ 21 Thanh mẫu, 36 Vận mẫu, 4 Thanh điệu, Quy tắc bút thuận, Bộ thủ đến ghép câu chuẩn HSK / TOCFL."}
+                ? "Thử một đoạn hội thoại, rồi khám phá cách phát âm và ghép câu."
+                : "Nghe và nói theo câu mẫu, rồi tìm hiểu âm đầu, vần và thanh điệu."}
             </p>
           </div>
 
@@ -252,7 +266,7 @@ export default function BeginnerPathPage() {
       {/* MAIN 2-COLUMN LAYOUT: 12-STEP ROADMAP (LEFT) + INTERACTIVE STEP LESSON (RIGHT) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         {/* LEFT: 12 STEPS NAVIGATION */}
-        <Card className="lg:col-span-4 border-slate-200 shadow-2xs bg-white">
+        <Card className="order-last lg:order-first lg:col-span-4 border-slate-200 shadow-2xs bg-white">
           <CardHeader className="p-4 border-b border-slate-100">
             <CardTitle className="text-sm font-bold text-slate-900">
               12 Bước Chinh Phục Nền Tảng
@@ -311,7 +325,8 @@ export default function BeginnerPathPage() {
         </Card>
 
         {/* RIGHT: ACTIVE STEP WORKSPACE */}
-        <div className="lg:col-span-8 space-y-5">
+        <div className="lg:col-span-8 min-w-0 space-y-5">
+          <SpeakingLesson language={activeLanguage} contentRef={activeStep.id} traditional={chineseScript === "traditional"} />
           <Card className="border-slate-200 shadow-xs bg-white overflow-hidden">
             <CardHeader className="p-6 border-b border-slate-100 bg-slate-50/60">
               <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
@@ -454,7 +469,7 @@ export default function BeginnerPathPage() {
                           Câu {qIdx + 1}: {q.promptVi}
                         </p>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                          {q.options.map((opt) => {
+                          {studyChoices(q.id, q.options).map((opt) => {
                             const isPicked = picked === opt;
                             const isCorrectOpt = opt === q.correctAnswer;
                             let btnStyle =
@@ -513,7 +528,7 @@ export default function BeginnerPathPage() {
                 <Button
                   type="button"
                   onClick={() => void handleCompleteStep()}
-                  disabled={savingStep}
+                  disabled={savingStep || isActiveStepCompleted || correctQuizCount !== activeStep.quiz.length}
                   className="gap-2 text-xs font-bold"
                 >
                   <CheckCircle2 className="h-4 w-4" />
@@ -522,7 +537,8 @@ export default function BeginnerPathPage() {
                       ? "Đang lưu tiến độ..."
                       : isActiveStepCompleted
                         ? "Đã hoàn thành bước này"
-                        : "Hoàn thành Bước này (+20 XP)"}
+                        : !allQuizzesAnswered ? "Trả lời các câu bên trên"
+                        : correctQuizCount < activeStep.quiz.length ? "Thử lại câu sai để hoàn thành" : "Hoàn thành bước này"}
                   </span>
                 </Button>
 

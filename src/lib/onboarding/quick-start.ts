@@ -102,7 +102,7 @@ export function buildQuickStartOnboardingSubmission(params: {
       zh: zhFramework,
     },
     goalsByLang: {
-      de: "ausbildung",
+      de: "communication_de",
       zh: zhFramework === "tocfl" ? "tocfl_taiwan" : "communication_zh",
     },
     currentLevelByLang: {

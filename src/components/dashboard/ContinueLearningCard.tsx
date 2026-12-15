@@ -268,7 +268,7 @@ export function ContinueLearningCard({
       )}
 
       {/* Beginner Path callout for new learners (< 3 completed lessons in active language) */}
-      {!isLoading && completedLessons < 3 && (
+      {!isLoading && target?.kind === "empty" && completedLessons < 3 && (
         <div className="rounded-3xl border border-primary/25 bg-accent/60 px-5 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-start gap-3 min-w-0">
             <div

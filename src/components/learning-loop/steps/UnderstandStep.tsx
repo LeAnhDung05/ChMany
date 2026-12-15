@@ -1,5 +1,7 @@
 "use client";
 
+import { studyChoices } from "@/lib/learning/choices";
+
 import { useState } from "react";
 import type { GuidedUnderstandContent } from "@/lib/learning-loop/step-content-builder";
 import { GuidedStepShell } from "../GuidedStepShell";
@@ -7,6 +9,7 @@ import { ProgressiveExplanation } from "../ProgressiveExplanation";
 import { CheckCircle2, Check, X } from "lucide-react";
 
 interface UnderstandStepProps {
+  minutes: number;
   content: GuidedUnderstandContent;
   isSaving: boolean;
   onComplete: () => void;
@@ -15,6 +18,7 @@ interface UnderstandStepProps {
 }
 
 export function UnderstandStep({
+  minutes,
   content,
   isSaving,
   onComplete,
@@ -26,15 +30,15 @@ export function UnderstandStep({
 
   const hasCheckQuestion = Boolean(content.checkQuestion);
   const canProceed = hasCheckQuestion
-    ? Boolean(selectedAnswer) || markedUnderstood
+    ? selectedAnswer === content.checkQuestion?.correctAnswer
     : markedUnderstood;
 
   return (
     <GuidedStepShell
       stepNumber={3}
       stepTitleVi={content.titleVi}
-      stepSubtitleVi="Chỉ tập trung nắm 1 quy tắc cốt lõi bằng tiếng Việt; phần mở rộng nằm gọn bên dưới."
-      estimatedMinutes={4}
+      stepSubtitleVi="Đọc quy tắc rồi thử áp dụng vào một câu."
+      estimatedMinutes={minutes}
       primaryLabel="Đã hiểu, sang bước Luyện"
       primaryDisabled={!canProceed}
       isSaving={isSaving}
@@ -73,7 +77,7 @@ export function UnderstandStep({
               {content.checkQuestion.promptVi}
             </p>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-              {content.checkQuestion.options.map((opt) => {
+              {studyChoices(content.checkQuestion.id, content.checkQuestion.options).map((opt) => {
                 const isSelected = selectedAnswer === opt;
                 const isCorrect = opt === content.checkQuestion?.correctAnswer;
                 let style = "border-slate-200 bg-slate-50/60 hover:bg-slate-100 text-slate-800";

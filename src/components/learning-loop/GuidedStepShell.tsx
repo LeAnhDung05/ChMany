@@ -86,7 +86,7 @@ export function GuidedStepShell({
           type="button"
           disabled={primaryDisabled || isSaving}
           onClick={onPrimary}
-          className="gap-1.5 text-xs sm:text-sm font-bold px-5 h-10 shadow-sm"
+          className="max-w-full whitespace-normal gap-1.5 text-xs sm:text-sm font-bold px-4 min-h-11 h-auto shadow-sm"
         >
           <span>{isSaving ? "Đang lưu tiến độ..." : primaryLabel}</span>
           <ArrowRight className="h-4 w-4" />

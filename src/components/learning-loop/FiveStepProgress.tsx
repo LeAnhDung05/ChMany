@@ -1,21 +1,23 @@
 "use client";
 
 import type { GuidedStepKey, GuidedStepsMap } from "@/types";
+import { stepMinutes } from "@/lib/learning-loop/duration";
 import { GUIDED_STEP_ORDER } from "@/lib/learning-loop/types";
 import { Check, SkipForward } from "lucide-react";
 
 const STEP_META: Record<
   GuidedStepKey,
-  { number: number; labelVi: string; minutes: number }
+  { number: number; labelVi: string }
 > = {
-  learn: { number: 1, labelVi: "Học", minutes: 4 },
-  listen: { number: 2, labelVi: "Nghe", minutes: 4 },
-  understand: { number: 3, labelVi: "Hiểu", minutes: 4 },
-  practice: { number: 4, labelVi: "Luyện", minutes: 5 },
-  recall: { number: 5, labelVi: "Nhớ lại", minutes: 3 },
+  learn: { number: 1, labelVi: "Học" },
+  listen: { number: 2, labelVi: "Nghe" },
+  understand: { number: 3, labelVi: "Hiểu" },
+  practice: { number: 4, labelVi: "Luyện" },
+  recall: { number: 5, labelVi: "Nhớ lại" },
 };
 
 interface FiveStepProgressProps {
+  targetMinutes: number;
   steps: GuidedStepsMap;
   activeStep: GuidedStepKey;
   onSelectStep: (step: GuidedStepKey) => void;
@@ -23,14 +25,16 @@ interface FiveStepProgressProps {
 
 export function FiveStepProgress({
   steps,
+  targetMinutes,
   activeStep,
   onSelectStep,
 }: FiveStepProgressProps) {
+  const minutes = stepMinutes(targetMinutes);
   const activeIndex = GUIDED_STEP_ORDER.indexOf(activeStep);
   const remainingMinutes = GUIDED_STEP_ORDER.reduce((sum, key) => {
     const st = steps[key]?.status;
     if (st === "completed" || st === "skipped") return sum;
-    return sum + STEP_META[key].minutes;
+    return sum + minutes[key];
   }, 0);
 
   return (
@@ -88,7 +92,7 @@ export function FiveStepProgress({
                 )}
               </div>
               <span className="text-[11px] font-bold leading-tight">{meta.labelVi}</span>
-              <span className="text-[10px] opacity-75 hidden sm:inline">{meta.minutes}p</span>
+              <span className="text-[10px] opacity-75 hidden sm:inline">{minutes[key]}p</span>
             </button>
           );
         })}

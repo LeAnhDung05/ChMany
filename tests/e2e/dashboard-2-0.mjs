@@ -858,8 +858,10 @@ async function run() {
     await page.waitForSelector("text=Nguyễn Minh Anh", { timeout: 10000 });
     await page.waitForSelector("text=Bài 2: Quán từ der / die / das", { timeout: 10000 });
     await page.waitForSelector("text=Bắt đầu ôn tập (6 từ)", { timeout: 10000 });
-    await page.waitForSelector("text=40% (2/5 bước)", { timeout: 10000 });
-    await page.waitForSelector("text=7 ngày liên tiếp", { timeout: 10000 });
+    const mission = page.getByTestId("dashboard-zone-mission");
+    await mission.getByText("Tiếp tục phiên học (2/5 bước)").waitFor();
+    const mainLinks = page.getByRole("navigation", {name:"Điều hướng học tập"}).first().getByRole("link");
+    assert.deepEqual(await mainLinks.allTextContents(), ["Hôm nay","Lộ trình","Luyện tập","Cá nhân"]);
 
     const desktopOverflow = await page.evaluate(
       () => document.documentElement.scrollWidth > window.innerWidth
@@ -868,18 +870,13 @@ async function run() {
     await saveShot(page, "01-dashboard-desktop-de.png");
     console.log("PASS: Desktop German populated dashboard verified");
 
-    // Claim daily challenge XP interaction
-    await page.locator("button", { hasText: "Nhận +25 XP" }).first().click();
-    await page.waitForSelector("text=Đã nhận", { timeout: 5000 });
-    console.log("PASS: Daily challenge claim XP works interactively");
-
     // 2. Switch to Chinese (Desktop ZH) via DailyLanguagePicker (tests Guided + Self-Paced sync)
     await page.locator('button[aria-pressed="false"]', { hasText: "Tiếng Trung" }).first().click();
     await page.waitForSelector("text=Bài 2: Hỏi thăm sức khỏe", { timeout: 10000 });
     await page.waitForSelector("text=Bắt đầu ôn tập (3 từ)", { timeout: 10000 });
-    await page.waitForSelector("text=xuéxí", { timeout: 10000 });
+    await mission.getByText(/Hỏi thăm sức khỏe/).waitFor();
     await saveShot(page, "02-dashboard-desktop-zh.png");
-    console.log("PASS: Language switch DE -> ZH isolates courses, SRS, vocab, and skills");
+    console.log("PASS: Language switch DE -> ZH isolates lessons and reviews");
 
     // Switch back to DE via DailyLanguagePicker for Tablet & Mobile screenshots
     await page.locator('button[aria-pressed="false"]', { hasText: "Tiếng Đức" }).first().click();
@@ -904,6 +901,9 @@ async function run() {
     assert.equal(mobileOverflow, false, "Mobile 390px must have zero horizontal overflow");
     const mobileNavCount = await page.locator('nav[aria-label="Thanh điều hướng nhanh trên di động"]').count();
     assert.equal(mobileNavCount, 1, "MobileBottomNav must remain visible on mobile");
+    const cta = await mission.locator('a[href^="/learning-loop"]').boundingBox();
+    assert.ok(cta && cta.y + cta.height < 770, "Next action must fit above mobile navigation");
+    assert.equal(await page.locator('nav[aria-label="Thanh điều hướng nhanh trên di động"] a').count(), 4);
     await saveShot(page, "04-dashboard-mobile.png");
     console.log("PASS: Mobile 390x844 layout verified with zero overflow and MobileBottomNav");
 
@@ -935,7 +935,7 @@ async function run() {
     await emptyCtx.addCookies([buildAuthCookie(BASE_URL)]);
     const emptyPage = await emptyCtx.newPage();
 
-    let shouldFailChallenges = true;
+
 
     await emptyPage.route("**/api/auth/me", async (route) => {
       await route.fulfill({
@@ -1069,35 +1069,13 @@ async function run() {
       });
     });
 
-    await emptyPage.route("**/api/gamezone/daily-challenge", async (route) => {
-      if (shouldFailChallenges) {
-        await route.fulfill({ status: 500, contentType: "application/json", body: JSON.stringify({ error: "Server busy" }) });
-        return;
-      }
-      await route.fulfill({
-        status: 200,
-        contentType: "application/json",
-        body: JSON.stringify({ success: true, challenges: [] }),
-      });
-    });
-
-    await emptyPage.goto(`${BASE_URL}/dashboard?lang=de`, { waitUntil: "networkidle" });
-    await emptyPage.waitForSelector("text=Bạn chưa có bài học Tiếng Đức nào đang dang dở", {
-      timeout: 10000,
-    });
-    await emptyPage.waitForSelector("text=Chưa có từ vựng trong hàng đợi SRS", { timeout: 10000 });
-    await emptyPage.waitForSelector(
-      "text=Chưa có hoạt động nào được ghi nhận trong 7 ngày qua",
-      { timeout: 10000 }
-    );
-    await emptyPage.waitForSelector("text=Không thể tải thử thách hôm nay", { timeout: 10000 });
-
-    // Retry the failed challenges section without reloading the whole page
-    shouldFailChallenges = false;
-    await emptyPage.locator("button", { hasText: "Thử lại" }).first().click();
-    await emptyPage.waitForSelector("text=Chưa có thử thách nào cho hôm nay", { timeout: 10000 });
+    await emptyPage.goto(BASE_URL + "/dashboard?lang=de", { waitUntil: "networkidle" });
+    await emptyPage.getByTestId("dashboard-zone-mission").getByText("Bắt đầu phiên học 20 phút").waitFor();
+    await emptyPage.getByText("Lần đầu gặp bạn cùng lớp").first().waitFor();
+    assert.equal(await emptyPage.getByTestId("dashboard-zone-progress").count(), 0);
+    assert.equal(await emptyPage.getByTestId("dashboard-zone-review").count(), 0);
     await saveShot(emptyPage, "05-dashboard-empty-state.png");
-    console.log("PASS: Empty state & independent section error retry verified");
+    console.log("PASS: Beginner view shows the first lesson without empty statistics");
 
     await emptyCtx.close();
     console.log("ALL DASHBOARD 2.0 PLAYWRIGHT E2E VERIFICATIONS PASSED.");

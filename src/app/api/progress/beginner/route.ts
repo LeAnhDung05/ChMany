@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
+import { completedActivities } from "@/lib/learning-loop/completed-content";
+import { getBeginnerSteps } from "@/lib/curriculum/beginner-path";
 import { getAuthenticatedUser } from "@/lib/auth/server-auth";
 import { createClient } from "@/lib/supabase/server";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
@@ -12,16 +14,14 @@ import {
 const BeginnerStepPostSchema = z.object({
   languageCode: z.enum(["de", "zh"]),
   stepId: z.string().trim().min(3).max(80),
-  stepTitleVi: z.string().trim().min(2).max(160),
-  status: z.enum(["in_progress", "completed"]).default("completed"),
-  quizScore: z.number().int().min(0).max(100).default(100),
+  answers: z.record(z.string().min(1).max(120), z.string().min(1).max(1000)),
 });
 
 export interface BeginnerStepProgressItem {
   stepId: string;
   languageCode: "de" | "zh";
   status: "not_started" | "in_progress" | "completed";
-  quizScore: number;
+  quizScore: number | null;
   completedAt: string | null;
 }
 
@@ -60,6 +60,18 @@ export async function GET(request: NextRequest) {
 
     const supabase = createClient();
 
+    const history = await completedActivities(supabase, authUser.id);
+    const withGuided = (progress: BeginnerStepProgressItem[]) => {
+      const combined = new Map(progress.map(item => [item.stepId, item]));
+      for (const item of history[language].values()) {
+        if (item.kind === "beginner_step" && combined.get(item.ref)?.status !== "completed") {
+          combined.set(item.ref, { stepId: item.ref, status: "completed", languageCode: language,
+            quizScore: item.score, completedAt: item.completedAt });
+        }
+      }
+      return [...combined.values()];
+    };
+
     // 1. Primary table: beginner_step_progress (Migration 016)
     const { data: rows, error } = await supabase
       .from("beginner_step_progress")
@@ -75,7 +87,7 @@ export async function GET(request: NextRequest) {
         quizScore: Number(row.quiz_score) || 0,
         completedAt: row.completed_at || null,
       }));
-      return NextResponse.json({ progress });
+      return NextResponse.json({ progress: withGuided(progress) });
     }
 
     // 2. Fallback read from durable xp_transactions (Migration 001/013)
@@ -105,7 +117,7 @@ export async function GET(request: NextRequest) {
       }
     }
 
-    return NextResponse.json({ progress });
+    return NextResponse.json({ progress: withGuided(progress) });
   } catch (error: unknown) {
     return handlePersistenceRouteError(error, "Không thể tải tiến độ bước nền tảng.");
   }
@@ -130,13 +142,20 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const { languageCode, stepId, stepTitleVi, status, quizScore } = parsed.data;
+    const { languageCode, stepId, answers } = parsed.data;
+    const step = getBeginnerSteps(languageCode).find((item) => item.id === stepId);
+    if (!step || !step.quiz.length || !step.quiz.every((q) => answers[q.id] === q.correctAnswer)) {
+      return NextResponse.json({ error: "Hãy làm lại các câu chưa đúng trước khi hoàn thành." }, { status: 422 });
+    }
+    const stepTitleVi = step.titleVi;
+    const status = "completed";
+    const quizScore = 100;
     const nowIso = new Date().toISOString();
 
     // Save to beginner_step_progress when Migration 016 is present
     if (!shouldUseInMemoryRepository() && isSupabaseConfigured()) {
       const supabase = createClient();
-      await supabase.from("beginner_step_progress").upsert(
+      const { error } = await supabase.from("beginner_step_progress").upsert(
         {
           user_id: authUser.id,
           language_code: languageCode,
@@ -148,6 +167,7 @@ export async function POST(request: NextRequest) {
         },
         { onConflict: "user_id,step_id" }
       );
+      if (error) throw error;
     }
 
     // Award idempotent XP on completion (also serves as durable fallback ledger)

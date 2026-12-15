@@ -87,6 +87,9 @@ describe("P0-1: guided_learning_sessions schema-cache resilience & Migration 020
         select: () => chain,
         eq: () => chain,
         lte: () => chain,
+        lt: () => chain,
+        order: () => chain,
+        limit: () => chain,
         insert: () => chain,
         maybeSingle: async () =>
           table === "guided_learning_sessions"

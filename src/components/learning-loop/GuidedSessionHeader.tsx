@@ -47,7 +47,7 @@ export function GuidedSessionHeader({
             {isGerman ? "🇩🇪 Tiếng Đức" : "🇨🇳 Tiếng Trung"}
           </Badge>
           <Badge variant="outline" className="text-[11px] font-semibold text-primary border-primary/25 bg-indigo-50/50">
-            5-Step Learning Loop · {targetMinutes} phút
+            5 bước học · {targetMinutes} phút
           </Badge>
         </div>
 

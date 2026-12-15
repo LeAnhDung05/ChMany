@@ -24,6 +24,10 @@ export const GuidedSessionStatusSchema = z.enum([
 export const GuidedStepStateSchema = z.object({
   status: GuidedStepStatusSchema,
   completedAt: z.string().nullable(),
+  result: z.object({
+    correct: z.number().int().min(0).max(5),
+    total: z.number().int().min(0).max(5),
+  }).refine(r => r.correct <= r.total).optional().catch(undefined),
   durationSeconds: z.number().int().min(0).max(86_400),
 });
 
@@ -68,8 +72,13 @@ export const CreateGuidedSessionSchema = z.object({
   idempotencyKey: z.string().trim().min(4).max(160).optional(),
 });
 
+const practiceChoices = z.record(z.string().min(1).max(200), z.string().min(1).max(2000))
+  .refine(a => Object.keys(a).length <= 5);
+
 export const PatchGuidedSessionSchema = z
   .object({
+    answers: practiceChoices.optional(),
+    firstAnswers: practiceChoices.optional(),
     stepKey: GuidedStepKeySchema.optional(),
     stepStatus: GuidedStepStatusSchema.optional(),
     stepDurationSeconds: z.number().int().min(0).max(7200).optional(),

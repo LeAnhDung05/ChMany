@@ -1,7 +1,12 @@
+import { useAuthStore } from "./auth-store";
 import { create } from "zustand";
 import type { LanguageCode } from "@/types";
 
 const STORAGE_KEY = "chmany_mistake_notebook_v1";
+function storageKey() {
+  const userId = useAuthStore.getState().user?.id;
+  return userId ? STORAGE_KEY + ":" + userId : STORAGE_KEY + ":guest";
+}
 const MAX_ITEMS_PER_LANGUAGE = 60;
 
 export type MistakeSource =
@@ -76,7 +81,7 @@ function makeStableKey(languageCode: LanguageCode, text: string): string {
 function persistPayload(payload: MistakeNotebookPayload) {
   if (typeof window === "undefined") return;
   try {
-    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+    window.localStorage.setItem(storageKey(), JSON.stringify(payload));
   } catch {
     // Ignore storage quota errors
   }
@@ -90,7 +95,7 @@ export const useMistakeNotebookStore = create<MistakeNotebookState>((set, get) =
   hydrateFromStorage: () => {
     if (get().hydrated || typeof window === "undefined") return;
     try {
-      const raw = window.localStorage.getItem(STORAGE_KEY);
+      const raw = window.localStorage.getItem(storageKey());
       if (raw) {
         const parsed = JSON.parse(raw) as Partial<MistakeNotebookPayload>;
         set({
@@ -107,6 +112,7 @@ export const useMistakeNotebookStore = create<MistakeNotebookState>((set, get) =
   },
 
   recordMistake: (input) => {
+    get().hydrateFromStorage();
     const cleanPrompt = input.prompt.trim();
     const cleanAnswer = input.correctAnswer.trim();
     if (!cleanPrompt || !cleanAnswer) return;
@@ -185,6 +191,7 @@ export const useMistakeNotebookStore = create<MistakeNotebookState>((set, get) =
   },
 
   savePhraseToNotebook: (input) => {
+    get().hydrateFromStorage();
     const cleanWord = input.word.trim();
     const key = makeStableKey(input.languageCode, cleanWord);
     const existing = get().savedPhrases;
@@ -216,3 +223,12 @@ export const useMistakeNotebookStore = create<MistakeNotebookState>((set, get) =
     set({ savedPhrases: nextPhrases });
   },
 }));
+
+// Never assign the old, unscoped notebook to a different learner on a shared device.
+if (typeof window !== "undefined") {
+  useAuthStore.subscribe((current, previous) => {
+    if (current.user?.id === previous.user?.id) return;
+    useMistakeNotebookStore.setState({ mistakes: [], savedPhrases: [], hydrated: false });
+    useMistakeNotebookStore.getState().hydrateFromStorage();
+  });
+}

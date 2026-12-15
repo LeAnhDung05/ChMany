@@ -10,6 +10,16 @@ import {
 import { resolveTodayLearningContent } from "@/lib/learning-loop/content-resolver";
 import { repository } from "@/lib/db/repository";
 
+import { buildPayloadFromBeginnerStep, buildPayloadFromLesson, findBeginnerStepById } from "@/lib/learning-loop/step-content-builder";
+
+async function practiceAnswers(session: {contentType: string; contentRef: string}) {
+  const beginner = session.contentType === "beginner_step" && findBeginnerStepById("de", session.contentRef);
+  const lesson = !beginner && await repository.getLessonById(session.contentRef);
+  const payload = beginner ? buildPayloadFromBeginnerStep(beginner) : lesson ? buildPayloadFromLesson(lesson, "de") : null;
+  if (!payload) throw new Error("Unknown session content");
+  return Object.fromEntries(payload.practice.questions.map(q => [q.id, q.correctAnswer]));
+}
+
 const USER_A = "11111111-1111-4111-8111-111111111111";
 const USER_B = "22222222-2222-4222-8222-222222222222";
 
@@ -169,11 +179,20 @@ function buildStatefulSupabaseMock() {
         return {
           select: () => {
             const filters: Record<string, unknown> = {};
+            let before = "9999-12-31";
             const chain = {
               eq: (col: string, val: unknown) => {
                 filters[col] = val;
                 return chain;
               },
+              lt: (_col: string, date: string) => { before = date; return chain; },
+              order: () => chain,
+              limit: async (max: number) => ({
+                data: sessionsTable.filter(row => row.user_id === activeAuthUserId && row.local_date < before &&
+                  Object.entries(filters).every(([k,v]) => Reflect.get(row,k) === v))
+                  .sort((a,b) => b.local_date.localeCompare(a.local_date)).slice(0, max),
+                error: null,
+              }),
               maybeSingle: async () => {
                 const found = sessionsTable.find((row) => {
                   if (row.user_id !== activeAuthUserId) return false;
@@ -303,6 +322,10 @@ function buildStatefulSupabaseMock() {
             error: null,
           };
         }
+        if (table === "vocabulary_review_history") {
+          const key = `guided:${sessionsTable[0]?.id}:srs:de-hallo`;
+          return { data: [{ idempotency_key: key }, { idempotency_key: key }, { idempotency_key: "other" }], error: null };
+        }
         if (table === "vocabulary_reviews") {
           return {
             data: [{ language_code: "de" }, { language_code: "de" }, { language_code: "zh" }],
@@ -315,6 +338,7 @@ function buildStatefulSupabaseMock() {
       const makeChain = () => {
         const chain: Record<string, unknown> = {
           eq: () => chain,
+          like: () => chain,
           lte: () => Promise.resolve(resolveTableData()),
           maybeSingle: () => Promise.resolve(resolveTableData()),
           then: (resolve: (v: unknown) => void) => resolve(resolveTableData()),
@@ -422,6 +446,31 @@ describe("PR-2 & RC2 Findings (P1-01 to P2-01): Guided Learning Loop", () => {
     expect(todayJson.languageLockedForToday).toBe(true);
     expect(todayJson.selectedLanguage).toBe("de");
     expect(todayJson.session.id).toBe(deJson.session.id);
+    expect(todayJson.sessionReviewedIds).toEqual(["de-hallo"]);
+  });
+
+  it("requires corrections and keeps the original practice result after reload", async () => {
+    const { POST } = await import("@/app/api/learning-loop/sessions/route");
+    const { PATCH } = await import("@/app/api/learning-loop/sessions/[id]/route");
+    const { GET } = await import("@/app/api/learning-loop/today/route");
+    const url = "http://localhost/api/learning-loop/sessions";
+    const { session } = await (await POST(new NextRequest(url, {
+      method: "POST", body: JSON.stringify({ languageCode: "de" }),
+    }))).json();
+    const step = findBeginnerStepById("de", session.contentRef);
+    if (!step) throw new Error("Expected a beginner session");
+    const { questions } = buildPayloadFromBeginnerStep(step).practice;
+    const first = questions[0];
+    const correct = await practiceAnswers(session);
+    const firstAnswers = { ...correct, [first.id]: first.options.find(o => o !== first.correctAnswer) };
+    const submit = (answers: Record<string, string | undefined>) => PATCH(new NextRequest(url + "/" + session.id, {
+      method: "PATCH",
+      body: JSON.stringify({ stepKey: "practice", stepStatus: "completed", answers, firstAnswers }),
+    }), { params: { id: session.id } });
+    expect((await submit(firstAnswers)).status).toBe(422);
+    expect((await submit(correct)).status).toBe(200);
+    const reloaded = await (await GET(new NextRequest("http://localhost/api/learning-loop/today"))).json();
+    expect(reloaded.session.steps.practice.result).toEqual({ correct: questions.length - 1, total: questions.length });
   });
 
   it("P1-03: handles XP RPC failure atomically (no permanent XP loss) and succeeds idempotently on retry", async () => {
@@ -448,7 +497,7 @@ describe("PR-2 & RC2 Findings (P1-01 to P2-01): Guided Learning Loop", () => {
         new NextRequest(`http://localhost/api/learning-loop/sessions/${sessionId}`, {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ stepKey, stepStatus: "completed", stepDurationSeconds: 180 }),
+          body: JSON.stringify({ stepKey, stepStatus: "completed", answers: stepKey === "practice" ? await practiceAnswers(created.session) : undefined, stepDurationSeconds: 180 }),
         }),
         { params: { id: sessionId } }
       );
@@ -525,7 +574,7 @@ describe("PR-2 & RC2 Findings (P1-01 to P2-01): Guided Learning Loop", () => {
         new NextRequest(`http://localhost/api/learning-loop/sessions/${sessionId}`, {
           method: "PATCH",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ stepKey, stepStatus: "completed", stepDurationSeconds: 120 }),
+          body: JSON.stringify({ stepKey, stepStatus: "completed", answers: stepKey === "practice" ? await practiceAnswers(created.session) : undefined, stepDurationSeconds: 120 }),
         }),
         { params: { id: sessionId } }
       );

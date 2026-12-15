@@ -254,37 +254,12 @@ export function Navbar() {
                   <div className="text-[11px] text-slate-500 line-clamp-1">Hỏi đáp ngữ pháp & sửa câu tức thì</div>
                 </div>
               </DropdownMenuItem>
+              <DropdownMenuItem asChild><Link href="/gamezone">Trò chơi</Link></DropdownMenuItem>
+              <DropdownMenuItem asChild><Link href="/leaderboard">Xếp hạng</Link></DropdownMenuItem>
             </DropdownMenuContent>
           </DropdownMenu>
 
-          {/* GAMEZONE LINK */}
-          <Link
-            href="/gamezone"
-            className={`flex items-center gap-1.5 transition-colors hover:text-primary ${
-              pathname.startsWith("/gamezone") ? "text-primary font-bold" : "text-slate-600 font-semibold"
-            }`}
-          >
-            <Gamepad2 className="h-4 w-4 text-slate-500" />
-            <span>Trò chơi</span>
-          </Link>
-
-          <Link
-            href="/exams"
-            className={`transition-colors hover:text-primary ${
-              pathname.startsWith("/exams") ? "text-primary font-bold" : "text-slate-600"
-            }`}
-          >
-            Thi thử
-          </Link>
-
-          <Link
-            href="/leaderboard"
-            className={`transition-colors hover:text-primary ${
-              pathname.startsWith("/leaderboard") ? "text-primary font-bold" : "text-slate-600"
-            }`}
-          >
-            Xếp hạng
-          </Link>
+          <Link href="/exams" className="text-muted-foreground hover:text-primary">Thi thử</Link>
 
           {user && (
             <Link
@@ -545,7 +520,7 @@ export function Navbar() {
                 href="/register"
                 className={buttonVariants({
                   size: "sm",
-                  className: "text-xs font-bold h-8 px-3.5 shadow-sm bg-primary hover:bg-primary/90 text-white rounded-lg",
+                  className: "hidden sm:inline-flex text-xs font-bold h-8 px-3.5 shadow-sm bg-primary hover:bg-primary/90 text-white rounded-lg",
                 })}
               >
                 Đăng ký
@@ -557,7 +532,7 @@ export function Navbar() {
           <button
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
             className="lg:hidden p-1.5 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors"
-            aria-label="Toggle menu"
+            aria-expanded={mobileMenuOpen} aria-label="Mở hoặc đóng menu"
           >
             {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -567,6 +542,7 @@ export function Navbar() {
       {/* MOBILE COLLAPSIBLE DRAWER */}
       {mobileMenuOpen && (
         <div className="border-b border-border bg-white px-4 py-4 lg:hidden shadow-lg animate-in slide-in-from-top-2 max-h-[85vh] overflow-y-auto">
+          {!user && <Link href="/register" onClick={() => setMobileMenuOpen(false)} className="mb-3 block rounded-xl bg-primary p-3 text-center text-sm font-bold text-primary-foreground">Đăng ký</Link>}
           {/* Mobile Language Switcher */}
           <div className="mb-4 rounded-xl border border-slate-200 bg-slate-50 p-2.5">
             <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block mb-2">

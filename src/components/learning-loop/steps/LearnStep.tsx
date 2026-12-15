@@ -1,4 +1,7 @@
 "use client";
+import { sceneFor } from "@/lib/learning/scenes";
+import { SpeakingLesson } from "@/components/lessons/SpeakingLesson";
+
 
 import { useEffect, useState } from "react";
 import { Eye, EyeOff } from "lucide-react";
@@ -11,6 +14,8 @@ import { useStudyPreferencesStore } from "@/stores/study-preferences-store";
 import { Badge } from "@/components/ui/badge";
 
 interface LearnStepProps {
+  contentRef: string;
+  minutes: number;
   languageCode: LanguageCode;
   chineseScript: "simplified" | "traditional";
   titleVi: string;
@@ -21,6 +26,8 @@ interface LearnStepProps {
 }
 
 export function LearnStep({
+  contentRef,
+  minutes,
   languageCode,
   chineseScript,
   titleVi,
@@ -30,6 +37,7 @@ export function LearnStep({
   onSkip,
 }: LearnStepProps) {
   const isGerman = languageCode === "de";
+  const scene = sceneFor(languageCode, contentRef);
   const { hidePinyin, toggleHidePinyin, hydrateFromStorage } = useStudyPreferencesStore();
   const [hideMeanings, setHideMeanings] = useState(false);
   const [revealedIds, setRevealedIds] = useState<Record<string, boolean>>({});
@@ -62,13 +70,16 @@ export function LearnStep({
     <GuidedStepShell
       stepNumber={1}
       stepTitleVi={titleVi}
-      stepSubtitleVi="Nghe nhanh, thử che nghĩa để tự bật phản xạ nhớ và lưu ngay từ quan trọng vào SRS."
-      estimatedMinutes={3}
-      primaryLabel="Tôi đã nắm, sang bước Nghe"
+      stepSubtitleVi="Nghe câu mẫu, thử nói rồi che nghĩa để tự kiểm tra."
+      estimatedMinutes={minutes}
+      primaryLabel="Xong phần Học, sang bước Nghe"
       isSaving={isSaving}
       onPrimary={onComplete}
       onSkip={onSkip}
     >
+      <SpeakingLesson language={languageCode} contentRef={contentRef} traditional={chineseScript === "traditional"} />
+      <details open={!scene} className="mt-4">
+        <summary className="mb-3 cursor-pointer text-sm font-semibold text-primary">{scene ? "Xem thêm từ và cách đọc" : "Từ mới trong bài"}</summary>
       {items.length > 0 && (
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <button
@@ -227,6 +238,7 @@ export function LearnStep({
           </div>
         </div>
       )}
+      </details>
     </GuidedStepShell>
   );
 }

@@ -1,5 +1,6 @@
 import type { LanguageCode, Lesson, LessonBlock } from "@/types";
 import { getBeginnerSteps, type BeginnerStep } from "@/lib/curriculum/beginner-path";
+import { sceneFor } from "@/lib/learning/scenes";
 import type { GuidedContentType } from "./types";
 
 export interface GuidedLearnItem {
@@ -155,6 +156,17 @@ export function buildPayloadFromBeginnerStep(step: BeginnerStep): GuidedStepPayl
     translationVi: ex.meaningVi,
   }));
 
+  const scene = sceneFor(step.languageCode, step.id);
+  if (scene) {
+    const alt = step.languageCode === "zh" ? sceneFor("zh", step.id, true) : undefined;
+    const pair = [
+      { id: step.id + "_ask", text: scene.question, pronunciation: scene.pronunciation?.[0], traditional: alt?.question, meaningVi: scene.questionVi },
+      { id: step.id + "_reply", text: scene.answer, pronunciation: scene.pronunciation?.[1], traditional: alt?.answer, meaningVi: scene.answerVi },
+    ];
+    learnItems.unshift(...pair);
+    listenLines.unshift(...pair.map(item => ({ ...item, translationVi: item.meaningVi })));
+  }
+
   const primaryRule = step.keyRulesVi[0] ?? step.summaryVi;
   const remainingRules = step.keyRulesVi.slice(1);
   const deepDiveParts: string[] = [];
@@ -172,7 +184,7 @@ export function buildPayloadFromBeginnerStep(step: BeginnerStep): GuidedStepPayl
       }
     : undefined;
 
-  const practiceQuestions: GuidedPracticeQuestion[] = step.quiz.slice(0, 5).map((q) => ({
+  const practiceQuestions: GuidedPracticeQuestion[] = step.quiz.slice(1, 6).map((q) => ({
     id: q.id,
     promptVi: q.promptVi,
     options: q.options,
@@ -193,7 +205,7 @@ export function buildPayloadFromBeginnerStep(step: BeginnerStep): GuidedStepPayl
     subtitleVi: step.subtitleVi,
     freeLearningHref: `/beginner?lang=${step.languageCode}`,
     learn: {
-      titleVi: "Làm quen từ khóa & ví dụ cốt lõi",
+      titleVi: scene?.title ?? "Làm quen với từ mới",
       items: learnItems,
     },
     listen: {
@@ -213,7 +225,7 @@ export function buildPayloadFromBeginnerStep(step: BeginnerStep): GuidedStepPayl
       questions: augmentedPractice,
     },
     recall: {
-      titleVi: "Chủ động nhớ lại (SRS / Active Recall)",
+      titleVi: "Tự nhớ lại câu vừa học",
       fallbackCards: buildFallbackRecallCards(learnItems),
     },
   };
@@ -346,9 +358,10 @@ export function buildPayloadFromLesson(
     })
     .filter((q): q is GuidedPracticeQuestion => q !== null);
 
+  const practiceEmbeds = embedQuestions.length > 1 ? embedQuestions.slice(1) : embedQuestions;
   const practiceQuestions = [
-    ...embedQuestions,
-    ...buildLessonVocabRecognitionQuestions(learnItems, embedQuestions.length),
+    ...practiceEmbeds,
+    ...buildLessonVocabRecognitionQuestions(learnItems, practiceEmbeds.length),
   ].slice(0, 5);
 
   return {
@@ -378,7 +391,7 @@ export function buildPayloadFromLesson(
       keyPointsVi: keyPoints,
       commonMistakeVi: asString(tipBlock?.content?.text) || undefined,
       deepDiveVi: deepDiveText || undefined,
-      checkQuestion: embedQuestions[0],
+      checkQuestion: embedQuestions.length > 1 ? embedQuestions[0] : undefined,
     },
     practice: {
       titleVi: "Luyện tập áp dụng ngay",

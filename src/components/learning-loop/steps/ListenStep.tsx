@@ -11,6 +11,7 @@ import { Volume2, CheckCircle2, Eye, EyeOff, Headphones, AlertTriangle, Gauge } 
 import { useStudyPreferencesStore } from "@/stores/study-preferences-store";
 
 interface ListenStepProps {
+  minutes: number;
   languageCode: LanguageCode;
   chineseScript: "simplified" | "traditional";
   titleVi: string;
@@ -22,6 +23,7 @@ interface ListenStepProps {
 }
 
 export function ListenStep({
+  minutes,
   languageCode,
   chineseScript,
   titleVi,
@@ -78,9 +80,8 @@ export function ListenStep({
     setTtsErrorVi(null);
     if (!speechAvailable || lines.length === 0) {
       setTtsErrorVi(
-        "Trình duyệt hiện chưa hỗ trợ phát âm tự động. Bạn có thể đọc trực tiếp transcript kèm phiên âm bên dưới để tiếp tục."
+        "Trình duyệt hiện chưa hỗ trợ phát âm tự động. Bạn có thể đọc trực tiếp câu mẫu kèm phiên âm bên dưới để tiếp tục."
       );
-      setConfirmedManual(true);
       return;
     }
 
@@ -100,33 +101,32 @@ export function ListenStep({
       playbackRate,
       () => {
         setIsPlayingAll(false);
-        setPlayedIds(new Set(lines.map((l) => l.id)));
       },
       {
         variant: !isGerman && chineseScript === "traditional" ? "taiwan" : "standard",
+        onEnd: () => setPlayedIds(new Set(lines.map(l => l.id))),
+        onError: () => setTtsErrorVi("Không phát được âm thanh. Bạn có thể đọc câu mẫu rồi xác nhận bên dưới."),
       }
     );
     if (!started) {
       setIsPlayingAll(false);
       setTtsErrorVi(
-        "Chưa thể phát âm thanh lúc này. Bạn có thể bấm thử lại hoặc đọc transcript trực tiếp để không gián đoạn phiên học."
+        "Chưa thể phát âm thanh lúc này. Bạn có thể bấm thử lại hoặc đọc câu mẫu trực tiếp để không gián đoạn phiên học."
       );
-      setConfirmedManual(true);
       return;
     }
-    setPlayedIds(new Set(lines.map((l) => l.id)));
   };
 
   const canProceed =
-    lines.length === 0 || !speechAvailable || playedIds.size > 0 || confirmedManual;
+    lines.length === 0 || playedIds.size > 0 || confirmedManual;
 
   return (
     <GuidedStepShell
       stepNumber={2}
       stepTitleVi={titleVi}
-      stepSubtitleVi="Nghe ít nhất một lượt từng câu hoặc cả đoạn, nhẩm theo nhịp đọc tự nhiên."
-      estimatedMinutes={4}
-      primaryLabel="Đã nghe xong, sang bước Hiểu"
+      stepSubtitleVi="Nghe ít nhất một câu rồi thử nói theo. Nếu không nghe được, bạn có thể tự đọc."
+      estimatedMinutes={minutes}
+      primaryLabel={confirmedManual ? "Đã đọc, sang bước Hiểu" : "Đã nghe xong, sang bước Hiểu"}
       primaryDisabled={!canProceed}
       isSaving={isSaving}
       onPrimary={onComplete}
@@ -243,7 +243,6 @@ export function ListenStep({
               return (
                 <div
                   key={line.id}
-                  onClick={() => markPlayed(line.id)}
                   className={`rounded-xl border p-3.5 transition-all flex items-start justify-between gap-3 ${
                     isPlayed
                       ? "border-emerald-200 bg-emerald-50/40"
@@ -295,6 +294,7 @@ export function ListenStep({
                     {isPlayed && <CheckCircle2 className="h-4 w-4 text-emerald-600" />}
                     <AudioPronounceButton
                       text={displayText}
+                      onPlayed={() => markPlayed(line.id)}
                       language={languageCode}
                       variant={!isGerman && chineseScript === "traditional" ? "taiwan" : "standard"}
                       showSlowToggle={true}
@@ -307,7 +307,7 @@ export function ListenStep({
           </div>
         )}
 
-        {speechAvailable && lines.length > 0 && playedIds.size === 0 && (
+        {lines.length > 0 && playedIds.size === 0 && (
           <label className="flex items-center gap-2 text-xs text-slate-600 pt-1 cursor-pointer">
             <input
               type="checkbox"

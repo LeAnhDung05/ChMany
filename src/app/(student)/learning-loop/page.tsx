@@ -1,5 +1,6 @@
 "use client";
 
+import { stepMinutes } from "@/lib/learning-loop/duration";
 import { Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
 import type { LanguageCode } from "@/types";
@@ -41,7 +42,7 @@ function LearningLoopContent() {
     savingStep,
     persistenceStatus,
     completionSummary,
-    setPracticeStats,
+    setPracticeAnswers,
     initializeSession,
     goToStep,
     persistStepTransition,
@@ -64,10 +65,10 @@ function LearningLoopContent() {
           <CardContent className="p-10 flex flex-col items-center justify-center gap-3 text-center">
             <Loader2 className="h-7 w-7 animate-spin text-primary" />
             <p className="text-sm font-semibold text-slate-800">
-              Đang chuẩn bị phiên học 5-Step Learning Loop...
+              Đang chuẩn bị bài hôm nay…
             </p>
             <p className="text-xs text-slate-500">
-              Hệ thống đang đồng bộ tiến độ, lịch ngôn ngữ hôm nay và thẻ SRS đến hạn.
+              Đang tìm bài học dở và những từ cần ôn.
             </p>
           </CardContent>
         </Card>
@@ -136,9 +137,7 @@ function LearningLoopContent() {
         locked={true}
         lockedReasonVi={
           todayPlan?.lockedLanguageReasonVi ??
-          `Phiên 20 phút hôm nay đã cố định với ${
-            session.languageCode === "de" ? "Tiếng Đức" : "Tiếng Trung"
-          } (mỗi ngày 1 phiên Guided chung 20 phút).`
+          "Phiên hôm nay đã bắt đầu. Bạn vẫn có thể tự học thêm ngôn ngữ khác."
         }
         onSelectLanguage={handleSwitchLanguage}
         disabled={savingStep}
@@ -155,6 +154,7 @@ function LearningLoopContent() {
       />
 
       <FiveStepProgress
+        targetMinutes={session.targetMinutes}
         steps={session.steps}
         activeStep={activeStep}
         onSelectStep={goToStep}
@@ -179,6 +179,8 @@ function LearningLoopContent() {
         <>
           {activeStep === "learn" && (
             <LearnStep
+              contentRef={session.contentRef}
+              minutes={stepMinutes(session.targetMinutes).learn}
               languageCode={session.languageCode}
               chineseScript={chineseScript}
               titleVi={payload.learn.titleVi}
@@ -191,6 +193,7 @@ function LearningLoopContent() {
 
           {activeStep === "listen" && (
             <ListenStep
+              minutes={stepMinutes(session.targetMinutes).listen}
               languageCode={session.languageCode}
               chineseScript={chineseScript}
               titleVi={payload.listen.titleVi}
@@ -204,6 +207,7 @@ function LearningLoopContent() {
 
           {activeStep === "understand" && (
             <UnderstandStep
+              minutes={stepMinutes(session.targetMinutes).understand}
               content={payload.understand}
               isSaving={savingStep}
               onComplete={() => void persistStepTransition("understand", "completed")}
@@ -214,6 +218,7 @@ function LearningLoopContent() {
 
           {activeStep === "practice" && (
             <PracticeStep
+              minutes={stepMinutes(session.targetMinutes).practice}
               titleVi={payload.practice.titleVi}
               questions={payload.practice.questions}
               languageCode={session.languageCode}
@@ -221,7 +226,7 @@ function LearningLoopContent() {
               learnItems={payload.learn.items}
               listenLines={payload.listen.lines}
               isSaving={savingStep}
-              onScoreChange={setPracticeStats}
+              onAnswers={setPracticeAnswers}
               onComplete={() => void persistStepTransition("practice", "completed")}
               onBack={() => goToStep("understand")}
               onSkip={() => void persistStepTransition("practice", "skipped")}
@@ -230,10 +235,12 @@ function LearningLoopContent() {
 
           {activeStep === "recall" && (
             <RecallStep
+              minutes={stepMinutes(session.targetMinutes).recall}
               languageCode={session.languageCode}
               chineseScript={chineseScript}
               titleVi={payload.recall.titleVi}
               srsQueue={srsQueue}
+              previouslyReviewed={todayPlan?.sessionReviewedIds?.length}
               fallbackCards={payload.recall.fallbackCards}
               isSaving={savingStep}
               onRateSrs={recordSrsCard}

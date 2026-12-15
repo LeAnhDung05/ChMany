@@ -56,7 +56,7 @@ export default function OnboardingPage() {
 
   // Strictly independent per-language goals, declared levels, placement answers, skip flags, and manual overrides
   const [goals, setGoals] = useState<Record<LanguageCode, string>>({
-    de: "ausbildung",
+    de: "communication_de",
     zh: "communication_zh",
   });
   const [declaredLevels, setDeclaredLevels] = useState<Record<LanguageCode, string>>({

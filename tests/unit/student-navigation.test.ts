@@ -6,14 +6,10 @@ import {
   STUDENT_NAV_GROUPS,
 } from "@/components/layout/StudentSidebarNav";
 
-describe("ChMany 2.0 five-group student navigation", () => {
-  it("organizes student navigation into the 5 PRD groups synchronized with siteConfig", () => {
+describe("ChMany 2.0 four-group student navigation", () => {
+  it("organizes student navigation into the 4 shared groups synchronized with siteConfig", () => {
     expect(STUDENT_NAV_GROUPS.map((g) => g.title)).toEqual([
-      "HÔM NAY",
-      "LỘ TRÌNH",
-      "LUYỆN TẬP",
-      "ĐÁNH GIÁ",
-      "TÀI KHOẢN",
+      "Hôm nay", "Lộ trình", "Luyện tập", "Cá nhân",
     ]);
 
     const groupedRoutes = STUDENT_NAV_GROUPS.flatMap((group) => [...group.hrefs]);

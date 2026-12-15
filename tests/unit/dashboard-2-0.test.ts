@@ -530,7 +530,7 @@ describe("ChMany Dashboard 2.0 domain selectors & integrity", () => {
       }
     });
 
-    it("enforces Decision 2: Dashboard puts Progress Overview first (without Welcome banner) and relocates secondary widgets", () => {
+    it("places the daily lesson before progress and relocates secondary widgets", () => {
       const dashboardSrc = fs.readFileSync(
         path.resolve(process.cwd(), "src/app/(student)/dashboard/page.tsx"),
         "utf8"
@@ -540,8 +540,8 @@ describe("ChMany Dashboard 2.0 domain selectors & integrity", () => {
       expect(dashboardSrc).toContain("TodaysLearningMission");
       expect(dashboardSrc).toContain("ContinueLearningCard");
       expect(dashboardSrc).toContain("ReviewCenterCard");
-      expect(dashboardSrc.indexOf("dashboard-zone-progress")).toBeLessThan(
-        dashboardSrc.indexOf("dashboard-zone-mission")
+      expect(dashboardSrc.indexOf("dashboard-zone-mission")).toBeLessThan(
+        dashboardSrc.indexOf("dashboard-zone-progress")
       );
 
       // Relocated widgets and collapsible accordion must NOT remain on Dashboard

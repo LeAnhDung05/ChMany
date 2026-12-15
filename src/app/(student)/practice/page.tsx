@@ -86,14 +86,11 @@ function PracticeCenterContent() {
         ariaLabel="Điều hướng nhanh Trung tâm Luyện kỹ năng"
         activeLanguage={vm.activeLanguage}
         items={[
-          { label: "Luyện tổng hợp", href: "/practice" },
-          { label: "Luyện Nghe", href: "/listening" },
-          { label: "Luyện Nói", href: "/speaking" },
-          { label: "Luyện Đọc", href: "/reading" },
-          { label: "Luyện Viết", href: "/writing" },
-          { label: "Truyện song ngữ", href: "/stories" },
-          { label: "Shadowing", href: "/shadowing" },
-          { label: "Phản xạ 60s", href: "/speed-quiz" },
+          { label: "Bài tập", href: "/practice" },
+          { label: "Từ vựng", href: "/vocabulary" },
+          { label: "Hội thoại", href: "/roleplay" },
+          { label: "Thi thử", href: "/exams" },
+          { label: "Trò chơi", href: "/gamezone" },
         ]}
       />
 
@@ -104,8 +101,17 @@ function PracticeCenterContent() {
         isAuthenticated={Boolean(vm.user)}
       />
 
-      {vm.phase === "setup" && (
-        <QuickLearningModeBar activeLanguage={vm.activeLanguage} dueSrsWords={0} />
+      {vm.phase === "setup" && activeView === "hub" && (
+        <details className="rounded-xl border bg-card p-3">
+          <summary className="cursor-pointer font-semibold text-primary">Luyện thêm theo kỹ năng</summary>
+          <QuickLearningModeBar activeLanguage={vm.activeLanguage} dueSrsWords={0} />
+          <WorkspaceHubTabs ariaLabel="Bài luyện theo kỹ năng" activeLanguage={vm.activeLanguage} items={[
+            { label: "Nghe", href: "/listening" }, { label: "Nói", href: "/speaking" },
+            { label: "Đọc", href: "/reading" }, { label: "Viết", href: "/writing" },
+            { label: "Truyện", href: "/stories" }, { label: "Nói theo", href: "/shadowing" },
+            { label: "Phản xạ 60 giây", href: "/speed-quiz" },
+          ]} />
+        </details>
       )}
 
       {vm.phase === "setup" && (

@@ -1,5 +1,8 @@
 "use client";
 
+import type { GuidedPracticeAnswers } from "@/lib/learning-loop/types";
+import { studyChoices } from "@/lib/learning/choices";
+
 import { useState, useEffect, useMemo } from "react";
 import type { LanguageCode } from "@/types";
 import type {
@@ -15,6 +18,7 @@ import { Badge } from "@/components/ui/badge";
 import { Check, X, Zap } from "lucide-react";
 
 interface PracticeStepProps {
+  minutes: number;
   titleVi: string;
   questions: GuidedPracticeQuestion[];
   languageCode?: LanguageCode;
@@ -22,13 +26,14 @@ interface PracticeStepProps {
   learnItems?: GuidedLearnItem[];
   listenLines?: GuidedListenLine[];
   isSaving: boolean;
-  onScoreChange: (stats: { correct: number; total: number }) => void;
+  onAnswers: (answers: GuidedPracticeAnswers) => void;
   onComplete: () => void;
   onBack: () => void;
   onSkip: () => void;
 }
 
 export function PracticeStep({
+  minutes,
   titleVi,
   questions,
   languageCode = "de",
@@ -36,12 +41,13 @@ export function PracticeStep({
   learnItems = [],
   listenLines = [],
   isSaving,
-  onScoreChange,
+  onAnswers,
   onComplete,
   onBack,
   onSkip,
 }: PracticeStepProps) {
   const { recordMistake } = useMistakeNotebookStore();
+  const [firstAnswers, setFirstAnswers] = useState<Record<string, string>>({});
   const [answers, setAnswers] = useState<Record<string, string>>({});
 
   const activeDrills = useMemo(
@@ -55,8 +61,8 @@ export function PracticeStep({
   ).length;
 
   useEffect(() => {
-    onScoreChange({ correct: correctCount, total: questions.length });
-  }, [correctCount, questions.length, onScoreChange]);
+    onAnswers({ answers, firstAnswers });
+  }, [answers, firstAnswers, onAnswers]);
 
   const allAnswered = questions.length === 0 || answeredCount === questions.length;
 
@@ -65,30 +71,30 @@ export function PracticeStep({
       stepNumber={4}
       stepTitleVi={titleVi}
       stepSubtitleVi="Trả lời ngay từng câu và đọc giải thích ngắn để khắc sâu kiến thức vừa học."
-      estimatedMinutes={5}
+      estimatedMinutes={minutes}
       primaryLabel={
         questions.length > 0
-          ? `Xong Luyện (${correctCount}/${questions.length} đúng) → Nhớ lại`
+          ? allAnswered && correctCount < questions.length ? "Thử lại các câu chưa đúng" : `Xong Luyện (${correctCount}/${questions.length} đúng) → Nhớ lại`
           : "Sang bước Nhớ lại"
       }
-      primaryDisabled={!allAnswered}
+      primaryDisabled={!allAnswered || correctCount < questions.length}
       isSaving={isSaving}
       onPrimary={onComplete}
       onBack={onBack}
       onSkip={onSkip}
     >
       {activeDrills.length > 0 && (
-        <div className="mb-5 space-y-2.5">
-          <div className="flex items-center gap-1.5 text-xs font-extrabold text-primary">
+        <details className="mb-5 space-y-2.5">
+          <summary className="cursor-pointer text-sm font-semibold text-primary">
             <Zap className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Thực chiến nhanh: Ghép câu · Nghe mù · Phản xạ 8 giây</span>
-          </div>
+            <span>Luyện thêm nghe và ghép câu</span>
+          </summary>
           <ActiveDrillDeck
             drills={activeDrills}
             source="learning_loop"
             chineseScript={chineseScript}
           />
-        </div>
+        </details>
       )}
 
       {questions.length === 0 ? (
@@ -136,7 +142,7 @@ export function PracticeStep({
                 </p>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  {q.options.map((opt) => {
+                  {studyChoices(q.id, q.options).map((opt) => {
                     const isSelected = chosen === opt;
                     const isCorrectOpt = opt === q.correctAnswer;
                     let style =
@@ -157,9 +163,10 @@ export function PracticeStep({
                       <button
                         key={opt}
                         type="button"
-                        disabled={isAnswered}
+                        disabled={isCorrectChoice}
                         onClick={() => {
-                          if (answers[q.id]) return;
+                          if (answers[q.id] === opt) return;
+                          setFirstAnswers(prev => q.id in prev ? prev : { ...prev, [q.id]: opt });
                           setAnswers((prev) => ({ ...prev, [q.id]: opt }));
                           if (opt !== q.correctAnswer) {
                             recordMistake({

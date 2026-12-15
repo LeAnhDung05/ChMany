@@ -45,8 +45,8 @@ export function SessionSummary({
         </div>
         <CardTitle className="text-2xl font-extrabold text-slate-900">
           {summary.isFullCompletion
-            ? "Hoàn Thành Trọn Vẹn 5/5 Bước!"
-            : "Đã Hoàn Thành Phiên Học Hôm Nay!"}
+            ? "Bạn đã hoàn thành cả 5 bước!"
+            : "Đã kết thúc phiên học hôm nay"}
         </CardTitle>
         <p className="text-xs text-slate-600">{titleVi}</p>
       </CardHeader>
@@ -66,19 +66,19 @@ export function SessionSummary({
           </div>
 
           <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-3.5">
-            <div className="text-[11px] text-slate-500 font-medium">Từ đã gặp / SRS</div>
+            <div className="text-[11px] text-slate-500 font-medium">Mục trong bài / Thẻ ôn</div>
             <div className="text-xl font-extrabold text-primary mt-1">
-              {learnItemCount} / {summary.srsReviewedCount}
+              {learnItemCount} / {summary.srsReviewedCount ?? "—"}
             </div>
-            <div className="text-[10px] text-slate-500 mt-0.5">từ mới · thẻ ôn</div>
+            <div className="text-[10px] text-slate-500 mt-0.5">gạch ngang khi chưa có số liệu</div>
           </div>
 
           <div className="rounded-xl border border-slate-200 bg-slate-50/60 p-3.5">
-            <div className="text-[11px] text-slate-500 font-medium">Kết quả Luyện</div>
+            <div className="text-[11px] text-slate-500 font-medium">Đúng ngay lần đầu</div>
             <div className="text-xl font-extrabold text-slate-900 mt-1">
-              {summary.practiceTotal > 0
+              {summary.practiceCorrect !== null && summary.practiceTotal > 0
                 ? `${summary.practiceCorrect}/${summary.practiceTotal}`
-                : "Đạt"}
+                : "Chưa có kết quả"}
             </div>
             <div className="text-[10px] text-slate-500 mt-0.5">câu trả lời đúng</div>
           </div>
