@@ -1,0 +1,647 @@
+{
+  "units": [
+    {
+      "id": "unit_zh_hsk1_open_1",
+      "courseId": "course_zh_hsk1_basics",
+      "titleVi": "Bài 3: Đời Sống Đại Học, Siêu Thị & Hỏi Chỗ (大学生活、超市与方位)",
+      "orderIndex": 3
+    },
+    {
+      "id": "unit_zh_hsk2_open_1",
+      "courseId": "course_zh_hsk2_elementary",
+      "titleVi": "Bài 5: Giao Thông Đô Thị, Mua Sắm & Bổ Ngữ Xu Hướng (城市出行、逛商场与趋向补语)",
+      "orderIndex": 3
+    }
+  ],
+  "lessons": [
+    {
+      "id": "lesson_zh_hsk1_open_campus_life",
+      "unitId": "unit_zh_hsk1_open_1",
+      "languageCode": "zh",
+      "frameworkId": "hsk_legacy",
+      "levelCode": "HSK 1",
+      "titleVi": "Bài 1 (HSK 1): Một ngày của sinh viên đại học — Lên lớp, đọc sách & đặt câu hỏi (大学生活)",
+      "topicSlug": "zh-hsk1-campus-life-daily",
+      "estimatedMinutes": 22,
+      "orderIndex": 1,
+      "isPublished": true,
+      "skillTags": ["vocabulary", "grammar", "listening", "speaking"],
+      "reviewSummaryVi": "Mô tả trọn vẹn một ngày đi học đại học bằng tiếng Trung (起床, 上学, 上课, 读书, 书店, 睡觉), nắm vững trật tự Thời gian – Địa điểm – Hành động, phó từ 都 và cách hỏi lịch sự với 请问...吗？.",
+      "learningObjectivesVi": [
+        "Vận dụng 8 từ cốt lõi HSK 1 chủ đề học tập & sinh hoạt (大学, 大学生, 起床, 上课, 读书, 书店, 问题, 请问).",
+        "Sắp xếp đúng trật tự câu tiếng Trung: Chủ ngữ + Thời gian + 在 Địa điểm + Động từ + Tân ngữ.",
+        "Dùng chính xác phó từ 都 (đều) đứng trước động từ và đặt câu hỏi lịch sự bằng 请问...吗？."
+      ],
+      "blocks": [
+        {
+          "id": "b_zh_hsk1_open_1_intro",
+          "lessonId": "lesson_zh_hsk1_open_campus_life",
+          "blockType": "rich_text",
+          "orderIndex": 1,
+          "content": {
+            "title": "Giao tiếp trong khuôn viên đại học & trật tự câu vàng của tiếng Trung",
+            "body": "Một lỗi rất hay gặp của người Việt khi mới học tiếng Trung là dịch từng chữ theo trật tự tiếng Việt ('Tôi đọc sách ở hiệu sách vào buổi chiều'). Trong tiếng Trung, THỜI GIAN và ĐỊA ĐIỂM luôn đứng TRƯỚC ĐỘNG TỪ ('我下午在书店看书'). Bài học này kết hợp các từ vựng HSK 1 thiết yếu nhất để bạn tự tin kể lịch học hằng ngày và giao tiếp lịch sự trong trường đại học."
+          }
+        },
+        {
+          "id": "b_zh_hsk1_open_1_vocab",
+          "lessonId": "lesson_zh_hsk1_open_campus_life",
+          "blockType": "vocabulary_spotlight",
+          "orderIndex": 2,
+          "content": {
+            "title": "Từ vựng trọng tâm HSK 1: Đại học & Học tập",
+            "words": [
+              { "word": "大学", "simplified": "大学", "traditional": "大學", "pronunciation": "dàxué", "translation": "trường đại học", "example": "我哥哥在北京上大学，他很喜欢他的学校。" },
+              { "word": "大学生", "simplified": "大学生", "traditional": "大學生", "pronunciation": "dàxuéshēng", "translation": "sinh viên đại học", "example": "我们都是大学一年级的大学生。" },
+              { "word": "起床", "simplified": "起床", "traditional": "起床", "pronunciation": "qǐchuáng", "translation": "thức dậy, ra khỏi giường", "example": "我每天早上七点起床，八点去上课。" },
+              { "word": "上课", "simplified": "上课", "traditional": "上課", "pronunciation": "shàngkè", "translation": "lên lớp, vào học", "example": "上午九点我们一起去教室上课。" },
+              { "word": "读书", "simplified": "读书", "traditional": "讀書", "pronunciation": "dúshū", "translation": "đọc sách; đi học", "example": "她很喜欢晚上在房间里安静地读书。" },
+              { "word": "书店", "simplified": "书店", "traditional": "書店", "pronunciation": "shūdiàn", "translation": "hiệu sách", "example": "学校旁边有一家很大的书店。" },
+              { "word": "问题", "simplified": "问题", "traditional": "問題", "pronunciation": "wèntí", "translation": "câu hỏi, vấn đề", "example": "请问，我可以问您一个汉语问题吗？" },
+              { "word": "都", "simplified": "都", "traditional": "都", "pronunciation": "dōu", "translation": "đều, tất cả (đứng trước động từ)", "example": "爸爸、妈妈和弟弟都喜欢喝茶。" }
+            ]
+          }
+        },
+        {
+          "id": "b_zh_hsk1_open_1_gram",
+          "lessonId": "lesson_zh_hsk1_open_campus_life",
+          "blockType": "grammar_breakdown",
+          "orderIndex": 3,
+          "content": {
+            "title": "Công thức vàng: Trật tự Thời gian – Địa điểm & Vị trí của phó từ 都",
+            "explanation": "Khác với tiếng Việt, trạng ngữ thời gian và cụm giới từ '在 + Địa điểm' trong tiếng Trung luôn đứng TRƯỚC động từ chính. Tương tự, phó từ '都' (đều) luôn đứng SAU chủ ngữ số nhiều và TRƯỚC động từ/tính từ.",
+            "table": [
+              { "structure": "Chủ ngữ + Thời gian + 在 Địa điểm + Động từ", "example": "我晚上在大学读书。(Wǒ wǎnshang zài dàxué dúshū.)", "note": "Tối tôi đọc sách ở trường đại học (KHÔNG nói 我读书在大学)." },
+              { "structure": "Chủ ngữ số nhiều + 都 + Động từ / Tính từ", "example": "我们都是大学生。(Wǒmen dōu shì dàxuéshēng.)", "note": "都 không đứng trước chủ ngữ (sai: 都我们是...)." },
+              { "structure": "请问，... 吗？", "example": "请问，这儿有书店吗？(Qǐngwèn, zhèr yǒu shūdiàn ma?)", "note": "Mở đầu bằng 请问 (xin hỏi) + trợ từ cuối câu 吗 để hỏi lịch sự." }
+            ]
+          }
+        },
+        {
+          "id": "b_zh_hsk1_open_1_dlg",
+          "lessonId": "lesson_zh_hsk1_open_campus_life",
+          "blockType": "dialogue",
+          "orderIndex": 4,
+          "content": {
+            "title": "Hội thoại: Làm quen trước giờ lên lớp ở cổng trường đại học",
+            "lines": [
+              { "speaker": "阿兰", "text": "你好！请问，你也是这所大学的大学生吗？", "translationVi": "Chào bạn! Xin hỏi, bạn cũng là sinh viên của trường đại học này phải không?" },
+              { "speaker": "大卫", "text": "你好！是的，我今年刚开始在这儿读书。你几点上课？", "translationVi": "Chào bạn! Đúng vậy, năm nay tôi mới bắt đầu học ở đây. Mấy giờ bạn lên lớp?" },
+              { "speaker": "阿兰", "text": "我早上八点半上课，所以我每天七点就起床了。", "translationVi": "Sáng 8 giờ rưỡi tôi lên lớp, nên mỗi ngày 7 giờ tôi đã thức dậy rồi." },
+              { "speaker": "大卫", "text": "真早！请问，学校附近有书店吗？我想买一本汉语词典。", "translationVi": "Sớm thật! Xin hỏi, gần trường có hiệu sách không? Tôi muốn mua một quyển từ điển tiếng Hán." },
+              { "speaker": "阿兰", "text": "有啊！学校外边就有一家书店，很多大学生都在那儿买书。", "translationVi": "Có chứ! Ngay bên ngoài trường có một hiệu sách, rất nhiều sinh viên đều mua sách ở đó." },
+              { "speaker": "大卫", "text": "太好了！我还有几个学习问题，下课以后我们可以一起去书店和喝茶吗？", "translationVi": "Tuyệt quá! Tôi còn vài câu hỏi về việc học, sau giờ học chúng ta có thể cùng đi hiệu sách và uống trà không?" }
+            ]
+          }
+        },
+        {
+          "id": "b_zh_hsk1_open_1_read",
+          "lessonId": "lesson_zh_hsk1_open_campus_life",
+          "blockType": "rich_text",
+          "orderIndex": 5,
+          "content": {
+            "title": "Bài đọc hiểu ngắn (阅读): Một ngày bận rộn nhưng vui vẻ của Tiểu Minh",
+            "body": "小明是一名大学生，他和弟弟都在北京上学。每天早上七点，小明起床吃饭，八点去教室上课。老师说话很清楚，大家听见了都很高兴。如果有不懂的问题，小明会举手请问老师。下午下课以后，他喜欢在书店读书，或者用手机给爸爸妈妈打电话。晚上十一点，他按时睡觉。"
+          }
+        },
+        {
+          "id": "b_zh_hsk1_open_1_tip",
+          "lessonId": "lesson_zh_hsk1_open_campus_life",
+          "blockType": "tip",
+          "orderIndex": 6,
+          "content": {
+            "title": "Mẹo phân biệt nhanh '读书 (dúshū)' và '看书 (kànshū)'",
+            "text": "'看书' là đọc sách bằng mắt một cách thoải mái (đọc tiểu thuyết, đọc báo, đọc ở quán cà phê). Còn '读书' vừa có nghĩa là 'đọc thành tiếng / học bài' vừa mang nghĩa 'đi học, theo học ở trường' (ví dụ: 在中国读书 = du học/học tập tại Trung Quốc)."
+          }
+        },
+        {
+          "id": "b_zh_hsk1_open_1_ex1",
+          "lessonId": "lesson_zh_hsk1_open_campus_life",
+          "blockType": "exercise_embed",
+          "orderIndex": 7,
+          "content": {
+            "title": "Bài tập kiểm tra 1: Trật tự Địa điểm – Hành động trong tiếng Trung",
+            "prompt": "Chọn câu viết ĐÚNG cho nghĩa 'Chiều nay tôi đọc sách ở hiệu sách':",
+            "questionType": "single_choice",
+            "options": [
+              "我今天下午在书店读书。",
+              "我读书在书店今天下午。",
+              "今天下午我读书在书店。",
+              "在书店我今天下午都读书。"
+            ],
+            "correctAnswer": "我今天下午在书店读书。",
+            "explanationVi": "Tiếng Trung tuân theo trật tự Chủ ngữ (我) + Thời gian (今天下午) + 在 Địa điểm (在书店) + Động từ (读书)."
+          }
+        },
+        {
+          "id": "b_zh_hsk1_open_1_ex2",
+          "lessonId": "lesson_zh_hsk1_open_campus_life",
+          "blockType": "exercise_embed",
+          "orderIndex": 8,
+          "content": {
+            "title": "Bài tập kiểm tra 2: Vị trí đúng của phó từ '都'",
+            "prompt": "Chọn câu đúng cho nghĩa 'Cả bố và mẹ đều không đi làm hôm nay':",
+            "questionType": "single_choice",
+            "options": [
+              "爸爸和妈妈今天都不去上班。",
+              "都爸爸和妈妈今天不去上班。",
+              "爸爸和妈妈今天不去都上班。",
+              "爸爸都和妈妈今天不去上班。"
+            ],
+            "correctAnswer": "爸爸和妈妈今天都不去上班。",
+            "explanationVi": "Phó từ '都' luôn đứng sau toàn bộ chủ ngữ số nhiều và đứng trước cụm động từ phủ định ('都不去' = đều không đi)."
+          }
+        },
+        {
+          "id": "b_zh_hsk1_open_1_ex3",
+          "lessonId": "lesson_zh_hsk1_open_campus_life",
+          "blockType": "exercise_embed",
+          "orderIndex": 9,
+          "content": {
+            "title": "Bài tập kiểm tra 3: Đọc hiểu bài khóa Tiểu Minh",
+            "prompt": "Theo bài đọc (阅读), Tiểu Minh làm gì khi gặp câu hỏi không hiểu trên lớp?",
+            "questionType": "single_choice",
+            "options": [
+              "Giơ tay hỏi thầy cô giáo",
+              "Gọi điện thoại cho bố mẹ ngay trên lớp",
+              "Đi ra hiệu sách bên ngoài trường",
+              "Đợi đến 11 giờ tối mới xem lại"
+            ],
+            "correctAnswer": "Giơ tay hỏi thầy cô giáo",
+            "explanationVi": "Bài đọc viết rõ: '如果有不懂的问题，小明会举手请问老师' (Nếu có câu hỏi không hiểu, Tiểu Minh sẽ giơ tay xin hỏi thầy cô)."
+          }
+        }
+      ]
+    },
+    {
+      "id": "lesson_zh_hsk1_open_supermarket_city",
+      "unitId": "unit_zh_hsk1_open_1",
+      "languageCode": "zh",
+      "frameworkId": "hsk_legacy",
+      "levelCode": "HSK 1",
+      "titleVi": "Bài 2 (HSK 1): Đi siêu thị, Bắt taxi & Phân biệt 一点儿 với 有点儿 (去超市与出租车)",
+      "topicSlug": "zh-hsk1-supermarket-taxi-yidianr",
+      "estimatedMinutes": 22,
+      "orderIndex": 2,
+      "isPublished": true,
+      "skillTags": ["vocabulary", "grammar", "listening", "speaking"],
+      "reviewSummaryVi": "Tự tin mua sắm tại siêu thị, gọi taxi, nấu bữa tối với bộ từ HSK 1 (超市, 出租车, 饭店, 苹果, 面条儿, 贵, 做饭, 不要) và nắm chắc cách dùng 一点儿 vs 有点儿 không bao giờ nhầm.",
+      "learningObjectivesVi": [
+        "Gọi taxi, mua hoa quả và hỏi giá tiền trong siêu thị hoặc quán ăn bằng các từ mới HSK 1.",
+        "Phân biệt chính xác vị trí và sắc thái của 一点儿 (một chút) với 有点儿 (hơi — thường mang ý chê nhẹ/phàn nàn).",
+        "Dùng mẫu câu khuyên nhủ lịch sự 请不要... (xin đừng...) và phản hồi tự nhiên bằng 没关系 / 没事."
+      ],
+      "blocks": [
+        {
+          "id": "b_zh_hsk1_open_2_intro",
+          "lessonId": "lesson_zh_hsk1_open_supermarket_city",
+          "blockType": "rich_text",
+          "orderIndex": 1,
+          "content": {
+            "title": "Đi chợ siêu thị, nấu bữa tối & bí kíp không nhầm '一点儿' với '有点儿'",
+            "body": "Khi sống hoặc du lịch tại Trung Quốc, bạn sẽ dùng cụm đi siêu thị (去超市), bắt taxi (坐出租车), hỏi 'ở đâu' (在哪里) và nhận xét 'hơi đắt một chút' (有点儿贵) mỗi ngày. Đặc biệt, cặp từ '一点儿' và '有点儿' nhìn gần giống hệt nhau nhưng đặt sai vị trí là câu mất tự nhiên ngay — bài học này sẽ giúp bạn làm chủ hoàn toàn cặp từ kinh điển này."
+          }
+        },
+        {
+          "id": "b_zh_hsk1_open_2_vocab",
+          "lessonId": "lesson_zh_hsk1_open_supermarket_city",
+          "blockType": "vocabulary_spotlight",
+          "orderIndex": 2,
+          "content": {
+            "title": "Từ vựng trọng tâm HSK 1: Siêu thị, Ẩm thực & Phản hồi",
+            "words": [
+              { "word": "超市", "simplified": "超市", "traditional": "超市", "pronunciation": "chāoshì", "translation": "siêu thị", "example": "下班以后我去超市买苹果和面条儿。" },
+              { "word": "出租车", "simplified": "出租车", "traditional": "出租車", "pronunciation": "chūzūchē", "translation": "xe taxi", "example": "外面下雨了，我们坐出租车回家吧。" },
+              { "word": "贵", "simplified": "贵", "traditional": "貴", "pronunciation": "guì", "translation": "đắt", "example": "这家饭店的菜很好吃，但是有点儿贵。" },
+              { "word": "做饭", "simplified": "做饭", "traditional": "做飯", "pronunciation": "zuò fàn", "translation": "nấu ăn, nấu cơm", "example": "妈妈今天很忙，我来给全家做晚饭。" },
+              { "word": "面条儿", "simplified": "面条儿", "traditional": "麵條兒", "pronunciation": "miàntiáor", "translation": "mì sợi", "example": "晚上我煮了一碗热热的鸡蛋面条儿。" },
+              { "word": "一点儿", "simplified": "一点儿", "traditional": "一點兒", "pronunciation": "yìdiǎnr", "translation": "một chút, một ít (sau động từ / tính từ)", "example": "我只会说一点儿汉语，请说慢一点儿。" },
+              { "word": "有点儿", "simplified": "有点儿", "traditional": "有點兒", "pronunciation": "yǒudiǎnr", "translation": "hơi, có chút (TRƯỚC tính từ, ý chưa hài lòng)", "example": "今天的天气有点儿热，我想喝冰水。" },
+              { "word": "不要", "simplified": "不要", "traditional": "不要", "pronunciation": "búyào", "translation": "đừng, không cần, không muốn", "example": "请不要客气，就像在自己家一样。" }
+            ]
+          }
+        },
+        {
+          "id": "b_zh_hsk1_open_2_gram",
+          "lessonId": "lesson_zh_hsk1_open_supermarket_city",
+          "blockType": "grammar_breakdown",
+          "orderIndex": 3,
+          "content": {
+            "title": "So sánh rành mạch 一点儿 (yìdiǎnr) vs 有点儿 (yǒudiǎnr) & Câu cầu khiến 不要",
+            "explanation": "Chỉ cần nhớ quy tắc vị trí đứng quanh tính từ/động từ là bạn sẽ dùng chuẩn 100%:",
+            "table": [
+              { "structure": "有点儿 + Tính từ", "example": "苹果有点儿贵。(Píngguǒ yǒudiǎnr guì.)", "note": "Đứng TRƯỚC tính từ -> 'hơi đắt' (người nói thấy hơi bất tiện/chưa vừa ý)." },
+              { "structure": "Động từ + 一点儿 + Danh từ", "example": "我想买一点儿水果。(Wǒ xiǎng mǎi yìdiǎnr shuǐguǒ.)", "note": "Đứng TRƯỚC danh từ -> 'mua một ít hoa quả'." },
+              { "structure": "Tính từ + 一点儿", "example": "可以便宜一点儿吗？(Kěyǐ piányi yìdiǎnr ma?)", "note": "Đứng SAU tính từ -> 'rẻ hơn một chút' (so sánh / đề nghị)." },
+              { "structure": "(请) 不要 + Động từ", "example": "不要买太多东西！(Búyào mǎi tài duō dōngxi!)", "note": "Diễn đạt 'đừng làm gì' (thêm 请 phía trước để lịch sự hơn)." }
+            ]
+          }
+        },
+        {
+          "id": "b_zh_hsk1_open_2_dlg",
+          "lessonId": "lesson_zh_hsk1_open_supermarket_city",
+          "blockType": "dialogue",
+          "orderIndex": 4,
+          "content": {
+            "title": "Hội thoại: Đi siêu thị mua đồ nấu bữa tối rồi bắt taxi về nhà",
+            "lines": [
+              { "speaker": "小芳", "text": "你今天晚上想在饭店吃饭，还是在家做饭？", "translationVi": "Tối nay cậu muốn ăn ở nhà hàng hay nấu cơm ở nhà?" },
+              { "speaker": "阿明", "text": "饭店有点儿贵，我们在家做晚饭吧！我想吃面条儿和水果。", "translationVi": "Nhà hàng hơi đắt một chút, chúng ta nấu bữa tối ở nhà nhé! Tớ muốn ăn mì sợi và hoa quả." },
+              { "speaker": "小芳", "text": "好主意！请问，这儿附近哪里有大超市？", "translationVi": "Ý hay đấy! Cho hỏi gần đây chỗ nào có siêu thị lớn?" },
+              { "speaker": "阿明", "text": "前边那个路口就有一家。我们去买一点儿苹果、青菜和鸡蛋。", "translationVi": "Ngay ngã tư phía trước có một cái. Chúng ta đi mua một ít táo, rau xanh và trứng gà nhé." },
+              { "speaker": "小芳", "text": "哎呀，东西有点儿重！我们不要走路了，坐出租车回去吧？", "translationVi": "Ối chà, đồ hơi nặng rồi! Chúng ta đừng đi bộ nữa, bắt taxi về nhé?" },
+              { "speaker": "阿明", "text": "没关系，我来拿重的袋子。现在坐出租车很快，十分钟就到家了！", "translationVi": "Không sao đâu, để tớ xách túi nặng cho. Giờ đi taxi nhanh lắm, 10 phút là về tới nhà rồi!" }
+            ]
+          }
+        },
+        {
+          "id": "b_zh_hsk1_open_2_read",
+          "lessonId": "lesson_zh_hsk1_open_supermarket_city",
+          "blockType": "rich_text",
+          "orderIndex": 5,
+          "content": {
+            "title": "Bài đọc hiểu ngắn (阅读): Cuối tuần tự nấu ăn tiết kiệm hơn",
+            "body": "星期天下午，我和朋友一起去家旁边的超市买东西。那里的苹果非常新鲜，但是有的水果有点儿贵，所以我们只买了一点儿。回家以后，我负责做晚饭，朋友帮我洗菜。半个小时后，两碗热乎乎的牛肉面条儿就做好了。虽然花了一点儿时间，但是又好吃又省钱，大家都吃得很开心。"
+          }
+        },
+        {
+          "id": "b_zh_hsk1_open_2_tip",
+          "lessonId": "lesson_zh_hsk1_open_supermarket_city",
+          "blockType": "tip",
+          "orderIndex": 6,
+          "content": {
+            "title": "Mẹo phát âm biến điệu thanh của '不' trong '不要' và '不贵'",
+            "text": "Chữ '不' vốn mang thanh 4 (bù), nhưng khi đứng TRƯỚC một âm tiết mang thanh 4 khác (như 要 yào, 贵 guì, 去 qù), '不' biến thành thanh 2 (bú): 不要 đọc là 'búyào', 不贵 đọc là 'búguì'! Nhớ quy tắc này giọng tiếng Trung của bạn sẽ tự nhiên lên trông thấy."
+          }
+        },
+        {
+          "id": "b_zh_hsk1_open_2_ex1",
+          "lessonId": "lesson_zh_hsk1_open_supermarket_city",
+          "blockType": "exercise_embed",
+          "orderIndex": 7,
+          "content": {
+            "title": "Bài tập kiểm tra 1: Chọn đúng '有点儿' hay '一点儿'",
+            "prompt": "Hoàn thành câu: '今天的咖啡 ___ 热，等一会儿再喝吧。' (Cà phê hôm nay hơi nóng)",
+            "questionType": "single_choice",
+            "options": ["有点儿", "一点儿", "不要", "没关系"],
+            "correctAnswer": "有点儿",
+            "explanationVi": "Cần đứng TRƯỚC tính từ '热' (nóng) để biểu thị sắc thái 'hơi nóng quá so với mong muốn' -> bắt buộc dùng '有点儿'."
+          }
+        },
+        {
+          "id": "b_zh_hsk1_open_2_ex2",
+          "lessonId": "lesson_zh_hsk1_open_supermarket_city",
+          "blockType": "exercise_embed",
+          "orderIndex": 8,
+          "content": {
+            "title": "Bài tập kiểm tra 2: Dùng '一点儿' sau tính từ",
+            "prompt": "Bạn muốn nhờ tài xế taxi lái chậm hơn một chút. Chọn câu đúng:",
+            "questionType": "single_choice",
+            "options": [
+              "师傅，请开慢一点儿。",
+              "师傅，请开有点儿慢。",
+              "师傅，请一点儿开慢。",
+              "师傅，请不要开一点儿。"
+            ],
+            "correctAnswer": "师傅，请开慢一点儿。",
+            "explanationVi": "Để đề nghị 'chậm hơn một chút', dùng công thức 'Tính từ + 一点儿' -> '慢一点儿'."
+          }
+        },
+        {
+          "id": "b_zh_hsk1_open_2_ex3",
+          "lessonId": "lesson_zh_hsk1_open_supermarket_city",
+          "blockType": "exercise_embed",
+          "orderIndex": 9,
+          "content": {
+            "title": "Bài tập kiểm tra 3: Phản hồi lịch sự bằng '没关系'",
+            "prompt": "Bạn lỡ đến trễ 5 phút và nói '对不起，我来晚了一点儿'. Người bạn trả lời tự nhiên nhất thế nào?",
+            "questionType": "single_choice",
+            "options": [
+              "没关系，我也刚到。",
+              "不客气，有点儿贵。",
+              "不要紧，请不要来。",
+              "请问，你在哪里？"
+            ],
+            "correctAnswer": "没关系，我也刚到。",
+            "explanationVi": "'没关系' (không sao đâu) là câu đáp lại lời xin lỗi '对不起' chuẩn nhất ('不客气' dùng để đáp lại lời cảm ơn '谢谢')."
+          }
+        }
+      ]
+    },
+    {
+      "id": "lesson_zh_hsk2_open_city_commute",
+      "unitId": "unit_zh_hsk2_open_1",
+      "languageCode": "zh",
+      "frameworkId": "hsk_legacy",
+      "levelCode": "HSK 2",
+      "titleVi": "Bài 1 (HSK 2): Đi tàu điện ngầm, Xe buýt & Bổ ngữ xu hướng 来 / 去 (坐地铁与趋向补语)",
+      "topicSlug": "zh-hsk2-metro-bus-directional",
+      "estimatedMinutes": 25,
+      "orderIndex": 1,
+      "isPublished": true,
+      "skillTags": ["vocabulary", "grammar", "listening", "speaking"],
+      "reviewSummaryVi": "Thành thạo hỏi đường, đi tàu điện ngầm (地铁), xe buýt (公交车), gọi taxi (打车), diễn tả khoảng cách bằng 离 và phân biệt trọn bộ bổ ngữ xu hướng đơn giản (过来, 进来/进去, 上来/上去, 下来/下去).",
+      "learningObjectivesVi": [
+        "Vận dụng linh hoạt từ vựng giao thông & phương vị HSK 2 (地铁, 公交车, 打车, 站, 离, 左边, 右边, 里面, 外面).",
+        "Dùng chuẩn cấu trúc khoảng cách A 离 B + 很近 / 很远 / có số lượng cụ thể.",
+        "Phân biệt hướng hành động về phía người nói (V + 来: 进来, 上来, 下来) với hướng ra xa người nói (V + 去: 进去, 上去, 下去)."
+      ],
+      "blocks": [
+        {
+          "id": "b_zh_hsk2_open_1_intro",
+          "lessonId": "lesson_zh_hsk2_open_city_commute",
+          "blockType": "rich_text",
+          "orderIndex": 1,
+          "content": {
+            "title": "Di chuyển trong đô thị lớn & làm chủ Bổ ngữ xu hướng (趋向补语)",
+            "body": "Ở các thành phố lớn của Trung Quốc như Bắc Kinh, Thượng Hải hay Thâm Quyến, tàu điện ngầm (地铁) và xe buýt (公交车) kết nối hầu hết mọi địa điểm. Để nghe hiểu người bản xứ chỉ đường như 'Đi ra ngoài rẽ trái, lên tầng hai, đi vào trong', bạn cần nắm hai điểm ngữ pháp trọng tâm của HSK 2: cấu trúc khoảng cách với '离' và bổ ngữ xu hướng 'V + 来 / 去'."
+          }
+        },
+        {
+          "id": "b_zh_hsk2_open_1_vocab",
+          "lessonId": "lesson_zh_hsk2_open_city_commute",
+          "blockType": "vocabulary_spotlight",
+          "orderIndex": 2,
+          "content": {
+            "title": "Từ vựng trọng tâm HSK 2: Giao thông, Phương vị & Xu hướng",
+            "words": [
+              { "word": "地铁", "simplified": "地铁", "traditional": "地鐵", "pronunciation": "dìtiě", "translation": "tàu điện ngầm", "example": "早高峰路上堵车，坐地铁比打车快得多。" },
+              { "word": "公交车", "simplified": "公交车", "traditional": "公交車", "pronunciation": "gōngjiāochē", "translation": "xe buýt công cộng", "example": "从我家门口坐三站公交车就能到商场。" },
+              { "word": "打车", "simplified": "打车", "traditional": "打車", "pronunciation": "dǎchē", "translation": "bắt taxi, gọi xe công nghệ", "example": "已经很晚了，我们打车回酒店吧。" },
+              { "word": "站", "simplified": "站", "traditional": "站", "pronunciation": "zhàn", "translation": "trạm, bến, ga", "example": "前面就是人民广场站，我们准备下车吧。" },
+              { "word": "离", "simplified": "离", "traditional": "離", "pronunciation": "lí", "translation": "cách (khoảng cách từ A đến B)", "example": "地铁站离我住的公寓很近，走路只要五分钟。" },
+              { "word": "进来 / 进去", "simplified": "进来 / 进去", "traditional": "進來 / 進去", "pronunciation": "jìnlái / jìnqù", "translation": "bước vào (về phía người nói / đi xa người nói)", "example": "外面太冷了，快进来喝杯热茶吧！" },
+              { "word": "上来 / 上去", "simplified": "上来 / 上去", "pronunciation": "shànglái / shàngqù", "traditional": "上來 / 上去", "translation": "đi lên (về phía người nói / đi xa người nói)", "example": "我在三楼等你，你坐电梯上来吧。" },
+              { "word": "一会儿", "simplified": "一会儿", "traditional": "一會兒", "pronunciation": "yíhuìr", "translation": "một lát, chốc lát", "example": "公交车一会儿就到了，请稍微等一下。" }
+            ]
+          }
+        },
+        {
+          "id": "b_zh_hsk2_open_1_gram",
+          "lessonId": "lesson_zh_hsk2_open_city_commute",
+          "blockType": "grammar_breakdown",
+          "orderIndex": 3,
+          "content": {
+            "title": "Bổ ngữ xu hướng đơn giản (来 vs 去) & Cấu trúc khoảng cách 离",
+            "explanation": "Điểm mấu chốt khi chọn 来 hay 去 là VỊ TRÍ CỦA NGƯỜI NÓI: hành động tiến LẠI GẦN người nói dùng 来; hành động đi RA XA người nói dùng 去. Với '离', luôn đặt theo thứ tự 'A 离 B + khoảng cách'.",
+            "table": [
+              { "structure": "A 离 B + 很近 / 很远", "example": "公司离地铁站很近。(Gōngsī lí dìtiězhàn hěn jìn.)", "note": "Công ty cách ga tàu điện ngầm rất gần (KHÔNG dùng 有 ở giữa)." },
+              { "structure": "Động từ + 来 (về phía người nói)", "example": "我在楼上，你上来吧！(Wǒ zài lóushàng, nǐ shànglái ba!)", "note": "Người nói đang ở trên lầu gọi người dưới đi lên -> 上来." },
+              { "structure": "Động từ + 去 (ra xa người nói)", "example": "他在楼上，你上去找他吧。(Tā zài lóushàng, nǐ shàngqù zhǎo tā ba.)", "note": "Người nói đang ở dưới bảo người kia đi lên -> 上去." },
+              { "structure": "V + Tân ngữ ĐỊA ĐIỂM + 来/去", "example": "他走进咖啡店去了。(Tā zǒu jìn kāfēidiàn qù le.)", "note": "Khi có tân ngữ là ĐỊA ĐIỂM, bắt buộc đặt địa điểm TRƯỚC 来/去!" }
+            ]
+          }
+        },
+        {
+          "id": "b_zh_hsk2_open_1_dlg",
+          "lessonId": "lesson_zh_hsk2_open_city_commute",
+          "blockType": "dialogue",
+          "orderIndex": 4,
+          "content": {
+            "title": "Hội thoại: Hẹn gặp bạn ở tòa nhà gần ga tàu điện ngầm",
+            "lines": [
+              { "speaker": "陈林", "text": "喂，阿俊！你已经到地铁站了吗？", "translationVi": "Alo Tuấn à! Cậu đã tới ga tàu điện ngầm chưa?" },
+              { "speaker": "阿俊", "text": "刚出地铁站！请问你住的那栋楼离这儿远吗？", "translationVi": "Tớ vừa ra khỏi ga tàu điện ngầm xong! Tòa nhà cậu ở có cách đây xa không?" },
+              { "speaker": "陈林", "text": "一点儿也不远，走路只要四分钟。你往右边走，过一个公交车站就看到了。", "translationVi": "Không xa chút nào, đi bộ chỉ mất 4 phút thôi. Cậu đi về phía bên phải, qua một trạm xe buýt là nhìn thấy ngay." },
+              { "speaker": "阿俊", "text": "我看见了！门口左边还有一家药店，对不对？", "translationVi": "Tớ thấy rồi! Bên trái cổng còn có một hiệu thuốc đúng không?" },
+              { "speaker": "陈林", "text": "对，就是那栋楼！我在五楼，你直接坐电梯上来吧，门已经开着了。", "translationVi": "Đúng rồi, chính tòa nhà đó! Tớ ở tầng 5, cậu cứ đi thẳng thang máy lên đây nhé, cửa mở sẵn rồi." },
+              { "speaker": "阿俊", "text": "好，我现在进去坐电梯，一会儿就上来！", "translationVi": "Ok, giờ tớ bước vào đi thang máy, một lát là lên tới ngay!" }
+            ]
+          }
+        },
+        {
+          "id": "b_zh_hsk2_open_1_read",
+          "lessonId": "lesson_zh_hsk2_open_city_commute",
+          "blockType": "rich_text",
+          "orderIndex": 5,
+          "content": {
+            "title": "Bài đọc hiểu ngắn (阅读): Chọn phương tiện nào đi làm ở thành phố lớn?",
+            "body": "我的公司离家不算很近，大概有十公里。平时早上八点路上车非常多，如果坐公交车或者打车，经常要花一个小时。所以我每天都坐地铁上班：从家外面走五分钟到地铁站，坐六站就到了，既准时又便宜。不过，如果下班的时候下大雨，或者手里拿的东西太多，我也会用手机打车直接回家。"
+          }
+        },
+        {
+          "id": "b_zh_hsk2_open_1_tip",
+          "lessonId": "lesson_zh_hsk2_open_city_commute",
+          "blockType": "tip",
+          "orderIndex": 6,
+          "content": {
+            "title": "Mẹo nhớ nhanh 4 cặp xu hướng không bao giờ nhầm",
+            "text": "Hãy tự đặt mình vào chỗ của NGƯỜI NÓI: Bạn đang Ở TRONG phòng gọi bạn vào -> 进来 (vào đây); Bạn đang Ở NGOÀI bảo bạn vào -> 进去 (vào đi). Bạn đang Ở TRÊN tầng 5 -> 上来 (lên đây); Bạn đang Ở DƯỚI gọi bạn xuống -> 下来 (xuống đây)!"
+          }
+        },
+        {
+          "id": "b_zh_hsk2_open_1_ex1",
+          "lessonId": "lesson_zh_hsk2_open_city_commute",
+          "blockType": "exercise_embed",
+          "orderIndex": 7,
+          "content": {
+            "title": "Bài tập kiểm tra 1: Chọn đúng bổ ngữ xu hướng 来 / 去",
+            "prompt": "Bạn đang đứng Ở DƯỚI SÂN gọi người bạn đang ở trên tầng 3 đi xuống gặp mình. Bạn nói thế nào?",
+            "questionType": "single_choice",
+            "options": [
+              "我在楼下等你，你快下来吧！",
+              "我在楼下等你，你快下去吧！",
+              "我在楼下等你，你快上来吧！",
+              "我在楼下等你，你快进去吧！"
+            ],
+            "correctAnswer": "我在楼下等你，你快下来吧！",
+            "explanationVi": "Người bạn đi từ trên xuống dưới, hướng VỀ PHÍA người nói đang đứng ở dưới sân -> phải dùng '下来' (xuống đây)."
+          }
+        },
+        {
+          "id": "b_zh_hsk2_open_1_ex2",
+          "lessonId": "lesson_zh_hsk2_open_city_commute",
+          "blockType": "exercise_embed",
+          "orderIndex": 8,
+          "content": {
+            "title": "Bài tập kiểm tra 2: Cấu trúc khoảng cách với '离'",
+            "prompt": "Chọn câu ĐÚNG cho nghĩa 'Nhà tôi cách sân bay rất xa':",
+            "questionType": "single_choice",
+            "options": [
+              "我家离机场很远。",
+              "我家很远离机场。",
+              "离我家机场很远。",
+              "我家有机场离很远。"
+            ],
+            "correctAnswer": "我家离机场很远。",
+            "explanationVi": "Công thức chuẩn: Địa điểm A (我家) + 离 + Địa điểm B (机场) + Mức độ khoảng cách (很远)."
+          }
+        },
+        {
+          "id": "b_zh_hsk2_open_1_ex3",
+          "lessonId": "lesson_zh_hsk2_open_city_commute",
+          "blockType": "exercise_embed",
+          "orderIndex": 9,
+          "content": {
+            "title": "Bài tập kiểm tra 3: Đọc hiểu bài khóa đi làm",
+            "prompt": "Theo bài đọc (阅读), tại sao tác giả chọn đi tàu điện ngầm (地铁) đi làm hàng ngày?",
+            "questionType": "single_choice",
+            "options": [
+              "Vì vừa đúng giờ lại vừa rẻ, còn đường buổi sáng rất đông xe",
+              "Vì công ty ở ngay cạnh nhà, không cần đi bộ",
+              "Vì thành phố không có xe buýt công cộng",
+              "Vì tác giả không biết cách gọi taxi trên điện thoại"
+            ],
+            "correctAnswer": "Vì vừa đúng giờ lại vừa rẻ, còn đường buổi sáng rất đông xe",
+            "explanationVi": "Bài đọc nêu rõ: buổi sáng đi xe buýt hoặc taxi mất 1 tiếng do đông xe, còn tàu điện ngầm '既准时又便宜' (vừa đúng giờ vừa rẻ)."
+          }
+        }
+      ]
+    },
+    {
+      "id": "lesson_zh_hsk2_open_hobbies_shopping",
+      "unitId": "unit_zh_hsk2_open_1",
+      "languageCode": "zh",
+      "frameworkId": "hsk_legacy",
+      "levelCode": "HSK 2",
+      "titleVi": "Bài 2 (HSK 2): Mua sắm ở trung tâm thương mại, Thói quen sống & 虽然...但是... (逛商场与运动)",
+      "topicSlug": "zh-hsk2-mall-habits-suiran",
+      "estimatedMinutes": 25,
+      "orderIndex": 2,
+      "isPublished": true,
+      "skillTags": ["vocabulary", "grammar", "reading", "writing"],
+      "reviewSummaryVi": "Giao tiếp tự nhiên về mua sắm quần áo/phụ kiện (商场, 裤子, 手表, 颜色, 花), sở thích vận động (运动, 篮球, 游泳, 上网) và kết hợp mạch lạc cặp liên từ chuyển ngoặt 虽然...但是... cùng động từ sai khiến 让.",
+      "learningObjectivesVi": [
+        "Vận dụng 8 từ trọng tâm HSK 2 về mua sắm và lối sống năng động (商场, 裤子, 颜色, 花, 经常, 运动, 虽然, 让).",
+        "Dùng chính xác động từ 花 (tiêu tiền / dành thời gian) với cấu trúc 主语 + 花 + tiền/thời gian + làm gì.",
+        "Đặt câu phức chuyển ngoặt chuẩn mực với 虽然...但是... (tuy... nhưng...) và câu sai khiến với 让."
+      ],
+      "blocks": [
+        {
+          "id": "b_zh_hsk2_open_2_intro",
+          "lessonId": "lesson_zh_hsk2_open_hobbies_shopping",
+          "blockType": "rich_text",
+          "orderIndex": 1,
+          "content": {
+            "title": "Nói về chi tiêu, sở thích cuối tuần & diễn đạt tương phản với '虽然...但是...'",
+            "body": "Ở trình độ HSK 2, bạn không chỉ nói mình mua gì hay thích môn thể thao nào, mà còn biết đánh giá ưu – nhược điểm một cách tinh tế: 'Tuy cái quần này hơi đắt, nhưng màu sắc và chất liệu rất đẹp' (虽然这条裤子有点儿贵，但是颜色很不错). Đồng thời, động từ đa năng '花' (tiêu tiền / tốn thời gian) và '让' (để / khiến ai làm gì) sẽ giúp câu tiếng Trung của bạn phong phú hơn gấp nhiều lần."
+          }
+        },
+        {
+          "id": "b_zh_hsk2_open_2_vocab",
+          "lessonId": "lesson_zh_hsk2_open_hobbies_shopping",
+          "blockType": "vocabulary_spotlight",
+          "orderIndex": 2,
+          "content": {
+            "title": "Từ vựng trọng tâm HSK 2: Trung tâm thương mại & Lối sống",
+            "words": [
+              { "word": "商场", "simplified": "商场", "traditional": "商場", "pronunciation": "shāngchǎng", "translation": "trung tâm thương mại", "example": "周末很多年轻人喜欢去新开的商场逛街。" },
+              { "word": "裤子", "simplified": "裤子", "traditional": "褲子", "pronunciation": "kùzi", "translation": "quần (lượng từ: 条 tiáo)", "example": "这条黑色裤子的长度正合适。" },
+              { "word": "颜色", "simplified": "颜色", "traditional": "顏色", "pronunciation": "yánsè", "translation": "màu sắc", "example": "你最喜欢哪种颜色的手表？" },
+              { "word": "花", "simplified": "花", "traditional": "花", "pronunciation": "huā", "translation": "tiêu (tiền), dành/mất (thời gian)", "example": "买这双运动鞋我花了三百块钱。" },
+              { "word": "经常", "simplified": "经常", "traditional": "經常", "pronunciation": "jīngcháng", "translation": "thường xuyên", "example": "他下班以后经常去体育馆打篮球或游泳。" },
+              { "word": "运动", "simplified": "运动", "traditional": "運動", "pronunciation": "yùndòng", "translation": "vận động, thể thao", "example": "每天坚持运动半小时让人更有精神。" },
+              { "word": "虽然", "simplified": "虽然", "traditional": "雖然", "pronunciation": "suīrán", "translation": "tuy, mặc dù (thường đi với 但是)", "example": "虽然上网买东西很方便，但是我还是喜欢去商场试穿。" },
+              { "word": "让", "simplified": "让", "traditional": "讓", "pronunciation": "ràng", "translation": "cho phép, để cho, khiến cho", "example": "好听的音乐让我觉得非常快乐。" }
+            ]
+          }
+        },
+        {
+          "id": "b_zh_hsk2_open_2_gram",
+          "lessonId": "lesson_zh_hsk2_open_hobbies_shopping",
+          "blockType": "grammar_breakdown",
+          "orderIndex": 3,
+          "content": {
+            "title": "3 mẫu câu chủ lực HSK 2: 虽然...但是..., động từ 花 & câu kiêm ngữ 让",
+            "explanation": "Khác với tiếng Anh (không dùng 'although' cùng 'but'), tiếng Trung dùng SONG SONG cả '虽然' và '但是' trong cùng một câu — giống hệt 'Tuy... nhưng...' trong tiếng Việt!",
+            "table": [
+              { "structure": "虽然 ..., 但是 ...", "example": "虽然工作很忙，但是他每天都运动。", "note": "Nếu hai vế CÙNG chủ ngữ, chủ ngữ có thể đứng trước hoặc sau 虽然." },
+              { "structure": "Người + 花 + Tiền/Thời gian + Động từ", "example": "我花了两个小时看这本书。", "note": "Chủ ngữ của 花 (tiêu/dành) LUÔN là NGƯỜI (không dùng vật)." },
+              { "structure": "A + 让 + B + Động từ / Tính từ", "example": "运动让我每天都很开心。", "note": "Diễn đạt 'A khiến B cảm thấy...' hoặc 'A để cho B làm gì'." },
+              { "structure": "Lượng từ 条 (tiáo)", "example": "一条裤子 / 一条鱼 / 一条路", "note": "条 dùng cho vật dài, mảnh như quần, cá, con đường." }
+            ]
+          }
+        },
+        {
+          "id": "b_zh_hsk2_open_2_dlg",
+          "lessonId": "lesson_zh_hsk2_open_hobbies_shopping",
+          "blockType": "dialogue",
+          "orderIndex": 4,
+          "content": {
+            "title": "Hội thoại: Chọn đồ thể thao ở trung tâm thương mại và rủ đi uống trà",
+            "lines": [
+              { "speaker": "小美", "text": "你最近经常去运动吗？我看你今天来商场买了不少东西。", "translationVi": "Dạo này cậu có hay đi tập thể thao không? Tớ thấy hôm nay cậu tới trung tâm thương mại mua không ít đồ." },
+              { "speaker": "浩然", "text": "对啊！我现在每周打两次篮球，有时还去游泳，所以想买一条新运动裤和一块手表。", "translationVi": "Đúng vậy! Giờ mỗi tuần tớ chơi bóng rổ hai lần, thỉnh thoảng còn đi bơi, nên muốn mua một chiếc quần thể thao mới và một chiếc đồng hồ." },
+              { "speaker": "小美", "text": "那条蓝色的裤子颜色真不错！花了多少钱？", "translationVi": "Chiếc quần màu xanh dương kia màu đẹp thật đấy! Tốn bao nhiêu tiền thế?" },
+              { "speaker": "浩然", "text": "虽然这家店有点儿贵，花了两百八十块，但是穿起来特别舒服，很值得。", "translationVi": "Tuy cửa hàng này hơi đắt một chút, mất 280 tệ, nhưng mặc lên cực kỳ thoải mái, rất đáng tiền." },
+              { "speaker": "小美", "text": "我也觉得运动让人更快乐！逛了一下午有点儿累了，前面有家茶店，我们去喝杯红茶或绿茶吧？", "translationVi": "Tớ cũng thấy tập thể thao khiến người ta vui vẻ hơn! Dạo cả buổi chiều hơi mệt rồi, phía trước có quán trà, chúng ta đi uống ly hồng trà hay trà xanh nhé?" },
+              { "speaker": "浩然", "text": "太有意思了！我最喜欢喝绿茶，而且记得上次你请客，今天让我请你吧！", "translationVi": "Hay quá! Tớ thích uống trà xanh nhất, vả lại tớ nhớ lần trước cậu mời rồi, hôm nay để tớ mời cậu nhé!" }
+            ]
+          }
+        },
+        {
+          "id": "b_zh_hsk2_open_2_read",
+          "lessonId": "lesson_zh_hsk2_open_hobbies_shopping",
+          "blockType": "rich_text",
+          "orderIndex": 5,
+          "content": {
+            "title": "Bài đọc hiểu ngắn (阅读): Mua sắm trực tuyến hay đi trung tâm thương mại?",
+            "body": "现在很多人喜欢上网买衣服，因为网上的选择多，价格也常常比商场便宜。不过，我周末还是经常和朋友一起去商场逛逛。虽然出门买东西会多花一点儿时间，但是我们可以亲自看颜色、试穿裤子和鞋子，买到最合适的款式。逛累了，就在楼上的饭馆吃顿饭、喝杯红茶聊聊天，这种放松的感觉让人觉得特别快乐。"
+          }
+        },
+        {
+          "id": "b_zh_hsk2_open_2_tip",
+          "lessonId": "lesson_zh_hsk2_open_hobbies_shopping",
+          "blockType": "tip",
+          "orderIndex": 6,
+          "content": {
+            "title": "Phân biệt hai nghĩa cực phổ biến của chữ '花 (huā)'",
+            "text": "Chữ '花' vừa là DANH TỪ nghĩa là 'bông hoa' (一朵花 — một bông hoa), vừa là ĐỘNG TỪ nghĩa là 'tiêu tiền / dành thời gian' (花钱, 花时间). Hãy nhìn xem đứng sau 花 có tiền/thời gian không để hiểu ngay đúng nghĩa nhé!"
+          }
+        },
+        {
+          "id": "b_zh_hsk2_open_2_ex1",
+          "lessonId": "lesson_zh_hsk2_open_hobbies_shopping",
+          "blockType": "exercise_embed",
+          "orderIndex": 7,
+          "content": {
+            "title": "Bài tập kiểm tra 1: Lượng từ cho '裤子' (quần)",
+            "prompt": "Hoàn thành câu: '我在商场买了一___黑色的裤子。'",
+            "questionType": "single_choice",
+            "options": ["条", "本", "位", "口"],
+            "correctAnswer": "条",
+            "explanationVi": "Lượng từ chuẩn cho vật dài, mềm hoặc quần dài (裤子) là '条' (tiáo). ('本' cho sách, '位' cho người lịch sự, '口' cho thành viên gia đình)."
+          }
+        },
+        {
+          "id": "b_zh_hsk2_open_2_ex2",
+          "lessonId": "lesson_zh_hsk2_open_hobbies_shopping",
+          "blockType": "exercise_embed",
+          "orderIndex": 8,
+          "content": {
+            "title": "Bài tập kiểm tra 2: Cấu trúc tiêu tiền / thời gian với '花'",
+            "prompt": "Chọn câu ĐÚNG cho nghĩa 'Cuối tuần tôi đã dành hai tiếng đồng hồ để bơi':",
+            "questionType": "single_choice",
+            "options": [
+              "周末我花了两个小时游泳。",
+              "周末游泳花了我两个小时买。",
+              "周末我买花了两个小时游泳。",
+              "周末两个小时花了我游泳。"
+            ],
+            "correctAnswer": "周末我花了两个小时游泳。",
+            "explanationVi": "Công thức chuẩn của động từ '花': Người (我) + 花(了) + Thời gian/Tiền (两个小时) + Hành động (游泳)."
+          }
+        },
+        {
+          "id": "b_zh_hsk2_open_2_ex3",
+          "lessonId": "lesson_zh_hsk2_open_hobbies_shopping",
+          "blockType": "exercise_embed",
+          "orderIndex": 9,
+          "content": {
+            "title": "Bài tập kiểm tra 3: Cặp liên từ '虽然...但是...'",
+            "prompt": "Hoàn thành câu: '___ 天气很冷，___ 大家还是坚持出去运动。'",
+            "questionType": "single_choice",
+            "options": [
+              "虽然 ... 但是",
+              "因为 ... 但是",
+              "虽然 ... 所以",
+              "不仅 ... 离"
+            ],
+            "correctAnswer": "虽然 ... 但是",
+            "explanationVi": "Hai vế mang nghĩa tương phản (trời rất lạnh ≠ mọi người vẫn kiên trì ra ngoài tập thể thao), nên dùng cặp liên từ chuyển ngoặt '虽然...但是...'."
+          }
+        }
+      ]
+    }
+  ]
+}

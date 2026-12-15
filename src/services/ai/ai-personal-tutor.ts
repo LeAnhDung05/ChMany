@@ -8,6 +8,8 @@ import {
   SEED_VOCABULARY,
 } from "@/lib/db/seed-data";
 import { ALL_CENTRAL_PUBLISHED_VOCABULARY } from "@/lib/db/central-vocabulary-data";
+import { OPEN_VOCABULARY_PUBLISHED_ITEMS } from "@/lib/db/open-vocabulary-published-data";
+import { OPEN_VOCAB_EXPANSION_LESSONS } from "@/lib/db/open-vocab-lessons-data";
 import { siteConfig } from "@/config/site";
 import { getEffectiveAIConfig } from "@/lib/settings/platform-settings";
 import { callGeminiWithFallback } from "@/services/ai/gemini-client";
@@ -105,7 +107,10 @@ const STATIC_PUBLISHED_VOCABULARY: VocabularyItem[] = (() => {
   for (const item of SEED_VOCABULARY) {
     map.set(`${item.languageCode}:${item.word.trim().toLowerCase()}`, item);
   }
-  for (const item of ALL_CENTRAL_PUBLISHED_VOCABULARY) {
+  for (const item of [
+    ...ALL_CENTRAL_PUBLISHED_VOCABULARY,
+    ...OPEN_VOCABULARY_PUBLISHED_ITEMS,
+  ]) {
     const key = `${item.languageCode}:${item.word.trim().toLowerCase()}`;
     if (!map.has(key)) {
       map.set(key, item);
@@ -119,13 +124,17 @@ const STATIC_CORPUS_BY_LANG: Record<LanguageCode, Omit<PublishedTutorCorpus, "lo
     source: "static_fallback",
     grammar: SEED_GRAMMAR.filter((g) => g.languageCode === "de"),
     vocabulary: STATIC_PUBLISHED_VOCABULARY.filter((v) => v.languageCode === "de"),
-    lessons: SEED_LESSONS.filter((l) => getLessonLanguage(l) === "de"),
+    lessons: [...SEED_LESSONS, ...OPEN_VOCAB_EXPANSION_LESSONS].filter(
+      (l) => getLessonLanguage(l) === "de"
+    ),
   },
   zh: {
     source: "static_fallback",
     grammar: SEED_GRAMMAR.filter((g) => g.languageCode === "zh"),
     vocabulary: STATIC_PUBLISHED_VOCABULARY.filter((v) => v.languageCode === "zh"),
-    lessons: SEED_LESSONS.filter((l) => getLessonLanguage(l) === "zh"),
+    lessons: [...SEED_LESSONS, ...OPEN_VOCAB_EXPANSION_LESSONS].filter(
+      (l) => getLessonLanguage(l) === "zh"
+    ),
   },
 };
 

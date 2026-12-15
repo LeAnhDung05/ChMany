@@ -1,0 +1,633 @@
+{
+  "units": [
+    {
+      "id": "unit_de_a1_open_1",
+      "courseId": "course_de_a1_intro",
+      "titleVi": "Chương 3: Từ Cốt Lõi, Xưng Hô & Động Từ Khuyết Thiếu (Grundwortschatz & Modalverben)",
+      "orderIndex": 3
+    },
+    {
+      "id": "unit_de_a2_open_1",
+      "courseId": "course_de_a2_daily",
+      "titleVi": "Chương 3: Mệnh Đề Phụ, Liên Từ & Phó Từ Đại Từ (Nebensätze & Da-Wörter)",
+      "orderIndex": 3
+    }
+  ],
+  "lessons": [
+    {
+      "id": "lesson_de_a1_open_pronomen_modal",
+      "unitId": "unit_de_a1_open_1",
+      "languageCode": "de",
+      "frameworkId": "cefr",
+      "levelCode": "A1",
+      "titleVi": "Bài 1 (A1): Xưng hô chuẩn mực (du / ihr / Sie) & 6 Động từ khuyết thiếu cốt lõi",
+      "topicSlug": "de-a1-pronomen-modalverben",
+      "estimatedMinutes": 22,
+      "orderIndex": 1,
+      "isPublished": true,
+      "skillTags": ["vocabulary", "grammar", "listening", "speaking"],
+      "reviewSummaryVi": "Phân biệt chính xác cách xưng hô thân mật (du/ihr) với trang trọng (Sie), không nhầm Sie (ngài) với sie (cô ấy/họ), và đặt câu tự nhiên với 6 động từ khuyết thiếu (können, müssen, wollen, dürfen, sollen, mögen).",
+      "learningObjectivesVi": [
+        "Phân biệt và chia động từ đúng với các đại từ cốt lõi du, ihr, Sie (trang trọng), sie (cô ấy/họ) và chủ ngữ không xác định man.",
+        "Áp dụng cấu trúc khung câu Satzklammer với 6 động từ khuyết thiếu (können, müssen, wollen, dürfen, sollen, mögen).",
+        "Giao tiếp lịch sự trong lớp học và môi trường đời sống hàng ngày tại Đức bằng câu phủ định với nicht và kein."
+      ],
+      "blocks": [
+        {
+          "id": "b_de_a1_open_1_intro",
+          "lessonId": "lesson_de_a1_open_pronomen_modal",
+          "blockType": "rich_text",
+          "orderIndex": 1,
+          "content": {
+            "title": "Xưng hô đúng mực & diễn đạt mong muốn, quy định trong tiếng Đức",
+            "body": "Trong giao tiếp thực tế tại Đức, chỉ cần nắm chắc đại từ nhân xưng và 6 động từ khuyết thiếu (Modalverben: können, müssen, wollen, dürfen, sollen, mögen), bạn đã có thể nói hơn một nửa số câu giao tiếp hàng ngày. Người Đức phân biệt rất rõ giữa 'du' / 'ihr' (thân mật với bạn bè, đồng nghiệp gần gũi, trẻ em) và 'Sie' viết hoa (lịch sự với người lạ, giảng viên, nhân viên hành chính). Ngoài ra, chủ ngữ 'man' (người ta) cực kỳ phổ biến khi nói về quy tắc chung nơi công cộng."
+          }
+        },
+        {
+          "id": "b_de_a1_open_1_vocab",
+          "lessonId": "lesson_de_a1_open_pronomen_modal",
+          "blockType": "vocabulary_spotlight",
+          "orderIndex": 2,
+          "content": {
+            "title": "Từ vựng trọng tâm A1: Đại từ & Động từ khuyết thiếu",
+            "words": [
+              { "word": "Sie", "pronunciation": "/ziː/", "translation": "ông, bà, anh, chị, quý vị (xưng hô lịch sự)", "example": "Können Sie mir bitte langsam erklären, wie das funktioniert?" },
+              { "word": "ihr", "pronunciation": "/iːɐ̯/", "translation": "các bạn (chủ ngữ số nhiều thân mật)", "example": "Wollt ihr heute Nachmittag zusammen für die Prüfung lernen?" },
+              { "word": "man", "pronunciation": "/man/", "translation": "người ta, mọi người (chủ ngữ không xác định)", "example": "Hier in der Bibliothek darf man nicht laut telefonieren." },
+              { "word": "können", "pronunciation": "/ˈkœnən/", "translation": "có thể (khả năng / đề nghị lịch sự)", "example": "Ich kann schon einfache Texte auf Deutsch lesen und verstehen." },
+              { "word": "müssen", "pronunciation": "/ˈmʏsn̩/", "translation": "phải (bắt buộc / cần thiết)", "example": "Wir müssen morgen früh um sieben Uhr aufstehen." },
+              { "word": "dürfen", "pronunciation": "/ˈdʏʁfn̩/", "translation": "được phép (sự cho phép / quy định)", "example": "Darf ich hier mein Fahrrad kurz abstellen?" },
+              { "word": "wollen", "pronunciation": "/ˈvɔlən/", "translation": "muốn (ý định, kế hoạch rõ ràng)", "example": "Sie will im nächsten Jahr in München studieren." },
+              { "word": "sollen", "pronunciation": "/ˈzɔlən/", "translation": "nên, cần (lời khuyên hoặc yêu cầu từ người khác)", "example": "Der Arzt sagt, ich soll heute viel Wasser trinken." }
+            ]
+          }
+        },
+        {
+          "id": "b_de_a1_open_1_gram",
+          "lessonId": "lesson_de_a1_open_pronomen_modal",
+          "blockType": "grammar_breakdown",
+          "orderIndex": 3,
+          "content": {
+            "title": "Khung câu động từ khuyết thiếu (Satzklammer) & Chia ngôi ít dùng nhầm nhất",
+            "explanation": "Trong câu trần thuật có động từ khuyết thiếu, động từ khuyết thiếu được chia theo chủ ngữ đứng ở VỊ TRÍ SỐ 2, còn động từ chính giữ nguyên thể (Infinitiv) đẩy xuống CUỐI CÂU. Lưu ý đặc biệt: ở ngôi ich và er/sie/es/man, động từ khuyết thiếu có dạng chia GIỐNG HỆT NHAU và không có đuôi -t!",
+            "table": [
+              { "gender": "können (có thể)", "article": "ich/er/man kann · wir/Sie können", "example": "Ich kann gut schwimmen.", "plural": "Động từ chính 'schwimmen' ở cuối câu" },
+              { "gender": "müssen (phải)", "article": "ich/er/man muss · ihr müsst", "example": "Ihr müsst das Formular heute ausfüllen.", "plural": "Mất umlaut ở số ít: muss (không có ü)" },
+              { "gender": "dürfen (được phép)", "article": "ich/er/man darf · wir/Sie dürfen", "example": "Hier darf man nicht rauchen.", "plural": "Đổi nguyên âm ü -> a ở số ít" },
+              { "gender": "Sie vs sie", "article": "Sie (luôn viết hoa) ≠ sie (cô ấy / họ)", "example": "Haben Sie Zeit? / Sie (cô ấy) hat Zeit.", "plural": "Động từ chia theo Sie luôn ở dạng nguyên thể (-en)" }
+            ]
+          }
+        },
+        {
+          "id": "b_de_a1_open_1_dlg",
+          "lessonId": "lesson_de_a1_open_pronomen_modal",
+          "blockType": "dialogue",
+          "orderIndex": 4,
+          "content": {
+            "title": "Hội thoại: Ngày đầu tiên tại thư viện trường ngôn ngữ ở Hamburg",
+            "lines": [
+              { "speaker": "Linh", "text": "Entschuldigung, Frau Becker! Darf ich Ihnen kurz eine Frage stellen?", "translationVi": "Xin lỗi cô Becker ạ! Em có thể hỏi cô một câu ngắn được không?" },
+              { "speaker": "Frau Becker", "text": "Ja, natürlich! Wie kann ich Ihnen helfen, Frau Tran?", "translationVi": "Tất nhiên rồi! Tôi có thể giúp gì cho cô Trần nào?" },
+              { "speaker": "Linh", "text": "Darf man in diesem Lesesaal Wasser trinken? Und muss man seinen Ausweis zeigen?", "translationVi": "Trong phòng đọc này mọi người có được uống nước không ạ? Và có phải xuất trình thẻ sinh viên không ạ?" },
+              { "speaker": "Frau Becker", "text": "Wasser dürfen Sie gern mitbringen, aber man darf hier kein Essen auspacken. Ihren Ausweis müssen Sie nur beim Ausleihen zeigen.", "translationVi": "Nước thì cô cứ mang vào thoải mái, nhưng ở đây không được mở đồ ăn. Thẻ thì cô chỉ phải xuất trình khi mượn sách thôi." },
+              { "speaker": "Linh", "text": "Vielen Dank! Meine Freunde und ich wollen nach dem Kurs zusammen lernen. Habt ihr – oh, entschuldigung – haben Sie hier auch Gruppenräume?", "translationVi": "Cảm ơn cô nhiều! Bạn em và em muốn cùng học sau giờ lên lớp. Các bạn – ồ, em xin lỗi – ở đây trường có phòng học nhóm không ạ?" },
+              { "speaker": "Frau Becker", "text": "Kein Problem! Im zweiten Stock gibt es drei Gruppenräume. Ihr könnt dort ruhig zusammen sprechen und üben.", "translationVi": "Không sao đâu! Ở tầng hai có ba phòng học nhóm. Các em có thể thoải mái nói chuyện và luyện tập cùng nhau ở đó." }
+            ]
+          }
+        },
+        {
+          "id": "b_de_a1_open_1_read",
+          "lessonId": "lesson_de_a1_open_pronomen_modal",
+          "blockType": "rich_text",
+          "orderIndex": 5,
+          "content": {
+            "title": "Bài đọc ngắn (Lesen): Nội quy lớp học tiếng Đức buổi sáng",
+            "body": "Unser Deutschkurs beginnt jeden Montag um neun Uhr. Alle Teilnehmer sollen pünktlich kommen, denn wir üben in den ersten zehn Minuten die Aussprache. Im Unterricht darf man immer Fragen stellen, wenn man ein neues Wort nicht versteht. Während der Übungen soll man das Handy auf lautlos stellen, aber im Wörterbuch darf man natürlich nachschlagen. Nach dem Unterricht können wir zusammen in der Cafeteria Kaffee trinken und weiter auf Deutsch sprechen."
+          }
+        },
+        {
+          "id": "b_de_a1_open_1_tip",
+          "lessonId": "lesson_de_a1_open_pronomen_modal",
+          "blockType": "tip",
+          "orderIndex": 6,
+          "content": {
+            "title": "Mẹo tránh lỗi phổ biến của người Việt: 'nicht müssen' ≠ 'nicht dürfen'",
+            "text": "Rất nhiều bạn mới học nhầm 'nicht müssen' thành 'không được phép'! Thực ra: 'Du musst heute nicht arbeiten' nghĩa là 'Hôm nay bạn KHÔNG CẦN PHẢI đi làm' (không bắt buộc). Còn khi muốn nói 'KHÔNG ĐƯỢC PHÉP' (cấm), phải dùng 'nicht dürfen': 'Hier darf man nicht parken' (Ở đây không được phép đỗ xe)."
+          }
+        },
+        {
+          "id": "b_de_a1_open_1_ex1",
+          "lessonId": "lesson_de_a1_open_pronomen_modal",
+          "blockType": "exercise_embed",
+          "orderIndex": 7,
+          "content": {
+            "title": "Bài tập kiểm tra 1: Chia động từ khuyết thiếu với chủ ngữ 'man'",
+            "prompt": "Hoàn thành câu quy định trong thư viện: 'Im Lesesaal ___ man nicht laut sprechen.'",
+            "questionType": "single_choice",
+            "options": ["darf", "dürfen", "darfst", "dürft"],
+            "correctAnswer": "darf",
+            "explanationVi": "Chủ ngữ không xác định 'man' (người ta) luôn chia động từ theo ngôi thứ 3 số ít (giống er/sie/es), do đó 'dürfen' chia là 'darf'."
+          }
+        },
+        {
+          "id": "b_de_a1_open_1_ex2",
+          "lessonId": "lesson_de_a1_open_pronomen_modal",
+          "blockType": "exercise_embed",
+          "orderIndex": 8,
+          "content": {
+            "title": "Bài tập kiểm tra 2: Vị trí động từ trong khung câu Satzklammer",
+            "prompt": "Chọn câu sắp xếp đúng trật tự từ tiếng Đức:",
+            "questionType": "single_choice",
+            "options": [
+              "Wir wollen am Wochenende zusammen einen Ausflug machen.",
+              "Wir wollen machen am Wochenende zusammen einen Ausflug.",
+              "Wir am Wochenende zusammen einen Ausflug wollen machen.",
+              "Wollen wir am Wochenende einen Ausflug zusammen machen."
+            ],
+            "correctAnswer": "Wir wollen am Wochenende zusammen einen Ausflug machen.",
+            "explanationVi": "Trong câu trần thuật có động từ khuyết thiếu, 'wollen' đứng vị trí số 2 và động từ nguyên thể 'machen' bắt buộc đứng cuối câu."
+          }
+        },
+        {
+          "id": "b_de_a1_open_1_ex3",
+          "lessonId": "lesson_de_a1_open_pronomen_modal",
+          "blockType": "exercise_embed",
+          "orderIndex": 9,
+          "content": {
+            "title": "Bài tập kiểm tra 3: Phân biệt 'nicht müssen' và 'nicht dürfen'",
+            "prompt": "Bạn muốn nói với đồng nghiệp: 'Hôm nay anh không cần phải đến văn phòng, anh có thể làm ở nhà.' Chọn câu đúng:",
+            "questionType": "single_choice",
+            "options": [
+              "Sie müssen heute nicht ins Büro kommen, Sie können zu Hause arbeiten.",
+              "Sie dürfen heute nicht ins Büro kommen, Sie müssen zu Hause arbeiten.",
+              "Sie können heute nicht ins Büro kommen, Sie sollen zu Hause arbeiten.",
+              "Sie wollen heute nicht ins Büro kommen, Sie dürfen zu Hause arbeiten."
+            ],
+            "correctAnswer": "Sie müssen heute nicht ins Büro kommen, Sie können zu Hause arbeiten.",
+            "explanationVi": "'nicht müssen' diễn đạt 'không cần phải / không bắt buộc', khác với 'nicht dürfen' (bị cấm)."
+          }
+        }
+      ]
+    },
+    {
+      "id": "lesson_de_a1_open_praepositionen",
+      "unitId": "unit_de_a1_open_1",
+      "languageCode": "de",
+      "frameworkId": "cefr",
+      "levelCode": "A1",
+      "titleVi": "Bài 2 (A1): Giới từ rút gọn (im, am, zum, zur, vom, beim, ins) & Lên kế hoạch cuối tuần",
+      "topicSlug": "de-a1-praepositionen-verschmelzung",
+      "estimatedMinutes": 22,
+      "orderIndex": 2,
+      "isPublished": true,
+      "skillTags": ["vocabulary", "grammar", "reading", "speaking"],
+      "reviewSummaryVi": "Nắm vững 7 dạng giới từ rút gọn phổ biến nhất trong tiếng Đức (im, am, zum, zur, vom, beim, ins) cùng các giới từ cốt lõi mit, ohne, seit, bis, ab, für, durch để đặt câu mượt mà như người bản xứ.",
+      "learningObjectivesVi": [
+        "Nhận diện và dùng đúng 7 giới từ rút gọn im, am, zum, zur, vom, beim, ins thay vì viết tách rời rườm rà.",
+        "Phân biệt nhóm giới từ đi với cách Akkusativ (für, durch, ohne, gegen) và cách Dativ (mit, von, zu, bei, seit, aus, nach).",
+        "Lên lịch hẹn, chỉ mốc thời gian và mô tả lộ trình cuối tuần bằng các câu tiếng Đức hoàn chỉnh."
+      ],
+      "blocks": [
+        {
+          "id": "b_de_a1_open_2_intro",
+          "lessonId": "lesson_de_a1_open_praepositionen",
+          "blockType": "rich_text",
+          "orderIndex": 1,
+          "content": {
+            "title": "Bí quyết nói tiếng Đức tự nhiên: Giới từ rút gọn (Verschmelzung)",
+            "body": "Khi đọc báo hay nghe người Đức nói chuyện, bạn sẽ gặp dày đặc các từ siêu ngắn như 'im', 'am', 'zum', 'zur', 'vom', 'beim', 'ins'. Thực chất, chúng là dạng rút gọn tự nhiên giữa giới từ và mạo từ xác định (ví dụ: in + dem = im, zu + der = zur, in + das = ins). Dùng đúng dạng rút gọn giúp câu nói gọn gàng, chuẩn tự nhiên và ghi nhớ luôn giống danh từ!"
+          }
+        },
+        {
+          "id": "b_de_a1_open_2_vocab",
+          "lessonId": "lesson_de_a1_open_praepositionen",
+          "blockType": "vocabulary_spotlight",
+          "orderIndex": 2,
+          "content": {
+            "title": "Từ vựng trọng tâm A1: Giới từ rút gọn & Giới từ cốt lõi",
+            "words": [
+              { "word": "im (in + dem)", "pronunciation": "/ɪm/", "translation": "trong, ở trong (Dativ giống đực/trung)", "example": "Die Kinder spielen bei schönem Wetter im Garten." },
+              { "word": "ins (in + das)", "pronunciation": "/ɪns/", "translation": "vào trong (Akkusativ chuyển động, giống trung)", "example": "Kommst du heute Abend mit ins Kino?" },
+              { "word": "am (an + dem)", "pronunciation": "/am/", "translation": "vào (thứ, buổi trong ngày), ở cạnh", "example": "Am Samstag treffen wir uns vor dem Bahnhof." },
+              { "word": "zum (zu + dem)", "pronunciation": "/tsʊm/", "translation": "đến, tới (Dativ giống đực/trung)", "example": "Nach dem Frühstück gehen wir direkt zum Bahnhof." },
+              { "word": "zur (zu + der)", "pronunciation": "/tsuːɐ̯/", "translation": "đến, tới (Dativ giống cái)", "example": "Ich fahre jeden Morgen mit dem Bus zur Schule." },
+              { "word": "vom (von + dem)", "pronunciation": "/fɔm/", "translation": "từ, của (Dativ giống đực/trung)", "example": "Vom Bahnhof bis zum Hotel sind es nur fünf Minuten zu Fuß." },
+              { "word": "beim (bei + dem)", "pronunciation": "/baɪ̯m/", "translation": "tại, ở chỗ, trong lúc (Dativ giống đực/trung)", "example": "Ich kaufe morgens immer frisches Brot beim Bäcker." },
+              { "word": "ohne", "pronunciation": "/ˈoːnə/", "translation": "không có, thiếu (luôn đi với Akkusativ)", "example": "Ich trinke meinen Kaffee am liebsten ohne Zucker." }
+            ]
+          }
+        },
+        {
+          "id": "b_de_a1_open_2_gram",
+          "lessonId": "lesson_de_a1_open_praepositionen",
+          "blockType": "grammar_breakdown",
+          "orderIndex": 3,
+          "content": {
+            "title": "Bảng ghép giới từ rút gọn & Quy tắc chia cách (Akkusativ vs Dativ)",
+            "explanation": "Nhớ mẹo: Các giới từ 'zu, bei, von, mit, seit, aus, nach' LUÔN đi với cách Dativ (der/das -> dem, die -> der). Còn 'für, durch, ohne, gegen' LUÔN đi với cách Akkusativ (der -> den, die -> die, das -> das).",
+            "table": [
+              { "gender": "in + dem -> im", "article": "Vị trí tĩnh (Wo? + Dativ)", "example": "Wir sitzen im Café.", "plural": "das Café -> in dem Café -> im Café" },
+              { "gender": "in + das -> ins", "article": "Hướng chuyển động (Wohin? + Akk.)", "example": "Wir gehen ins Café.", "plural": "das Café -> in das Café -> ins Café" },
+              { "gender": "zu + dem / der", "article": "zum (der/das) · zur (die)", "example": "Ich gehe zum Arzt / zur Apotheke.", "plural": "der Arzt -> zum; die Apotheke -> zur" },
+              { "gender": "mit / ohne / seit", "article": "mit + Dat. · ohne + Akk. · seit + Dat.", "example": "Ich lerne seit einem Jahr mit einem Freund.", "plural": "seit chỉ hành động từ quá khứ tới hiện tại" }
+            ]
+          }
+        },
+        {
+          "id": "b_de_a1_open_2_dlg",
+          "lessonId": "lesson_de_a1_open_praepositionen",
+          "blockType": "dialogue",
+          "orderIndex": 4,
+          "content": {
+            "title": "Hội thoại: Lên kế hoạch đi chơi thứ Bảy tại München",
+            "lines": [
+              { "speaker": "Jonas", "text": "Hallo Nam! Was machst du am Samstag? Hast du schon etwas vor?", "translationVi": "Chào Nam! Thứ Bảy cậu làm gì? Cậu đã có dự định gì chưa?" },
+              { "speaker": "Nam", "text": "Am Vormittag muss ich noch kurz beim Bäcker und im Supermarkt einkaufen. Ab zwölf Uhr habe ich frei!", "translationVi": "Buổi sáng tớ còn phải ghé tiệm bánh và đi siêu thị một chút. Từ 12 giờ trở đi tớ rảnh!" },
+              { "speaker": "Jonas", "text": "Super! Wollen wir zusammen zum Englischen Garten fahren und durch den Park spazieren?", "translationVi": "Tuyệt vời! Chúng ta cùng đi tới công viên Englischer Garten rồi đi dạo xuyên qua công viên nhé?" },
+              { "speaker": "Nam", "text": "Sehr gern! Fahren wir mit der U-Bahn oder mit dem Fahrrad?", "translationVi": "Rất sẵn lòng! Chúng ta đi bằng tàu điện ngầm hay bằng xe đạp?" },
+              { "speaker": "Jonas", "text": "Mit dem Fahrrad ist es viel schöner. Vom Hauptbahnhof bis zum Park brauchen wir nur fünfzehn Minuten. Und am Abend können wir noch ins Kino gehen!", "translationVi": "Đi xe đạp đẹp hơn nhiều. Từ ga chính tới công viên chỉ mất 15 phút thôi. Còn buổi tối chúng ta có thể đi xem phim nữa!" },
+              { "speaker": "Nam", "text": "Perfekt! Dann treffen wir uns um zwölf Uhr vor deinem Haus – aber bitte ohne Regen!", "translationVi": "Hoàn hảo! Vậy chúng ta gặp nhau lúc 12 giờ trước nhà cậu nhé – nhưng mong là không mưa!" }
+            ]
+          }
+        },
+        {
+          "id": "b_de_a1_open_2_read",
+          "lessonId": "lesson_de_a1_open_praepositionen",
+          "blockType": "rich_text",
+          "orderIndex": 5,
+          "content": {
+            "title": "Bài đọc ngắn (Lesen): Cuối tuần đơn giản của gia đình chị Mai",
+            "body": "Am Sonntag hat die ganze Familie endlich viel Zeit zusammen. Morgens holt mein Mann frische Brötchen beim Bäcker um die Ecke. Danach frühstücken wir ruhig im Wohnzimmer und sprechen über unsere Pläne für die nächste Woche. Nachmittags fahren wir mit dem Zug vom Stadtzentrum bis zum See. Dort bleiben wir bis zum Abend, denn ohne Stress und ohne Arbeit ist ein Tag in der Natur wirklich wunderbar."
+          }
+        },
+        {
+          "id": "b_de_a1_open_2_tip",
+          "lessonId": "lesson_de_a1_open_praepositionen",
+          "blockType": "tip",
+          "orderIndex": 6,
+          "content": {
+            "title": "Mẹo phân biệt nhanh 'im' và 'ins' trong 2 giây",
+            "text": "Hễ câu trả lời cho 'Ở ĐÂU?' (đang ở yên một chỗ: sein, sitzen, essen, arbeiten), dùng 'im' (in + dem): 'Ich bin im Restaurant'. Hễ câu trả lời cho 'ĐI ĐÂU?' (di chuyển từ ngoài vào trong: gehen, fahren, kommen), dùng 'ins' (in + das): 'Ich gehe ins Restaurant'."
+          }
+        },
+        {
+          "id": "b_de_a1_open_2_ex1",
+          "lessonId": "lesson_de_a1_open_praepositionen",
+          "blockType": "exercise_embed",
+          "orderIndex": 7,
+          "content": {
+            "title": "Bài tập kiểm tra 1: Chọn 'zum' hay 'zur'",
+            "prompt": "Hoàn thành câu: 'Ich habe Zahnschmerzen und gehe heute Nachmittag ___ Ärztin.' (die Ärztin)",
+            "questionType": "single_choice",
+            "options": ["zur", "zum", "ins", "beim"],
+            "correctAnswer": "zur",
+            "explanationVi": "'die Ärztin' là danh từ giống cái; sau giới từ 'zu' (luôn đi với Dativ), 'die' đổi thành 'der' và rút gọn thành 'zur' (zu + der)."
+          }
+        },
+        {
+          "id": "b_de_a1_open_2_ex2",
+          "lessonId": "lesson_de_a1_open_praepositionen",
+          "blockType": "exercise_embed",
+          "orderIndex": 8,
+          "content": {
+            "title": "Bài tập kiểm tra 2: Phân biệt 'im' và 'ins'",
+            "prompt": "Chọn câu đúng cho nghĩa 'Tối nay chúng tôi đi vào rạp chiếu phim (das Kino)':",
+            "questionType": "single_choice",
+            "options": [
+              "Wir gehen heute Abend ins Kino.",
+              "Wir gehen heute Abend im Kino.",
+              "Wir gehen heute Abend am Kino.",
+              "Wir gehen heute Abend vom Kino."
+            ],
+            "correctAnswer": "Wir gehen heute Abend ins Kino.",
+            "explanationVi": "Động từ 'gehen' diễn tả sự chuyển động có hướng (Wohin?), kết hợp với 'das Kino' (giống trung Akkusativ) tạo thành 'in das Kino' -> 'ins Kino'."
+          }
+        },
+        {
+          "id": "b_de_a1_open_2_ex3",
+          "lessonId": "lesson_de_a1_open_praepositionen",
+          "blockType": "exercise_embed",
+          "orderIndex": 9,
+          "content": {
+            "title": "Bài tập kiểm tra 3: Giới từ thời gian và khoảng cách",
+            "prompt": "Hoàn thành câu: '___ Bahnhof bis ___ Park sind es nur zehn Minuten zu Fuß.' (der Bahnhof, der Park)",
+            "questionType": "single_choice",
+            "options": [
+              "Vom ... zum",
+              "Beim ... ins",
+              "Am ... zur",
+              "Im ... vom"
+            ],
+            "correctAnswer": "Vom ... zum",
+            "explanationVi": "'von ... bis zu ...' diễn đạt 'từ ... đến ...'. Cả 'der Bahnhof' và 'der Park' đều giống đực nên ở Dativ rút gọn thành 'Vom ... bis zum ...'."
+          }
+        }
+      ]
+    },
+    {
+      "id": "lesson_de_a2_open_nebensaetze",
+      "unitId": "unit_de_a2_open_1",
+      "languageCode": "de",
+      "frameworkId": "cefr",
+      "levelCode": "A2",
+      "titleVi": "Bài 1 (A2): Nối câu tự nhiên với dass, wenn, ob, als và sondern",
+      "topicSlug": "de-a2-nebensaetze-konnektoren",
+      "estimatedMinutes": 25,
+      "orderIndex": 1,
+      "isPublished": true,
+      "skillTags": ["vocabulary", "grammar", "reading", "writing"],
+      "reviewSummaryVi": "Nâng cấp câu đơn A1 lên câu phức A2 mạch lạc bằng 5 liên từ thiết yếu: dass (rằng), ob (liệu có... không), phân biệt wenn vs als (khi), và cấu trúc đối lập nicht... sondern (không phải... mà là).",
+      "learningObjectivesVi": [
+        "Đặt động từ đã chia chính xác ở vị trí cuối mệnh đề phụ sau dass, wenn, ob và als.",
+        "Phân biệt rành mạch khi nào dùng wenn (hiện tại, tương lai, lặp lại trong quá khứ) và khi nào dùng als (một sự kiện/giai đoạn duy nhất trong quá khứ).",
+        "Diễn đạt câu hỏi gián tiếp lịch sự với ob và đính chính thông tin với cấu trúc nicht ..., sondern ...."
+      ],
+      "blocks": [
+        {
+          "id": "b_de_a2_open_1_intro",
+          "lessonId": "lesson_de_a2_open_nebensaetze",
+          "blockType": "rich_text",
+          "orderIndex": 1,
+          "content": {
+            "title": "Bước nhảy từ A1 lên A2: Ghép ý bằng mệnh đề phụ (Nebensätze)",
+            "body": "Điểm khác biệt lớn nhất giữa người nói tiếng Đức A1 và A2 là khả năng kết nối suy nghĩ thành câu phức tự nhiên. Thay vì chỉ nói các câu cụt ngắn, bạn sẽ dùng 'dass' để trình bày quan điểm ('Ich glaube, dass...'), 'ob' để hỏi gián tiếp lịch sự ('Ich weiß nicht, ob...'), 'wenn / als' để kể điều kiện và kỷ niệm, và 'sondern' để sửa lại một thông tin sai."
+          }
+        },
+        {
+          "id": "b_de_a2_open_1_vocab",
+          "lessonId": "lesson_de_a2_open_nebensaetze",
+          "blockType": "vocabulary_spotlight",
+          "orderIndex": 2,
+          "content": {
+            "title": "Từ vựng trọng tâm A2: Liên từ & Động từ tư duy",
+            "words": [
+              { "word": "dass", "pronunciation": "/das/", "translation": "rằng (liên từ phụ thuộc)", "example": "Ich denke, dass dieses Thema für alle sehr wichtig ist." },
+              { "word": "ob", "pronunciation": "/ɔp/", "translation": "liệu, có ... hay không (câu hỏi gián tiếp)", "example": "Kannst du mir sagen, ob der Zug heute pünktlich fährt?" },
+              { "word": "wenn", "pronunciation": "/vɛn/", "translation": "nếu; mỗi khi (hiện tại, tương lai, lặp lại)", "example": "Wenn ich abends Zeit habe, lese ich gern ein Buch." },
+              { "word": "als", "pronunciation": "/als/", "translation": "khi (1 lần/giai đoạn trong quá khứ); hơn (so sánh)", "example": "Als ich zum ersten Mal in Berlin war, war ich sehr nervös." },
+              { "word": "sondern", "pronunciation": "/ˈzɔndɐn/", "translation": "mà là (đi sau câu phủ định, KHÔNG đẩy động từ)", "example": "Er kommt nicht aus Österreich, sondern aus der Schweiz." },
+              { "word": "denken", "pronunciation": "/ˈdɛŋkn̩/", "translation": "nghĩ, suy nghĩ (dachte · hat gedacht)", "example": "Ich denke oft an unsere schöne Reise im Sommer." },
+              { "word": "der Mensch", "pronunciation": "/mɛnʃ/", "translation": "con người (Pl. die Menschen)", "example": "Jeder Mensch lernt eine Fremdsprache ein bisschen anders." },
+              { "word": "verschieden", "pronunciation": "/fɛɐ̯ˈʃiːdn̩/", "translation": "khác nhau, đa dạng", "example": "In unserem Kurs kommen die Leute aus zehn verschiedenen Ländern." }
+            ]
+          }
+        },
+        {
+          "id": "b_de_a2_open_1_gram",
+          "lessonId": "lesson_de_a2_open_nebensaetze",
+          "blockType": "grammar_breakdown",
+          "orderIndex": 3,
+          "content": {
+            "title": "Trật tự từ sau liên từ phụ thuộc (Nebensatz) vs liên từ đẳng lập (sondern)",
+            "explanation": "Nhóm liên từ phụ thuộc (dass, ob, wenn, als, weil) luôn đứng sau dấu phẩy và ĐẨY ĐỘNG TỪ CHIA XUỐNG CUỐI CÂU. Riêng 'sondern' (mà là) nằm ở vị trí 0 — KHÔNG đẩy động từ xuống cuối, và chỉ dùng khi vế trước có phủ định (nicht/kein).",
+            "table": [
+              { "gender": "dass (rằng)", "article": "Hauptsatz, dass + S + ... + Verb", "example": "Ich weiß, dass du viel Arbeit hast.", "plural": "Động từ 'hast' ở cuối mệnh đề" },
+              { "gender": "ob (liệu có...)", "article": "Hauptsatz, ob + S + ... + Verb", "example": "Sie fragt, ob das Problem gelöst ist.", "plural": "Dùng cho câu hỏi Yes/No gián tiếp" },
+              { "gender": "als vs wenn", "article": "als = 1 lần quá khứ · wenn = điều kiện / lặp lại", "example": "Als ich Kind war... / Immer wenn ich frei hatte...", "plural": "Quá khứ lặp lại vẫn dùng 'wenn'!" },
+              { "gender": "nicht ..., sondern ...", "article": "Vị trí 0 (giữ nguyên trật tự Hauptsatz)", "example": "Ich trinke keinen Kaffee, sondern (ich trinke) Tee.", "plural": "Khác 'aber' (tương phản nhẹ, không bắt buộc phủ định)" }
+            ]
+          }
+        },
+        {
+          "id": "b_de_a2_open_1_dlg",
+          "lessonId": "lesson_de_a2_open_nebensaetze",
+          "blockType": "dialogue",
+          "orderIndex": 4,
+          "content": {
+            "title": "Hội thoại: Trao đổi kinh nghiệm học tiếng Đức tại quán cà phê",
+            "lines": [
+              { "speaker": "Huy", "text": "Weißt du eigentlich, ob die neue Sprachschule am Samstag auch geöffnet hat?", "translationVi": "Cậu có biết liệu trường ngôn ngữ mới có mở cửa vào thứ Bảy không?" },
+              { "speaker": "Clara", "text": "Ich glaube, dass sie samstags nur bis dreizehn Uhr geöffnet ist. Warum fragst du?", "translationVi": "Tớ nghĩ là thứ Bảy họ chỉ mở đến 13 giờ thôi. Sao cậu hỏi vậy?" },
+              { "speaker": "Huy", "text": "Ich möchte keinen normalen Kurs besuchen, sondern einen Konversationskurs für A2. Wenn ich im Alltag spreche, vergesse ich manchmal noch Wörter.", "translationVi": "Tớ không muốn học lớp thông thường mà muốn học lớp giao tiếp A2. Khi nói trong đời sống hàng ngày, thỉnh thoảng tớ vẫn quên từ." },
+              { "speaker": "Clara", "text": "Das ist ganz normal! Als ich vor drei Jahren Spanisch gelernt habe, hatte ich genau das gleiche Problem.", "translationVi": "Chuyện đó hoàn toàn bình thường mà! Khi tớ học tiếng Tây Ban Nha ba năm trước, tớ cũng gặp y hệt vấn đề đó." },
+              { "speaker": "Huy", "text": "Wirklich? Und was hat dir damals am meisten geholfen?", "translationVi": "Thật sao? Thế hồi đó điều gì đã giúp cậu nhiều nhất?" },
+              { "speaker": "Clara", "text": "Dass ich jeden Tag mit verschiedenen Menschen gesprochen habe – selbst wenn ich Fehler gemacht habe!", "translationVi": "Đó là việc tớ nói chuyện mỗi ngày với nhiều người khác nhau – ngay cả khi tớ mắc lỗi!" }
+            ]
+          }
+        },
+        {
+          "id": "b_de_a2_open_1_read",
+          "lessonId": "lesson_de_a2_open_nebensaetze",
+          "blockType": "rich_text",
+          "orderIndex": 5,
+          "content": {
+            "title": "Bài đọc ngắn (Lesen): Một kỷ niệm đáng nhớ khi mới sang Đức",
+            "body": "Als ich im Herbst 2024 nach Frankfurt gekommen bin, war alles neu und anders für mich. Am ersten Tag wusste ich nicht genau, ob ich die richtige S-Bahn genommen hatte. Ich habe eine freundliche Frau gefragt, und sie hat mir sofort geholfen. Heute weiß ich, dass man in einer fremden Stadt keine Angst vor Fragen haben muss. Wenn man offen und höflich bleibt, lernt man schnell nette Menschen kennen – nicht nur im Kurs, sondern überall im Alltag."
+          }
+        },
+        {
+          "id": "b_de_a2_open_1_tip",
+          "lessonId": "lesson_de_a2_open_nebensaetze",
+          "blockType": "tip",
+          "orderIndex": 6,
+          "content": {
+            "title": "Mẹo phân biệt 'wenn' và 'ob' khi tiếng Anh đều dịch là 'if'",
+            "text": "Người học từ tiếng Anh rất dễ nhầm 'wenn' và 'ob'! Hãy nhớ: 'wenn' chỉ ĐIỀU KIỆN ('Nếu trời đẹp...' -> Wenn das Wetter schön ist...). Còn 'ob' chỉ SỰ NGHI VẤN 'liệu có... hay không' đi sau wissen, fragen, unsicher sein ('Tôi không biết liệu trời có mưa không' -> Ich weiß nicht, ob es regnet)."
+          }
+        },
+        {
+          "id": "b_de_a2_open_1_ex1",
+          "lessonId": "lesson_de_a2_open_nebensaetze",
+          "blockType": "exercise_embed",
+          "orderIndex": 7,
+          "content": {
+            "title": "Bài tập kiểm tra 1: Phân biệt 'als' và 'wenn'",
+            "prompt": "Hoàn thành câu: '___ ich 18 Jahre alt war, habe ich meinen ersten Führerschein gemacht.'",
+            "questionType": "single_choice",
+            "options": ["Als", "Wenn", "Ob", "Dass"],
+            "correctAnswer": "Als",
+            "explanationVi": "Sự việc 'lúc tôi 18 tuổi' chỉ xảy ra duy nhất một lần trong quá khứ, nên bắt buộc dùng 'Als' (không dùng 'Wenn')."
+          }
+        },
+        {
+          "id": "b_de_a2_open_1_ex2",
+          "lessonId": "lesson_de_a2_open_nebensaetze",
+          "blockType": "exercise_embed",
+          "orderIndex": 8,
+          "content": {
+            "title": "Bài tập kiểm tra 2: Câu hỏi gián tiếp với 'ob'",
+            "prompt": "Chọn câu chuyển đúng sang câu hỏi gián tiếp từ 'Kommt Anna heute mit?':",
+            "questionType": "single_choice",
+            "options": [
+              "Ich weiß nicht, ob Anna heute mitkommt.",
+              "Ich weiß nicht, wenn Anna heute mitkommt.",
+              "Ich weiß nicht, ob kommt Anna heute mit.",
+              "Ich weiß nicht, dass Anna heute kommt mit."
+            ],
+            "correctAnswer": "Ich weiß nicht, ob Anna heute mitkommt.",
+            "explanationVi": "Câu hỏi gián tiếp dạng Có/Không dùng 'ob', đồng thời động từ tách 'mitkommen' ghép lại thành một từ ('mitkommt') và đứng cuối mệnh đề phụ."
+          }
+        },
+        {
+          "id": "b_de_a2_open_1_ex3",
+          "lessonId": "lesson_de_a2_open_nebensaetze",
+          "blockType": "exercise_embed",
+          "orderIndex": 9,
+          "content": {
+            "title": "Bài tập kiểm tra 3: Cấu trúc đính chính 'nicht ..., sondern ...'",
+            "prompt": "Hoàn thành câu: 'Wir wohnen nicht in einem großen Haus, ___ in einer kleinen Wohnung im Zentrum.'",
+            "questionType": "single_choice",
+            "options": ["sondern", "aber", "ob", "als"],
+            "correctAnswer": "sondern",
+            "explanationVi": "Khi vế trước phủ định hoàn toàn ('nicht in einem großen Haus') và vế sau đưa ra phương án thay thế chính xác ('mà là ở một căn hộ nhỏ'), tiếng Đức dùng 'sondern'."
+          }
+        }
+      ]
+    },
+    {
+      "id": "lesson_de_a2_open_da_woerter",
+      "unitId": "unit_de_a2_open_1",
+      "languageCode": "de",
+      "frameworkId": "cefr",
+      "levelCode": "A2",
+      "titleVi": "Bài 2 (A2): Phó từ đại từ (dabei, dazu, dafür, davon) & Động từ lassen trong đời sống",
+      "topicSlug": "de-a2-da-woerter-lassen",
+      "estimatedMinutes": 25,
+      "orderIndex": 2,
+      "isPublished": true,
+      "skillTags": ["vocabulary", "grammar", "listening", "speaking"],
+      "reviewSummaryVi": "Sử dụng thành thạo nhóm phó từ đại từ cực kỳ tự nhiên (dabei, dazu, dafür, davon) để tránh lặp danh từ, cùng 3 nghĩa thiết yếu của động từ 'lassen' (để yên, cho phép, nhờ làm dịch vụ).",
+      "learningObjectivesVi": [
+        "Hiểu quy tắc ghép 'da(r) + giới từ' (dabei, dazu, dafür, davon) để thay thế cho sự vật/sự việc đã nhắc đến trước đó.",
+        "Sử dụng thành thạo động từ 'lassen' (lässt · ließ · hat gelassen) trong cả nghĩa 'nhờ thợ sửa/cắt' và 'để quên/để yên'.",
+        "Ứng dụng các từ cốt lõi A2 như selbst, eigen, gar nicht, beide, einige vào cuộc hội thoại xử lý công việc hàng ngày."
+      ],
+      "blocks": [
+        {
+          "id": "b_de_a2_open_2_intro",
+          "lessonId": "lesson_de_a2_open_da_woerter",
+          "blockType": "rich_text",
+          "orderIndex": 1,
+          "content": {
+            "title": "Nói ngắn gọn và tự nhiên như người Đức bản xứ với 'da-Wörter' & 'lassen'",
+            "body": "Thay vì lặp lại mãi cụm danh từ dài dòng ('Ich interessiere mich für diesen Kurs -> Ich habe keine Zeit für diesen Kurs'), người Đức ghép 'da + giới từ' thành một từ duy nhất: 'dafür', 'davon', 'dazu', 'dabei' ('Ich habe keine Zeit dafür'). Song song đó, động từ 'lassen' là chìa khóa cực kỳ hữu ích khi bạn muốn nói mình nhờ ai đó làm việc gì (cắt tóc, sửa xe đạp, dịch hồ sơ) mà không tự làm lấy!"
+          }
+        },
+        {
+          "id": "b_de_a2_open_2_vocab",
+          "lessonId": "lesson_de_a2_open_da_woerter",
+          "blockType": "vocabulary_spotlight",
+          "orderIndex": 2,
+          "content": {
+            "title": "Từ vựng trọng tâm A2: Da-Wörter, lassen & Từ bổ trợ",
+            "words": [
+              { "word": "dafür", "pronunciation": "/daˈfyːɐ̯/", "translation": "vì điều đó, cho việc đó, ủng hộ điều đó", "example": "Wir planen eine Reise – ich bin absolut dafür!" },
+              { "word": "davon", "pronunciation": "/daˈfɔn/", "translation": "về điều đó, từ cái đó", "example": "Ich habe einen neuen Podcast entdeckt – hast du schon davon gehört?" },
+              { "word": "dazu", "pronunciation": "/daˈtsuː/", "translation": "thêm vào đó, về việc đó, kèm theo đó", "example": "Ich nehme eine Suppe und ein Stück Brot dazu." },
+              { "word": "dabei", "pronunciation": "/daˈbaɪ̯/", "translation": "trong lúc đó; mang theo bên người; tham gia cùng", "example": "Hast du deinen Regenschirm heute dabei?" },
+              { "word": "lassen", "pronunciation": "/ˈlasn̩/", "translation": "để, cho phép, nhờ làm (lässt · ließ · hat gelassen)", "example": "Ich lasse mein Fahrrad in der Werkstatt reparieren." },
+              { "word": "selbst", "pronunciation": "/zɛlpst/", "translation": "tự mình, chính mình", "example": "Manche Möbel kann man leicht selbst aufbauen." },
+              { "word": "eigen", "pronunciation": "/ˈaɪ̯ɡn̩/", "translation": "riêng, của chính mình", "example": "Nach dem Studium möchte sie eine eigene Wohnung mieten." },
+              { "word": "gar (gar nicht)", "pronunciation": "/ɡaːɐ̯/", "translation": "hoàn toàn (không chút nào trong câu phủ định)", "example": "Das war gar nicht so schwer, wie ich gedacht habe." }
+            ]
+          }
+        },
+        {
+          "id": "b_de_a2_open_2_gram",
+          "lessonId": "lesson_de_a2_open_da_woerter",
+          "blockType": "grammar_breakdown",
+          "orderIndex": 3,
+          "content": {
+            "title": "Quy tắc dùng 'da + giới từ' (chỉ vật/việc) & Cấu trúc 'lassen + Infinitiv'",
+            "explanation": "LƯU Ý QUAN TRỌNG: 'dafür, davon, dazu, dabei' CHỈ dùng để thay cho SỰ VẬT hoặc SỰ VIỆC (tuyệt đối KHÔNG dùng cho NGƯỜI! Với người phải dùng giới từ + đại từ: für ihn, von ihr). Với 'lassen + Infinitiv', cấu trúc giống hệt Modalverb: 'lassen' chia ở vị trí số 2, động từ nguyên thể ở cuối câu.",
+            "table": [
+              { "gender": "dafür (cho / ủng hộ)", "article": "danken für / Zeit haben für / sein für", "example": "Vielen Dank dafür!", "plural": "Cảm ơn rất nhiều về điều đó!" },
+              { "gender": "davon (về / từ)", "article": "träumen von / erzählen von / halten von", "example": "Was hältst du davon?", "plural": "Bạn nghĩ sao về ý kiến đó?" },
+              { "gender": "dabei (mang theo / tham gia)", "article": "etwas dabei haben / dabei sein", "example": "Bist du am Samstag dabei?", "plural": "Thứ Bảy cậu có tham gia cùng không?" },
+              { "gender": "lassen + Infinitiv", "article": "Nhờ người khác làm ≠ tự làm (selbst)", "example": "Ich lasse mir die Haare schneiden.", "plural": "Tôi đi cắt tóc (nhờ thợ cắt, không tự cắt)" }
+            ]
+          }
+        },
+        {
+          "id": "b_de_a2_open_2_dlg",
+          "lessonId": "lesson_de_a2_open_da_woerter",
+          "blockType": "dialogue",
+          "orderIndex": 4,
+          "content": {
+            "title": "Hội thoại: Chuẩn bị chuyển vào căn hộ riêng đầu tiên",
+            "lines": [
+              { "speaker": "An", "text": "Stell dir vor, ich habe endlich eine eigene kleine Wohnung gefunden! Was hältst du davon?", "translationVi": "Tưởng tượng xem, cuối cùng tớ cũng tìm được một căn hộ nhỏ riêng rồi! Cậu thấy thế nào?" },
+              { "speaker": "Lukas", "text": "Herzlichen Glückwunsch! Das freut mich wirklich sehr. Wann ziehst du um? Ich bin gern als Helfer dabei!", "translationVi": "Chúc mừng nhé! Tớ thật sự rất vui cho cậu. Khi nào cậu chuyển nhà? Tớ rất sẵn lòng tham gia phụ một tay!" },
+              { "speaker": "An", "text": "Vielen Dank dafür! Nächsten Samstag um zehn Uhr. Die kleinen Regale bauen wir selbst auf, aber die Waschmaschine lasse ich von einem Techniker anschließen.", "translationVi": "Cảm ơn cậu nhiều lắm! Thứ Bảy tuần tới lúc 10 giờ. Mấy cái kệ nhỏ chúng mình tự lắp, nhưng máy giặt thì tớ nhờ kỹ thuật viên lắp đặt." },
+              { "speaker": "Lukas", "text": "Das ist eine sehr kluge Idee. Brauchst du noch Werkzeug dazu? Ich habe einen starken Akkuschrauber.", "translationVi": "Ý hay đấy. Cậu có cần thêm dụng cụ cho việc đó không? Tớ có một máy khoan pin rất khỏe." },
+              { "speaker": "An", "text": "Ja, bitte bring ihn mit! Ohne Werkzeug schaffen wir es gar nicht rechtzeitig.", "translationVi": "Có chứ, nhớ mang theo nhé! Không có dụng cụ thì chúng mình chẳng thể xong kịp giờ được đâu." },
+              { "speaker": "Lukas", "text": "Alles klar, ich habe am Samstag alles dabei. Danach bestellen wir Pizza für beide – oder für alle Helfer!", "translationVi": "Rõ rồi, thứ Bảy tớ sẽ mang đủ hết. Sau đó chúng mình đặt pizza cho cả hai – hoặc cho tất cả những người phụ giúp luôn!" }
+            ]
+          }
+        },
+        {
+          "id": "b_de_a2_open_2_read",
+          "lessonId": "lesson_de_a2_open_da_woerter",
+          "blockType": "rich_text",
+          "orderIndex": 5,
+          "content": {
+            "title": "Bài đọc ngắn (Lesen): Tự làm (selbst machen) hay nhờ thợ (machen lassen)?",
+            "body": "In Deutschland machen viele Menschen kleine Reparaturen im Haushalt gern selbst, denn Handwerker sind oft teuer und man muss lange auf einen Termin warten. Einige Aufgaben kann man tatsächlich leicht selbst erledigen – zum Beispiel eine Wand streichen oder einen Tisch aufbauen. Wenn man aber gar keine Erfahrung mit Strom oder Wasser hat, sollte man das unbedingt von Profis machen lassen. Die Sicherheit ist immer wichtiger, und am Ende spart man damit auch viel Zeit und Ärger."
+          }
+        },
+        {
+          "id": "b_de_a2_open_2_tip",
+          "lessonId": "lesson_de_a2_open_da_woerter",
+          "blockType": "tip",
+          "orderIndex": 6,
+          "content": {
+            "title": "Cụm giao tiếp vàng với 'dabei' và 'davon'",
+            "text": "Ghi nhớ 3 câu siêu ngắn người Đức dùng hằng ngày: (1) 'Ich bin dabei!' = Tớ tham gia cùng! (2) 'Ich habe leider kein Bargeld dabei.' = Tiếc quá mình không mang tiền mặt bên người. (3) 'Was hältst du davon?' = Bạn nghĩ sao về chuyện/ý kiến đó?"
+          }
+        },
+        {
+          "id": "b_de_a2_open_2_ex1",
+          "lessonId": "lesson_de_a2_open_da_woerter",
+          "blockType": "exercise_embed",
+          "orderIndex": 7,
+          "content": {
+            "title": "Bài tập kiểm tra 1: Chọn phó từ đại từ (da-Wort) đúng",
+            "prompt": "Hoàn thành câu trả lời: 'Du hast mir sehr geholfen. Vielen Dank ___!'",
+            "questionType": "single_choice",
+            "options": ["dafür", "davon", "dabei", "dazu"],
+            "correctAnswer": "dafür",
+            "explanationVi": "Cụm cố định là 'danken für + Akkusativ' (cảm ơn về điều gì), nên khi thay cho sự việc đã nêu trước đó ta ghép 'da + für' = 'dafür'."
+          }
+        },
+        {
+          "id": "b_de_a2_open_2_ex2",
+          "lessonId": "lesson_de_a2_open_da_woerter",
+          "blockType": "exercise_embed",
+          "orderIndex": 8,
+          "content": {
+            "title": "Bài tập kiểm tra 2: Hiểu đúng cấu trúc 'lassen + Infinitiv'",
+            "prompt": "Câu 'Tom lässt sein Auto in der Werkstatt reparieren.' có nghĩa chính xác là gì?",
+            "questionType": "single_choice",
+            "options": [
+              "Tom nhờ thợ ở gara sửa ô tô cho mình.",
+              "Tom tự tay sửa chiếc ô tô của mình ở nhà.",
+              "Tom để quên chìa khóa ô tô trong gara.",
+              "Tom không được phép sửa ô tô trong gara."
+            ],
+            "correctAnswer": "Tom nhờ thợ ở gara sửa ô tô cho mình.",
+            "explanationVi": "Cấu trúc 'etwas machen lassen' diễn đạt việc giao/nhờ người khác (thường là thợ chuyên môn) thực hiện công việc đó cho mình."
+          }
+        },
+        {
+          "id": "b_de_a2_open_2_ex3",
+          "lessonId": "lesson_de_a2_open_da_woerter",
+          "blockType": "exercise_embed",
+          "orderIndex": 9,
+          "content": {
+            "title": "Bài tập kiểm tra 3: Không dùng 'da-Wort' cho người",
+            "prompt": "Chọn câu ĐÚNG khi nói 'Đây là anh trai tôi. Tôi thường kể về anh ấy.' (erzählen von + Dativ):",
+            "questionType": "single_choice",
+            "options": [
+              "Das ist mein Bruder. Ich erzähle oft von ihm.",
+              "Das ist mein Bruder. Ich erzähle oft davon.",
+              "Das ist mein Bruder. Ich erzähle oft dafür.",
+              "Das ist mein Bruder. Ich erzähle oft dabei."
+            ],
+            "correctAnswer": "Das ist mein Bruder. Ich erzähle oft von ihm.",
+            "explanationVi": "'davon' chỉ dùng cho sự vật/sự việc; khi nhắc tới NGƯỜI ('mein Bruder'), bắt buộc phải dùng giới từ + đại từ nhân xưng ở cách Dativ ('von ihm')."
+          }
+        }
+      ]
+    }
+  ]
+}

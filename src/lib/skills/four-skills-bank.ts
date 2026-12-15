@@ -1,7 +1,9 @@
 import { PHASE2_EXPANSION_LESSONS } from "@/lib/db/phase2-curriculum-data";
+import { OPEN_VOCAB_EXPANSION_LESSONS } from "@/lib/db/open-vocab-lessons-data";
 import { PHASE3_EXPANSION_QUESTIONS } from "@/lib/db/phase3-exams-data";
 import { SEED_LESSONS, SEED_QUESTIONS } from "@/lib/db/seed-data";
 import { ALL_CENTRAL_PUBLISHED_VOCABULARY } from "@/lib/db/central-vocabulary-data";
+import { OPEN_VOCABULARY_PUBLISHED_ITEMS } from "@/lib/db/open-vocabulary-published-data";
 import type { LanguageCode } from "@/types";
 import type { FourSkillTask, FourSkillType } from "./four-skills-types";
 
@@ -92,7 +94,11 @@ export function getFourSkillBank(
   }
 
   // 2. Pull reading/listening/writing/speaking drills from Phase 2 + Seed multi-block lessons
-  const allLessons = [...PHASE2_EXPANSION_LESSONS, ...SEED_LESSONS].filter(
+  const allLessons = [
+    ...PHASE2_EXPANSION_LESSONS,
+    ...OPEN_VOCAB_EXPANSION_LESSONS,
+    ...SEED_LESSONS,
+  ].filter(
     (l) => (l.languageCode ?? (l.id.includes("_zh_") ? "zh" : "de")) === language
   );
 
@@ -214,7 +220,10 @@ export function getFourSkillBank(
 
   // 3. Guarantee >= 12 Listening / Reading / Writing / Speaking drills from published vocab examples if small
   if (tasks.length < 12) {
-    const vocabPool = ALL_CENTRAL_PUBLISHED_VOCABULARY.filter(
+    const vocabPool = [
+      ...ALL_CENTRAL_PUBLISHED_VOCABULARY,
+      ...OPEN_VOCABULARY_PUBLISHED_ITEMS,
+    ].filter(
       (v) => v.languageCode === language && v.exampleSentence && v.exampleTranslationVi
     );
     for (const v of vocabPool) {

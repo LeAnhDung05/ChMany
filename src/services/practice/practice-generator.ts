@@ -5,7 +5,9 @@ import {
   SEED_LESSONS,
 } from "@/lib/db/seed-data";
 import { ALL_CENTRAL_PUBLISHED_VOCABULARY } from "@/lib/db/central-vocabulary-data";
+import { OPEN_VOCABULARY_PUBLISHED_ITEMS } from "@/lib/db/open-vocabulary-published-data";
 import { PHASE2_EXPANSION_LESSONS } from "@/lib/db/phase2-curriculum-data";
+import { OPEN_VOCAB_EXPANSION_LESSONS } from "@/lib/db/open-vocab-lessons-data";
 import { inferVocabularyDifficultyTier } from "@/lib/vocabulary/vocab-quality-validator";
 import type { LanguageCode, VocabularyDifficultyTier, VocabularyItem } from "@/types";
 import {
@@ -31,7 +33,11 @@ export {
 function getUnifiedPracticeVocabulary(language: LanguageCode): VocabularyItem[] {
   const seen = new Set<string>();
   const merged: VocabularyItem[] = [];
-  for (const item of [...ALL_CENTRAL_PUBLISHED_VOCABULARY, ...SEED_VOCABULARY]) {
+  for (const item of [
+    ...ALL_CENTRAL_PUBLISHED_VOCABULARY,
+    ...OPEN_VOCABULARY_PUBLISHED_ITEMS,
+    ...SEED_VOCABULARY,
+  ]) {
     if (item.languageCode !== language || item.isPublished === false) continue;
     if (seen.has(item.id)) continue;
     seen.add(item.id);
@@ -149,7 +155,11 @@ export function generatePracticeSession(params: {
   const levelQuestions = allLangQuestions.filter((q) => matchesLevel(q.levelCode, levelCode));
   const questionPool = levelQuestions.length >= 3 ? levelQuestions : allLangQuestions;
 
-  const langLessons = [...SEED_LESSONS, ...PHASE2_EXPANSION_LESSONS].filter(
+  const langLessons = [
+    ...SEED_LESSONS,
+    ...PHASE2_EXPANSION_LESSONS,
+    ...OPEN_VOCAB_EXPANSION_LESSONS,
+  ].filter(
     (l) => l.languageCode === language || l.id.includes(language === "de" ? "_de_" : "_zh_")
   );
 

@@ -101,12 +101,16 @@ export function normalizeDedupeKey(
 ): string {
   const fw = (item.frameworkId || (item.languageCode === "de" ? "cefr" : "hsk_3_0")).toLowerCase();
   const pos = (item.partOfSpeech || "other").trim().toLowerCase();
-  const base = (item.lemma || item.word || "")
+  const raw = (item.lemma || item.word || "")
     .normalize("NFC")
     .trim()
-    .toLowerCase()
     .replace(/^(der|die|das)\s+/i, "")
     .replace(/\s+/g, " ");
+  // Preserve German formal pronoun "Sie" vs 3rd-person "sie" as distinct dictionary entries
+  const base =
+    item.languageCode === "de" && pos === "pronoun" && raw === "Sie"
+      ? "Sie"
+      : raw.toLowerCase();
   return `${item.languageCode}|${fw}|${pos}|${base}`;
 }
 

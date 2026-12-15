@@ -105,9 +105,18 @@ import {
   CENTRAL_VOCABULARY_AUDIT_SUMMARY,
 } from "./central-vocabulary-data";
 import {
+  OPEN_VOCABULARY_IMPORT_BATCHES,
+  OPEN_VOCABULARY_PUBLISHED_ITEMS,
+  OPEN_VOCABULARY_SOURCE_DOCUMENTS,
+} from "./open-vocabulary-published-data";
+import {
   PHASE2_EXPANSION_LESSONS,
   PHASE2_EXPANSION_UNITS,
 } from "./phase2-curriculum-data";
+import {
+  OPEN_VOCAB_EXPANSION_LESSONS,
+  OPEN_VOCAB_EXPANSION_UNITS,
+} from "./open-vocab-lessons-data";
 import {
   PHASE3_EXPANSION_EXAMINATIONS,
   PHASE3_EXPANSION_QUESTIONS,
@@ -155,14 +164,31 @@ class ChManyRepository {
       levelCode: course.levelCode || level?.levelCode,
     };
   });
-  private units: CourseUnit[] = [...SEED_UNITS, ...PHASE2_EXPANSION_UNITS, ...WAVE1_CATALOG.units];
-  private lessons: Lesson[] = [...SEED_LESSONS, ...PHASE2_EXPANSION_LESSONS, ...WAVE1_CATALOG.lessons];
-  private vocabularySourceDocuments: VocabularySourceDocument[] = [...CENTRAL_SOURCE_DOCUMENTS];
-  private vocabularyImportBatches: VocabularyImportBatch[] = [...CENTRAL_IMPORT_BATCHES];
+  private units: CourseUnit[] = [
+    ...SEED_UNITS,
+    ...PHASE2_EXPANSION_UNITS,
+    ...OPEN_VOCAB_EXPANSION_UNITS,
+    ...WAVE1_CATALOG.units,
+  ];
+  private lessons: Lesson[] = [
+    ...SEED_LESSONS,
+    ...PHASE2_EXPANSION_LESSONS,
+    ...OPEN_VOCAB_EXPANSION_LESSONS,
+    ...WAVE1_CATALOG.lessons,
+  ];
+  private vocabularySourceDocuments: VocabularySourceDocument[] = [
+    ...CENTRAL_SOURCE_DOCUMENTS,
+    ...OPEN_VOCABULARY_SOURCE_DOCUMENTS,
+  ];
+  private vocabularyImportBatches: VocabularyImportBatch[] = [
+    ...CENTRAL_IMPORT_BATCHES,
+    ...OPEN_VOCABULARY_IMPORT_BATCHES,
+  ];
   private vocabulary: VocabularyItem[] = (() => {
     const map = new Map<string, VocabularyItem>();
     for (const item of [
       ...ALL_CENTRAL_PUBLISHED_VOCABULARY,
+      ...OPEN_VOCABULARY_PUBLISHED_ITEMS,
       ...SEED_VOCABULARY,
       ...WAVE1_CATALOG.vocabulary,
     ]) {
