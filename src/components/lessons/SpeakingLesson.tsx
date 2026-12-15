@@ -55,13 +55,13 @@ function ScenePlayer({ language, contentRef, traditional = false, review, onCont
     setHint(false);
     setReveal(false);
   }
-  const audio = (text: string, label: string) => (
+  const audio = (text: string, label: string, withSettings = false) => (
     <AudioPronounceButton text={text} language={language} variant={script ? "taiwan" : "standard"}
-      rate={0.83} showVoiceSettings={false} label={label} className="mt-1" />
+      showVoiceSettings={withSettings} label={label} className="mt-1" />
   );
   return (
-    <section data-testid="speaking-lesson" aria-label="Luyện hội thoại" className="mx-auto w-full max-w-2xl overflow-hidden rounded-[22px] border border-border bg-card text-foreground shadow-sm">
-      <div className="flex flex-wrap items-center justify-between gap-2 border-b bg-muted/50 px-4 py-3 sm:px-6">
+    <section data-testid="speaking-lesson" aria-label="Luyện hội thoại" className="mx-auto w-full max-w-2xl rounded-[22px] border border-border bg-card text-foreground shadow-sm">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-t-[21px] border-b bg-muted/50 px-4 py-3 sm:px-6">
         <span className="flex items-center gap-2 text-sm font-semibold text-primary"><BookOpen size={18} />
           {review ? "Ôn lại câu đã học" : "Hội thoại · 3 phút"}
         </span>
@@ -89,7 +89,7 @@ function ScenePlayer({ language, contentRef, traditional = false, review, onCont
               {scene.pronunciation && <p className="text-sm text-primary">{reverse ? "Nǐ hǎo!" : scene.pronunciation[0]}</p>}
               <p className="my-1 text-sm text-muted-foreground">{reverse ? "Xin chào!" : transfer ? "Chào mừng đến câu lạc bộ! Bạn tên là gì?" : scene.questionVi}</p>
             </>}
-            {audio(question, "Nghe câu hỏi")}
+            {audio(question, "Nghe câu hỏi", true)}
           </div>
         </div>
         <div className="my-5 space-y-3" aria-live="polite">

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { sceneFor, sceneReviewDate } from "@/lib/learning/scenes";
+import { NextRequest } from "next/server";
+import { isPublicTrialTtsPhrase, sceneFor, sceneReviewDate } from "@/lib/learning/scenes";
 import { getBeginnerSteps } from "@/lib/curriculum/beginner-path";
 
 describe("Speaking scenes", () => {
@@ -54,5 +55,52 @@ it("distributes the exact time budget even when not divisible by five", () => {
     const minutes = Object.values(stepMinutes(n));
     expect(Math.min(...minutes)).toBeGreaterThanOrEqual(1);
     expect(minutes.reduce((a,b) => a+b,0)).toBe(n);
+  }
+});
+
+it("allowlists only fixed public trial phrases for guest Gemini TTS and blocks arbitrary text", async () => {
+  expect(isPublicTrialTtsPhrase("de", "Hallo! Wie heißt du?")).toBe(true);
+  expect(isPublicTrialTtsPhrase("de", "Ich heiße")).toBe(true);
+  expect(isPublicTrialTtsPhrase("zh", "你叫什么名字？")).toBe(true);
+  expect(isPublicTrialTtsPhrase("zh", "你叫什麼名字？")).toBe(true);
+  expect(isPublicTrialTtsPhrase("de", "Guten Tag")).toBe(false);
+  expect(isPublicTrialTtsPhrase("de", "Hallo")).toBe(false);
+  expect(isPublicTrialTtsPhrase("zh", "Hallo! Wie heißt du?")).toBe(false);
+
+  const authMod = await import("@/lib/auth/server-auth");
+  const ttsService = await import("@/services/tts/gemini-tts-service");
+  const authSpy = vi.spyOn(authMod, "getAuthenticatedUser").mockResolvedValue(null);
+  const synthSpy = vi.spyOn(ttsService, "synthesizeWithGeminiTts").mockResolvedValue({
+    audioUrl: "https://example.supabase.co/storage/v1/object/public/chmany-assets/tts-cache/v1/de-de/kore/test.wav",
+    audioBase64: "UklGRigAAABXQVZF",
+    mimeType: "audio/wav",
+    voiceName: "Kore",
+    cached: false,
+    model: "gemini-3.8-flash-lite-tts",
+  });
+
+  try {
+    const { POST } = await import("@/app/api/tts/route");
+    const allowedRes = await POST(
+      new NextRequest("http://localhost:3000/api/tts", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ text: "Hallo! Wie heißt du?", language: "de" }),
+      })
+    );
+    expect(allowedRes.status).toBe(200);
+    expect(synthSpy).toHaveBeenCalledTimes(1);
+
+    const blockedRes = await POST(
+      new NextRequest("http://localhost:3000/api/tts", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ text: "Arbitrary prompt text", language: "de" }),
+      })
+    );
+    expect(blockedRes.status).toBe(401);
+  } finally {
+    authSpy.mockRestore();
+    synthSpy.mockRestore();
   }
 });

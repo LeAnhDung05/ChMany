@@ -75,11 +75,56 @@ const traditionalForms: Record<string, string> = {
   "么":"麼", "谢":"謝", "吗":"嗎", "谁":"誰", "妈":"媽", "马":"馬",
 };
 
+function toTraditionalSceneText(text: string): string {
+  return text.replace(/[么谢吗谁妈马]/g, (c) => traditionalForms[c]);
+}
+
+function normalizeTrialTtsText(text: string): string {
+  return text.trim().normalize("NFKC").replace(/\s+/g, " ");
+}
+
+const PUBLIC_TRIAL_EXTRA_PHRASES: Record<LanguageCode, readonly string[]> = {
+  de: ["Willkommen im Club! Wie heißt du?", "Ich heiße"],
+  zh: ["你好！"],
+};
+
+const PUBLIC_TRIAL_TTS_SETS: Record<LanguageCode, ReadonlySet<string>> = {
+  de: new Set(
+    [
+      ...scenes.filter((s) => s.language === "de").flatMap((s) => [s.question, s.answer]),
+      ...PUBLIC_TRIAL_EXTRA_PHRASES.de,
+    ].map(normalizeTrialTtsText)
+  ),
+  zh: new Set(
+    [
+      ...scenes
+        .filter((s) => s.language === "zh")
+        .flatMap((s) => [
+          s.question,
+          s.answer,
+          toTraditionalSceneText(s.question),
+          toTraditionalSceneText(s.answer),
+        ]),
+      ...PUBLIC_TRIAL_EXTRA_PHRASES.zh,
+    ].map(normalizeTrialTtsText)
+  ),
+};
+
+export function isPublicTrialTtsPhrase(language: LanguageCode, text: string): boolean {
+  const normalized = normalizeTrialTtsText(text);
+  if (!normalized) return false;
+  return PUBLIC_TRIAL_TTS_SETS[language].has(normalized);
+}
+
+export function getPublicTrialTtsPhrases(language: LanguageCode): string[] {
+  return Array.from(PUBLIC_TRIAL_TTS_SETS[language]);
+}
+
 export function sceneFor(language: LanguageCode, ref: string, traditional = false) {
   const id = ref === "lesson_de_hello" ? "de_b01_alphabet" : ref === "lesson_zh_pinyin" ? "zh_b01_initials" : ref;
   const scene = scenes.find(s => s.language === language && s.id === id);
   if (!scene || language !== "zh" || !traditional) return scene;
-  const convert = (text: string) => text.replace(/[么谢吗谁妈马]/g, c => traditionalForms[c]);
+  const convert = toTraditionalSceneText;
   const converted: SpeakingScene = {
     ...scene, question: convert(scene.question), answer: convert(scene.answer),
     options: [convert(scene.options[0]), convert(scene.options[1])],

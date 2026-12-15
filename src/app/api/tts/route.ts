@@ -4,6 +4,7 @@ import { z } from "zod";
 import { enforceRateLimitAsync } from "@/lib/security/rate-limit";
 import { getAuthenticatedUser } from "@/lib/auth/server-auth";
 import { getEffectiveAIConfig } from "@/lib/settings/platform-settings";
+import { isPublicTrialTtsPhrase } from "@/lib/learning/scenes";
 import {
   GEMINI_TTS_VOICES,
   synthesizeWithGeminiTts,
@@ -39,7 +40,14 @@ export async function POST(request: NextRequest) {
     getAuthenticatedUser(request),
     request.json().catch(() => null),
   ]);
-  if (!authUser) {
+
+  const parsed = TtsRequestSchema.safeParse(rawBody);
+  const isGuestTrialPhrase =
+    !authUser &&
+    parsed.success &&
+    isPublicTrialTtsPhrase(parsed.data.language, parsed.data.text);
+
+  if (!authUser && !isGuestTrialPhrase) {
     return NextResponse.json(
       {
         code: "UNAUTHORIZED",
@@ -49,7 +57,6 @@ export async function POST(request: NextRequest) {
     );
   }
 
-  const parsed = TtsRequestSchema.safeParse(rawBody);
   if (!parsed.success) {
     return NextResponse.json(
       { error: "Dữ liệu yêu cầu đọc âm thanh không hợp lệ.", details: parsed.error.issues },
@@ -59,12 +66,18 @@ export async function POST(request: NextRequest) {
 
   const rateLimited = await enforceRateLimitAsync(
     request,
-    {
-      namespace: "tts:gemini",
-      limit: 120,
-      windowMs: 5 * 60 * 1000,
-    },
-    authUser.id
+    authUser
+      ? {
+          namespace: "tts:gemini",
+          limit: 120,
+          windowMs: 5 * 60 * 1000,
+        }
+      : {
+          namespace: "tts:gemini:guest-trial",
+          limit: 30,
+          windowMs: 5 * 60 * 1000,
+        },
+    authUser?.id
   );
   if (rateLimited) return rateLimited;
 
