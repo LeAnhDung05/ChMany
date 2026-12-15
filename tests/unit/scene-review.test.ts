@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { NextRequest } from "next/server";
-import { isPublicTrialTtsPhrase, sceneFor, sceneReviewDate } from "@/lib/learning/scenes";
+import {
+  isPublicTrialTtsDialogue,
+  isPublicTrialTtsPhrase,
+  sceneFor,
+  sceneReviewDate,
+} from "@/lib/learning/scenes";
 import { getBeginnerSteps } from "@/lib/curriculum/beginner-path";
 
 describe("Speaking scenes", () => {
@@ -99,6 +104,59 @@ it("allowlists only fixed public trial phrases for guest Gemini TTS and blocks a
       })
     );
     expect(blockedRes.status).toBe(401);
+
+    // Public trial lesson dialogue (lesson_de_hello) is allowed in a single Kore/Aoede multi-speaker call
+    const dialogueSynthSpy = vi
+      .spyOn(ttsService, "synthesizeDialogueWithGeminiTts")
+      .mockResolvedValue({
+        audioUrl:
+          "https://example.supabase.co/storage/v1/object/public/chmany-assets/tts-cache/v1/de-de/dialogue-kore-aoede/test.wav",
+        audioBase64: "UklGRigAAABXQVZF",
+        mimeType: "audio/wav",
+        voiceName: "Kore",
+        cached: false,
+        model: "gemini-2.5-flash-preview-tts",
+      });
+
+    try {
+      const trialDialogue = [
+        { voiceName: "Kore" as const, text: "Guten Tag! Ich heiße Anna. Wie heißen Sie?" },
+        { voiceName: "Aoede" as const, text: "Guten Tag! Mein Name ist Nam. Ich komme aus Vietnam." },
+        { voiceName: "Kore" as const, text: "Freut mich, Nam! Sprechen Sie Deutsch?" },
+        { voiceName: "Aoede" as const, text: "Ja, ein bisschen. Ich lerne gerade Deutsch A1." },
+      ];
+      expect(isPublicTrialTtsDialogue("de", trialDialogue)).toBe(true);
+      expect(
+        isPublicTrialTtsDialogue("de", [
+          ...trialDialogue.map(({ text }) => ({ text })),
+          { text: "Arbitrary unapproved line" },
+        ])
+      ).toBe(false);
+
+      const allowedDialogueRes = await POST(
+        new NextRequest("http://localhost:3000/api/tts", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({ language: "de", dialogueLines: trialDialogue }),
+        })
+      );
+      expect(allowedDialogueRes.status).toBe(200);
+      expect(dialogueSynthSpy).toHaveBeenCalledTimes(1);
+
+      const blockedDialogueRes = await POST(
+        new NextRequest("http://localhost:3000/api/tts", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({
+            language: "de",
+            dialogueLines: [{ voiceName: "Kore", text: "Arbitrary dialogue text" }],
+          }),
+        })
+      );
+      expect(blockedDialogueRes.status).toBe(401);
+    } finally {
+      dialogueSynthSpy.mockRestore();
+    }
   } finally {
     authSpy.mockRestore();
     synthSpy.mockRestore();

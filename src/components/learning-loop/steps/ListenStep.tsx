@@ -1,12 +1,17 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { LanguageCode } from "@/types";
 import type { GuidedListenLine } from "@/lib/learning-loop/step-content-builder";
 import { GuidedStepShell } from "../GuidedStepShell";
 import { AudioPronounceButton } from "@/components/ui/audio-pronounce-button";
 import { Button } from "@/components/ui/button";
-import { playSpeech, prefetchSpeech, isSpeechSupported } from "@/lib/speech";
+import {
+  assignDialogueLineVoices,
+  playDialogueSpeech,
+  prefetchDialogueSpeech,
+  isSpeechSupported,
+} from "@/lib/speech";
 import { Volume2, CheckCircle2, Eye, EyeOff, Headphones, AlertTriangle, Gauge } from "lucide-react";
 import { useStudyPreferencesStore } from "@/stores/study-preferences-store";
 
@@ -49,24 +54,30 @@ export function ListenStep({
   }, [hydrateFromStorage]);
 
   const speechAvailable = isSpeechSupported();
+  const variant = !isGerman && chineseScript === "traditional" ? "taiwan" : "standard";
 
-  // Warm the first 2 listening lines in Kore/Aoede as soon as the step mounts
+  const dialogueTurns = useMemo(
+    () =>
+      lines.map((line) => ({
+        speaker: line.speaker,
+        text:
+          !isGerman && chineseScript === "traditional" && line.traditional
+            ? line.traditional
+            : line.text,
+      })),
+    [lines, isGerman, chineseScript]
+  );
+
+  const assignedTurns = useMemo(
+    () => assignDialogueLineVoices(dialogueTurns, languageCode),
+    [dialogueTurns, languageCode]
+  );
+
+  // Warm cached CDN audio for Kore/Aoede lines without consuming Gemini synthesis quota
   useEffect(() => {
-    if (!speechAvailable || lines.length === 0) return;
-    const variant = !isGerman && chineseScript === "traditional" ? "taiwan" : "standard";
-    const toText = (line: GuidedListenLine) =>
-      !isGerman && chineseScript === "traditional" && line.traditional
-        ? line.traditional
-        : line.text;
-
-    prefetchSpeech(toText(lines[0]), languageCode, { variant });
-    if (lines[1]) {
-      const timer = window.setTimeout(() => {
-        prefetchSpeech(toText(lines[1]), languageCode, { variant });
-      }, 400);
-      return () => window.clearTimeout(timer);
-    }
-  }, [speechAvailable, lines, isGerman, chineseScript, languageCode]);
+    if (!speechAvailable || dialogueTurns.length === 0) return;
+    prefetchDialogueSpeech(dialogueTurns, languageCode, { variant });
+  }, [speechAvailable, dialogueTurns, languageCode, variant]);
 
   const markPlayed = (id: string) => {
     setPlayedIds((prev) => {
@@ -78,7 +89,7 @@ export function ListenStep({
 
   const handlePlayAll = () => {
     setTtsErrorVi(null);
-    if (!speechAvailable || lines.length === 0) {
+    if (!speechAvailable || dialogueTurns.length === 0) {
       setTtsErrorVi(
         "Trình duyệt hiện chưa hỗ trợ phát âm tự động. Bạn có thể đọc trực tiếp câu mẫu kèm phiên âm bên dưới để tiếp tục."
       );
@@ -86,26 +97,21 @@ export function ListenStep({
     }
 
     setIsPlayingAll(true);
-    const fullText = lines
-      .map((l) =>
-        !isGerman && chineseScript === "traditional" && l.traditional
-          ? l.traditional
-          : l.text
-      )
-      .join(". ");
-
     const playbackRate = slowMode ? 0.72 : 0.92;
-    const started = playSpeech(
-      fullText,
+    const started = playDialogueSpeech(
+      dialogueTurns,
       languageCode,
       playbackRate,
       () => {
         setIsPlayingAll(false);
       },
       {
-        variant: !isGerman && chineseScript === "traditional" ? "taiwan" : "standard",
-        onEnd: () => setPlayedIds(new Set(lines.map(l => l.id))),
-        onError: () => setTtsErrorVi("Không phát được âm thanh. Bạn có thể đọc câu mẫu rồi xác nhận bên dưới."),
+        variant,
+        onEnd: () => setPlayedIds(new Set(lines.map((l) => l.id))),
+        onError: () =>
+          setTtsErrorVi(
+            "Giọng Kore/Aoede tạm thời bận. Bạn có thể bấm thử lại sau vài giây hoặc đọc câu mẫu bên dưới."
+          ),
       }
     );
     if (!started) {
@@ -233,12 +239,14 @@ export function ListenStep({
           </div>
         ) : (
           <div className="space-y-2.5">
-            {lines.map((line) => {
+            {lines.map((line, idx) => {
               const displayText =
                 !isGerman && chineseScript === "traditional" && line.traditional
                   ? line.traditional
                   : line.text;
               const isPlayed = playedIds.has(line.id);
+              const lineVoice =
+                assignedTurns[idx]?.voiceName ?? (isGerman ? "Kore" : "Aoede");
 
               return (
                 <div
@@ -251,9 +259,14 @@ export function ListenStep({
                 >
                   <div className="space-y-1 min-w-0">
                     {line.speaker && (
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-primary block">
-                        {line.speaker}
-                      </span>
+                      <div className="flex items-center gap-1.5">
+                        <span className="text-[10px] font-bold uppercase tracking-wider text-primary">
+                          {line.speaker}
+                        </span>
+                        <span className="rounded-full bg-indigo-50 px-1.5 py-0.5 text-[10px] font-semibold text-indigo-700 border border-indigo-100">
+                          {lineVoice}
+                        </span>
+                      </div>
                     )}
                     {blindTranscript && !revealedLineIds[line.id] ? (
                       <div className="space-y-1">
@@ -296,7 +309,8 @@ export function ListenStep({
                       text={displayText}
                       onPlayed={() => markPlayed(line.id)}
                       language={languageCode}
-                      variant={!isGerman && chineseScript === "traditional" ? "taiwan" : "standard"}
+                      variant={variant}
+                      geminiVoice={lineVoice}
                       showSlowToggle={true}
                       size="sm"
                     />

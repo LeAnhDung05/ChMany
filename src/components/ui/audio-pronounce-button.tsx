@@ -12,8 +12,6 @@ import {
   GEMINI_VOICE_OPTIONS,
   type AudioPreferences,
   type GeminiVoiceName,
-  type VoiceEngineType,
-  type VoiceGenderPreference,
 } from "@/lib/speech";
 import { Volume2, Sparkles, SlidersHorizontal, Check, Loader2 } from "lucide-react";
 
@@ -21,6 +19,7 @@ interface AudioPronounceButtonProps {
   text: string;
   language?: "de" | "zh";
   variant?: "standard" | "taiwan";
+  geminiVoice?: GeminiVoiceName;
   rate?: number; // 0.75 = slow, 0.85 = easy, 1.0 = normal
   showSlowToggle?: boolean;
   showVoiceSettings?: boolean;
@@ -34,6 +33,7 @@ export function AudioPronounceButton({
   text,
   language = "de",
   variant = "standard",
+  geminiVoice,
   rate,
   showSlowToggle = false,
   showVoiceSettings = true,
@@ -80,8 +80,6 @@ export function AudioPronounceButton({
   const handlePlay = (
     e: React.MouseEvent,
     overrideSpeed?: number,
-    overrideEngine?: VoiceEngineType,
-    overrideGender?: VoiceGenderPreference,
     overrideGeminiVoice?: GeminiVoiceName
   ) => {
     e.stopPropagation();
@@ -94,19 +92,15 @@ export function AudioPronounceButton({
     }
 
     const currentSpeed = overrideSpeed ?? rate ?? prefs.speed;
-    const currentEngine = overrideEngine ?? prefs.voiceEngine;
-    const currentGender = overrideGender ?? prefs.gender;
     const currentGeminiVoice =
-      overrideGeminiVoice ?? resolvePreferredGeminiVoice(language, prefs);
+      overrideGeminiVoice ?? geminiVoice ?? resolvePreferredGeminiVoice(language, prefs);
 
-    const isCachedHot =
-      currentEngine === "gemini_tts" &&
-      isSpeechCachedLocally(text, language, {
-        variant,
-        geminiVoice: currentGeminiVoice,
-      });
+    const isCachedHot = isSpeechCachedLocally(text, language, {
+      variant,
+      geminiVoice: currentGeminiVoice,
+    });
 
-    if (currentEngine === "gemini_tts" && !isCachedHot) {
+    if (!isCachedHot) {
       setIsLoadingAudio(true);
     } else {
       setIsPlaying(true);
@@ -123,8 +117,8 @@ export function AudioPronounceButton({
       },
       {
         variant,
-        voiceEngine: currentEngine,
-        gender: currentGender,
+        voiceEngine: "gemini_tts",
+        gender: "female",
         geminiVoice: currentGeminiVoice,
         onEnd: onPlayed,
         onStart: () => {
@@ -145,12 +139,12 @@ export function AudioPronounceButton({
     }
   };
 
-  const handleSelectGeminiVoice = (voiceName: GeminiVoiceName, gender: "female" | "male") => {
+  const handleSelectGeminiVoice = (voiceName: GeminiVoiceName) => {
     const updated = setAudioPreferences({
       voiceEngine: "gemini_tts",
       geminiVoice: voiceName,
       geminiVoiceMode: voiceName,
-      gender,
+      gender: "female",
     });
     setPrefs(updated);
   };
@@ -161,14 +155,6 @@ export function AudioPronounceButton({
       geminiVoice: language === "zh" ? "Aoede" : "Kore",
       geminiVoiceMode: "auto",
       gender: "female",
-    });
-    setPrefs(updated);
-  };
-
-  const handleSelectBrowserVoice = (gender: VoiceGenderPreference) => {
-    const updated = setAudioPreferences({
-      voiceEngine: "browser_speech",
-      gender,
     });
     setPrefs(updated);
   };
@@ -190,11 +176,8 @@ export function AudioPronounceButton({
     md: "h-4 w-4",
   }[size];
 
-  const resolvedVoice = resolvePreferredGeminiVoice(language, prefs);
-  const activeVoiceLabel =
-    prefs.voiceEngine === "gemini_tts"
-      ? `Giọng AI Gemini (${resolvedVoice})`
-      : `Giọng thiết bị (${prefs.gender === "male" ? "nam" : "nữ"})`;
+  const resolvedVoice = geminiVoice ?? resolvePreferredGeminiVoice(language, prefs);
+  const activeVoiceLabel = `Giọng AI Gemini (${resolvedVoice})`;
 
   return (
     <div className={`relative inline-flex flex-wrap items-center gap-1 ${className}`} ref={menuRef}>
@@ -256,7 +239,11 @@ export function AudioPronounceButton({
         </button>
       )}
 
-      {unavailable && <span role="status" className="max-w-32 whitespace-normal text-xs text-muted-foreground">Chưa phát được âm thanh. Bạn có thể đọc theo chữ.</span>}
+      {unavailable && (
+        <span role="status" className="max-w-44 whitespace-normal text-[11px] text-amber-700">
+          Giọng Kore/Aoede tạm bận. Thử bấm lại sau vài giây.
+        </span>
+      )}
       {/* Voice Tuning Button (Popover Trigger) */}
       {showVoiceSettings && (
         <button
@@ -291,7 +278,7 @@ export function AudioPronounceButton({
             </span>
           </div>
 
-          {/* Gemini Natural Voices */}
+          {/* Gemini Natural Voices (Strictly Kore & Aoede ONLY) */}
           <div className="space-y-1 mb-3">
             <button
               type="button"
@@ -300,14 +287,11 @@ export function AudioPronounceButton({
                 handlePlay(
                   e,
                   undefined,
-                  "gemini_tts",
-                  "female",
                   language === "zh" ? "Aoede" : "Kore"
                 );
               }}
               className={`w-full flex items-center justify-between p-2 rounded-xl text-left transition-all ${
-                prefs.voiceEngine === "gemini_tts" &&
-                (prefs.geminiVoiceMode === "auto" || !prefs.geminiVoiceMode)
+                prefs.geminiVoiceMode === "auto" || !prefs.geminiVoiceMode
                   ? "bg-indigo-50 border border-indigo-200 text-indigo-950 font-bold shadow-sm"
                   : "hover:bg-slate-50 text-slate-700 border border-transparent"
               }`}
@@ -318,25 +302,23 @@ export function AudioPronounceButton({
                   <span>Mặc định · Đức (Kore) / Trung (Aoede)</span>
                 </div>
                 <div className="text-[10px] text-slate-500 font-normal mt-0.5 leading-snug">
-                  Tự chọn Kore cho Tiếng Đức và Aoede cho Tiếng Trung.
+                  Duy nhất 2 giọng AI chuẩn: Kore cho Tiếng Đức và Aoede cho Tiếng Trung.
                 </div>
               </div>
-              {prefs.voiceEngine === "gemini_tts" &&
-                (prefs.geminiVoiceMode === "auto" || !prefs.geminiVoiceMode) && (
-                  <Check className="h-3.5 w-3.5 text-primary shrink-0" />
-                )}
+              {(prefs.geminiVoiceMode === "auto" || !prefs.geminiVoiceMode) && (
+                <Check className="h-3.5 w-3.5 text-primary shrink-0" />
+              )}
             </button>
 
             {GEMINI_VOICE_OPTIONS.map((v) => {
-              const isSelected =
-                prefs.voiceEngine === "gemini_tts" && prefs.geminiVoiceMode === v.name;
+              const isSelected = prefs.geminiVoiceMode === v.name;
               return (
                 <button
                   key={v.name}
                   type="button"
                   onClick={(e) => {
-                    handleSelectGeminiVoice(v.name, v.gender);
-                    handlePlay(e, undefined, "gemini_tts", v.gender, v.name);
+                    handleSelectGeminiVoice(v.name);
+                    handlePlay(e, undefined, v.name);
                   }}
                   className={`w-full flex items-center justify-between p-2 rounded-xl text-left transition-all ${
                     isSelected
@@ -357,41 +339,6 @@ export function AudioPronounceButton({
                 </button>
               );
             })}
-          </div>
-
-          {/* Browser Offline Fallback */}
-          <div className="pt-2 mb-3 border-t border-slate-100">
-            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-400 block mb-1.5">
-              Dự phòng ngoại tuyến (Thiết bị):
-            </span>
-            <div className="grid grid-cols-2 gap-1.5">
-              {(
-                [
-                  { gender: "female", label: "Thiết bị · Nữ" },
-                  { gender: "male", label: "Thiết bị · Nam" },
-                ] as const
-              ).map((opt) => {
-                const isSelected =
-                  prefs.voiceEngine === "browser_speech" && prefs.gender === opt.gender;
-                return (
-                  <button
-                    key={opt.gender}
-                    type="button"
-                    onClick={(e) => {
-                      handleSelectBrowserVoice(opt.gender);
-                      handlePlay(e, undefined, "browser_speech", opt.gender);
-                    }}
-                    className={`py-1.5 px-2 rounded-lg text-[11px] font-semibold border transition-colors ${
-                      isSelected
-                        ? "bg-slate-900 text-white border-slate-900"
-                        : "bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100"
-                    }`}
-                  >
-                    {opt.label}
-                  </button>
-                );
-              })}
-            </div>
           </div>
 
           {/* Speed Selector */}

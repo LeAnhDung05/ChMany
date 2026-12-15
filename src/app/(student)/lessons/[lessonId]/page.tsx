@@ -8,7 +8,12 @@ import { useMistakeNotebookStore } from "@/stores/mistake-notebook-store";
 import { PUBLIC_TRIAL_LESSON_IDS } from "@/lib/auth/public-learning-routes";
 import { useAuthStore } from "@/stores/auth-store";
 import { useLessonPlayer } from "@/hooks/use-lesson-player";
-import { playSpeech, prefetchSpeech, prefetchSpeechBatch, stopSpeech } from "@/lib/speech";
+import {
+  playDialogueSpeech,
+  prefetchDialogueSpeech,
+  prefetchSpeechBatch,
+  stopSpeech,
+} from "@/lib/speech";
 import type { LessonBlock } from "@/types";
 import {
   buildMasteryQuizItems,
@@ -85,6 +90,7 @@ export default function LessonDetailPage() {
   const [revealedRoleLines, setRevealedRoleLines] = useState<Record<string, boolean>>({});
   const [showDialogueTranslation, setShowDialogueTranslation] = useState(true);
   const [activeSpeakingLineKey, setActiveSpeakingLineKey] = useState<string | null>(null);
+  const [dialogueAudioError, setDialogueAudioError] = useState<string | null>(null);
   const [quizAnswers, setQuizAnswers] = useState<Record<string, string>>({});
   const [quizSubmitted, setQuizSubmitted] = useState<Record<string, boolean>>({});
 
@@ -102,6 +108,7 @@ export default function LessonDetailPage() {
     setMobileToolsOpen(false);
     stopSpeech();
     setActiveSpeakingLineKey(null);
+    setDialogueAudioError(null);
   }, [lessonId]);
 
   useEffect(() => {
@@ -166,24 +173,24 @@ export default function LessonDetailPage() {
           );
     if (!activeBlock) return;
 
-    const phrases: string[] = [];
     if (activeBlock.blockType === "vocabulary_spotlight") {
       const words = Array.isArray(activeBlock.content?.words)
         ? (activeBlock.content.words as Array<{ word?: string; example?: string }>)
         : [];
+      const phrases: string[] = [];
       for (const w of words.slice(0, 4)) {
         if (w.word) phrases.push(w.word);
+      }
+      if (phrases.length > 0) {
+        prefetchSpeechBatch(phrases, lessonLanguage);
       }
     } else if (activeBlock.blockType === "dialogue") {
       const lines = Array.isArray(activeBlock.content?.lines)
         ? (activeBlock.content.lines as DialogueLineItem[])
         : [];
-      for (const line of lines.slice(0, 3)) {
-        if (line.text) phrases.push(line.text);
+      if (lines.length > 0) {
+        prefetchDialogueSpeech(lines, lessonLanguage);
       }
-    }
-    if (phrases.length > 0) {
-      prefetchSpeechBatch(phrases, lessonLanguage);
     }
   }, [shortMode, studyMode, focusIndex, visibleBlocks, lessonLanguage]);
 
@@ -222,54 +229,31 @@ export default function LessonDetailPage() {
         return;
       }
 
-      const speakerVoiceMap = new Map<string, "Kore" | "Aoede">();
-      const resolveDialogueVoice = (index: number): "Kore" | "Aoede" => {
-        const line = lines[index];
-        const speakerKey = (line?.speaker || `speaker_${index % 2}`).trim().toLowerCase();
-        if (!speakerVoiceMap.has(speakerKey)) {
-          const firstVoice = lessonLanguage === "zh" ? "Aoede" : "Kore";
-          const secondVoice = firstVoice === "Kore" ? "Aoede" : "Kore";
-          speakerVoiceMap.set(
-            speakerKey,
-            speakerVoiceMap.size % 2 === 0 ? firstVoice : secondVoice
-          );
-        }
-        return speakerVoiceMap.get(speakerKey) ?? (lessonLanguage === "zh" ? "Aoede" : "Kore");
-      };
-
-      const speakLineAt = (index: number) => {
-        if (index >= lines.length) {
-          setActiveSpeakingLineKey(null);
-          return;
-        }
-        const line = lines[index];
-        const lineVoice = resolveDialogueVoice(index);
-
-        if (index + 1 < lines.length) {
-          const nextLine = lines[index + 1];
-          const nextVoice = resolveDialogueVoice(index + 1);
-          prefetchSpeech(nextLine.text, lessonLanguage, { geminiVoice: nextVoice });
-        }
-
-        setActiveSpeakingLineKey(`${blockId}_${index}`);
-        playSpeech(
-          line.text,
-          lessonLanguage,
-          0.95,
-          () => {
-            speakLineAt(index + 1);
-          },
-          {
-            geminiVoice: lineVoice,
-            onError: () => {
-              setActiveSpeakingLineKey(null);
-            },
-          }
-        );
-      };
+      if (lines.length === 0) return;
 
       stopSpeech();
-      speakLineAt(0);
+      setDialogueAudioError(null);
+      setActiveSpeakingLineKey(`${blockId}_0`);
+
+      playDialogueSpeech(
+        lines,
+        lessonLanguage,
+        0.95,
+        () => {
+          setActiveSpeakingLineKey(null);
+        },
+        {
+          onLineProgress: (lineIndex) => {
+            setActiveSpeakingLineKey(`${blockId}_${lineIndex}`);
+          },
+          onError: () => {
+            setActiveSpeakingLineKey(null);
+            setDialogueAudioError(
+              "Giọng AI Kore/Aoede tạm thời đang bận. Vui lòng bấm nghe lại sau vài giây."
+            );
+          },
+        }
+      );
     },
     [activeSpeakingLineKey, lessonLanguage]
   );
@@ -428,6 +412,22 @@ export default function LessonDetailPage() {
 
           {/* 4-Mode Studio Selector */}
           <LessonStudyModeTabs studyMode={studyMode} onChangeMode={setStudyMode} />
+
+          {dialogueAudioError && (
+            <div
+              role="status"
+              className="rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-xs font-medium text-amber-900 flex items-center justify-between gap-2"
+            >
+              <span>{dialogueAudioError}</span>
+              <button
+                type="button"
+                onClick={() => setDialogueAudioError(null)}
+                className="text-amber-800 underline underline-offset-2 shrink-0"
+              >
+                Đóng
+              </button>
+            </div>
+          )}
 
           {/* MODE 1: ALL BLOCKS (THEORY) */}
           {studyMode === "all" && (

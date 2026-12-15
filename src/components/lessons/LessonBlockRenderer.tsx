@@ -25,6 +25,7 @@ import {
   type VocabSpotlightWord,
 } from "@/lib/lessons/lesson-player-selectors";
 import { AudioPronounceButton } from "@/components/ui/audio-pronounce-button";
+import { assignDialogueLineVoices } from "@/lib/speech";
 import { QuickSaveToSrsButton } from "@/components/shared/QuickSaveToSrsButton";
 import { useStudyPreferencesStore } from "@/stores/study-preferences-store";
 import { Badge } from "@/components/ui/badge";
@@ -254,65 +255,74 @@ export function LessonBlockRenderer({
                 Có transcript; bản thu âm chưa có. Nút phát dùng giọng tổng hợp của hệ thống.
               </p>
             )}
-            {((block.content.lines as DialogueLineItem[] | undefined) ?? []).map((line, lIdx) => {
-              const lineKey = `${block.id}_${lIdx}`;
-              const isCurrentlySpeaking = activeSpeakingLineKey === lineKey;
-              const isRoleClozed =
-                selectedRoleSpeaker !== "all" &&
-                line.speaker === selectedRoleSpeaker &&
-                !revealedRoleLines[lineKey];
+            {(() => {
+              const rawLines = (block.content.lines as DialogueLineItem[] | undefined) ?? [];
+              const assignedVoices = assignDialogueLineVoices(rawLines, lessonLanguage);
+              return rawLines.map((line, lIdx) => {
+                const lineKey = `${block.id}_${lIdx}`;
+                const lineVoice = assignedVoices[lIdx]?.voiceName ?? (lessonLanguage === "zh" ? "Aoede" : "Kore");
+                const isCurrentlySpeaking = activeSpeakingLineKey === lineKey;
+                const isRoleClozed =
+                  selectedRoleSpeaker !== "all" &&
+                  line.speaker === selectedRoleSpeaker &&
+                  !revealedRoleLines[lineKey];
 
-              return (
-                <div
-                  key={lIdx}
-                  className={`rounded-xl border p-3.5 transition-all ${
-                    isCurrentlySpeaking
-                      ? "border-primary bg-indigo-50/80 ring-2 ring-primary/20"
-                      : "border-indigo-100/80 bg-white"
-                  }`}
-                >
-                  <div className="flex items-center justify-between mb-1">
-                    <span className="font-bold text-xs text-primary flex items-center gap-1.5">
-                      <span>{line.speaker}</span>
-                      {selectedRoleSpeaker === line.speaker && (
-                        <Badge variant="default" className="text-[10px] py-0 px-1.5">
-                          Vai của bạn
-                        </Badge>
-                      )}
-                    </span>
-                    <AudioPronounceButton
-                      text={line.text}
-                      language={lessonLanguage}
-                      size="xs"
-                    />
+                return (
+                  <div
+                    key={lIdx}
+                    className={`rounded-xl border p-3.5 transition-all ${
+                      isCurrentlySpeaking
+                        ? "border-primary bg-indigo-50/80 ring-2 ring-primary/20"
+                        : "border-indigo-100/80 bg-white"
+                    }`}
+                  >
+                    <div className="flex items-center justify-between mb-1">
+                      <span className="font-bold text-xs text-primary flex items-center gap-1.5">
+                        <span>{line.speaker}</span>
+                        <span className="rounded-full bg-indigo-50 px-1.5 py-0.5 text-[10px] font-semibold text-indigo-700 border border-indigo-100">
+                          {lineVoice}
+                        </span>
+                        {selectedRoleSpeaker === line.speaker && (
+                          <Badge variant="default" className="text-[10px] py-0 px-1.5">
+                            Vai của bạn
+                          </Badge>
+                        )}
+                      </span>
+                      <AudioPronounceButton
+                        text={line.text}
+                        language={lessonLanguage}
+                        geminiVoice={lineVoice}
+                        size="xs"
+                      />
+                    </div>
+
+                    {isRoleClozed ? (
+                      <button
+                        type="button"
+                        onClick={() => onRevealRoleLine(lineKey)}
+                        className="mt-1 w-full rounded-lg border border-dashed border-indigo-300 bg-indigo-50/60 p-2.5 text-left text-xs font-semibold text-indigo-800 hover:bg-indigo-100/70 transition-colors"
+                      >
+                        Đến lượt bạn nói câu của <strong>{line.speaker}</strong> (Gợi ý:{" "}
+                        <em>{line.translationVi}</em>) — Nhấn để hiện đáp án mẫu
+                      </button>
+                    ) : (
+                      <p
+                        lang={lessonLanguage}
+                        className={`font-semibold text-slate-900 ${
+                          isChinese ? "text-base font-chinese" : "text-sm"
+                        }`}
+                      >
+                        {line.text}
+                      </p>
+                    )}
+
+                    {showDialogueTranslation && (
+                      <p className="text-xs text-slate-500 mt-1">{line.translationVi}</p>
+                    )}
                   </div>
-
-                  {isRoleClozed ? (
-                    <button
-                      type="button"
-                      onClick={() => onRevealRoleLine(lineKey)}
-                      className="mt-1 w-full rounded-lg border border-dashed border-indigo-300 bg-indigo-50/60 p-2.5 text-left text-xs font-semibold text-indigo-800 hover:bg-indigo-100/70 transition-colors"
-                    >
-                      Đến lượt bạn nói câu của <strong>{line.speaker}</strong> (Gợi ý:{" "}
-                      <em>{line.translationVi}</em>) — Nhấn để hiện đáp án mẫu
-                    </button>
-                  ) : (
-                    <p
-                      lang={lessonLanguage}
-                      className={`font-semibold text-slate-900 ${
-                        isChinese ? "text-base font-chinese" : "text-sm"
-                      }`}
-                    >
-                      {line.text}
-                    </p>
-                  )}
-
-                  {showDialogueTranslation && (
-                    <p className="text-xs text-slate-500 mt-1">{line.translationVi}</p>
-                  )}
-                </div>
-              );
-            })}
+                );
+              });
+            })()}
           </CardContent>
         </Card>
       )}

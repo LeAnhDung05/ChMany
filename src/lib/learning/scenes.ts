@@ -84,8 +84,23 @@ function normalizeTrialTtsText(text: string): string {
 }
 
 const PUBLIC_TRIAL_EXTRA_PHRASES: Record<LanguageCode, readonly string[]> = {
-  de: ["Willkommen im Club! Wie heißt du?", "Ich heiße"],
-  zh: ["你好！"],
+  de: [
+    "Willkommen im Club! Wie heißt du?",
+    "Ich heiße",
+    // Public guest lesson: lesson_de_hello dialogue lines
+    "Guten Tag! Ich heiße Anna. Wie heißen Sie?",
+    "Guten Tag! Mein Name ist Nam. Ich komme aus Vietnam.",
+    "Freut mich, Nam! Sprechen Sie Deutsch?",
+    "Ja, ein bisschen. Ich lerne gerade Deutsch A1.",
+  ],
+  zh: [
+    "你好！",
+    // Public guest lesson: lesson_zh_pinyin dialogue lines (Simplified + Traditional)
+    "你好！很高兴认识你。",
+    "你好！很高興認識你。",
+    "我叫韩梅梅。",
+    "我叫韓梅梅。",
+  ],
 };
 
 const PUBLIC_TRIAL_TTS_SETS: Record<LanguageCode, ReadonlySet<string>> = {
@@ -114,6 +129,14 @@ export function isPublicTrialTtsPhrase(language: LanguageCode, text: string): bo
   const normalized = normalizeTrialTtsText(text);
   if (!normalized) return false;
   return PUBLIC_TRIAL_TTS_SETS[language].has(normalized);
+}
+
+export function isPublicTrialTtsDialogue(
+  language: LanguageCode,
+  lines: ReadonlyArray<{ text: string }>
+): boolean {
+  if (lines.length === 0 || lines.length > 8) return false;
+  return lines.every((line) => isPublicTrialTtsPhrase(language, line.text));
 }
 
 export function getPublicTrialTtsPhrases(language: LanguageCode): string[] {

@@ -35,7 +35,7 @@ export const GEMINI_TTS_MODEL_CHAIN = [
 
 const STORAGE_BUCKET = "chmany-assets";
 const CACHE_PREFIX = "tts-cache/v1";
-const MODEL_COOLDOWN_MS = 5 * 60 * 1000;
+const MODEL_COOLDOWN_MS = 60 * 60 * 1000;
 const unavailableModelsUntil = new Map<string, number>();
 
 export function resetTtsModelHealthCache(): void {
@@ -75,6 +75,35 @@ export function buildTtsCachePath(params: {
     .slice(0, 32);
   const langDir = params.language === "de" ? "de-de" : params.variant === "taiwan" ? "zh-tw" : "zh-cn";
   return `${CACHE_PREFIX}/${langDir}/${params.voiceName.toLowerCase()}/${hash}.wav`;
+}
+
+export interface DialogueTtsLine {
+  voiceName: GeminiVoiceName;
+  text: string;
+}
+
+export function buildDialogueTtsCachePath(params: {
+  language: "de" | "zh";
+  variant: "standard" | "taiwan";
+  lines: readonly DialogueTtsLine[];
+}): string {
+  const serialized = params.lines
+    .map(
+      (l) =>
+        `${resolveGeminiVoiceName(l.voiceName, params.language)}:${l.text
+          .trim()
+          .normalize("NFKC")
+          .replace(/\s+/g, " ")}`
+    )
+    .join("\n");
+  const hash = crypto
+    .createHash("sha256")
+    .update(`${params.language}|${params.variant}|dialogue|${serialized}`)
+    .digest("hex")
+    .slice(0, 32);
+  const langDir =
+    params.language === "de" ? "de-de" : params.variant === "taiwan" ? "zh-tw" : "zh-cn";
+  return `${CACHE_PREFIX}/${langDir}/dialogue-kore-aoede/${hash}.wav`;
 }
 
 /**
@@ -125,12 +154,33 @@ function buildLanguageTtsPrompt(
   variant: "standard" | "taiwan"
 ): string {
   if (language === "de") {
-    return `Speak clearly in natural standard German (Hochdeutsch). Output only the spoken text:\n${text}`;
+    return `Read the following natural standard German (Hochdeutsch) text aloud clearly and consistently. Output only the spoken text:\n${text}`;
   }
   if (variant === "taiwan") {
-    return `Speak clearly in natural Taiwanese Mandarin with accurate tones. Output only the spoken text:\n${text}`;
+    return `Read the following natural Taiwanese Mandarin text aloud clearly with accurate tones. Output only the spoken text:\n${text}`;
   }
-  return `Speak clearly in natural standard Mandarin (Putonghua) with accurate tones. Output only the spoken text:\n${text}`;
+  return `Read the following natural standard Mandarin (Putonghua) text aloud clearly with accurate tones. Output only the spoken text:\n${text}`;
+}
+
+function buildMultiSpeakerDialoguePrompt(
+  lines: readonly DialogueTtsLine[],
+  language: "de" | "zh",
+  variant: "standard" | "taiwan"
+): string {
+  const transcript = lines
+    .map((line) => {
+      const alias = line.voiceName === "Kore" ? "SpeakerKore" : "SpeakerAoede";
+      return `${alias}: ${line.text.trim()}`;
+    })
+    .join("\n");
+
+  if (language === "de") {
+    return `TTS the following natural standard German (Hochdeutsch) conversation between SpeakerKore and SpeakerAoede. Keep each speaker's voice strictly consistent across all turns:\n${transcript}`;
+  }
+  if (variant === "taiwan") {
+    return `TTS the following natural Taiwanese Mandarin conversation with accurate tones between SpeakerKore and SpeakerAoede. Keep each speaker's voice strictly consistent across all turns:\n${transcript}`;
+  }
+  return `TTS the following natural standard Mandarin (Putonghua) conversation with accurate tones between SpeakerKore and SpeakerAoede. Keep each speaker's voice strictly consistent across all turns:\n${transcript}`;
 }
 
 async function checkPublicStorageCache(cachePath: string): Promise<string | null> {
@@ -179,6 +229,125 @@ export interface SynthesizeGeminiTtsResult {
   voiceName: GeminiVoiceName;
   cached: boolean;
   model: string;
+}
+
+async function executeGeminiAudioSynthesis(params: {
+  apiKey: string;
+  requestBody: Record<string, unknown>;
+  cachePath: string;
+  voiceName: GeminiVoiceName;
+  onBackgroundTask?: (promise: Promise<unknown>) => void;
+}): Promise<SynthesizeGeminiTtsResult> {
+  let lastErrorText = "Không thể kết nối tới Gemini TTS.";
+  let hitRateLimit = false;
+  const now = Date.now();
+  const candidateModels = GEMINI_TTS_MODEL_CHAIN.filter(
+    (m) => (unavailableModelsUntil.get(m) ?? 0) <= now
+  );
+  const modelsToTry = candidateModels.length > 0 ? candidateModels : [...GEMINI_TTS_MODEL_CHAIN];
+
+  for (const model of modelsToTry) {
+    try {
+      const response = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "x-goog-api-key": params.apiKey,
+          },
+          body: JSON.stringify(params.requestBody),
+          signal: AbortSignal.timeout(18_000),
+        }
+      );
+
+      if (!response.ok) {
+        const errPayload = await response.json().catch(() => ({}));
+        lastErrorText =
+          (errPayload as { error?: { message?: string } })?.error?.message ||
+          `Gemini TTS HTTP ${response.status}`;
+        if (response.status === 401 || response.status === 403) {
+          throw new Error(`Gemini TTS auth error (${response.status}): ${lastErrorText}`);
+        }
+        if (response.status === 429) {
+          hitRateLimit = true;
+        }
+        if (response.status === 404 || response.status === 400) {
+          unavailableModelsUntil.set(model, Date.now() + MODEL_COOLDOWN_MS);
+        }
+        continue;
+      }
+
+      const payload = (await response.json()) as {
+        candidates?: Array<{
+          content?: {
+            parts?: Array<{
+              inlineData?: { mimeType?: string; data?: string };
+            }>;
+          };
+        }>;
+      };
+
+      const inlineData = payload.candidates?.[0]?.content?.parts?.find(
+        (part) => part.inlineData?.data
+      )?.inlineData;
+
+      if (!inlineData?.data) {
+        lastErrorText = "Gemini TTS không trả về dữ liệu âm thanh.";
+        continue;
+      }
+
+      const rawBytes = Buffer.from(inlineData.data, "base64");
+      const rawMime = (inlineData.mimeType || "audio/L16;codec=pcm;rate=24000").toLowerCase();
+
+      const isAlreadyWav = rawMime.includes("wav") || rawBytes.subarray(0, 4).toString("ascii") === "RIFF";
+      const isMp3OrOgg = rawMime.includes("mpeg") || rawMime.includes("mp3") || rawMime.includes("ogg");
+
+      let finalBuffer: Buffer;
+      let finalMime = "audio/wav";
+
+      if (isAlreadyWav) {
+        finalBuffer = rawBytes;
+      } else if (isMp3OrOgg) {
+        finalBuffer = rawBytes;
+        finalMime = rawMime.split(";")[0] || "audio/mpeg";
+      } else {
+        const sampleRate = parseSampleRateFromMime(rawMime);
+        finalBuffer = pcm16ToWavBuffer(rawBytes, sampleRate, 1, 16);
+      }
+
+      // Persist WAV to Supabase Storage in the background (non-blocking via waitUntil)
+      // AND immediately return audioBase64 so the browser plays in 0ms without a second download!
+      const publicStorageUrl = finalMime === "audio/wav" ? buildPublicTtsCacheUrl(params.cachePath) : null;
+      if (finalMime === "audio/wav" && hasAdminSecretConfigured()) {
+        const uploadTask = uploadWavToStorageCache(params.cachePath, finalBuffer).catch(() => null);
+        if (params.onBackgroundTask) {
+          params.onBackgroundTask(uploadTask);
+        } else {
+          void uploadTask;
+        }
+      }
+
+      return {
+        audioUrl: publicStorageUrl,
+        audioBase64: finalBuffer.toString("base64"),
+        mimeType: finalMime,
+        voiceName: params.voiceName,
+        cached: false,
+        model,
+      };
+    } catch (err: unknown) {
+      lastErrorText = err instanceof Error ? err.message : "Lỗi gọi Gemini TTS.";
+      if (lastErrorText.includes("auth error")) {
+        throw err;
+      }
+    }
+  }
+
+  if (hitRateLimit) {
+    throw new Error(`GEMINI_TTS_RATE_LIMITED: ${lastErrorText}`);
+  }
+  throw new Error(lastErrorText);
 }
 
 export async function synthesizeWithGeminiTts(params: {
@@ -247,109 +416,120 @@ export async function synthesizeWithGeminiTts(params: {
     },
   };
 
-  let lastErrorText = "Không thể kết nối tới Gemini TTS.";
-  const now = Date.now();
-  const candidateModels = GEMINI_TTS_MODEL_CHAIN.filter(
-    (m) => (unavailableModelsUntil.get(m) ?? 0) <= now
-  );
-  const modelsToTry = candidateModels.length > 0 ? candidateModels : [...GEMINI_TTS_MODEL_CHAIN];
+  return executeGeminiAudioSynthesis({
+    apiKey,
+    requestBody,
+    cachePath,
+    voiceName,
+    onBackgroundTask: params.onBackgroundTask,
+  });
+}
 
-  for (const model of modelsToTry) {
-    try {
-      const response = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "x-goog-api-key": apiKey,
-          },
-          body: JSON.stringify(requestBody),
-          signal: AbortSignal.timeout(15_000),
-        }
-      );
+/**
+ * Synthesizes an entire multi-turn dialogue in ONE Gemini TTS call using strictly
+ * Kore and Aoede ONLY (`multiSpeakerVoiceConfig`), cached permanently on Supabase CDN.
+ */
+export async function synthesizeDialogueWithGeminiTts(params: {
+  lines: readonly DialogueTtsLine[];
+  language: "de" | "zh";
+  variant?: "standard" | "taiwan";
+  skipCacheCheck?: boolean;
+  onBackgroundTask?: (promise: Promise<unknown>) => void;
+}): Promise<SynthesizeGeminiTtsResult> {
+  const variant = params.variant ?? "standard";
+  const normalizedLines: DialogueTtsLine[] = params.lines
+    .map((line) => ({
+      voiceName: resolveGeminiVoiceName(line.voiceName, params.language),
+      text: line.text.trim(),
+    }))
+    .filter((line) => line.text.length > 0);
 
-      if (!response.ok) {
-        const errPayload = await response.json().catch(() => ({}));
-        lastErrorText =
-          (errPayload as { error?: { message?: string } })?.error?.message ||
-          `Gemini TTS HTTP ${response.status}`;
-        // Fail fast on 401/403 key auth errors
-        if (response.status === 401 || response.status === 403) {
-          throw new Error(`Gemini TTS auth error (${response.status}): ${lastErrorText}`);
-        }
-        // Temporarily deprioritize 404/400 unsupported models so future warm calls don't waste a roundtrip
-        if (response.status === 404 || response.status === 400) {
-          unavailableModelsUntil.set(model, Date.now() + MODEL_COOLDOWN_MS);
-        }
-        continue;
-      }
-
-      const payload = (await response.json()) as {
-        candidates?: Array<{
-          content?: {
-            parts?: Array<{
-              inlineData?: { mimeType?: string; data?: string };
-            }>;
-          };
-        }>;
-      };
-
-      const inlineData = payload.candidates?.[0]?.content?.parts?.find(
-        (part) => part.inlineData?.data
-      )?.inlineData;
-
-      if (!inlineData?.data) {
-        lastErrorText = "Gemini TTS không trả về dữ liệu âm thanh.";
-        continue;
-      }
-
-      const rawBytes = Buffer.from(inlineData.data, "base64");
-      const rawMime = (inlineData.mimeType || "audio/L16;codec=pcm;rate=24000").toLowerCase();
-
-      const isAlreadyWav = rawMime.includes("wav") || rawBytes.subarray(0, 4).toString("ascii") === "RIFF";
-      const isMp3OrOgg = rawMime.includes("mpeg") || rawMime.includes("mp3") || rawMime.includes("ogg");
-
-      let finalBuffer: Buffer;
-      let finalMime = "audio/wav";
-
-      if (isAlreadyWav) {
-        finalBuffer = rawBytes;
-      } else if (isMp3OrOgg) {
-        finalBuffer = rawBytes;
-        finalMime = rawMime.split(";")[0] || "audio/mpeg";
-      } else {
-        const sampleRate = parseSampleRateFromMime(rawMime);
-        finalBuffer = pcm16ToWavBuffer(rawBytes, sampleRate, 1, 16);
-      }
-
-      // 3. Persist WAV to Supabase Storage in the background (non-blocking via waitUntil)
-      // AND immediately return audioBase64 so the browser plays in 0ms without a second download!
-      const publicStorageUrl = finalMime === "audio/wav" ? buildPublicTtsCacheUrl(cachePath) : null;
-      if (finalMime === "audio/wav" && hasAdminSecretConfigured()) {
-        const uploadTask = uploadWavToStorageCache(cachePath, finalBuffer).catch(() => null);
-        if (params.onBackgroundTask) {
-          params.onBackgroundTask(uploadTask);
-        } else {
-          void uploadTask;
-        }
-      }
-
-      return {
-        audioUrl: publicStorageUrl,
-        audioBase64: finalBuffer.toString("base64"),
-        mimeType: finalMime,
-        voiceName,
-        cached: false,
-        model,
-      };
-    } catch (err: unknown) {
-      lastErrorText = err instanceof Error ? err.message : "Lỗi gọi Gemini TTS.";
-      if (lastErrorText.includes("auth error")) {
-        throw err;
-      }
-    }
+  if (normalizedLines.length === 0) {
+    throw new Error("Hội thoại cần đọc không được để trống.");
   }
 
-  throw new Error(lastErrorText);
+  const uniqueVoices = new Set<GeminiVoiceName>(normalizedLines.map((l) => l.voiceName));
+  const primaryVoice = normalizedLines[0].voiceName;
+
+  // Single-speaker dialogue (only Kore or only Aoede) delegates cleanly to single-speaker synthesis
+  if (uniqueVoices.size === 1) {
+    const combinedText = normalizedLines.map((l) => l.text).join(" ");
+    return synthesizeWithGeminiTts({
+      text: combinedText,
+      language: params.language,
+      variant,
+      voiceName: primaryVoice,
+      skipCacheCheck: params.skipCacheCheck,
+      onBackgroundTask: params.onBackgroundTask,
+    });
+  }
+
+  const cachePath = buildDialogueTtsCachePath({
+    language: params.language,
+    variant,
+    lines: normalizedLines,
+  });
+
+  const [cachedUrl, aiConfig] = await Promise.all([
+    params.skipCacheCheck ? Promise.resolve(null) : checkPublicStorageCache(cachePath),
+    getEffectiveAIConfig(),
+  ]);
+
+  if (cachedUrl) {
+    return {
+      audioUrl: cachedUrl,
+      mimeType: "audio/wav",
+      voiceName: primaryVoice,
+      cached: true,
+      model: "storage-cache",
+    };
+  }
+
+  const apiKey = aiConfig.geminiApiKey?.trim();
+  if (!apiKey) {
+    throw new Error("GEMINI_TTS_UNCONFIGURED");
+  }
+
+  const prompt = buildMultiSpeakerDialoguePrompt(normalizedLines, params.language, variant);
+  const requestBody = {
+    contents: [
+      {
+        role: "user",
+        parts: [{ text: prompt }],
+      },
+    ],
+    generationConfig: {
+      responseModalities: ["AUDIO"],
+      speechConfig: {
+        multiSpeakerVoiceConfig: {
+          speakerVoiceConfigs: [
+            {
+              speaker: "SpeakerKore",
+              voiceConfig: {
+                prebuiltVoiceConfig: {
+                  voiceName: "Kore",
+                },
+              },
+            },
+            {
+              speaker: "SpeakerAoede",
+              voiceConfig: {
+                prebuiltVoiceConfig: {
+                  voiceName: "Aoede",
+                },
+              },
+            },
+          ],
+        },
+      },
+    },
+  };
+
+  return executeGeminiAudioSynthesis({
+    apiKey,
+    requestBody,
+    cachePath,
+    voiceName: primaryVoice,
+    onBackgroundTask: params.onBackgroundTask,
+  });
 }

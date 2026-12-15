@@ -1,4 +1,4 @@
-import { describe, it, expect } from "vitest";
+import { describe, it, expect, vi } from "vitest";
 import {
   cleanTextForSpeech,
   isSpeechSupported,
@@ -6,12 +6,17 @@ import {
   getAudioPreferences,
   setAudioPreferences,
   resolvePreferredGeminiVoice,
+  assignDialogueLineVoices,
   buildClientTtsCachePath,
+  buildClientDialogueTtsCachePath,
+  prefetchSpeech,
+  clearClientAudioCache,
   DEFAULT_AUDIO_PREFERENCES,
   GEMINI_VOICE_OPTIONS,
 } from "@/lib/speech";
 import {
   buildTtsCachePath,
+  buildDialogueTtsCachePath,
   pcm16ToWavBuffer,
   resolveGeminiVoiceName,
   GEMINI_TTS_MODEL_CHAIN,
@@ -131,7 +136,7 @@ describe("Speech Synthesis & Gemini Neural TTS Audio Engine", () => {
     expect(categorizeVoice(mockYannick).gender).toBe("male");
   });
 
-  it("manages and persists user audio preferences for both Gemini TTS and browser fallback", () => {
+  it("strictly enforces Gemini Kore & Aoede ONLY even when browser_speech is requested", () => {
     const prefs = getAudioPreferences();
     expect(prefs).toHaveProperty("voiceEngine");
     expect(prefs).toHaveProperty("geminiVoice");
@@ -141,6 +146,7 @@ describe("Speech Synthesis & Gemini Neural TTS Audio Engine", () => {
     const updatedGemini = setAudioPreferences({
       voiceEngine: "gemini_tts",
       geminiVoice: "Aoede",
+      geminiVoiceMode: "Aoede",
       gender: "female",
       speed: 0.85,
     });
@@ -148,13 +154,72 @@ describe("Speech Synthesis & Gemini Neural TTS Audio Engine", () => {
     expect(updatedGemini.geminiVoice).toBe("Aoede");
     expect(updatedGemini.speed).toBe(0.85);
 
-    const updatedBrowser = setAudioPreferences({
+    const attemptedBrowser = setAudioPreferences({
       voiceEngine: "browser_speech",
       gender: "male",
       speed: 1.0,
     });
-    expect(updatedBrowser.voiceEngine).toBe("browser_speech");
-    expect(updatedBrowser.gender).toBe("male");
+    expect(attemptedBrowser.voiceEngine).toBe("gemini_tts");
+    expect(attemptedBrowser.gender).toBe("female");
+    expect(["Kore", "Aoede"]).toContain(attemptedBrowser.geminiVoice);
+  });
+
+  it("assigns strictly Kore & Aoede across 4-line and 3+ speaker dialogues", () => {
+    const deTurns = assignDialogueLineVoices(
+      [
+        { speaker: "Anna", text: "Guten Tag! Ich heiße Anna. Wie heißen Sie?" },
+        { speaker: "Nam", text: "Guten Tag! Mein Name ist Nam." },
+        { speaker: "Anna", text: "Freut mich, Nam!" },
+        { speaker: "Nam", text: "Ja, ein bisschen." },
+      ],
+      "de"
+    );
+    expect(deTurns.map((t) => t.voiceName)).toEqual(["Kore", "Aoede", "Kore", "Aoede"]);
+
+    const zhThreeSpeakers = assignDialogueLineVoices(
+      [
+        { speaker: "Lý Lôi", text: "你好！" },
+        { speaker: "Hàn Mai Mai", text: "你好！" },
+        { speaker: "Thầy Vương", text: "请进！" },
+        { speaker: "Hàn Mai Mai", text: "谢谢！" },
+      ],
+      "zh"
+    );
+    expect(zhThreeSpeakers.map((t) => t.voiceName)).toEqual(["Aoede", "Kore", "Aoede", "Kore"]);
+    expect(new Set(zhThreeSpeakers.map((t) => t.voiceName))).toEqual(new Set(["Kore", "Aoede"]));
+  });
+
+  it("matches client WebCrypto SHA-256 dialogue cache path bit-for-bit with server buildDialogueTtsCachePath", async () => {
+    const dialogueInput = {
+      language: "de" as const,
+      variant: "standard" as const,
+      lines: [
+        { voiceName: "Kore" as const, text: "Guten Tag! Ich heiße Anna. Wie heißen Sie?" },
+        { voiceName: "Aoede" as const, text: "Guten Tag! Mein Name ist Nam. Ich komme aus Vietnam." },
+        { voiceName: "Kore" as const, text: "Freut mich, Nam! Sprechen Sie Deutsch?" },
+        { voiceName: "Aoede" as const, text: "Ja, ein bisschen. Ich lerne gerade Deutsch A1." },
+      ],
+    };
+
+    const serverPath = buildDialogueTtsCachePath(dialogueInput);
+    const clientPath = await buildClientDialogueTtsCachePath(dialogueInput);
+    expect(serverPath.startsWith("tts-cache/v1/de-de/dialogue-kore-aoede/")).toBe(true);
+    expect(clientPath).toBe(serverPath);
+  });
+
+  it("keeps background prefetch strictly CDN/Cache-only and never invokes /api/tts", async () => {
+    if (typeof window === "undefined") return;
+    clearClientAudioCache();
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockResolvedValue(new Response(null, { status: 404 }));
+    try {
+      prefetchSpeech("Freut mich, Nam! Sprechen Sie Deutsch?", "de", { geminiVoice: "Kore" });
+      await new Promise((r) => setTimeout(r, 25));
+      const apiCalls = fetchSpy.mock.calls.filter(([url]) => String(url).includes("/api/tts"));
+      expect(apiCalls.length).toBe(0);
+    } finally {
+      fetchSpy.mockRestore();
+      clearClientAudioCache();
+    }
   });
 
   it("matches client WebCrypto SHA-256 cache path bit-for-bit with server buildTtsCachePath", async () => {
@@ -177,8 +242,9 @@ describe("Speech Synthesis & Gemini Neural TTS Audio Engine", () => {
     expect(GEMINI_TTS_MODEL_CHAIN).toContain("gemini-2.5-flash-preview-tts");
   });
 
-  it("migrates legacy v2 browser_speech preferences to Kore & Aoede Gemini default while preserving speed", () => {
+  it("migrates legacy v2/v3 browser_speech preferences to Kore & Aoede Gemini ONLY while preserving speed", () => {
     if (typeof window === "undefined") return;
+    localStorage.removeItem("chmany_audio_preferences_v4");
     localStorage.removeItem("chmany_audio_preferences_v3");
     localStorage.setItem(
       "chmany_audio_preferences_v2",

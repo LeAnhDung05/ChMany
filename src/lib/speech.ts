@@ -1,13 +1,16 @@
 /**
- * Hybrid Audio Engine for ChMany:
- * - Primary (Default): Gemini Neural TTS (Kore for German, Aoede for Chinese) with:
+ * Gemini Neural TTS Audio Engine for ChMany (Strictly Kore & Aoede ONLY):
+ * - Uses ONLY two curated neural voices across the entire platform:
+ *   Kore (default for German) and Aoede (default for Chinese).
+ * - Multi-speaker dialogues synthesize in a SINGLE Gemini multiSpeakerVoiceConfig request
+ *   mapping Speaker 1 -> Kore/Aoede and Speaker 2 -> Aoede/Kore (never a 3rd or OS voice).
+ * - 3-Tier instant cache path:
  *   Tier 0: In-memory Blob URL cache (0ms)
  *   Tier 1: Persistent Browser Cache Storage (chmany-tts-v1, ~2-5ms across reloads)
- *   Tier 2: Direct Supabase Storage public CDN lookup via deterministic SHA-256 path (~60-150ms)
+ *   Tier 2: Direct Supabase Storage public CDN lookup via deterministic SHA-256 path (~60-180ms)
  *   Tier 3: /api/tts synthesis returning audioBase64 immediately + background CDN upload
- *   + In-flight promise deduplication & background prefetchSpeech()
- *   + Gesture-unlocked reusable HTMLAudioElement so Safari/iOS never silently drop to device voice
- * - Automatic Fallback: Browser Web Speech API only when Gemini TTS is unavailable/offline.
+ * - Background prefetch is strictly CDN/Cache-only (never consumes Gemini synthesis quota).
+ * - Never falls back silently to OS/browser Web Speech API voices.
  */
 
 export type VoiceEngineType = "gemini_tts" | "browser_speech";
@@ -67,9 +70,10 @@ export interface CategorizedVoice {
   labelVi: string;
 }
 
-// v3 guarantees Kore (DE) & Aoede (ZH) Gemini Neural TTS as default while preserving user speed from v2
+// v4 strictly enforces Kore & Aoede Gemini Neural TTS ONLY while preserving speed & voice choice
 const LEGACY_PREFERENCES_STORAGE_KEY_V2 = "chmany_audio_preferences_v2";
-const PREFERENCES_STORAGE_KEY = "chmany_audio_preferences_v3";
+const LEGACY_PREFERENCES_STORAGE_KEY_V3 = "chmany_audio_preferences_v3";
+const PREFERENCES_STORAGE_KEY = "chmany_audio_preferences_v4";
 const TTS_BROWSER_CACHE_NAME = "chmany-tts-v1";
 const STORAGE_BUCKET = "chmany-assets";
 const CACHE_PREFIX = "tts-cache/v1";
@@ -110,7 +114,10 @@ export function resolvePreferredGeminiVoice(
 // Client-side session cache (cacheKey -> playable ObjectURL or URL) for 0ms instant replay
 const clientAudioCache = new Map<string, string>();
 // Deduplicates concurrent prefetch & play requests for the exact same audio phrase
-const inFlightAudioRequests = new Map<string, Promise<string | null>>();
+const inFlightAudioRequests = new Map<
+  string,
+  { promise: Promise<string | null>; isPrefetch: boolean }
+>();
 
 interface QueuedPrefetchTask {
   cacheKey: string;
@@ -128,14 +135,100 @@ let sharedAudioElement: HTMLAudioElement | null = null;
 let sharedAudioUnlocked = false;
 let activePlaybackToken = 0;
 let activePrefetchCount = 0;
-let ttsApiAuthCooldownUntil = 0;
+
+export interface DialogueTurnInput {
+  speaker?: string;
+  text: string;
+}
+
+export interface AssignedDialogueTurn {
+  speaker: string;
+  text: string;
+  voiceName: GeminiVoiceName;
+  originalIndex: number;
+}
+
+export interface DialogueSpeechOptions extends Partial<SpeechOptions> {
+  onLineProgress?: (lineIndex: number) => void;
+}
+
+/**
+ * Deterministically maps every turn in a dialogue strictly into ONLY Kore and Aoede.
+ * Speaker 1 uses the language's primary voice (Kore for DE, Aoede for ZH),
+ * Speaker 2 uses the complementary voice, and any additional speakers alternate within {Kore, Aoede}.
+ * Deterministic across SSR and clients so every learner shares the exact same CDN audio cache.
+ */
+export function assignDialogueLineVoices(
+  lines: readonly DialogueTurnInput[],
+  language: "de" | "zh" = "de"
+): AssignedDialogueTurn[] {
+  const firstVoice = getDefaultGeminiVoiceForLanguage(language);
+  const secondVoice: GeminiVoiceName = firstVoice === "Kore" ? "Aoede" : "Kore";
+  const speakerVoiceMap = new Map<string, GeminiVoiceName>();
+  const assigned: AssignedDialogueTurn[] = [];
+
+  lines.forEach((line, index) => {
+    const cleaned = cleanTextForSpeech(line.text);
+    const speakerLabel = (line.speaker || `Speaker ${(index % 2) + 1}`).trim();
+    const speakerKey = speakerLabel.toLowerCase();
+
+    if (!speakerVoiceMap.has(speakerKey)) {
+      speakerVoiceMap.set(
+        speakerKey,
+        speakerVoiceMap.size % 2 === 0 ? firstVoice : secondVoice
+      );
+    }
+
+    const voiceName = speakerVoiceMap.get(speakerKey) ?? firstVoice;
+    assigned.push({
+      speaker: speakerLabel,
+      text: cleaned || line.text.trim(),
+      voiceName,
+      originalIndex: index,
+    });
+  });
+
+  return assigned;
+}
+
+function buildDialogueAudioCacheKey(
+  turns: readonly { voiceName: GeminiVoiceName; text: string }[],
+  language: "de" | "zh",
+  variant: "standard" | "taiwan"
+): string {
+  const serialized = turns
+    .map((t) => `${t.voiceName}:${t.text.trim().normalize("NFKC").replace(/\s+/g, " ")}`)
+    .join("\n");
+  return `${language}|${variant}|dialogue|${serialized}`;
+}
+
+/**
+ * Computes the EXACT deterministic Supabase Storage cache path matching server `buildDialogueTtsCachePath()`.
+ */
+export async function buildClientDialogueTtsCachePath(params: {
+  language: "de" | "zh";
+  variant: "standard" | "taiwan";
+  lines: readonly { voiceName: GeminiVoiceName; text: string }[];
+}): Promise<string | null> {
+  const subtle =
+    typeof globalThis !== "undefined" ? globalThis.crypto?.subtle : undefined;
+  if (!subtle) return null;
+
+  const input = buildDialogueAudioCacheKey(params.lines, params.language, params.variant);
+  const encoded = new TextEncoder().encode(input);
+  const digestBuffer = await subtle.digest("SHA-256", encoded);
+  const hashHex = Array.from(new Uint8Array(digestBuffer))
+    .map((b) => b.toString(16).padStart(2, "0"))
+    .join("")
+    .slice(0, 32);
+
+  const langDir =
+    params.language === "de" ? "de-de" : params.variant === "taiwan" ? "zh-tw" : "zh-cn";
+  return `${CACHE_PREFIX}/${langDir}/dialogue-kore-aoede/${hashHex}.wav`;
+}
 
 function isValidGeminiVoice(value: unknown): value is GeminiVoiceName {
   return value === "Kore" || value === "Aoede";
-}
-
-function isValidEngine(value: unknown): value is VoiceEngineType {
-  return value === "gemini_tts" || value === "browser_speech";
 }
 
 function getClientSupabaseUrl(): string | null {
@@ -214,7 +307,6 @@ export function clearClientAudioCache(): void {
   inFlightAudioRequests.clear();
   prefetchQueue.length = 0;
   queuedPrefetchKeys.clear();
-  ttsApiAuthCooldownUntil = 0;
 }
 
 function base64ToAudioBlob(base64: string, mimeType: string): Blob {
@@ -296,7 +388,7 @@ async function fetchFromDirectCdn(cachePath: string): Promise<Blob | null> {
 
 /**
  * Gets user audio preferences from localStorage or default.
- * Automatically migrates speed from v2 while guaranteeing Kore & Aoede Gemini Neural TTS default.
+ * Strictly enforces Gemini Neural TTS (Kore & Aoede ONLY) while migrating saved speed/voice choices.
  */
 export function getAudioPreferences(): AudioPreferences {
   if (typeof window === "undefined") return { ...DEFAULT_AUDIO_PREFERENCES };
@@ -307,25 +399,35 @@ export function getAudioPreferences(): AudioPreferences {
       return {
         ...DEFAULT_AUDIO_PREFERENCES,
         ...stored,
-        voiceEngine: isValidEngine(stored.voiceEngine)
-          ? stored.voiceEngine
-          : DEFAULT_AUDIO_PREFERENCES.voiceEngine,
+        voiceEngine: "gemini_tts",
+        gender: "female",
         geminiVoice: isValidGeminiVoice(stored.geminiVoice)
           ? stored.geminiVoice
           : DEFAULT_AUDIO_PREFERENCES.geminiVoice,
+        geminiVoiceMode:
+          stored.geminiVoiceMode === "Kore" || stored.geminiVoiceMode === "Aoede"
+            ? stored.geminiVoiceMode
+            : "auto",
       };
     }
 
-    // One-time seamless migration from v2 -> v3: preserve user's speed preference, ensure Kore & Aoede default
-    const legacyRaw = localStorage.getItem(LEGACY_PREFERENCES_STORAGE_KEY_V2);
+    // One-time seamless migration from v3 or v2 -> v4: preserve speed & Kore/Aoede choice, enforce gemini_tts
+    const legacyRaw =
+      localStorage.getItem(LEGACY_PREFERENCES_STORAGE_KEY_V3) ||
+      localStorage.getItem(LEGACY_PREFERENCES_STORAGE_KEY_V2);
     if (legacyRaw) {
       const legacy = JSON.parse(legacyRaw) as Partial<AudioPreferences>;
       const migrated: AudioPreferences = {
         ...DEFAULT_AUDIO_PREFERENCES,
+        voiceEngine: "gemini_tts",
+        gender: "female",
         speed:
           typeof legacy.speed === "number" && legacy.speed >= 0.5 && legacy.speed <= 2.0
             ? legacy.speed
             : DEFAULT_AUDIO_PREFERENCES.speed,
+        geminiVoice: isValidGeminiVoice(legacy.geminiVoice)
+          ? legacy.geminiVoice
+          : DEFAULT_AUDIO_PREFERENCES.geminiVoice,
         geminiVoiceMode:
           legacy.geminiVoiceMode === "Kore" || legacy.geminiVoiceMode === "Aoede"
             ? legacy.geminiVoiceMode
@@ -341,17 +443,25 @@ export function getAudioPreferences(): AudioPreferences {
 }
 
 /**
- * Updates user audio preferences and saves to localStorage
+ * Updates user audio preferences and saves to localStorage.
+ * Enforces Kore & Aoede Gemini Neural TTS exclusively.
  */
 export function setAudioPreferences(updates: Partial<AudioPreferences>): AudioPreferences {
   const current = getAudioPreferences();
   const updated: AudioPreferences = {
     ...current,
     ...updates,
-    voiceEngine: isValidEngine(updates.voiceEngine) ? updates.voiceEngine : current.voiceEngine,
+    voiceEngine: "gemini_tts",
+    gender: "female",
     geminiVoice: isValidGeminiVoice(updates.geminiVoice)
       ? updates.geminiVoice
       : current.geminiVoice,
+    geminiVoiceMode:
+      updates.geminiVoiceMode === "auto" ||
+      updates.geminiVoiceMode === "Kore" ||
+      updates.geminiVoiceMode === "Aoede"
+        ? updates.geminiVoiceMode
+        : current.geminiVoiceMode,
   };
   if (typeof window !== "undefined") {
     try {
@@ -400,6 +510,7 @@ export function stopSpeech(): void {
       sharedAudioElement.onplay = null;
       sharedAudioElement.onended = null;
       sharedAudioElement.onerror = null;
+      sharedAudioElement.ontimeupdate = null;
       sharedAudioElement.pause();
       if (sharedAudioElement.readyState > 0) {
         sharedAudioElement.currentTime = 0;
@@ -646,9 +757,15 @@ async function resolveGeminiAudioSrc(params: {
   const memHit = clientAudioCache.get(cacheKey);
   if (memHit) return memHit;
 
-  // Deduplicate concurrent calls (e.g., hover prefetch followed immediately by click)
-  const existingPromise = inFlightAudioRequests.get(cacheKey);
-  if (existingPromise) return existingPromise;
+  // Deduplicate concurrent calls without letting a CDN-only prefetch swallow an explicit Play request
+  const existing = inFlightAudioRequests.get(cacheKey);
+  if (existing) {
+    if (params.isPrefetch || !existing.isPrefetch) {
+      return existing.promise;
+    }
+    const prefetchResult = await existing.promise;
+    if (prefetchResult) return prefetchResult;
+  }
 
   const task = (async (): Promise<string | null> => {
     const cachePath = await buildClientTtsCachePath({
@@ -686,8 +803,9 @@ async function resolveGeminiAudioSrc(params: {
       }
     }
 
-    // Avoid spamming /api/tts in background prefetch when user is unauthenticated (401 cooldown)
-    if (params.isPrefetch && Date.now() < ttsApiAuthCooldownUntil) {
+    // Background prefetches ONLY warm from Browser Cache / Supabase CDN so they NEVER consume
+    // Gemini TTS synthesis quota before the learner actually clicks Play.
+    if (params.isPrefetch) {
       return null;
     }
 
@@ -706,10 +824,6 @@ async function resolveGeminiAudioSrc(params: {
         }),
       });
 
-      if (res.status === 401) {
-        ttsApiAuthCooldownUntil = Date.now() + 60_000;
-        return null;
-      }
       if (!res.ok) {
         return null;
       }
@@ -765,7 +879,139 @@ async function resolveGeminiAudioSrc(params: {
     inFlightAudioRequests.delete(cacheKey);
   });
 
-  inFlightAudioRequests.set(cacheKey, task);
+  inFlightAudioRequests.set(cacheKey, { promise: task, isPrefetch: Boolean(params.isPrefetch) });
+  return task;
+}
+
+/**
+ * Resolves a single combined multi-speaker dialogue WAV using ONLY Kore & Aoede.
+ * Uses the exact same 3-tier cache path (RAM -> Browser Cache -> Supabase CDN -> /api/tts).
+ */
+async function resolveGeminiDialogueAudioSrc(params: {
+  lines: readonly { voiceName: GeminiVoiceName; text: string }[];
+  language: "de" | "zh";
+  variant: "standard" | "taiwan";
+  isPrefetch?: boolean;
+}): Promise<string | null> {
+  const cacheKey = buildDialogueAudioCacheKey(params.lines, params.language, params.variant);
+
+  const memHit = clientAudioCache.get(cacheKey);
+  if (memHit) return memHit;
+
+  const existing = inFlightAudioRequests.get(cacheKey);
+  if (existing) {
+    if (params.isPrefetch || !existing.isPrefetch) {
+      return existing.promise;
+    }
+    const prefetchResult = await existing.promise;
+    if (prefetchResult) return prefetchResult;
+  }
+
+  const task = (async (): Promise<string | null> => {
+    const cachePath = await buildClientDialogueTtsCachePath({
+      language: params.language,
+      variant: params.variant,
+      lines: params.lines,
+    });
+
+    // Tier 1: Persistent Browser Cache Storage
+    if (cachePath) {
+      const localBlob = await readFromBrowserCacheStorage(cachePath);
+      if (localBlob) {
+        const src = blobToPlayableSrc(localBlob);
+        if (src) {
+          storeClientAudioCacheEntry(cacheKey, src);
+          return src;
+        }
+      }
+    }
+
+    // Tier 2: Direct Supabase Storage CDN
+    let checkedCdnAndMissed = false;
+    if (cachePath && getClientSupabaseUrl()) {
+      const cdnBlob = await fetchFromDirectCdn(cachePath);
+      if (cdnBlob) {
+        void writeToBrowserCacheStorage(cachePath, cdnBlob, cdnBlob.type || "audio/wav");
+        const src = blobToPlayableSrc(cdnBlob);
+        if (src) {
+          storeClientAudioCacheEntry(cacheKey, src);
+          return src;
+        }
+      } else {
+        checkedCdnAndMissed = true;
+      }
+    }
+
+    // Prefetch is strictly CDN/Cache-only
+    if (params.isPrefetch) {
+      return null;
+    }
+
+    // Tier 3: Single multi-speaker Gemini TTS call (strictly Kore + Aoede)
+    try {
+      const res = await fetch("/api/tts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          dialogueLines: params.lines,
+          language: params.language,
+          variant: params.variant,
+          skipCacheCheck: checkedCdnAndMissed,
+        }),
+      });
+
+      if (!res.ok) {
+        return null;
+      }
+
+      const data = (await res.json()) as {
+        audioUrl?: string | null;
+        audioBase64?: string;
+        mimeType?: string;
+      };
+
+      const mimeType = data.mimeType || "audio/wav";
+
+      if (data.audioBase64) {
+        const blob = base64ToAudioBlob(data.audioBase64, mimeType);
+        if (cachePath) {
+          void writeToBrowserCacheStorage(cachePath, blob, mimeType);
+        }
+        const src = blobToPlayableSrc(blob, data.audioBase64, mimeType);
+        if (src) {
+          storeClientAudioCacheEntry(cacheKey, src);
+          return src;
+        }
+      }
+
+      if (data.audioUrl) {
+        storeClientAudioCacheEntry(cacheKey, data.audioUrl);
+        if (cachePath) {
+          void fetch(data.audioUrl, { mode: "cors", cache: "force-cache" })
+            .then((audioRes) => (audioRes.ok ? audioRes.blob() : null))
+            .then((blob) => {
+              if (blob && blob.size > 44) {
+                void writeToBrowserCacheStorage(cachePath, blob, blob.type || mimeType);
+                const src = blobToPlayableSrc(blob);
+                if (src) storeClientAudioCacheEntry(cacheKey, src);
+              }
+            })
+            .catch(() => {
+              // Background warm-up failure never blocks live playback
+            });
+        }
+        return data.audioUrl;
+      }
+
+      return null;
+    } catch {
+      return null;
+    }
+  })().finally(() => {
+    inFlightAudioRequests.delete(cacheKey);
+  });
+
+  inFlightAudioRequests.set(cacheKey, { promise: task, isPrefetch: Boolean(params.isPrefetch) });
   return task;
 }
 
@@ -859,13 +1105,45 @@ export function prefetchSpeechBatch(
   }
 }
 
+/**
+ * Pre-warms a dialogue's combined Kore/Aoede CDN audio plus each individual line's CDN audio
+ * strictly from Browser Cache / Supabase CDN (zero Gemini synthesis quota consumed).
+ */
+export function prefetchDialogueSpeech(
+  lines: readonly DialogueTurnInput[],
+  language: "de" | "zh" = "de",
+  options?: Partial<SpeechOptions>
+): void {
+  if (typeof window === "undefined" || typeof Audio === "undefined") return;
+  const variant = options?.variant ?? "standard";
+  const assigned = assignDialogueLineVoices(lines, language).filter((t) => t.text.length > 0);
+  if (assigned.length === 0) return;
+
+  if (assigned.length > 1) {
+    void resolveGeminiDialogueAudioSrc({
+      lines: assigned.map((t) => ({ voiceName: t.voiceName, text: t.text })),
+      language,
+      variant,
+      isPrefetch: true,
+    });
+  }
+
+  for (const turn of assigned.slice(0, 6)) {
+    prefetchSpeech(turn.text, language, {
+      ...options,
+      variant,
+      geminiVoice: turn.voiceName,
+    });
+  }
+}
+
 function playAudioSrc(
   src: string,
   rate: number,
   token: number,
   onEnd?: () => void,
   options?: Partial<SpeechOptions>,
-  fallbackToBrowser?: () => void
+  onTimeUpdate?: (audio: HTMLAudioElement) => void
 ) {
   if (token !== activePlaybackToken) return;
   try {
@@ -873,6 +1151,7 @@ function playAudioSrc(
     audio.onplay = null;
     audio.onended = null;
     audio.onerror = null;
+    audio.ontimeupdate = null;
     audio.muted = false;
     audio.src = src;
     audio.playbackRate = Math.max(0.5, Math.min(2.0, rate));
@@ -885,36 +1164,44 @@ function playAudioSrc(
       }
     };
 
+    if (onTimeUpdate) {
+      audio.ontimeupdate = () => {
+        if (token === activePlaybackToken) {
+          onTimeUpdate(audio);
+        }
+      };
+    }
+
     audio.onended = () => {
       if (token === activePlaybackToken) {
+        audio.ontimeupdate = null;
         if (onEnd) onEnd();
         if (options?.onEnd) options.onEnd();
       }
     };
 
-    audio.onerror = () => {
-      if (token === activePlaybackToken && fallbackToBrowser) {
-        fallbackToBrowser();
-      } else if (token === activePlaybackToken) {
+    audio.onerror = (err) => {
+      if (token === activePlaybackToken) {
+        audio.ontimeupdate = null;
+        if (options?.onError) options.onError(err);
         if (onEnd) onEnd();
       }
     };
 
     const playPromise = audio.play();
     if (playPromise && typeof playPromise.catch === "function") {
-      playPromise.catch(() => {
-        if (token === activePlaybackToken && fallbackToBrowser) {
-          fallbackToBrowser();
-        } else if (token === activePlaybackToken) {
+      playPromise.catch((err) => {
+        if (token === activePlaybackToken) {
+          audio.ontimeupdate = null;
+          if (options?.onError) options.onError(err);
           if (onEnd) onEnd();
         }
       });
     }
-  } catch {
-    if (token === activePlaybackToken && fallbackToBrowser) {
-      fallbackToBrowser();
-    } else if (onEnd) {
-      onEnd();
+  } catch (err) {
+    if (token === activePlaybackToken) {
+      if (options?.onError) options.onError(err);
+      if (onEnd) onEnd();
     }
   }
 }
@@ -927,7 +1214,9 @@ function playGeminiNeuralSpeech(
   options?: Partial<SpeechOptions>
 ): boolean {
   if (typeof window === "undefined" || typeof Audio === "undefined") {
-    return playBrowserSpeech(cleanedText, language, rate, onEnd, options);
+    if (options?.onError) options.onError(new Error("Trình duyệt không hỗ trợ phát âm thanh."));
+    if (onEnd) onEnd();
+    return false;
   }
 
   stopSpeech();
@@ -935,7 +1224,6 @@ function playGeminiNeuralSpeech(
 
   const prefs = getAudioPreferences();
   const variant = options?.variant ?? "standard";
-  const gender = options?.gender ?? prefs.gender;
   const voiceName: GeminiVoiceName = resolvePreferredGeminiVoice(
     language,
     prefs,
@@ -943,14 +1231,11 @@ function playGeminiNeuralSpeech(
   );
 
   const cacheKey = buildAudioCacheKey(cleanedText, language, variant, voiceName);
-  const fallbackToBrowser = () => {
-    playBrowserSpeech(cleanedText, language, rate, onEnd, options);
-  };
 
   // Tier 0 instant synchronous playback (0ms!)
   const cachedSrc = clientAudioCache.get(cacheKey);
   if (cachedSrc) {
-    playAudioSrc(cachedSrc, rate, token, onEnd, options, fallbackToBrowser);
+    playAudioSrc(cachedSrc, rate, token, onEnd, options);
     return true;
   }
 
@@ -963,20 +1248,24 @@ function playGeminiNeuralSpeech(
     language,
     variant,
     voiceName,
-    gender,
+    gender: "female",
     isPrefetch: false,
   })
     .then((src) => {
       if (token !== activePlaybackToken) return;
       if (!src) {
-        fallbackToBrowser();
+        if (options?.onError) {
+          options.onError(new Error("Giọng Kore/Aoede tạm thời bận, vui lòng thử lại sau vài giây."));
+        }
+        if (onEnd) onEnd();
         return;
       }
-      playAudioSrc(src, rate, token, onEnd, options, fallbackToBrowser);
+      playAudioSrc(src, rate, token, onEnd, options);
     })
-    .catch(() => {
+    .catch((err) => {
       if (token === activePlaybackToken) {
-        fallbackToBrowser();
+        if (options?.onError) options.onError(err);
+        if (onEnd) onEnd();
       }
     });
 
@@ -984,8 +1273,124 @@ function playGeminiNeuralSpeech(
 }
 
 /**
- * Main entrypoint. Defaults to Gemini Neural TTS (Kore for German, Aoede for Chinese)
- * with 3-tier instant caching and automatic transparent fallback to device Web Speech API.
+ * Plays a full multi-line dialogue seamlessly in a SINGLE Gemini TTS audio stream using
+ * STRICTLY Kore and Aoede ONLY (Speaker 1 -> primary, Speaker 2 -> secondary).
+ * Never substitutes OS/browser voices and never burns 4 separate API calls per dialogue.
+ */
+export function playDialogueSpeech(
+  lines: readonly DialogueTurnInput[],
+  language: "de" | "zh" = "de",
+  rate = 0.95,
+  onEnd?: () => void,
+  options?: DialogueSpeechOptions
+): boolean {
+  if (typeof window === "undefined" || typeof Audio === "undefined") {
+    if (options?.onError) options.onError(new Error("Trình duyệt không hỗ trợ phát âm thanh."));
+    if (onEnd) onEnd();
+    return false;
+  }
+
+  const prefs = getAudioPreferences();
+  const assigned = assignDialogueLineVoices(lines, language).filter((t) => t.text.length > 0);
+  if (assigned.length === 0) {
+    if (onEnd) onEnd();
+    return false;
+  }
+
+  const effectiveRate = options?.rate ?? (rate !== 1.0 ? rate : prefs.speed);
+  const variant = options?.variant ?? "standard";
+
+  // Single-line dialogue uses single-phrase cache directly
+  if (assigned.length === 1) {
+    options?.onLineProgress?.(assigned[0].originalIndex);
+    return playGeminiNeuralSpeech(assigned[0].text, language, effectiveRate, onEnd, {
+      ...options,
+      variant,
+      geminiVoice: assigned[0].voiceName,
+    });
+  }
+
+  stopSpeech();
+  const token = activePlaybackToken;
+
+  const payloadLines = assigned.map((t) => ({ voiceName: t.voiceName, text: t.text }));
+  const cacheKey = buildDialogueAudioCacheKey(payloadLines, language, variant);
+
+  // Build cumulative character weights to estimate active line index smoothly during playback
+  const weights = assigned.map((t) => Math.max(6, t.text.length + 4));
+  const totalWeight = weights.reduce((acc, w) => acc + w, 0);
+  const cumulativeRatios: number[] = [];
+  let running = 0;
+  for (const w of weights) {
+    running += w;
+    cumulativeRatios.push(running / totalWeight);
+  }
+
+  let lastReportedIndex = -1;
+  const reportLine = (originalIndex: number) => {
+    if (originalIndex !== lastReportedIndex) {
+      lastReportedIndex = originalIndex;
+      options?.onLineProgress?.(originalIndex);
+    }
+  };
+
+  const handleTimeUpdate = (audio: HTMLAudioElement) => {
+    if (!Number.isFinite(audio.duration) || audio.duration <= 0) return;
+    const progress = Math.min(0.9999, Math.max(0, audio.currentTime / audio.duration));
+    const idx = cumulativeRatios.findIndex((ratio) => progress <= ratio);
+    const activeTurn = assigned[idx === -1 ? assigned.length - 1 : idx];
+    if (activeTurn) {
+      reportLine(activeTurn.originalIndex);
+    }
+  };
+
+  const wrappedOptions: Partial<SpeechOptions> = {
+    ...options,
+    onStart: () => {
+      reportLine(assigned[0].originalIndex);
+      options?.onStart?.();
+    },
+  };
+
+  const cachedSrc = clientAudioCache.get(cacheKey);
+  if (cachedSrc) {
+    playAudioSrc(cachedSrc, effectiveRate, token, onEnd, wrappedOptions, handleTimeUpdate);
+    return true;
+  }
+
+  primeSharedAudioForGesture();
+  reportLine(assigned[0].originalIndex);
+
+  void resolveGeminiDialogueAudioSrc({
+    lines: payloadLines,
+    language,
+    variant,
+    isPrefetch: false,
+  })
+    .then((src) => {
+      if (token !== activePlaybackToken) return;
+      if (!src) {
+        if (options?.onError) {
+          options.onError(new Error("Giọng Kore/Aoede tạm thời bận, vui lòng thử lại sau vài giây."));
+        }
+        if (onEnd) onEnd();
+        return;
+      }
+      playAudioSrc(src, effectiveRate, token, onEnd, wrappedOptions, handleTimeUpdate);
+    })
+    .catch((err) => {
+      if (token === activePlaybackToken) {
+        if (options?.onError) options.onError(err);
+        if (onEnd) onEnd();
+      }
+    });
+
+  return true;
+}
+
+/**
+ * Main entrypoint. Strictly uses Gemini Neural TTS (Kore & Aoede ONLY)
+ * with 3-tier instant caching and zero silent fallback to device Web Speech voices.
  */
 export function playSpeech(
   text: string,
@@ -1002,11 +1407,6 @@ export function playSpeech(
 
   const prefs = getAudioPreferences();
   const effectiveRate = options?.rate ?? (rate !== 1.0 ? rate : prefs.speed);
-  const effectiveEngine = options?.voiceEngine ?? prefs.voiceEngine;
 
-  if (effectiveEngine === "gemini_tts") {
-    return playGeminiNeuralSpeech(cleaned, language, effectiveRate, onEnd, options);
-  }
-
-  return playBrowserSpeech(cleaned, language, effectiveRate, onEnd, options);
+  return playGeminiNeuralSpeech(cleaned, language, effectiveRate, onEnd, options);
 }
