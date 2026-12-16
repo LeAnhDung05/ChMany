@@ -6,6 +6,7 @@ import { canAccessCourse } from "@/lib/subscription";
 import {
   fetchSupabaseCourseCatalogOverlay,
   mergeCatalogCollections,
+  mergeLessonWithOverlay,
 } from "@/lib/db/supabase-catalog-bridge";
 
 export const dynamic = "force-dynamic";
@@ -33,20 +34,10 @@ export async function GET(
   ]);
 
   const dbLesson = dbOverlay?.lessons.find((l) => l.id === params.lessonId);
-  if (!localLesson && !dbLesson) {
+  const lesson = mergeLessonWithOverlay(localLesson, dbLesson);
+  if (!lesson) {
     return NextResponse.json({ error: "Không tìm thấy bài học." }, { status: 404 });
   }
-
-  const lesson = dbLesson
-    ? {
-        ...(localLesson ?? dbLesson),
-        ...dbLesson,
-        blocks:
-          dbLesson.blocks && dbLesson.blocks.length > 0
-            ? dbLesson.blocks
-            : localLesson?.blocks ?? [],
-      }
-    : localLesson!;
 
   if (lesson.isPublished === false && !isStaff) {
     return NextResponse.json({ error: "Bài học chưa được xuất bản." }, { status: 404 });

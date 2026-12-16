@@ -274,10 +274,53 @@ export async function fetchSupabaseCourseCatalogOverlay(params?: {
   return promise;
 }
 
+function parseContentVersion(version: unknown): number {
+  if (typeof version !== "string") return 1;
+  const parsed = Number.parseFloat(version.replace(/^v/i, "").trim());
+  return Number.isFinite(parsed) ? parsed : 1;
+}
+
+/**
+ * Merges a single DB-managed lesson record with its verified local lesson record.
+ * DB records take precedence when their contentVersion is equal or newer (enabling live CMS edits),
+ * while a newer local Learning Engine 2.0+ curriculum upgrade is never silently downgraded by a stale v1.0 DB seed.
+ */
+export function mergeLessonWithOverlay(localLesson: Lesson | null | undefined, dbLesson: Lesson | null | undefined): Lesson | null {
+  if (!dbLesson) return localLesson ?? null;
+  if (!localLesson) return dbLesson;
+
+  const localVer = parseContentVersion(localLesson.contentVersion);
+  const dbVer = parseContentVersion(dbLesson.contentVersion);
+  const localBlocks = localLesson.blocks ?? [];
+  const dbBlocks = dbLesson.blocks ?? [];
+
+  const definedDbFields: Record<string, unknown> = {};
+  for (const [key, val] of Object.entries(dbLesson as unknown as Record<string, unknown>)) {
+    if (val !== undefined) {
+      definedDbFields[key] = val;
+    }
+  }
+
+  if (localVer > dbVer && localBlocks.length > 0) {
+    return {
+      ...localLesson,
+      isPublished: dbLesson.isPublished ?? localLesson.isPublished,
+      editorialStatus: dbLesson.editorialStatus ?? localLesson.editorialStatus,
+      blocks: localBlocks,
+    };
+  }
+
+  return {
+    ...localLesson,
+    ...(definedDbFields as Partial<Lesson>),
+    blocks: dbBlocks.length > 0 ? dbBlocks : localBlocks,
+  };
+}
+
 /**
  * Merges DB-managed catalog records with verified local catalog records.
  * DB records take precedence for matching IDs (enabling live CMS updates/drafts/versioning),
- * while local records preserve any verified items not yet seeded into DB.
+ * while local records preserve any verified items not yet seeded into DB and protect newer local contentVersion upgrades.
  */
 export function mergeCatalogCollections<T extends { id: string }>(
   localItems: T[],
@@ -291,17 +334,32 @@ export function mergeCatalogCollections<T extends { id: string }>(
   for (const dbItem of dbItems) {
     const existing = byId.get(dbItem.id);
     if (existing) {
+      const localRec = existing as unknown as Record<string, unknown>;
+      const dbRec = dbItem as unknown as Record<string, unknown>;
+      const localVer = parseContentVersion(localRec.contentVersion);
+      const dbVer = parseContentVersion(dbRec.contentVersion);
+      const localBlocks = localRec.blocks;
+      const dbBlocks = dbRec.blocks;
+
+      if (localVer > dbVer && Array.isArray(localBlocks) && localBlocks.length > 0) {
+        const preserved = {
+          ...existing,
+          ...(dbRec.isPublished !== undefined ? { isPublished: dbRec.isPublished } : {}),
+          ...(dbRec.editorialStatus !== undefined ? { editorialStatus: dbRec.editorialStatus } : {}),
+        } as T;
+        byId.set(dbItem.id, preserved);
+        continue;
+      }
+
       // Preserve defined local fields when DB row returns undefined (e.g. before optional columns exist)
       // and preserve rich local blocks if DB row has empty blocks.
       const definedDbFields: Record<string, unknown> = {};
-      for (const [key, val] of Object.entries(dbItem as Record<string, unknown>)) {
+      for (const [key, val] of Object.entries(dbRec)) {
         if (val !== undefined) {
           definedDbFields[key] = val;
         }
       }
       const merged = { ...existing, ...definedDbFields } as T;
-      const dbBlocks = (dbItem as unknown as { blocks?: unknown[] }).blocks;
-      const localBlocks = (existing as unknown as { blocks?: unknown[] }).blocks;
       if (
         Array.isArray(localBlocks) &&
         localBlocks.length > 0 &&

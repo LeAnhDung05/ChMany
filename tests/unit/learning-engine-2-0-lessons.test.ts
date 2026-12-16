@@ -15,6 +15,7 @@ import {
   type ReviewScheduleMilestone,
 } from "@/lib/lessons/lesson-player-selectors";
 import { buildPayloadFromLesson } from "@/lib/learning-loop/step-content-builder";
+import { mergeCatalogCollections, mergeLessonWithOverlay } from "@/lib/db/supabase-catalog-bridge";
 
 describe("Learning Engine 2.0 Flagship Model Lessons (DE A1 & ZH HSK 1)", () => {
   const deLesson = SEED_LESSONS.find((l) => l.id === "lesson_de_hello");
@@ -218,5 +219,30 @@ describe("Learning Engine 2.0 Flagship Model Lessons (DE A1 & ZH HSK 1)", () => 
     expect(zhLoop.practice.questions.length).toBeGreaterThanOrEqual(2);
     expect(deLoop.practice.questions.every((q) => q.options.length >= 2)).toBe(true);
     expect(zhLoop.practice.questions.every((q) => q.options.length >= 2)).toBe(true);
+  });
+
+  it("protects v2.0 flagship lessons from being downgraded by stale v1.0 DB overlay rows while letting v2.0+ CMS edits win", () => {
+    const staleDbDe = {
+      ...deLesson!,
+      titleVi: "Bài 1 cũ (v1.0)",
+      contentVersion: undefined,
+      blocks: deLesson!.blocks!.slice(0, 5),
+    };
+    const mergedPreserved = mergeLessonWithOverlay(deLesson, staleDbDe);
+    expect(mergedPreserved?.contentVersion).toBe("2.0");
+    expect(mergedPreserved?.blocks?.length).toBe(deLesson!.blocks!.length);
+
+    const mergedCollection = mergeCatalogCollections([deLesson!], [staleDbDe]);
+    expect(mergedCollection[0]?.contentVersion).toBe("2.0");
+    expect(mergedCollection[0]?.blocks?.length).toBe(deLesson!.blocks!.length);
+
+    const cmsUpdatedV2 = {
+      ...deLesson!,
+      titleVi: "Bài 1 CMS cập nhật 2.1",
+      contentVersion: "2.1",
+    };
+    const mergedCmsWins = mergeLessonWithOverlay(deLesson, cmsUpdatedV2);
+    expect(mergedCmsWins?.titleVi).toBe("Bài 1 CMS cập nhật 2.1");
+    expect(mergedCmsWins?.contentVersion).toBe("2.1");
   });
 });
