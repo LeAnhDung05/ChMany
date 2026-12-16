@@ -1,7 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useLearnerShellStore } from "@/stores/learner-shell-store";
+import {
+  computeCurrentWeekActiveDays,
+  useLearnerShellStore,
+} from "@/stores/learner-shell-store";
 import type { Course, LanguageCode, Profile, VocabularyItem, VocabularyReview } from "@/types";
 import type { SkillPracticeLogRecord } from "@/app/api/skills/practice-log/route";
 import { browserCatalogClient, type CourseDetail } from "@/lib/db/browser-catalog-client";
@@ -222,12 +225,19 @@ export function useDashboardData({ user, activeLanguage }: UseDashboardDataParam
         const totalCompletedAll = (
           learningResult.summaryData.lessonProgressDetails ?? []
         ).filter((d) => d.isCompleted).length;
+        const weeklyActiveDays = computeCurrentWeekActiveDays({
+          recentXpTransactions: learningResult.summaryData.recentXpTransactions,
+          srsHistory: learningResult.summaryData.srsHistory,
+          currentStreak: learningResult.summaryData.streak?.currentStreak ?? 0,
+          lastActiveDate: learningResult.summaryData.streak?.lastActiveDate ?? null,
+        });
         useLearnerShellStore.getState().hydrateStats({
           userId: user.id,
           totalXp: learningResult.summaryData.totalXp ?? 0,
           currentStreak: learningResult.summaryData.streak?.currentStreak ?? 0,
           completedLessonsCount: totalCompletedAll,
           dueSrsCount: learningResult.queue.length,
+          weeklyActiveDays,
           loaded: true,
         });
       }

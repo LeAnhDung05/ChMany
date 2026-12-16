@@ -67,14 +67,14 @@ export function TodayLearningPanel({
   if (showInitialSkeleton) return <Skeleton className="h-56 w-full" aria-label="Đang tải nhiệm vụ học hôm nay" />;
   const scene = sceneFor(selectedLanguage, plan?.content.contentRef ?? "");
   return (
-    <div className="space-y-4 rounded-3xl border border-border bg-card p-5 shadow-sm sm:p-8">
-      <div className="flex flex-wrap items-center justify-between gap-2 text-sm font-semibold text-primary">
+    <div className="space-y-4 rounded-[24px] border border-border/90 bg-card p-5 chmany-soft-shadow sm:p-8">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-sm font-bold text-primary">
         <span>Hôm nay học {targetMinutes} phút</span>
         <span>{selectedLanguage === "de" ? "Tiếng Đức" : "Tiếng Trung"} · {mission.resolvedCount}/5 bước</span>
       </div>
-      <h2 className="text-balance font-serif text-3xl font-semibold sm:text-4xl">{scene?.title ?? contentTitle}</h2>
+      <h2 className="text-balance text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">{scene?.title ?? contentTitle}</h2>
       <p className="text-sm leading-relaxed text-muted-foreground">{scene ? contentTitle : contentSubtitle}</p>
-      <Link href={guidedSessionHref} className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-center text-sm font-bold text-primary-foreground hover:bg-primary/90 sm:w-fit">
+      <Link href={guidedSessionHref} className="chmany-violet-gradient chmany-cta-shadow flex min-h-12 items-center justify-center gap-2 rounded-2xl px-5 py-3 text-center text-sm font-bold text-white transition-all hover:opacity-95 sm:w-fit">
         {ctaLabel} <ArrowRight className="h-4 w-4 shrink-0" />
       </Link>
       {plan && plan.enrolledLanguages.length > 1 && (

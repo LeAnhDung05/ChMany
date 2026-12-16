@@ -83,22 +83,33 @@ export function Navbar() {
     pathname.startsWith("/learning-resources");
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-border/80 bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/80 select-none">
+    <header className="sticky top-0 z-40 w-full border-b border-border/80 bg-card/90 backdrop-blur-md supports-[backdrop-filter]:bg-card/80 select-none">
       <div className="max-w-7xl mx-auto w-full flex h-16 items-center justify-between gap-3 px-4 sm:px-6 flex-nowrap">
         {/* LEFT: BRAND LOGO */}
         <div className="flex items-center shrink-0">
           <Link
             href="/"
-            className="flex items-center shrink-0 transition-opacity hover:opacity-90 py-1"
+            className="flex items-center gap-2 shrink-0 transition-opacity hover:opacity-90 py-1"
             title={siteConfig.name}
           >
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={siteConfig.logo || "/images/logo.png"}
               alt={siteConfig.name}
-              className="h-8 sm:h-9 w-auto object-contain"
-              loading="eager"
+              className="h-8 sm:h-9 w-auto object-contain dark:hidden"
             />
+            <span className="hidden dark:inline-flex items-center gap-2">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={siteConfig.logoIcon || "/images/logo-icon.png"}
+                alt=""
+                aria-hidden="true"
+                className="h-8 w-8 rounded-lg object-contain"
+              />
+              <span className="text-lg font-extrabold tracking-tight text-foreground">
+                {siteConfig.name}
+              </span>
+            </span>
           </Link>
         </div>
 
@@ -502,7 +513,7 @@ export function Navbar() {
           ) : mounted && !authChecked ? (
             <div className="flex items-center gap-2" aria-hidden="true">
               <div className="h-8 w-20 rounded-lg bg-slate-100 animate-pulse" />
-              <div className="h-8 w-20 rounded-lg bg-slate-100 animate-pulse" />
+              <div className="hidden sm:block h-8 w-20 rounded-lg bg-slate-100 animate-pulse" />
             </div>
           ) : (
             <div className="flex items-center gap-2">

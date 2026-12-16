@@ -31,7 +31,7 @@ export function WorkspaceHubTabs({
     <nav
       aria-label={ariaLabel}
       className={cn(
-        "flex items-center gap-1.5 overflow-x-auto rounded-2xl border border-border bg-card/85 p-1.5 shadow-[0_1px_2px_rgba(31,29,26,0.03)]",
+        "flex items-center gap-1.5 overflow-x-auto rounded-2xl border border-border/90 bg-card/90 p-1.5 chmany-soft-shadow",
         className
       )}
     >
@@ -48,10 +48,10 @@ export function WorkspaceHubTabs({
             href={resolvedHref}
             aria-current={isActive ? "page" : undefined}
             className={cn(
-              "inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors",
+              "inline-flex shrink-0 items-center gap-1.5 rounded-xl px-3.5 py-2 text-xs font-bold transition-all",
               isActive
-                ? "bg-primary text-primary-foreground shadow-2xs"
-                : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                ? "chmany-violet-gradient text-white shadow-sm"
+                : "text-muted-foreground hover:bg-accent/70 hover:text-primary"
             )}
           >
             <span>{item.label}</span>

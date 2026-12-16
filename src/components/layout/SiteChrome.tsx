@@ -30,7 +30,7 @@ export function SiteChrome({ children }: { children: React.ReactNode }) {
     return <div className="flex-1">{children}</div>;
   }
   return (
-    <div className="chmany-warm-workspace flex flex-1 flex-col bg-background text-foreground">
+    <div className="chmany-warm-workspace chmany-cloud-backdrop flex flex-1 flex-col bg-background text-foreground">
       <Navbar />
       <main className="flex-1">{children}</main>
       <Footer />

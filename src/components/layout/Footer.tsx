@@ -3,18 +3,30 @@ import { siteConfig } from "@/config/site";
 
 export function Footer() {
   return (
-    <footer className="border-t border-slate-200/80 bg-slate-50 text-slate-600">
+    <footer className="border-t border-border/80 bg-card/85 text-muted-foreground">
       <div className="container px-4 py-12 sm:px-8">
         <div className="grid grid-cols-1 gap-8 md:grid-cols-4 lg:grid-cols-5">
           {/* Col 1: Brand & Bio */}
           <div className="md:col-span-2">
-            <Link href="/" className="inline-block mb-3 hover:opacity-90 transition-opacity" title={siteConfig.name}>
+            <Link href="/" className="inline-flex items-center gap-2 mb-3 hover:opacity-90 transition-opacity" title={siteConfig.name}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src={siteConfig.logo || "/images/logo.png"}
                 alt={siteConfig.name}
-                className="h-8 sm:h-9 w-auto object-contain"
+                className="h-8 sm:h-9 w-auto object-contain dark:hidden"
               />
+              <span className="hidden dark:inline-flex items-center gap-2">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={siteConfig.logoIcon || "/images/logo-icon.png"}
+                  alt=""
+                  aria-hidden="true"
+                  className="h-8 w-8 rounded-lg object-contain"
+                />
+                <span className="text-lg font-extrabold tracking-tight text-foreground">
+                  {siteConfig.name}
+                </span>
+              </span>
             </Link>
             <p className="text-xs text-slate-500 leading-relaxed max-w-sm">
               Nền tảng học tập và luyện thi Tiếng Đức (CEFR A1–B2) và Tiếng Trung (HSK 3.0, HSK 2.0 & TOCFL Đài Loan) thiết kế chuyên biệt cho người học Việt Nam.

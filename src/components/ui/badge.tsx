@@ -21,18 +21,18 @@ function Badge({ className, variant = "default", ...props }: BadgeProps) {
         {
           "border-transparent bg-primary text-primary-foreground":
             variant === "default",
-          "border-transparent bg-secondary text-secondary-foreground":
+          "border-primary/15 bg-accent text-accent-foreground":
             variant === "secondary",
           "border-transparent bg-destructive text-destructive-foreground":
             variant === "destructive",
           "text-foreground border-border bg-card": variant === "outline",
-          "border-emerald-200/80 bg-[#EAF4F1] text-[#25534B] dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-200":
+          "border-emerald-200/80 bg-emerald-50 text-emerald-700 dark:border-emerald-800/60 dark:bg-emerald-950/40 dark:text-emerald-200":
             variant === "success",
-          "border-amber-200/90 bg-[#FDF3EA] text-[#9A4B2A] dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-200":
+          "border-amber-200/90 bg-amber-50 text-amber-800 dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-200":
             variant === "warning",
-          "border-[#E7C9AE] bg-[#FAF0E6] text-[#9A4B2A] dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-200":
+          "border-amber-200/90 bg-amber-50/90 text-amber-800 dark:border-amber-800/60 dark:bg-amber-950/40 dark:text-amber-200":
             variant === "german",
-          "border-[#E9C1BE] bg-[#FBF0EF] text-[#9F332C] dark:border-red-800/60 dark:bg-red-950/40 dark:text-red-200":
+          "border-violet-200/90 bg-violet-50/90 text-violet-800 dark:border-violet-800/60 dark:bg-violet-950/40 dark:text-violet-200":
             variant === "chinese",
         },
         className
@@ -43,4 +43,3 @@ function Badge({ className, variant = "default", ...props }: BadgeProps) {
 }
 
 export { Badge };
-

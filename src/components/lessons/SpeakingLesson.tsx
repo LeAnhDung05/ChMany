@@ -20,8 +20,8 @@ interface Props {
   onChangeLanguage?: (lang: LanguageCode) => void;
 }
 
-const primary = "flex min-h-12 flex-1 items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-bold text-primary-foreground hover:bg-primary/90";
-const quiet = "min-h-11 px-2 text-sm font-semibold text-muted-foreground hover:underline";
+const primary = "chmany-violet-gradient chmany-cta-shadow flex min-h-12 flex-1 items-center justify-center gap-2 rounded-2xl px-4 py-3 text-sm font-bold text-white transition-all hover:opacity-95";
+const quiet = "min-h-11 rounded-xl px-3 text-sm font-semibold text-muted-foreground hover:bg-muted hover:text-foreground transition-colors";
 
 export function SpeakingLesson(props: Props) {
   const userId = useAuthStore(s => s.user?.id);
@@ -73,18 +73,18 @@ function ScenePlayer({ language, contentRef, traditional = false, review, onCont
       showVoiceSettings={withSettings} label={label} className="mt-1" />
   );
   return (
-    <section data-testid="speaking-lesson" aria-label="Luyện hội thoại" className="mx-auto w-full max-w-2xl rounded-[22px] border border-border bg-card text-foreground shadow-sm">
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-t-[21px] border-b bg-muted/50 px-4 py-3 sm:px-6">
-        <span className="flex items-center gap-2 text-sm font-semibold text-primary"><BookOpen size={18} />
+    <section data-testid="speaking-lesson" aria-label="Luyện hội thoại" className="mx-auto w-full max-w-2xl rounded-[24px] border border-border/90 bg-card text-foreground chmany-soft-shadow">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-t-[23px] border-b border-border/80 bg-muted/55 px-4 py-3 sm:px-6">
+        <span className="flex items-center gap-2 text-sm font-bold text-primary"><BookOpen size={18} />
           {review ? "Ôn lại câu đã học" : "Hội thoại · 3 phút"}
         </span>
         {onChangeLanguage ? (
-          <div role="group" aria-label="Ngôn ngữ học" className="flex rounded-xl border bg-card p-1">
+          <div role="group" aria-label="Ngôn ngữ học" className="flex rounded-full border border-border bg-card p-1">
             {(["de","zh"] as const).map(code => <button key={code} type="button" aria-pressed={code === language}
-              className="min-h-10 rounded-lg px-3 text-sm font-semibold aria-pressed:bg-accent aria-pressed:text-primary"
+              className="min-h-9 rounded-full px-3 text-xs sm:text-sm font-bold transition-all aria-pressed:chmany-violet-gradient aria-pressed:text-white aria-pressed:shadow-xs"
               onClick={() => onChangeLanguage(code)}>{code === "de" ? "Tiếng Đức" : "Tiếng Trung"}</button>)}
           </div>
-        ) : <span className="text-sm">{language === "de" ? "Tiếng Đức" : "Tiếng Trung"}</span>}
+        ) : <span className="text-sm font-semibold">{language === "de" ? "Tiếng Đức" : "Tiếng Trung"}</span>}
       </div>
       <div className="p-4 sm:p-7">
         <div className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground">

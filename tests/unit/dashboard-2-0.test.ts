@@ -530,18 +530,23 @@ describe("ChMany Dashboard 2.0 domain selectors & integrity", () => {
       }
     });
 
-    it("places the daily lesson before progress and relocates secondary widgets", () => {
+    it("places the daily lesson before progress and keeps secondary widgets in dedicated pages", () => {
       const dashboardSrc = fs.readFileSync(
         path.resolve(process.cwd(), "src/app/(student)/dashboard/page.tsx"),
         "utf8"
       );
       expect(dashboardSrc).not.toContain("DashboardHeader");
-      expect(dashboardSrc).toContain("LearningOverview");
-      expect(dashboardSrc).toContain("TodaysLearningMission");
-      expect(dashboardSrc).toContain("ContinueLearningCard");
-      expect(dashboardSrc).toContain("ReviewCenterCard");
+      expect(dashboardSrc).toContain("DashboardHeroBanner");
+      expect(dashboardSrc).toContain("TodayLessonSpotlightCard");
+      expect(dashboardSrc).toContain("SmartReviewCard");
+      expect(dashboardSrc).toContain("StudyStatsWidget");
+      expect(dashboardSrc).toContain("QuickActionTiles");
+      expect(dashboardSrc).toContain("FeaturedModesGrid");
+      expect(dashboardSrc).toContain("LearningRoadmapTrack");
+      expect(dashboardSrc).toContain("TargetLevelRingCard");
+      expect(dashboardSrc).toContain("ActiveVocabListCard");
       expect(dashboardSrc.indexOf("dashboard-zone-mission")).toBeLessThan(
-        dashboardSrc.indexOf("dashboard-zone-progress")
+        dashboardSrc.indexOf("<StudyStatsWidget")
       );
 
       // Relocated widgets and collapsible accordion must NOT remain on Dashboard

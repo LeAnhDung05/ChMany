@@ -146,6 +146,7 @@ export const siteConfig = {
       { title: "Khóa học", href: "/courses", icon: "BookOpen" },
       { title: "Nhập môn từ số 0", href: "/beginner", icon: "Compass" },
       { title: "Ôn từ vựng SRS", href: "/vocabulary", icon: "BrainCircuit" },
+      { title: "Kho tri thức", href: "/tools", icon: "BookOpen" },
       { title: "Luyện kỹ năng", href: "/practice", icon: "Zap" },
       { title: "Thực chiến AI", href: "/roleplay", icon: "MessageSquare" },
       { title: "GameZone", href: "/gamezone", icon: "Gamepad2" },

@@ -1,9 +1,12 @@
 import fs from "node:fs";
 import path from "node:path";
 import { describe, expect, it } from "vitest";
-import { computeLearnerXpLevel } from "@/stores/learner-shell-store";
+import {
+  computeCurrentWeekActiveDays,
+  computeLearnerXpLevel,
+} from "@/stores/learner-shell-store";
 
-describe("Warm Minimalist Bento Theme & Shell Level Calculation", () => {
+describe("Lavender Cloud Bento Theme & Shell Level Calculation", () => {
   it("computes learner XP level and progress cleanly without overflow or negatives", () => {
     expect(computeLearnerXpLevel(0)).toEqual({
       level: 1,
@@ -37,16 +40,34 @@ describe("Warm Minimalist Bento Theme & Shell Level Calculation", () => {
     });
   });
 
-  it("defines Warm Paper & Deep Sage tokens and Night mode in globals.css without legacy cold hexes", () => {
+  it("computes weekly Mon-Sun active flags accurately from real activity logs", () => {
+    // Wednesday 2026-12-16
+    const wednesday = new Date(2026, 11, 16, 12, 0, 0);
+    const mondayIso = new Date(2026, 11, 14, 9, 0, 0).toISOString();
+    const wedIso = new Date(2026, 11, 16, 10, 0, 0).toISOString();
+
+    const flags = computeCurrentWeekActiveDays(
+      {
+        recentXpTransactions: [{ createdAt: mondayIso }, { createdAt: wedIso }],
+        srsHistory: [],
+        currentStreak: 1,
+      },
+      wednesday
+    );
+
+    expect(flags).toEqual([true, false, true, false, false, false, false]);
+  });
+
+  it("defines Soft Lavender Cloud & Royal Violet tokens and Midnight Night mode in globals.css", () => {
     const css = fs.readFileSync(
       path.resolve(process.cwd(), "src/app/globals.css"),
       "utf8"
     );
-    expect(css).toContain("--background: 42 29% 94%");
-    expect(css).toContain("--primary: 170 37% 29%");
+    expect(css).toContain("--background: 250 56% 97%");
+    expect(css).toContain("--primary: 256 96% 62%");
     expect(css).toContain(".dark");
     expect(css).toContain(".chmany-warm-workspace");
-    expect(css).not.toContain("#3446C8");
-    expect(css).not.toContain("#F7F8FC");
+    expect(css).toContain(".chmany-violet-gradient");
+    expect(css).toContain(".chmany-cloud-backdrop");
   });
 });

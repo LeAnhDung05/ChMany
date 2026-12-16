@@ -71,7 +71,7 @@ export function StudentAuthGate({ children }: { children: React.ReactNode }) {
     return (
       <>
         {checked && !user && (
-          <div className="border-b border-indigo-100 bg-indigo-50/80 px-4 py-2 text-xs text-indigo-950">
+          <div className="border-b border-border bg-accent/80 px-4 py-2 text-xs text-foreground">
             <div className="mx-auto max-w-6xl flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2">
                 <Sparkles className="h-3.5 w-3.5 text-primary shrink-0" />
@@ -86,10 +86,10 @@ export function StudentAuthGate({ children }: { children: React.ReactNode }) {
                 >
                   Đăng nhập
                 </Link>
-                <span className="text-indigo-300">·</span>
+                <span className="text-muted-foreground">·</span>
                 <Link
                   href="/register"
-                  className="rounded-md bg-primary px-2.5 py-1 text-[11px] font-bold text-white hover:bg-primary/90"
+                  className="chmany-violet-gradient rounded-lg px-2.5 py-1 text-[11px] font-bold text-white hover:opacity-95"
                 >
                   Đăng ký miễn phí
                 </Link>

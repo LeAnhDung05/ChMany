@@ -652,7 +652,7 @@ async function run() {
     await page.getByText("Nguyễn Minh Anh").first().waitFor({ state: "visible", timeout: 15000 });
     await page.getByText("Bài 2: Quán từ der / die / das & Đồ vật hằng ngày").first().waitFor({ state: "visible" });
 
-    // Confirm Day mode Warm Paper canvas (#F4F1EA -> rgb(244, 241, 234))
+    // Confirm Day mode Soft Lavender Cloud canvas (#F4F2FC -> rgb(244, 242, 252))
     const dayThemeState = await page.evaluate(() => {
       const root = document.documentElement;
       const bodyBg = getComputedStyle(document.body).backgroundColor;
@@ -662,7 +662,7 @@ async function run() {
       };
     });
     assert.equal(dayThemeState.isDark, false, "Expected initial Day mode (not dark)");
-    assertRgbClose(dayThemeState.bodyBg, [244, 241, 234], 3, "Warm Paper Day background");
+    assertRgbClose(dayThemeState.bodyBg, [244, 242, 252], 4, "Soft Lavender Cloud Day background");
 
     // Confirm live shell hydration from /api/progress/summary (640 XP -> Level 2)
     await page.getByText("LEVEL 2").first().waitFor({ state: "visible", timeout: 10000 });
@@ -689,7 +689,7 @@ async function run() {
     }));
     assert.equal(nightThemeState.isDark, true, "Expected .dark class after clicking Night toggle");
     assert.equal(nightThemeState.stored, "dark", "Expected localStorage chmany_theme_mode=dark");
-    assertRgbClose(nightThemeState.bodyBg, [22, 20, 18], 3, "Warm Espresso Night background");
+    assertRgbClose(nightThemeState.bodyBg, [16, 15, 28], 4, "Midnight Lavender Night background");
     await assertNoHorizontalOverflow(page, "Desktop Dashboard Night");
     await saveShot(page, "24-warm-bento-dashboard-night.png");
 
@@ -717,7 +717,7 @@ async function run() {
     await saveShot(page, "26-warm-bento-vocabulary.png");
 
     await page.goto(`${BASE_URL}/analytics?lang=de`, { waitUntil: "networkidle" });
-    await page.getByText("Phân tích & Tiến độ").first().waitFor({ state: "visible", timeout: 15000 });
+    await page.getByText("Phân Tích Năng Lực").first().waitFor({ state: "visible", timeout: 15000 });
     await assertNoHorizontalOverflow(page, "Desktop Analytics Warm Bento");
     await saveShot(page, "27-warm-bento-analytics.png");
 

@@ -861,7 +861,15 @@ async function run() {
     const mission = page.getByTestId("dashboard-zone-mission");
     await mission.getByText("Tiếp tục phiên học (2/5 bước)").waitFor();
     const mainLinks = page.getByRole("navigation", {name:"Điều hướng học tập"}).first().getByRole("link");
-    assert.deepEqual(await mainLinks.allTextContents(), ["Hôm nay","Lộ trình","Luyện tập","Cá nhân"]);
+    assert.deepEqual(await mainLinks.allTextContents(), [
+      "Trang chủ",
+      "Học tập",
+      "Luyện tập",
+      "Ôn tập (Spaced)",
+      "Kho tri thức",
+      "Thực chiến",
+      "Theo dõi tiến độ",
+    ]);
 
     const desktopOverflow = await page.evaluate(
       () => document.documentElement.scrollWidth > window.innerWidth
