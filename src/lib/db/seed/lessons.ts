@@ -8,7 +8,12 @@ const SEED_LESSONS_BASE: Lesson[] = [
 ];
 
 const LESSON_OBJECTIVES: Record<string, string[]> = {
-  lesson_de_hello: ["Tự giới thiệu tên và quốc gia bằng câu Ich heiße… / Ich komme aus…", "Dùng lời chào và đại từ lịch sự Sie trong hội thoại với người mới gặp."],
+  lesson_de_hello: [
+    "Tự giới thiệu tên, quê quán và ngôn ngữ bằng mẫu Ich heiße… / Ich komme aus… / Ich spreche…",
+    "Dùng đúng lời chào theo khung giờ và đại từ lịch sự Sie khi gặp người Đức lần đầu.",
+    "Áp dụng quy tắc động từ ở vị trí thứ hai (V2) khi đảo trạng ngữ lên đầu câu (Heute lerne ich Deutsch).",
+    "Gọi được một ly cà phê đúng cách Akkusativ (einen Kaffee), hỏi giá và xin hóa đơn tại quán cà phê Đức.",
+  ],
   lesson_de_articles: ["Chọn đúng der, die hoặc das cho ba danh từ mẫu Tisch, Lampe và Buch.", "Nhớ danh từ cùng giống và dạng số nhiều của các từ mẫu trong bài."],
   lesson_de_essen: ["Gọi một món ăn và một đồ uống bằng mẫu Ich möchte… bitte.", "Chọn đúng mạo từ Akkusativ trong câu gọi món có danh từ giống trung."],
   lesson_de_uhrzeit: ["Nói giờ 14:30 theo cách trang trọng và cách nói thân mật halb drei.", "Hỏi giờ và đề nghị một thời điểm hẹn bằng câu hỏi đơn giản."],
@@ -16,7 +21,12 @@ const LESSON_OBJECTIVES: Record<string, string[]> = {
   lesson_de_gesundheit: ["Nêu ít nhất một triệu chứng và thời gian triệu chứng kéo dài.", "Hiểu lời khuyên sức khỏe có sollten trong hội thoại tại phòng khám."],
   lesson_de_perfekt: ["Tạo câu Perfekt về hoạt động đã hoàn tất bằng trợ động từ phù hợp.", "Nhận diện vị trí của Partizip II ở cuối câu chính."],
   lesson_de_weil: ["Nối một lý do với kết quả bằng mệnh đề phụ bắt đầu bằng weil.", "Đặt động từ đã chia ở cuối mệnh đề weil."],
-  lesson_zh_pinyin: ["Nhận ra dấu thanh trong các âm tiết Pinyin mẫu và phân biệt thanh điệu.", "Chào hỏi và hỏi tên trong một hội thoại ngắn bằng tiếng Trung."],
+  lesson_zh_pinyin: [
+    "Phân biệt chuẩn 4 thanh điệu chính cùng quy tắc biến điệu Thanh 3 (nǐ hǎo → ní hǎo) và 不 (bú kèqi).",
+    "Chào hỏi, hỏi tên và giới thiệu quốc tịch tự nhiên bằng mẫu 你叫什么名字？ / 我是越南人。",
+    "Đọc hiểu song song chữ Giản thể (HSK) và Phồn thể (TOCFL) kèm phân tích bộ thủ của 10 từ cốt lõi.",
+    "Vận dụng mẫu câu 请问 / 我要一杯奶茶 / 谢谢 để gọi đồ uống thực tế tại Thượng Hải hoặc Đài Bắc.",
+  ],
   lesson_zh_family: ["Dùng 的 để chỉ quan hệ sở hữu trong cụm danh từ đơn giản.", "Giới thiệu một thành viên gia đình bằng câu có đại từ nhân xưng và 是."],
   lesson_zh_restaurant: ["Gọi món bằng 想 hoặc 要 trong hội thoại nhà hàng.", "Hiểu lượt hỏi và đáp cơ bản về món ăn và đồ uống."],
   lesson_zh_comparison: ["Tạo câu so sánh hơn với mẫu A 比 B + tính từ.", "Nhận diện vị trí của 比 và tính từ trong câu so sánh."],

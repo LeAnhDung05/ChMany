@@ -339,7 +339,9 @@ export function buildPayloadFromLesson(
     .join("\n\n");
 
   // 4. Practice: all exercise_embed blocks (+ derived recognition questions from this lesson's vocab if < 3)
-  const exerciseBlocks = blocks.filter((b) => b.blockType === "exercise_embed");
+  const exerciseBlocks = blocks.filter(
+    (b) => b.blockType === "exercise_embed" && b.content?.questionType !== "sentence_builder"
+  );
   const embedQuestions: GuidedPracticeQuestion[] = exerciseBlocks
     .map((b, idx) => {
       const options = asStringArray(b.content?.options);

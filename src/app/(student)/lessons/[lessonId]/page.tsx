@@ -330,6 +330,7 @@ export default function LessonDetailPage() {
       lessonLanguage={lessonLanguage}
       isBlockDone={Boolean(completedBlockIds[block.id]) || isCompleted}
       onToggleBlockCompleted={toggleBlockCompleted}
+      onMarkBlockResult={markBlockCompleted}
       activeSpeakingLineKey={activeSpeakingLineKey}
       selectedRoleSpeaker={selectedRoleSpeaker}
       revealedRoleLines={revealedRoleLines}
@@ -445,17 +446,17 @@ export default function LessonDetailPage() {
           {/* MODE 2: FOCUS STEP-BY-STEP */}
           {studyMode === "focus" && visibleBlocks.length > 0 && (
             <div className="space-y-4">
-              <div className="rounded-2xl border border-indigo-200/80 bg-indigo-50/45 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="rounded-2xl border border-primary/20 bg-accent/50 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
-                  <div className="text-xs font-bold text-primary flex items-center gap-1.5">
+                  <div className="text-xs font-extrabold text-primary flex items-center gap-1.5">
                     <Focus className="h-4 w-4 shrink-0" aria-hidden="true" />
                     <span>
                       Chế độ Tập Trung — Bước {safeFocusIndex + 1} / {visibleBlocks.length}
                     </span>
                   </div>
-                  <p className="text-[11px] text-slate-600 mt-0.5">
+                  <p className="text-[11px] text-muted-foreground mt-0.5">
                     Dùng phím mũi tên{" "}
-                    <kbd className="rounded border border-slate-300 bg-white px-1.5 py-0.5 text-[10px]">
+                    <kbd className="rounded border border-border bg-card px-1.5 py-0.5 text-[10px] text-foreground">
                       ←
                     </kbd>{" "}
                     <kbd className="rounded border border-slate-300 bg-white px-1.5 py-0.5 text-[10px]">

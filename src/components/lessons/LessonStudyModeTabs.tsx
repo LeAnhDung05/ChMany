@@ -50,9 +50,9 @@ export function LessonStudyModeTabs({
   onChangeMode,
 }: LessonStudyModeTabsProps) {
   return (
-    <div className="rounded-2xl border border-slate-200/90 bg-white p-3 shadow-[0_1px_2px_rgba(15,23,42,0.04)]">
+    <div className="rounded-[22px] border border-border/90 bg-card p-3 chmany-soft-shadow">
       <div className="flex items-center justify-between px-1.5 pb-2">
-        <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
+        <span className="text-[11px] font-bold uppercase tracking-wider text-muted-foreground">
           4 Chế Độ Học Bài (Learn → Understand → Practice → Remember)
         </span>
       </div>
@@ -73,16 +73,16 @@ export function LessonStudyModeTabs({
               aria-selected={active}
               data-testid={`lesson-mode-${item.mode}`}
               onClick={() => onChangeMode(item.mode)}
-              className={`flex items-center gap-2.5 rounded-xl border p-2.5 sm:p-3 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${
+              className={`flex items-center gap-2.5 rounded-2xl border p-2.5 sm:p-3 text-left transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 ${
                 active
-                  ? "border-primary bg-indigo-50/75 text-primary ring-1 ring-primary/20 shadow-2xs"
-                  : "border-slate-200/90 bg-white text-slate-700 hover:border-indigo-200 hover:bg-slate-50"
+                  ? "border-primary bg-accent/80 text-primary ring-1 ring-primary/20 shadow-2xs"
+                  : "border-border/80 bg-card text-foreground/85 hover:border-primary/35 hover:bg-muted/50"
               }`}
             >
               <Icon className={`h-4 w-4 shrink-0 ${item.iconColor}`} aria-hidden="true" />
               <div className="min-w-0">
                 <div className="text-xs font-bold truncate">{item.title}</div>
-                <div className="text-[10px] text-slate-500 truncate">{item.subtitle}</div>
+                <div className="text-[10px] text-muted-foreground truncate">{item.subtitle}</div>
               </div>
             </button>
           );

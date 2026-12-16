@@ -5,7 +5,18 @@ export type StudyMode = "all" | "focus" | "roleplay" | "mastery";
 export interface DialogueLineItem {
   speaker: string;
   text: string;
+  traditional?: string;
+  pinyin?: string;
   translationVi: string;
+  clozeWord?: string;
+  clozeWordTraditional?: string;
+}
+
+export interface VocabRelatedWord {
+  word: string;
+  traditional?: string;
+  pinyin?: string;
+  meaningVi: string;
 }
 
 export interface VocabSpotlightWord {
@@ -14,7 +25,103 @@ export interface VocabSpotlightWord {
   simplified?: string;
   traditional?: string;
   translation: string;
+  partOfSpeech?: string;
+  article?: "der" | "die" | "das";
+  plural?: string;
+  collocations?: string[];
+  memoryTipVi?: string;
+  zhuyin?: string;
+  tonePattern?: string;
+  radicalBreakdownVi?: string;
+  strokeCount?: number;
+  relatedWords?: VocabRelatedWord[];
+  taiwanVariant?: {
+    word: string;
+    pinyin?: string;
+    noteVi: string;
+  };
   example?: string;
+  examplePinyin?: string;
+  exampleTranslationVi?: string;
+}
+
+export interface KeyPhraseItem {
+  native: string;
+  traditional?: string;
+  pronunciation?: string;
+  meaningVi: string;
+  contextTag: string;
+  noteVi?: string;
+}
+
+export interface GrammarSlotToken {
+  text: string;
+  roleVi: string;
+  highlight?: "verb" | "subject" | "time" | "object" | "particle";
+}
+
+export interface InteractiveGrammarVariant {
+  id: string;
+  labelVi: string;
+  translationVi: string;
+  noteVi: string;
+  slots: GrammarSlotToken[];
+}
+
+export interface GrammarCommonMistake {
+  tag?: string;
+  wrong: string;
+  right: string;
+  explanationVi: string;
+}
+
+export interface PronunciationLabItem {
+  soundLabel: string;
+  ipaOrTone: string;
+  difficultyTag: string;
+  tipVi: string;
+  examples: Array<{
+    text: string;
+    traditional?: string;
+    pronunciation: string;
+    meaningVi: string;
+  }>;
+  contrastPair?: {
+    left: string;
+    leftInfo: string;
+    right: string;
+    rightInfo: string;
+  };
+}
+
+export interface RealLifeMissionSpec {
+  scenarioTitle: string;
+  partnerName: string;
+  partnerRole: string;
+  contextVi: string;
+  tasks: string[];
+  freeProductionPromptVi: string;
+  expectedKeywords: string[];
+  sampleResponseNative: string;
+  sampleResponseTraditional?: string;
+  sampleResponsePinyin?: string;
+  sampleResponseVi: string;
+  roleplayScenarioId?: string;
+}
+
+export interface FinalRecallCardSpec {
+  id: string;
+  promptVi: string;
+  answerNative: string;
+  traditional?: string;
+  acceptedAnswers?: string[];
+  pronunciation?: string;
+  grammarNoteVi?: string;
+}
+
+export interface ReviewScheduleMilestone {
+  interval: string;
+  focusVi: string;
 }
 
 export interface GrammarTableRow {
@@ -79,9 +186,9 @@ export function getBlockTypeLabelVi(blockType: LessonBlock["blockType"]): string
     case "exercise_embed":
       return "Bài tập tương tác";
     case "audio":
-      return "Luyện nghe âm thanh";
+      return "Luyện phát âm & Ngữ điệu";
     case "flashcard":
-      return "Thẻ ghi nhớ";
+      return "Nhiệm vụ thực chiến & Tự nhớ";
     case "tip":
     default:
       return "Mẹo ghi nhớ";
@@ -130,7 +237,7 @@ export function buildMasteryQuizItems(
   const items: MasteryQuizItem[] = [];
 
   blocks
-    .filter((b) => b.blockType === "exercise_embed")
+    .filter((b) => b.blockType === "exercise_embed" && b.content?.questionType !== "sentence_builder")
     .forEach((b, idx) => {
       const promptText = String(b.content?.prompt || b.content?.question || "");
       const options = Array.isArray(b.content?.options) ? (b.content.options as string[]) : [];
